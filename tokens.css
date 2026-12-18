@@ -1,0 +1,35 @@
+/* Hallmark · component: command report · genre: atmospheric · theme: Terminal
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * ACT colors and typefaces are inherited from the game. · contrast: pass (40–41) */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+:root {
+  --sd-ink: oklch(95% .012 234);
+  --sd-body: oklch(88% .022 234);
+  --sd-soft: oklch(79% .028 230);
+  --sd-paper: oklch(16% .015 232);
+  --sd-lift: oklch(21% .022 232);
+  --sd-backdrop: oklch(9% .012 235 / .90);
+  --sd-rule: oklch(39% .034 232);
+  --sd-key: oklch(84% .115 75);
+  --color-accent-ink: oklch(18% .02 70);
+  --sd-key-ink: var(--color-accent-ink);
+  --sd-key-pressed: oklch(77% .115 76);
+  --sd-ok: oklch(86% .1 158);
+  --sd-alert: oklch(80% .13 30);
+  --font-sd-mono: 'Share Tech Mono','Noto Sans KR',monospace;
+  --font-sd-body: 'Noto Sans KR',sans-serif;
+  --space-sd-xs: 4px;
+  --space-sd-s: 8px;
+  --space-sd-m: 12px;
+  --space-sd-l: 16px;
+  --space-sd-xl: 20px;
+  --text-sd-note: 12px;
+  --text-sd-control: 14px;
+  --text-sd-body: 15px;
+  --text-sd-title: 20px;
+}
+.sd-panel,.sd-open,.sd-records {
+  --sd-tone: color-mix(in srgb, var(--ui) 56%,var(--sd-ink));
+  --sd-action: color-mix(in oklch, var(--ui) 18%,var(--sd-lift));
+  --sd-down: color-mix(in oklch, var(--ui) 30%,var(--sd-lift));
+}

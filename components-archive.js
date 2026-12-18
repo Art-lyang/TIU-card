@@ -6,12 +6,15 @@ var getLocale=function(){return (window.TS_I18N&&window.TS_I18N.getLocale&&windo
 function ArchiveViewer(p) {
   var s1 = useState(null), selCat = s1[0], setSelCat = s1[1];
   var s2 = useState(null), selEntry = s2[0], setSelEntry = s2[1];
-  var s3 = useState(null), newUnlock = s3[0], setNewUnlock = s3[1];
   var locale = getLocale();
   var isKo = locale === 'ko';
   var _help = useRlabHelp('ts_archiveHelpSeen', false);
   var _AJ = function(ko,en){ return isKo ? ko : en; };
-  var _archiveHelpRows = [[_AJ('아카이브','ARCHIVE'), _AJ('플레이 중 해금되는 세계관 기록 모음입니다. 이변체·인물·조직·지역·기술·사건이 카테고리별로 쌓입니다.','Worldbuilding records unlocked through play. Anomalies, personnel, organizations, regions, tech, and incidents stack by category.')],[_AJ('해금','UNLOCK'), _AJ('특정 LOG를 확보하거나 사건을 처리하면 관련 항목이 열립니다. 잠긴 항목은 회색으로 남습니다.','Securing certain logs or resolving incidents opens related entries. Locked ones stay greyed out.')],[_AJ('유지','PERSISTS'), _AJ('해금 기록은 회차가 끝난 뒤에도 남아, 여러 세션에 걸쳐 세계를 채워갑니다.','Unlocks persist after a run ends, filling in the world across many sessions.')]];
+  var _archiveHelpRows = [
+    [_AJ('열람 조건','ACCESS'), _AJ('이번 회차에서 확보한 기록에 따라 열 수 있는 문서가 달라집니다.','The records you secure this run determine which documents you can open.')],
+    [_AJ('분류','CATEGORIES'), _AJ('분류를 선택하면 열람 가능한 문서와 잠긴 문서 수가 표시됩니다.','Choose a category to see available documents and the number still locked.')],
+    [_AJ('새 문서','NEW'), _AJ('문서를 열면 그 항목의 NEW 표시만 사라집니다. 어디까지 읽었는지는 저장하지 않습니다.','Opening a document clears only its NEW marker. The archive does not track how far you read.')]
+  ];
   var catLabelMapEn = {
     '이변체': 'Anomalies',
     '인물': 'Personnel',
@@ -44,22 +47,18 @@ function ArchiveViewer(p) {
   var unlocked = ARCHIVE_ENTRIES.filter(function(e) { return e.unlock(p.logs) });
   var vEntries = ARCHIVE_ENTRIES.filter(function(e) { return !(e.hidden && !e.unlock(p.logs)) });
   var locked = vEntries.length - unlocked.length;
-  var prevUnlocked = p.seenArchive || [];
-  useEffect(function() {
-    var newOnes = unlocked.filter(function(e) { return prevUnlocked.indexOf(e.id) < 0 });
-    if (newOnes.length > 0) setNewUnlock(newOnes.length);
-    if (p.onMarkSeen) {
-      unlocked.forEach(function(e) { if (prevUnlocked.indexOf(e.id) < 0) p.onMarkSeen(e.id); });
-    }
-  }, []);
+  var seen = p.seenArchive || [];
+  // Only acknowledge an entry opened from this run's list. A marker is not a reading history.
+  function openEntry(id) {
+    if (seen.indexOf(id) < 0 && p.onMarkSeen) p.onMarkSeen(id);
+    setSelEntry(id);
+  }
   var bgOverlay = IMG.bg_corridor ? h('div', { className: 'bg-overlay', style: { backgroundImage: 'url(' + IMG.bg_corridor + ')', opacity: 0.06 } }) : null;
 
   // ── 항목 상세 ──
-  if (selEntry) {
-    var entry = ARCHIVE_ENTRIES.filter(function(e) { return e.id === selEntry })[0];
-    if (!entry) { setSelEntry(null); return null; }
+  var entry = selEntry && unlocked.find(function(e) { return e.id === selEntry });
+  if (entry) {
     var eView = entryView(entry);
-    if (p.onMarkSeen && prevUnlocked.indexOf(entry.id) < 0) p.onMarkSeen(entry.id);
     return h('div', { className: 'screen vw-screen' },
       h('div', { className: 'vw-wrap' },
         h('div', { className: 'vw-panel' },
@@ -86,9 +85,9 @@ function ArchiveViewer(p) {
         h('div', { className: 'vw-panel' },
           h('div', { className: 'vw-panel-h' }, '// ' + catLabel(selCat).toUpperCase(), h('span', null, isKo ? (catEntries.length + ' 해금' + (catLocked > 0 ? ' · ' + catLocked + ' 미발견' : '')) : (catEntries.length + ' UNLOCKED' + (catLocked > 0 ? ' · ' + catLocked + ' LOCKED' : '')))),
           catEntries.map(function(e) {
-            var isNew = prevUnlocked.indexOf(e.id) < 0;
+            var isNew = seen.indexOf(e.id) < 0;
             var eView = entryView(e);
-            return h('div', { key: e.id, className: 'vw-row vw-row-entry' + (isNew ? ' is-new' : ''), onClick: function() { setSelEntry(e.id) } },
+            return h('button', { key: e.id, type: 'button', className: 'vw-row vw-row-entry' + (isNew ? ' is-new' : ''), onClick: function() { openEntry(e.id) } },
               h('span', { className: 'vw-row-name' }, eView.title),
               isNew && h('span', { className: 'vw-new-badge' }, 'NEW')
             );
@@ -116,9 +115,9 @@ function ArchiveViewer(p) {
           ARCHIVE_CATEGORIES.map(function(cat) {
             var catUnlocked = unlocked.filter(function(e) { return e.cat === cat }).length;
             var catTotal = vEntries.filter(function(e) { return e.cat === cat }).length;
-            var catNew = unlocked.filter(function(e) { return e.cat === cat && prevUnlocked.indexOf(e.id) < 0 }).length;
+            var catNew = unlocked.filter(function(e) { return e.cat === cat && seen.indexOf(e.id) < 0 }).length;
             var isEmpty = catUnlocked === 0;
-            return h('div', { key: cat, className: 'vw-cat-cell' + (isEmpty ? ' is-empty' : '') + (catNew > 0 ? ' is-new' : ''), onClick: isEmpty ? null : function() { setSelCat(cat) } },
+            return h('button', { key: cat, type: 'button', disabled: isEmpty, className: 'vw-cat-cell' + (isEmpty ? ' is-empty' : '') + (catNew > 0 ? ' is-new' : ''), onClick: isEmpty ? null : function() { setSelCat(cat) } },
               h('span', { className: 'vw-cat-cell-name' }, catLabel(cat)),
               h('div', { className: 'vw-cat-cell-meta' },
                 catNew > 0 && h('span', { className: 'vw-new-badge' }, 'NEW ' + catNew),

@@ -72,7 +72,7 @@ function SettingsSaveTab(p) {
       h('button', { className: 'btn',
         style: { fontSize: 11, padding: '8px 16px', marginTop: 0, width: '100%' },
         onClick: function () {
-          setCfm({ msg: '현재 진행 중인 세션을 초기화합니다.\nLOG와 엔딩 기록은 유지됩니다.',
+          setCfm({ msg: '이번 회차의 진행 상황과 사건 기록, 지휘관 메모, 정기보고가 초기화됩니다.\n엔딩 인장과 수동 저장 슬롯은 남습니다.',
             action: function () { if (p.onReset) p.onReset(); p.onClose(); } });
         } }, '현재 세션 초기화'),
       h('button', { className: 'btn',
@@ -89,8 +89,9 @@ function SettingsInfoTab() {
   var mono = { fontFamily: "'Share Tech Mono',monospace", fontSize: 11, color: 'var(--ui)' };
   var isKo = !window.TS_I18N || !window.TS_I18N.getLocale || window.TS_I18N.getLocale() !== 'en';
   return h('div', null,
-    _settingsRow(isKo ? '버전' : 'Version', h('span', { style: mono }, 'v0.9.0')),
-    _settingsRow(isKo ? '엔진' : 'Engine', h('span', { style: mono }, 'React 18 (CDN)')),
+    _settingsRow(isKo ? '버전' : 'Version', h('span', { style: mono }, 'v1.11.7 · BUILD '+(typeof BUILD_VER!=='undefined'?BUILD_VER:'—'))),
+    h('a',{href:'privacy.html',className:'btn',style:{display:'block',textAlign:'center',padding:12}},isKo?'개인정보처리방침':'Privacy policy'),
+    h('a',{href:'third-party-notices.html',className:'btn',style:{display:'block',textAlign:'center',padding:12}},isKo?'외부 구성요소 라이선스':'Third-party licenses'),
     h('div', { style: { marginTop: 16, fontSize: 11, color: 'rgba(var(--ui-rgb),0.4)',
       fontFamily: "'Share Tech Mono',monospace", textAlign: 'center', lineHeight: 2 } },
       h('div', null, 'TERMINAL SESSION'),

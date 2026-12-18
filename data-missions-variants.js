@@ -20,6 +20,7 @@ MISSIONS['M-001'].nodes['doyun_joint'] = {
 MISSIONS['M-002'].nodes.start.choices.push({
   label: '▸ 윤세진의 음성 패턴 디코이 활용',
   trustReq: { sejin: 60 },
+  blockLogs: ['LOG-SEJIN-DEAD'],
   next: 'sejin_decoy'
 });
 MISSIONS['M-002'].nodes['sejin_decoy'] = {
@@ -32,6 +33,7 @@ MISSIONS['M-002'].nodes['sejin_decoy'] = {
 MISSIONS['M-004'].nodes.start.choices.push({
   label: '▸ 임재혁 원격 스캔 + 정밀 격리',
   trustReq: { jaehyuk: 55 },
+  blockLogs: ['LOG-IJ-DEFECT'],
   next: 'jaehyuk_tech'
 });
 MISSIONS['M-004'].nodes['jaehyuk_tech'] = {
@@ -44,6 +46,7 @@ MISSIONS['M-004'].nodes['jaehyuk_tech'] = {
 MISSIONS['M-005'].nodes.start.choices.push({
   label: '▸ 서하은의 ORACLE 데이터로 약점 분석',
   trustReq: { haeun: 55 },
+  blockLogs: ['LOG-050'],
   next: 'haeun_intel'
 });
 MISSIONS['M-005'].nodes['haeun_intel'] = {
@@ -56,6 +59,7 @@ MISSIONS['M-005'].nodes['haeun_intel'] = {
 MISSIONS['M-006'].nodes.start.choices.push({
   label: '▸ 윤세진 직접 동행 — 현장 분석',
   trustReq: { sejin: 65 },
+  blockLogs: ['LOG-SEJIN-DEAD'],
   next: 'sejin_field'
 });
 MISSIONS['M-006'].nodes['sejin_field'] = {

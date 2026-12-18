@@ -152,13 +152,13 @@ var FIELD_MINIGAME_LIBRARY = {
     id: 'scan',
     kind: 'SCAN SEARCH',
     ko: {
-      title: '미등록 통로 생체 반응 스캔',
+      title: '미등록 통로 생체 반응 스캔', buildingTitle: '건물 열화상 스캔',
       intro: '보이지 않는 생체 반응을 신호 강도만으로 추적해 특정한다.',
       action: '스캔 유지',
       resultLabel: { great: '대성공', success: '성공', partial: '부분 성공', fail: '실패' }
     },
     en: {
-      title: 'Unregistered Passage Bio-Signal Scan',
+      title: 'Unregistered Passage Bio-Signal Scan', buildingTitle: 'Building Thermal Scan',
       intro: 'Track down the invisible bio-signal using signal strength alone.',
       action: 'Hold Scan',
       resultLabel: { great: 'Great Success', success: 'Success', partial: 'Partial Success', fail: 'Failure' }
@@ -758,7 +758,9 @@ function SampleMiniGame(p){
   var _capture=useState(0),capture=_capture[0],setCapture=_capture[1];
   var _overload=useState(12),overload=_overload[0],setOverload=_overload[1];
   var _hold=useState(false),hold=_hold[0],setHold=_hold[1];
-  var _time=useState(18),time=_time[0],setTime=_time[1];
+  var duration=18;
+  var _time=useState(duration),time=_time[0],setTime=_time[1];
+  var deadline=useRef(0);
   var _surge=useState('idle'),surge=_surge[0],setSurge=_surge[1]; // idle|warn|active
   var surgeRef=useRef('idle');surgeRef.current=surge;
   var capRef=useRef(0);capRef.current=capture;
@@ -773,24 +775,46 @@ function SampleMiniGame(p){
     else p.onDone('fail');
   }
 
-  // SURGE 사이클: 3.2s 안정 → 0.6s 경고 → 1.1s 서지 반복
+  // 회수율과 무관하게 전경에서 흐른 시간으로 초 표시와 서지 경계를 맞춘다.
   useEffect(function(){
-    var killed=false,t1,t2,t3;
-    function cycle(){
-      if(killed||finished.current)return;
-      t1=setTimeout(function(){ if(killed||finished.current)return; setSurge('warn');
-        t2=setTimeout(function(){ if(killed||finished.current)return; setSurge('active'); if(typeof SFX!=='undefined')SFX.play('btn_off');
-          t3=setTimeout(function(){ if(killed||finished.current)return; setSurge('idle'); cycle(); },1100);
-        },600);
-      },3200);
+    var left=duration*1000,timer;
+    function tick(){
+      if(finished.current||document.hidden)return;
+      left=Math.max(0,deadline.current-performance.now());
+      var seconds=Math.ceil(left/1000);
+      setTime(seconds);
+      if(!left)return;
+      // 기존 주기 유지. 평시 3.2초, 예고 0.6초, 서지 1.1초.
+      var phase=(duration*1000-left)%4900;
+      var next=phase<3200?'idle':phase<3800?'warn':'active';
+      if(next!==surgeRef.current){
+        surgeRef.current=next;
+        setSurge(next);
+        if(next==='active'&&typeof SFX!=='undefined')SFX.play('btn_off');
+      }
+      var edge=phase<3200?3200:phase<3800?3800:4900;
+      timer=setTimeout(tick,Math.ceil(Math.min(edge-phase,left-(seconds-1)*1000)));
     }
-    cycle();
-    return function(){killed=true;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);};
+    function visibility(){
+      clearTimeout(timer);
+      if(document.hidden){
+        if(deadline.current)left=Math.max(0,deadline.current-performance.now());
+        deadline.current=0;
+        setHold(false);
+      }else{
+        deadline.current=performance.now()+left;
+        tick();
+      }
+    }
+    visibility();
+    document.addEventListener('visibilitychange',visibility);
+    return function(){clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);};
   },[]);
 
   useEffect(function(){
     if(finished.current)return;
     var motionTimer=setInterval(function(){
+      if(finished.current||document.hidden||performance.now()>=deadline.current)return;
       setProbe(function(prev){ return Math.max(6,Math.min(94,prev+(hold?1.35:-0.95))); });
       setSample(function(prev){
         // 회수율 비례 가속 + 중반 이후 무작위 방향 전환
@@ -809,7 +833,6 @@ function SampleMiniGame(p){
         var overlap=Math.abs(probe-sample)<=8;
         var holdCost=hold?(surgeRef.current==='active'?2.7:0.9):-0.65; // 서지 중 홀드 3배
         var next=Math.max(0,Math.min(100,prev+holdCost+(overlap?0.2:0)));
-        if(next>=98)finishByProgress(0,100);
         return next;
       });
     },40);
@@ -818,10 +841,9 @@ function SampleMiniGame(p){
 
   useEffect(function(){
     if(finished.current)return;
-    if(capture>=100){ finishByProgress(capture,overload); return; }
-    if(time<=0){ finishByProgress(capture,overload); return; }
-    var t=setTimeout(function(){setTime(function(v){return Math.max(0,v-1);});},1000);
-    return function(){clearTimeout(t);};
+    // 같은 프레임에서 시간이 끝나거나 회수가 완료돼도 과부하 실패가 우선이다.
+    if(overload>=98)finishByProgress(0,100);
+    else if(capture>=100||time<=0)finishByProgress(capture,overload);
   },[time,capture,overload]);
 
   useEffect(function(){
@@ -840,7 +862,7 @@ function SampleMiniGame(p){
     :null;
 
   return h(FieldTerminalShell,{
-    code:'MI-03',kind:'SAMPLE RECOVERY',title:copy.title,intro:copy.intro,
+    code:p.missionId||'MI-03',kind:'SAMPLE RECOVERY',title:copy.title,intro:copy.intro,
     status:[{k:'TIME',v:time+'s',cls:time<=3?'is-bad':''},{k:'RECOVERY',v:Math.round(capture)+'%',cls:''},{k:'OVERLOAD',v:Math.round(overload)+'%',cls:overload>=70?'is-bad':''}],
     footL:'SAMPLE PROBE',progress:Math.min(100,capture),footR:Math.round(capture)+'%'
   },
@@ -868,11 +890,11 @@ function SampleMiniGame(p){
     h('div',{className:'fm-term-actions'},
       h('button',{
         className:'fm-term-btn is-amber'+(hold?' is-held':''),
-        onMouseDown:function(){setHold(true);},
-        onMouseUp:function(){setHold(false);},
-        onMouseLeave:function(){setHold(false);},
-        onTouchStart:function(e){e.preventDefault();setHold(true);},
-        onTouchEnd:function(e){e.preventDefault();setHold(false);}
+        style:{touchAction:'none'},
+        onPointerDown:function(e){if(e.isPrimary&&e.button===0)setHold(true);},
+        onPointerUp:function(e){if(e.isPrimary)setHold(false);},
+        onPointerLeave:function(e){if(e.isPrimary)setHold(false);},
+        onPointerCancel:function(e){if(e.isPrimary)setHold(false);}
       },copy.action))
   );
 }
@@ -1016,15 +1038,14 @@ function ScanMiniGame(p){
   var ringColor=echoFlash?'#ff8f8f':hotNow?'#78ffbe':'rgba(120,255,190,0.55)';
 
   return h(FieldTerminalShell,{
-  code:'MI-05',kind:'SCAN SEARCH',title:copy.title,intro:copy.intro,
+  code:p.missionId||'MI-05',kind:'SCAN SEARCH',title:copy.title,intro:copy.intro,
   status:[{k:'TIME',v:time+'s',cls:time<=3?'is-bad':''},{k:'LOCK',v:percent+'%'},{k:'SIGNAL',v:jammedNow?'▒▒':(sigNow+'%'),cls:echoFlash?'is-bad':''}]
 },
   h('div',{className:'fm-term-stage',style:{flex:1,display:'flex',flexDirection:'column',justifyContent:'center'}},
     h('div',{
-      style:{position:'relative',height:280,border:'1px solid '+(echoFlash?'rgba(255,90,72,0.7)':'rgba(122,255,198,0.16)'),borderRadius:'18px',overflow:'hidden',background:'radial-gradient(circle at 50% 50%, rgba(12,34,24,0.96), rgba(4,14,10,0.98))',transition:'border-color .12s'},
-      onMouseMove:function(e){moveScanner(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect());},
-      onTouchStart:function(e){var t=e.touches[0];moveScanner(t.clientX,t.clientY,e.currentTarget.getBoundingClientRect());e.preventDefault();},
-      onTouchMove:function(e){var t=e.touches[0];moveScanner(t.clientX,t.clientY,e.currentTarget.getBoundingClientRect());e.preventDefault();}
+      style:{position:'relative',touchAction:'none',height:280,border:'1px solid '+(echoFlash?'rgba(255,90,72,0.7)':'rgba(122,255,198,0.16)'),borderRadius:'18px',overflow:'hidden',background:'radial-gradient(circle at 50% 50%, rgba(12,34,24,0.96), rgba(4,14,10,0.98))',transition:'border-color .12s'},
+      onPointerDown:function(e){if(e.isPrimary)moveScanner(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect());},
+      onPointerMove:function(e){if(e.isPrimary)moveScanner(e.clientX,e.clientY,e.currentTarget.getBoundingClientRect());}
     },
       h('div',{style:{position:'absolute',inset:0,backgroundImage:'linear-gradient(90deg, rgba(122,255,198,0.03) 1px, transparent 1px), linear-gradient(180deg, rgba(122,255,198,0.03) 1px, transparent 1px)',backgroundSize:'28px 28px'}}),
       // 간섭 스윕 — 이 선이 지나는 동안 판독 불가
@@ -1204,7 +1225,8 @@ function EvidenceMiniGame(p){
   var ITEM_SEC=4.5;
   var caseRef=useRef(null);
   if(!caseRef.current){
-    var c=cases[Math.floor(Math.random()*cases.length)];
+    var pool=p.missionId==='M-005'?FieldOfficers.evidence():p.missionId==='M-003'?FieldVoices.evidence(cases[0]):cases;
+    var c=pool[Math.floor(Math.random()*pool.length)];
     caseRef.current={brief:locale==='en'?c.briefEn:c.briefKo,items:c.items.slice().sort(function(){return Math.random()-0.5;})};
   }
   var active=caseRef.current;
@@ -1214,7 +1236,7 @@ function EvidenceMiniGame(p){
   var _pct=useState(0),pct=_pct[0],setPct=_pct[1];             // 아이템 제한시간 진행률
   var finished=useRef(false);
   var judgedRef=useRef(false);
-  var errRef=useRef(0);errRef.current=errors;
+  var feedbackTimer=useRef(null);
 
   // 아이템 제한시간 — 만료 시 자동 폐기 판정
   useEffect(function(){
@@ -1227,7 +1249,7 @@ function EvidenceMiniGame(p){
       setPct(Math.min(1,el/ITEM_SEC));
       if(el>=ITEM_SEC&&!judgedRef.current){clearInterval(iv);judge(false,true);}
     },80);
-    return function(){clearInterval(iv);};
+    return function(){clearInterval(iv);clearTimeout(feedbackTimer.current);};
   },[idx]);
 
   function judge(collect,auto){
@@ -1235,29 +1257,29 @@ function EvidenceMiniGame(p){
     judgedRef.current=true;
     var item=active.items[idx];
     var correct=(collect===item.rel);
+    // 이번 단서까지의 누계를 화면과 지연된 최종 판정에서 함께 쓴다.
+    var nextErrors=errors+(correct?0:1);
     var why=locale==='en'?item.whyEn:item.whyKo;
     if(correct){
       if(typeof SFX!=='undefined')SFX.play('tab');
       setFeedback({ok:true,text:(item.rel?L('채증 완료 — ','COLLECTED — '):L('폐기 적절 — ','DISCARDED — '))+why});
     }else{
       if(typeof SFX!=='undefined')SFX.play('warn');
-      setErrors(function(v){return v+1;});
+      setErrors(nextErrors);
       var reason=item.rel?(auto?L('핵심 단서 유실 — ','KEY CLUE LOST — '):L('핵심 단서 폐기 — ','KEY CLUE DISCARDED — ')):L('무관물 채증 — ','JUNK COLLECTED — ');
       setFeedback({ok:false,text:reason+why});
     }
-    setTimeout(function(){
-      setFeedback(null);
+    feedbackTimer.current=setTimeout(function(){
       var next=idx+1;
       if(next>=active.items.length){
         finished.current=true;
-        var finalErr=correct?errRef.current:errRef.current+1; // errRef는 setErrors 반영 전 값이라 이번 판정 보정
-
-        if(finalErr===0)p.onDone('great');
-        else if(finalErr<=1)p.onDone('success');
-        else if(finalErr<=3)p.onDone('partial');
+        if(nextErrors===0)p.onDone('great');
+        else if(nextErrors<=1)p.onDone('success');
+        else if(nextErrors<=3)p.onDone('partial');
         else p.onDone('fail');
         return;
       }
+      setFeedback(null);
       setIdx(next);
     },820);
   }
@@ -1265,7 +1287,7 @@ function EvidenceMiniGame(p){
   var item=active.items[idx];
   var timeLeft=Math.ceil(ITEM_SEC*(1-pct));
   return h(FieldTerminalShell,{
-    code:'M-003',kind:'EVIDENCE SORT',title:copy.title,intro:copy.intro,
+    code:p.missionId||'M-003',kind:'EVIDENCE SORT',title:copy.title,intro:copy.intro,
     status:[{k:L('단서','ITEM'),v:(Math.min(idx+1,active.items.length))+'/'+active.items.length},{k:L('오류','ERR'),v:errors+'',cls:errors>0?'is-warn':''}],
     progress:Math.round((idx/active.items.length)*100)
   },
@@ -1278,7 +1300,7 @@ function EvidenceMiniGame(p){
         border:'1px solid '+(feedback?(feedback.ok?'rgba(120,255,190,0.6)':'rgba(255,90,72,0.65)'):'rgba(122,255,198,0.3)'),
         background:'rgba(5,18,11,0.92)',animation:'fadeIn .18s ease',transition:'border-color .12s'}},
         h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:9,letterSpacing:2,color:'rgba(122,255,198,0.45)',marginBottom:8}},
-          L('수거물 #','ITEM #')+(idx+1)),
+          (p.missionId==='M-005'?L('기록 #','RECORD #'):L('수거물 #','ITEM #'))+(idx+1)),
         h('div',{style:{fontSize:17,fontWeight:'700',color:'#ecfff4',lineHeight:1.5,minHeight:44}},L(item.ko,item.en)),
         // 제한시간 바
         h('div',{style:{height:4,borderRadius:2,background:'rgba(122,255,198,0.12)',marginTop:14,overflow:'hidden'}},
@@ -1333,6 +1355,7 @@ function ReconstructionMiniGame(p){
       {id:'x2',ko:'23:2▒ / ██ 해시 파손',en:'23:2▒ / ██ hash broken'}
     ]}
   ];
+  if(p.missionId==='MI-02')sequences=FieldDecisions.tapes();
   var JUNK=['0x3F8A ▒▒ CRC FAIL','SEG //-- NULL 0x00','▒ 74 6B 09 FE ▒▒','TRACE LOST ······','0xB2C4 ██ REDACTED','SYNC DRIFT +0.4s'];
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en')?'en':'ko';
   var seqRef=useRef(null);
@@ -1473,7 +1496,10 @@ function StatementMiniGame(p){
   ];
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en')?'en':'ko';
   var fileRef=useRef(null);
-  if(!fileRef.current)fileRef.current=files[Math.floor(Math.random()*files.length)];
+  if(!fileRef.current){
+    var choices=p.missionId==='MI-05'?FieldReports.statements(p.order):files;
+    fileRef.current=choices[Math.floor(Math.random()*choices.length)];
+  }
   var file=fileRef.current;
   var _time=useState(14),time=_time[0],setTime=_time[1];
   var finished=useRef(false);
@@ -1681,7 +1707,7 @@ var MINI_CONTROLS = {
 function MinigameOnboarding(p){
   var en=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');
   var L=function(ko,e){return en?e:ko;};
-  var ctl=MINI_CONTROLS[p.type]||{};
+  var ctl=p.copy.controls||MINI_CONTROLS[p.type]||{};
   useEffect(function(){
     var onKey=function(e){ if(e.key===' '||e.key==='Enter'){e.preventDefault();if(p.onStart)p.onStart();} };
     window.addEventListener('keydown',onKey);
@@ -1834,11 +1860,21 @@ function ShellBreakMiniGame(p){
   var voiceRef=useRef(null);voiceRef.current=voice;
   var timeRef=useRef(38);timeRef.current=time;
   var mistakes=useRef(0);
+  var _active=useState(!document.hidden),active=_active[0],setActive=_active[1];
+  useEffect(function(){
+    function visibility(){
+      if(document.hidden){holdRef.current=false;setHold(false);setVoice(null)}
+      setActive(!document.hidden);
+    }
+    document.addEventListener('visibilitychange',visibility);
+    return function(){document.removeEventListener('visibilitychange',visibility)};
+  },[]);
 
   function done(rank){ if(finished.current)return; finished.current=true; p.onDone(rank); }
 
   // 크리처 사이클: 배회 2.2~3.4s → 경청 0.8s → 청음 1.3~1.7s
   useEffect(function(){
+    if(!active)return;
     var killed=false,t;
     function roam(){ if(killed||finished.current)return; setCphase('roam');
       t=setTimeout(function(){ if(killed||finished.current)return; setCphase('alert'); if(typeof SFX!=='undefined')SFX.play('btn_off');
@@ -1849,12 +1885,13 @@ function ShellBreakMiniGame(p){
     }
     roam();
     return function(){killed=true;clearTimeout(t);};
-  },[]);
+  },[active]);
 
   // 메인 틱(80ms): 전진/소음/탐지
   useEffect(function(){
+    if(!active)return;
     var iv=setInterval(function(){
-      if(finished.current)return;
+      if(finished.current||document.hidden)return;
       if(holdRef.current){
         var np=Math.min(100,progRef.current+1.15);
         setProg(np);
@@ -1871,10 +1908,11 @@ function ShellBreakMiniGame(p){
       if(detRef.current>=100)done('fail'); // 기습
     },80);
     return function(){clearInterval(iv);};
-  },[]);
+  },[active]);
 
   // 목소리 스케줄: 3.8~5.3s 간격, 3.6s 응답 창
   useEffect(function(){
+    if(!active)return;
     var killed=false,t1,t2;
     function schedule(){
       if(killed||finished.current)return;
@@ -1890,7 +1928,7 @@ function ShellBreakMiniGame(p){
     }
     schedule();
     return function(){killed=true;clearTimeout(t1);clearTimeout(t2);};
-  },[]);
+  },[active]);
 
   function respond(reply){
     var v=voiceRef.current;if(!v||finished.current)return;
@@ -1904,11 +1942,11 @@ function ShellBreakMiniGame(p){
 
   // 제한시간
   useEffect(function(){
-    if(finished.current)return;
+    if(finished.current||!active)return;
     if(time<=0){ done(progRef.current>=60?'partial':'fail'); return; }
     var t=setTimeout(function(){setTime(function(v){return Math.max(0,v-1);});},1000);
     return function(){clearTimeout(t);};
-  },[time]);
+  },[time,active]);
 
   // 키보드: Space 홀드, 1 응답, 2 침묵
   useEffect(function(){
@@ -1961,11 +1999,11 @@ function ShellBreakMiniGame(p){
     h('div',{className:'fm-term-actions'},
       h('button',{
         className:'fm-term-btn is-amber'+(hold?' is-held':''),
-        onMouseDown:function(){setHold(true);},
-        onMouseUp:function(){setHold(false);},
-        onMouseLeave:function(){setHold(false);},
-        onTouchStart:function(e){e.preventDefault();setHold(true);},
-        onTouchEnd:function(e){e.preventDefault();setHold(false);}
+        style:{touchAction:'none'},
+        onPointerDown:function(e){if(e.isPrimary&&e.button===0)setHold(true);},
+        onPointerUp:function(e){if(e.isPrimary)setHold(false);},
+        onPointerLeave:function(e){if(e.isPrimary)setHold(false);},
+        onPointerCancel:function(e){if(e.isPrimary)setHold(false);}
       },copy.action))
   );
 }
@@ -1976,6 +2014,11 @@ function FieldMiniGameOverlay(p){
   var game=FIELD_MINIGAME_LIBRARY[p.game.type];
   if(!game)return null;
   var copy=getMiniLocaleCopy(game);
+  if(FieldReports.target(p.missionId)){
+    var brief=FieldReports.intro(p.missionId,p.operation,p.order,getLocale()==='en');
+    if(brief)copy=Object.assign({},copy,brief);
+  }
+  if(p.missionId==='M-004'&&p.game.type==='scan')copy=Object.assign({},copy,{title:copy.buildingTitle});
   // 결과 랭크별 진동 피드백 — 전 미니게임 공통 지점
   var onDone=function(rank){
     if(typeof Haptics!=='undefined'){
@@ -1990,12 +2033,12 @@ function FieldMiniGameOverlay(p){
   if(p.game.type==='signal')return h(SignalMiniGame,{copy:copy,onDone:onDone});
   if(p.game.type==='sequence')return h(SequenceMiniGame,{copy:copy,onDone:onDone});
   if(p.game.type==='breach')return h(BreachMiniGame,{copy:copy,onDone:onDone});
-  if(p.game.type==='sample')return h(SampleMiniGame,{copy:copy,onDone:onDone});
-  if(p.game.type==='scan')return h(ScanMiniGame,{copy:copy,onDone:onDone});
+  if(p.game.type==='sample')return h(SampleMiniGame,{missionId:p.missionId,copy:copy,onDone:onDone});
+  if(p.game.type==='scan')return h(ScanMiniGame,{missionId:p.missionId,copy:copy,onDone:onDone});
   if(p.game.type==='route')return h(RouteMiniGame,{copy:copy,onDone:onDone});
-  if(p.game.type==='evidence')return h(EvidenceMiniGame,{copy:copy,onDone:onDone});
-  if(p.game.type==='reconstruction')return h(ReconstructionMiniGame,{copy:copy,onDone:onDone});
-  if(p.game.type==='statement')return h(StatementMiniGame,{copy:copy,onDone:onDone});
+  if(p.game.type==='evidence')return h(EvidenceMiniGame,{missionId:p.missionId,copy:copy,onDone:onDone});
+  if(p.game.type==='reconstruction')return h(ReconstructionMiniGame,{copy:copy,onDone:onDone,missionId:p.missionId});
+  if(p.game.type==='statement')return h(StatementMiniGame,{missionId:p.missionId,order:p.order,copy:copy,onDone:onDone});
   if(p.game.type==='screening')return h(ScreeningMiniGame,{copy:copy,onDone:onDone});
   if(p.game.type==='strike')return h(StrikeMiniGame,{copy:copy,onDone:onDone});
   if(p.game.type==='crawler')return h(CrawlerMiniGame,{copy:copy,onDone:onDone});

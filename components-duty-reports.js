@@ -1,0 +1,440 @@
+// Stage 08. These receipts belong to this session only. Never count them as unlock LOGs.
+var SDAC=(function(){
+  var days=[3,10,17,24,31],options={regular:'R-04',field:'R-01',local:'R-03'};
+  var speakers={'CA-002':['haeun'],'CA-007':['doyun'],'CA-011':['doyun'],'C-201':['haeun'],
+    'C-199':['sejin','doyun'],'C-326':['jaehyuk'],'C-330':[]};
+  function en(){return getLocale()==='en'}
+  function l(ko,eng){return en()?eng:ko}
+  function present(k,logs){
+    logs=logs||[];
+    return !isOfficerAbsent(k,logs)&&!(k==='doyun'&&logs.indexOf('LOG-DOYUN-MINOR-WOUND')>=0);
+  }
+  function available(id,logs){return speakers[id]&&speakers[id].every(function(k){return present(k,logs)})}
+  function eligible(p){
+    return p.duty&&p.act===1&&!p.dutyEdition&&p.card&&available(p.card.id,p.logs)?p.card.id:null;
+  }
+  function copy(id){return ACT08_COPY[id][en()?'en':'ko']}
+  function result(id,dir){return id&&copy(id)[dir==='left'?3:4]}
+  function note(p,id){
+    var n=p.notes&&p.notes[id];
+    return n&&n.day>0&&n.day<=p.day&&(n.dir==='left'||n.dir==='right')&&available(id,p.logs)?n:null;
+  }
+  function echo(id,n){return ACT08_COPY[id].echo[en()?1:0][n.dir==='left'?0:1]}
+  function cardCopy(p,orig){
+    var id=p.card.id,loc=orig,sd=p.sdac||{},lines=[],n;
+    if(eligible(p)){
+      var c=copy(id);
+      loc={msg:c[0],leftLabel:c[1],rightLabel:c[2]};
+      if(id==='CA-002'&&p.day===1&&p.sessions===0&&p.logs.indexOf('ONCE-CA-001')>=0&&
+        FirstDuty.introIds.some(function(k){return Number.isInteger(p.duty[k])})){
+        if(p.duty.route==='left')lines.push(l('교대표가 맨 위에 있다. 인계가 끝난 시각 하나가 방금 연필로 채워졌다.','The rota is on top. Someone has just pencilled in a handover time.'));
+        if(p.duty.route==='right')lines.push(l('인계 전실에서 돌아와 인계철을 편다. 기다리는 동안 명찰을 다시 달던 손이 생각난다.','Back from the handover room, I open the file. I can still see those hands pinning the badge back on.'));
+      }
+    }
+    if(p.notes)Object.keys(ACT08_COPY).forEach(function(key){
+      if(ACT08_COPY[key].target===id&&(n=note(p,key)))lines.push(echo(key,n));
+    });
+    if(id==='A3-SUPPLY-02'&&sd[10]&&sd.picked){
+      if(sd[10].key==='field')lines.push(sd.picked==='R-01'?
+        l('“앞의 수령증은 사령부 겁니다. 오늘 온 건 ORACLE 쪽입니다.”','“The first receipt was from Command. This shipment is from ORACLE.”'):
+        l('“지난번 배정은 수령하지 않았습니다.”','“We never collected the last allocation.”'));
+      if(sd[10].key==='local'&&sd.picked==='R-03'&&present('doyun',p.logs))
+        lines.push(l('강도윤 “지난번 쉰 조가 오늘 인계를 받았습니다.”','Kang Do-yun · “The shift we rested took over today.”'));
+    }
+    if(!lines.length)return loc;
+    var msg=loc&&loc.msg!=null?loc.msg:p.card.msg;
+    return Object.assign({},loc,{msg:lines.concat(typeof msg==='function'?msg():msg).join('\n\n')});
+  }
+  function decided(flags,id,sample,dir,day){
+    var sd=flags.sdac;
+    if(id==='GOV-ORC-02'&&sd&&sd.reviewed&&!sd.gov){
+      return Object.assign({},flags,{sdac:Object.assign({},sd,{gov:dir==='left'?'attached':'omitted',govDay:day})});
+    }
+    if(!sample)return flags;
+    var notes=Object.assign({},flags.fieldNotes);
+    notes[id]={day:day,dir:dir};
+    return Object.assign({},flags,{fieldNotes:notes});
+  }
+  function contact(p,k,duty,mission){
+    if(!duty||mission||duty.side||duty.key!==k)return duty;
+    var id=k==='doyun'?'C-199':k==='haeun'?'C-201':null,n=id&&note(p,id);
+    if(n&&n.day===p.day-1)duty.recall={id:id,dir:n.dir};
+    return duty;
+  }
+  function conversation(state){
+    var d=state.duty,n=d.recall,k=state.contact,choice=state.choice,chat=ACT08_COPY[n.id].chat;
+    function tr(id){return chat[id][en()?1:0]}
+    function line(id,text){return {scene:'ACT08.'+n.id,id:id,who:k,bg:'comms',text:text}}
+    var a=[line(n.dir,echo(n.id,n)),Object.assign(line(d.tier,tr(d.tier)),{
+      options:[tr('a'),tr('b')],picked:choice==='a'?0:choice==='b'?1:null,field:'evening'})];
+    if(choice==='a'||choice==='b')a.push(line('r'+choice,tr('r'+choice)));
+    return a;
+  }
+  function reserved(sd,day){return day===11&&sd&&sd[10]&&!sd.picked?options[sd[10].key]:null}
+  function offer(pool,id){
+    if(!id||pool.some(function(r){return r.id===id}))return pool;
+    var extra=REWARDS.find(function(r){return r.id===id});
+    return extra?pool.concat(extra):pool;
+  }
+  // Freeze the facts used in the report. Reopening a receipt must not consult today's meters.
+  function snapshot(day,sd,logs,trust,stats){
+    var previous=days.filter(function(d){return d<day&&sd[d]});
+    var last=sd[previous[previous.length-1]];
+    // Use the same warning thresholds as the day objective. No effects on the underlying meters.
+    var priority=null;
+    if((day===3||day===31)&&stats&&['c','r','t'].every(function(k){return Number.isFinite(stats[k])})){
+      var low=['c','r','t'].reduce(function(x,y){return stats[x]<=stats[y]?x:y});
+      priority=stats[low]<=40?low+(stats[low]<=25?'':'Watch'):'routine';
+    }
+    return {
+      sent:previous.some(function(d){return sd[d].to==='out'}),
+      last:last?last.to:null,first:sd[3]&&sd[3].key,
+      seo:present('haeun',logs)?getTrustTier(trust,'haeun'):null,
+      kang:present('doyun',logs),lim:present('jaehyuk',logs),gov:sd.gov||null,
+      early:logs.includes('LOG-GOV-AUDIT-RAW')?'raw':logs.includes('LOG-GOV-AUDIT-ORACLE')?'oracle':null,
+      priority:priority||null
+    };
+  }
+  function title(day){
+    return ({3:l('부임 초기 지부 운영 보고','Initial branch assessment'),10:l('지부 지원 소요','Support request'),
+      17:l('운영 기록 대조 결과','Records review'),24:l('상황보고 기준 확정','Reporting standards'),31:l('지부 운영 기록','Branch records')})[day];
+  }
+  function code(day){return 'SDAC-R'+(day<10?'0':'')+day}
+  function recipient(to){return to==='in'?l('지부 보관','Local file'):l('특재사 송신','Send to SDAC')}
+  function assessment(a){
+    if(a.priority==='c')return l('봉쇄 상태가 불안정합니다. 봉쇄선 유지에 인력을 우선 배치하겠습니다.','Containment is unstable. I will give the perimeter first call on personnel.');
+    if(a.priority==='r')return l('비축 물자가 부족합니다. 필수 물자부터 배분하겠습니다.','Supplies are low. I will prioritize essential items.');
+    if(a.priority==='t')return l('지휘부에 대한 신뢰가 낮습니다. 각 부서의 고충을 직접 듣겠습니다.','Staff confidence is low. I will hear each section’s concerns in person.');
+    if(a.priority==='cWatch')return l('봉쇄 상태가 저하돼 현장 점검을 우선하겠습니다.','Containment is below target. Field inspections will take priority.');
+    if(a.priority==='rWatch')return l('비축 물자가 부족해질 우려가 있어 다음 보급까지 사용량을 조정하겠습니다.','Stocks are running low. I will adjust consumption until the next delivery.');
+    if(a.priority==='tWatch')return l('대원들의 신뢰 회복을 위해 부서별 면담을 진행하겠습니다.','I will meet each section to restore confidence in branch command.');
+    if(a.priority==='routine')return l('봉쇄선은 유지 중입니다. 현재 비축분으로 지부 운영이 가능합니다.','Containment is holding. Current stocks are sufficient for operations.');
+    return l('지부 운영 현황을 보고드립니다.','I submit the following branch assessment.');
+  }
+  function content(day,a,to){
+    var source='',text='',rows=[],note='',lead='',memo='';
+    // The officer's briefing never goes to SDAC. Only the chosen message does.
+    function option(key,label,message,reply,hint){
+      rows.push({key:key,to:to||(key==='local'?'in':'out'),label:label,message:message,reply:reply,hint:hint});
+    }
+    if(day===3){
+      source=a.seo?l('서하은 · 부지휘관','Seo Hae-eun · Deputy Commander'):l('기록 대조','Records check');
+      text=!a.seo?l('교대 기록은 19시 40분, 현장 서명은 19시 57분이다.','The shift log reads 19:40. The field team signed at 19:57.'):
+        a.seo==='low'?l('“교대 시각은 19시 40분, 현장 서명은 19시 57분입니다. 여기까지 확인했습니다.”','“Shift change at 19:40. Field sign-off at 19:57. That’s all I can verify.”'):
+        a.seo==='bond'?l('“제 이름을 보세요. 19시 40분에 퇴근한 걸로 돼 있죠. 제가 마지막 서명을 받은 건 19시 57분입니다.”','“Look at my name. It says I left at 19:40. I collected the last signature at 19:57.”'):
+        l('“지휘관님, 교대 기록은 19시 40분, 마지막 서명은 19시 57분입니다. 이대로 올리면 그 17분이 빠집니다.”','“Commander, shift change was at 19:40. Sign-off was at 19:57. The summary misses those 17 minutes.”');
+      lead=assessment(a);
+      option('regular',l('현 편성 유지 보고','Report current staffing'),
+        lead+'\n\n'+l('금일 근무 인원은 계획과 일치합니다. 추가 인원 요청 없이 현 편성을 유지하겠습니다.','Staffing matches the roster. I will retain the current assignments without requesting additional personnel.'),
+        l('특재사에서 인원 현황을 접수했다. 현장 서명 시각은 지부에만 남았다.','SDAC acknowledged the staffing report. The sign-off time stayed at the branch.'));
+      option('field',l('인력 소요 재검토 요청','Request staffing review'),
+        lead+'\n\n'+l('금일 19시 40분에 교대했으나 인계는 19시 57분에 끝났습니다. 기록에서 빠진 17분을 포함해 필요 인원을 재검토해 주시기 바랍니다.','Today’s shift changed at 19:40. Handover ended at 19:57. I request a staffing review that accounts for the missing seventeen minutes.'),
+        a.seo&&a.seo!=='low'?l('서하은 “이름은 가렸습니다. 사령부에서 물어오면 제가 원본을 대조하겠습니다.”','Seo Hae-eun · “I removed the names. If Command asks, I’ll check against the original.”'):
+          l('특재사에서 두 시각이 적힌 보고를 접수했다.','SDAC received the report with both timestamps.'));
+      option('local',l('지부에서 자체 확인','Check locally first'),
+        l('지금 자료만으로는 증원이 필요한지 판단하기 어렵다. 다음 교대부터 실제 근무가 끝난 시각을 따로 기록하도록 했다.','I need more evidence before requesting extra staff. Starting next shift, staff will log when they actually finish.'),
+        a.kang?l('강도윤 “제가 마지막에 나가는 대원까지 확인하겠습니다.”','Kang Do-yun · “I’ll stay until the last person leaves and check the time.”'):
+          l('당직자가 다음 근무조에 변경 사항을 알렸다.','The duty officer notified the next shift.'));
+    }
+    if(day===10){
+      source=a.first==='local'?(a.kang?l('강도윤 · 야전지휘','Kang Do-yun · Field command'):l('지부 근무 기록','Branch duty log')):l('특재사 · 지원 소요 접수','SDAC · Support requests');
+      text=a.first==='regular'?l('“현 편성 유지 방침을 확인했습니다. 다음 주에 필요한 지원을 알려 주십시오.”','“Staffing plan noted. What support do you need next week?”'):
+        a.first==='field'?l('“보고하신 17분을 포함해 실제 근무 시간을 검토 중입니다. 우선 필요한 지원을 요청하십시오.”','“We are reviewing hours worked, including the seventeen minutes you reported. Tell us what you need first.”'):
+        a.first==='local'?(a.kang?l('“지휘관님, 말씀하신 대로 마지막 대원이 나간 시각까지 적었습니다. 다음 주 근무표에 반영할 수 있습니다.”','“I logged the last departure as ordered. We can use that for next week’s roster.”'):l('지난주부터 근무 종료 시각을 따로 기록하고 있다.','Actual finishing times have been logged separately since last week.')):
+        l('“다음 주 지부 운영에 필요한 지원을 알려 주십시오.”','“What support will your branch need next week?”');
+      note=l('DAY 11 보상에 추천 항목이 표시됩니다. 한 장만 선택할 수 있습니다.','Your recommendation appears on DAY 11. Choose one reward in total.');
+      option('regular',l('봉쇄 장비 교체 요청','Request replacements'),
+        l('다음 주 지부 지원 물자로 봉쇄 장비 교체분을 우선 배정해 주시기 바랍니다.','I request priority allocation of replacement containment equipment next week.'),
+        l('특재사에서 교체 요청을 접수했다.','SDAC received the replacement request.'),l('봉쇄 장비 교체','Containment equipment'));
+      option('field',l('긴급 보급 요청','Request urgent supplies'),
+        l('현장 보급을 우선하겠습니다. 다음 주 배정 물자 중 필수 소모품을 먼저 보내 주시기 바랍니다.','Field supplies take priority. Please send essential consumables first from next week’s allocation.'),
+        l('특재사에서 긴급 보급 요청을 접수했다.','SDAC received the urgent requisition.'),l('긴급 보급 물자','Emergency supplies'));
+      option('local',l('근무조 휴식 편성','Arrange crew rest'),
+        l('이번에는 외부 지원을 요청하지 않는다. 다음 주 근무표를 조정해 한 조씩 쉬게 한다.','I will rearrange next week’s roster to give each shift a break without outside support.'),
+        l('다음 근무표에 첫 휴식조가 지정됐다.','The first shift has been cleared for rest.'),l('요원 휴식 허가','Crew rest'));
+    }
+    if(day===17){
+      source=a.lim?l('임재혁 · 기술관','Lim Jae-hyeok · Technical Officer'):l('기록 대조','Records check');
+      text=a.lim?l('“지휘관님, 원본에는 교대 시각과 근무를 마친 시각이 다 있습니다. 요약본에는 앞쪽만 남습니다.”','“Commander, the original has both shift change and actual finishing time. Only the first survives in the summary.”'):
+        l('현장 원본에는 교대와 근무 종료 시각이 모두 있다. 자동 요약본에는 교대 시각만 남는다.','The original records both times. The automatic summary retains only the shift change.');
+      if(a.first)text+='\n'+l('첫 기록의 두 시각은 19시 40분과 19시 57분이었다.','The first entry reads 19:40 and 19:57.');
+      if(a.early)text+='\n'+(a.early==='raw'?l('합동상황실에는 민감 정보를 가린 원본을 제출했다.','The joint operations room received a redacted original.'):
+        l('지난 합동상황실 질의는 ORACLE을 통해 회신했다.','The previous joint inquiry went through ORACLE.'));
+      option('regular',l('정규 양식으로 보고','Use standard form'),
+        l('지부 운영 기록은 현행 양식에 따라 보고합니다. 추후 정정이 필요한 경우 제가 사유를 명시하겠습니다.','I am filing under the current reporting standard. I will document the reason for any correction.'),
+        l('특재사에서 보고를 접수했다. 접수번호로 정정 사유를 제출할 수 있다.','SDAC issued a reference number for corrections.'));
+      option('field',l('원본 대조 결과 첨부','Attach comparison'),
+        l('자동 요약에서 실제 근무 종료 시각이 빠지는 것을 확인했습니다. 현장 기록과 대조한 결과를 첨부합니다. 개인 이름은 제외했습니다.','I confirmed that actual finishing times are missing from the automated summary. I attach the comparison with field records, with names removed.'),
+        l('특재사에서 다음 보고에도 대조 결과를 첨부해 달라고 요청했다.','SDAC requested the same comparison next time.'));
+      option('local',l('지부에서 원본 확인','Verify locally'),
+        l('원본을 인수한 당직자에게 확인을 맡겼다. 확인한 범위와 담당 직책을 지휘일지에 남긴다.','I asked the duty officer who took custody of the original to verify it. The branch log will record the scope and the officer’s role.'),
+        l('당직자가 원본 옆에 확인한 범위와 직책을 적었다.','The duty officer recorded the scope of the check and signed by role.'));
+    }
+    if(day===24){
+      source=a.sent?l('특재사 · 확인 요청','SDAC · Clarification'):l('지부 내부 검토','Branch review');
+      text=a.sent?l('“자동 요약과 현장 기록이 다를 경우, 지부에서 어느 쪽을 최종 보고로 인정하는지 회신 바랍니다.”','“When automated summaries and field records differ, which does your branch consider final?”'):
+        l('자동 요약과 현장 기록이 다를 때 어느 쪽을 지부의 공식 기록으로 남길지 정해야 한다.','I need to decide which record stands when the field account and the automated summary disagree.');
+      if(a.seo)memo=l('서하은 “지휘관님, 인계가 끝날 때까지 남은 사람들은 그 시간도 근무로 인정받을 수 있습니까?”','Seo Hae-eun · “Commander, does the time people stay to finish handing over count as work?”');
+      if(a.gov)memo+=(memo?'\n':'')+l('지부 메모 · ','Branch note · ')+govLine(a.gov);
+      var local=to==='in';
+      option('sign',l('현장 기록에 직접 서명','Sign the field record'),
+        local?l('현장 기록을 기준으로 한다. 인계가 끝날 때까지 기다린 시간도 근무다. 최종 확인은 내가 맡는다.','Use the field record. Waiting for handover counts as work. I will sign off personally.'):
+          (a.sent?l('기존 보고 기준을 정정합니다. ','I am correcting our previous reporting standard. '):'')+
+          l('실제 근무가 끝난 시각을 기준으로 보고하겠습니다. 자동 요약과 다른 부분은 제가 직접 확인하고 서명하겠습니다.','I will report actual finishing times. I will personally verify and sign any discrepancy with the automated summary.'),
+        local?l('지휘일지에 내 이름을 썼다. 이중철.','I signed the command log. Lee Jung-cheol.'):
+          a.sent?l('특재사에서 정정 보고를 접수했다. 이전 제출본도 남았다.','SDAC accepted the correction and retained the previous submission.'):l('특재사에서 지휘관 서명본을 접수했다.','SDAC received the signed report.'),
+        l('지휘관이 최종 판단합니다.','The final call is yours.'));
+      option('auto',l('자동 요약 승인','Approve summary'),
+        local?l('이후 지부의 공식 기록에는 ORACLE이 집계한 교대 시각을 적용한다.','Use ORACLE’s shift timestamps for the official branch record.'):
+          l('ORACLE 자동 요약을 지부의 최종 보고로 승인합니다. 근무 시간은 시스템에 등록된 교대 시각을 기준으로 산정하겠습니다.','I approve ORACLE’s summary as the final branch report. Duty hours will follow the shift timestamps in the system.'),
+        l('최종 확인란에 ORACLE이 집계한 시각이 들어갔다.','ORACLE’s timestamp appeared in the final approval field.'),
+        l('이후 대조는 자동 요약을 기준으로 합니다.','Future checks use the automatic summary.'));
+    }
+    if(day===31){
+      source=a.last==='out'?l('특재사 · 접수본','SDAC · File copy'):l('지휘관실','Command office');
+      text=a.last==='in'?l('지난번 지부에 남긴 기록을 다시 펼쳤다. 여백에 다음 근무조의 글씨가 보인다.','I reopened the branch record. The next shift has written in the margin.'):
+        a.sent?l('특재사에서 접수본을 보내왔다. 지휘관 확인란을 따라 종이가 접혀 있다.','SDAC returned a file copy. The fold runs across the approval field.'):
+        l('이번 주 지부 상황을 보고하거나 지휘일지에만 남길 수 있다.','I can send this week’s status to Command or record it locally.');
+      if(!a.last)option('regular',l('지부 상황 보고','Send branch status'),assessment(a),l('특재사에서 상황보고를 접수했다.','SDAC received the situation report.'));
+      option('local',a.last?l('사본 보관','File the copy'):l('지휘일지 작성','Write a log entry'),
+        a.last?l('오늘 날짜로 사본을 지휘일지에 첨부한다.','I am attaching this copy to today’s command log.'):l('오늘 확인한 지부 상황을 지휘일지에 남긴다.','I am recording today’s assessment in the command log.'),
+        l('지휘일지에 오늘 날짜를 적었다.','I dated the command log.'));
+    }
+    return {source:source,text:text,rows:rows,note:note,lead:lead,memo:memo};
+  }
+  // Read-only reconstruction of reports filed before format 2. Never used for new drafts.
+  function archive499(day,a,to){
+    var text,rows=[];
+    function option(k,ko,eng,rko,ren,hint){
+      rows.push({key:k,to:to||(k==='local'?'in':'out'),label:l(ko,eng),reply:l(rko,ren),hint:hint});
+    }
+    if(day===3){
+      text=l('[ORACLE] 편성 인원 일치. 교대 완료 19:40.\n인계장 맨 아래, 다음 조가 서명한 시각은 19:57이다.','[ORACLE] All staff accounted for. Shift ended at 19:40.\nAt the foot of the ledger, the next shift signed at 19:57.');
+      text+='\n\n'+(!a.seo?l('[양식] 인계 종료 시각 입력란 없음.','[FORM] No field for completion time.'):
+        a.seo==='low'?l('서하은 “두 시각 모두 확인됐습니다.”','Seo Hae-eun · “Both times verified.”'):
+        a.seo==='bond'?l('서하은 “제가 19시 40분에 퇴근한 걸로 돼 있습니다. 방금까지 여기 있었는데요.”','Seo Hae-eun · “It says I left at 19:40. I was here a moment ago.”'):
+        l('서하은 “교대표는 맞습니다. 두 번째 시각을 적을 칸이 없습니다.”','Seo Hae-eun · “The roster is correct, Commander. There’s no box for the second time.”'));
+      option('regular','편성 인원 이상 없음.','Submit staffing summary.',
+        '접수 도장이 19:40 옆에 찍힌다. 그 밑에 연필로 쓴 19:57이 남았다.','A receipt stamp lands beside 19:40. Under it, 19:57 remains in pencil.');
+      option('field','인계 종료 19:57. 대기 17분.','Attach the 17-minute wait. Handover ended at 19:57.',
+        a.seo&&a.seo!=='low'?'서하은이 이름을 가리고 시각만 남긴다. “사유를 물어오면 제가 정리하겠습니다.”':'이름을 가리고 두 시각만 남겼다.',
+        a.seo&&a.seo!=='low'?'Seo hides the names. “I’ll write up the reason if they ask.”':'Names removed. Both times attached.');
+      option('local','다음 조에 인계장을 넘겨.','Leave the ledger for the next shift.',
+        a.kang?'강도윤이 새 칸을 긋는다. “그럼 제가 마지막에 나간 시각부터 쓰겠습니다.”':'다음 근무조에 인계장을 넘겼다.',
+        a.kang?'Kang rules a new column. “Then I’ll start by writing down when I actually left.”':'Ledger handed to the next shift.');
+    }
+    if(day===10){
+      text=a.first==='regular'?l('“정상 교대 지부로 분류되어 있습니다. 정기 교체 물자를 신청하시겠습니까?”','“Your shifts are on schedule. Request replacement equipment?”'):
+        a.first==='field'?l('“19시 40분부터 57분까지, 인계가 끝나지 않은 사유를 알려 주십시오.”','“What held up the handover from 19:40 to 19:57?”'):
+        a.first==='local'?(a.kang?l('“지난주에 그어 놓은 칸, 벌써 한 장 다 썼습니다.” 강도윤이 인계장을 뒤집는다.','“We filled a page in that new column already.” Kang turns the ledger over.'):l('지난주 추가한 인계란이 한 장 가득 찼다.','The new column is full.')):
+        l('다음 주 운영 소요를 받습니다. 지부에서 우선순위를 지정하십시오.','Specify your branch’s operating priorities for next week.');
+      text+='\n\n'+l('DAY 11 보상 후보에 반영됩니다. 전체 중 한 장만 수령합니다.','Your pick joins the DAY 11 offers. You may take one reward in total.');
+      option('regular','정규 교체 신청서를 제출한다','Request a scheduled replacement','봉쇄 장비 교체 신청이 접수됐다.','Replacement equipment requested.',l('봉쇄 장비 교체','Containment equipment'));
+      option('field','현장 소요를 붙여 보급을 청한다','Attach the field requisition','사령부가 현장 소요를 접수했다.','Command accepted the requisition.',l('긴급 보급 물자','Emergency supplies'));
+      option('local','외부 신청 없이 교대표를 다시 짠다','Rework the shifts internally','교대표에 한 조가 쉴 자리를 비웠다.','One shift has been cleared for rest.',l('요원 휴식 허가','Crew rest'));
+    }
+    if(day===17){
+      text=a.first?l('그날의 두 시각을 다시 띄웠다. 19:40, 19:57.','I pulled up the two times again. 19:40 and 19:57.'):
+        l('오늘 인계장에는 서로 다른 시각이 나란히 찍혀 있다.','Today’s ledger has two different timestamps side by side.');
+      text+='\n\n'+(a.lim?l('임재혁 “왼쪽은 근무가 끝난 때고, 오른쪽은 실제로 인계가 끝난 때입니다.”\n“둘 다 남나?”\n“하나만 고르면 나머지는 제가 찾아 드려야 합니다.”','Lim Jae-hyeok · “End of shift on the left. Actual handover on the right.”\n“Do we keep both?”\n“Pick one, and I’ll have to dig up the other for you.”'):
+        l('근무 종료와 인계 종료. 한 칸만 저장하면 나머지는 원본에서 찾아야 한다.','Shift end and handover. Save only one and we’ll need the original for the other.'));
+      if(a.early)text+='\n\n'+(a.early==='raw'?l('지난 합동상황실 질의에는 가린 원본을 보냈다.','We sent a redacted original to the joint operations room.'):
+        l('지난 합동상황실 질의는 ORACLE을 통해 회신했다.','We replied to the joint operations room through ORACLE.'));
+      option('regular','정규 양식을 제출한다','Submit the standard form','접수번호 아래에 정정 사유란이 열렸다.','A correction field opened under the receipt number.');
+      option('field','두 시각을 대조표에 남긴다','Attach both times without names','사령부가 다음에도 두 시각을 함께 확인해 달라고 했다.','Command asks for both timestamps next time.');
+      option('local','당직자에게 먼저 확인한다','Check with the duty officer first','당직자가 원본 옆에 직책만 적었다.','The duty officer signed by role only.');
+    }
+    if(day===24){
+      text=a.sent?l('[특재사] 지부 제출본의 작성자와 최종 확인자가 다릅니다. 누구의 판단을 기준으로 남기시겠습니까?','[SDAC] The author and signatory differ. Whose judgment stands?'):
+        a.last?l('인계장을 펼치자 다음 조가 남긴 질문이 보인다. “기다린 시간도 근무로 칩니까?”','A question from the next shift sits in the margin. “Does waiting count as work?”'):
+          l('이번 주 인계 요약에 적용할 기준을 골라 주십시오.','Choose the standard for this week’s handover.');
+      if(a.sent&&a.seo)text+='\n\n'+l('서하은 “아래쪽에 있는 게 지휘관님 이름입니다. 위쪽은 빈칸이고요.”','Seo Hae-eun · “Your name is at the bottom, Commander. The top is blank.”');
+      if(a.gov)text+='\n\n'+l('[지부 메모] ','[Branch note] ')+govLine(a.gov);
+      var local=to==='in';
+      option('sign',local?'지부 인계장에 직접 답을 적는다':a.sent?'정정본에 내 이름으로 서명한다':'이번 주 현장 의견에 서명한다',
+        local?'Answer in the branch ledger':a.sent?'Sign a correction':'Sign the field account',
+        local?'“기다린 시간도 근무다.” 내 이름을 그 아래에 적었다.':a.sent?'정정본이 접수됐다. 이전 제출본의 시각도 남았다.':'이번 주 현장 의견이 접수됐다.',
+        local?'“Waiting counts as work.” I signed below.':a.sent?'Correction received. The old timestamp remains.':'Field opinion received.',
+        l('지휘관 판단으로 정정합니다.','Your judgment overrides the summary.'));
+      option('auto',local?'자동 정리본을 인계장에 붙인다':'ORACLE 요약으로 확정 회신한다',local?'File the automatic summary':'Confirm the ORACLE summary',
+        '확인란에 ORACLE 분류가 들어갔다.','ORACLE filled the approval field.',l('이후 대조는 자동 요약을 기준으로 합니다.','Future checks will use the automatic summary.'));
+    }
+    if(day===31){
+      text=a.last==='in'?l('지난번 덮어 둔 인계장이 돌아왔다. 다음 조의 글씨가 한 줄 늘었다.','The ledger came back. The next shift added a line.'):
+        a.sent?l('특재사 접수본이 돌아왔다. 내 이름 위로 접힌 자국이 있다.','My copy came back from SDAC, folded just above my name.'):
+        l('이번 주 단문 보고 창이 열렸다.','The weekly short report is open.');
+      if(!a.last)option('regular','평시 단문 보고를 보낸다','Send routine status','단문 보고가 접수됐다.','Status received.');
+      option('local',a.last?'사본을 지부에 보관한다':'지부에만 일지를 남긴다',a.last?'File the copy locally':'Leave a local note','인계철에 오늘 날짜를 붙였다.','I dated the file.');
+    }
+    return {text:text,rows:rows};
+  }
+  function govLine(gov){
+    return gov==='attached'?l('합동상황실 제출본에 검토 근거를 붙였다.','Review attached to the joint response.'):
+      l('합동상황실 질의 때 검토했으나 첨부하지 않았다.','Reviewed but omitted from the joint response.');
+  }
+  function file(sd,day,key,to,logs,trust,stats){
+    sd=sd||{};
+    if(days.indexOf(day)<0||sd[day]||(to!=='out'&&to!=='in'))return null;
+    var a=snapshot(day,sd,logs,trust,stats);
+    var valid=content(day,a,day===24?to:null).rows.some(function(o){return o.key===key&&o.to===to});
+    if(!valid)return null;
+    var next=Object.assign({},sd);
+    next[day]={key:key,to:to,context:a,format:2};
+    return {state:next,delta:day===24?(key==='sign'?-2:2):0};
+  }
+  function review(sd,logs){
+    if(!sd||!sd[17]||sd.gov)return null;
+    switch(sd[17].key){
+      case 'regular':return [l('정정 양식 확인','Check the correction form'),present('haeun',logs)?
+        l('서하은 “처음 올린 문장을 지우지는 못합니다. 밑에 지휘관님 이름으로 한 줄 더 쓸 수 있습니다.”','Seo Hae-eun · “We can add a line in your name below the original.”'):
+        l('원문 보존. 지휘관 서명으로 한 줄 추가 가능.','Original retained. One signed line may be added.')];
+      case 'field':return [l('기존 대조표 인용','Cite the comparison sheet'),present('jaehyuk',logs)?
+        l('임재혁 “지난번엔 두 시각이 모두 있었죠. 여기선 요약을 거치면서 한 줄이 빠졌습니다.”','Lim Jae-hyeok · “Both times were there last time. The summary here dropped a line.”'):
+        l('기존 대조표와 달리 이번 요약에는 한 줄이 빠져 있다.','This summary is missing one line.')];
+      case 'local':return [l('당직자 확인','Ask the duty officer'),l('“제가 확인한 건 화면이 아니라, 그날 인계받은 원본입니다.” 기록에는 직책만 남는다.','“I checked the original handed to me that day.” Only the job title remains.')];
+    }
+    return null;
+  }
+  function ending(id,lines,sd){
+    var f=sd&&sd[24],line;
+    if(!f)return lines;
+    var signed=f.key==='sign',out=f.to==='out',prior=f.context&&f.context.sent;
+    if(id==='A'&&!signed)line=l('지휘관 확인란이 회색으로 바뀐다. 내가 마지막으로 승인한 문장이 새 보고서 첫 줄에 이미 적혀 있다.','The approval box fades to grey. My last approved sentence is already at the top of the next report.');
+    if(id==='B'&&signed&&out&&prior)line=l('[특재사] “이전 제출본도 보존해 주십시오.” 나는 처음으로, 내 판단이 틀렸다는 증거까지 지우지 않기로 했다.','[SDAC] “Keep the previous version too.” For once, I keep the evidence that I was wrong.');
+    if(id==='D'&&signed&&!out)line=l('지휘일지에는 떠나는 시각도 행선지도 없었다. ‘다음 사람이 물으면’ 아래에, 내 필체로 한 줄이 있었다. ‘기다린 시간도 근무다.’','No departure time. No destination. Under “If the next person asks,” one line in my own hand. “Waiting counts as work.”');
+    if(id==='D'&&signed&&out&&prior&&sd[3]&&sd[3].key==='field')line=l('새벽 네 시, 접수증을 접어 주머니에 넣는다. 그 종이에 적힌 건 그날의 열일곱 분뿐이다.','At four in the morning I pocket the folded receipt. All it records is those seventeen minutes.');
+    return line?lines.concat(['',line]):lines;
+  }
+  return {days:days,l:l,eligible:eligible,cardCopy:cardCopy,result:result,decided:decided,contact:contact,conversation:conversation,
+    reserved:reserved,offer:offer,snapshot:snapshot,title:title,code:code,recipient:recipient,content:content,archive499:archive499,govLine:govLine,
+    file:file,review:review,ending:ending};
+})();
+
+function SDACReview(p){
+  var check=SDAC.review(p.sdac,p.logs),l=SDAC.l;
+  if(!check)return null;
+  function stop(e){e.stopPropagation()}
+  return h('div',{className:'sd-check',onMouseDown:stop,onTouchStart:stop,onTouchEnd:stop,onClick:stop},
+    p.sdac.reviewed?h('div',{role:'status'},check[1],h('small',null,l('좌 · 근거 첨부　/　우 · 첨부 안 함','Left · Attach   /   Right · Omit'))):
+      h('button',{type:'button',onClick:p.onReview},l('검토','Review')+'  /  '+check[0]+'  ↗'));
+}
+
+// Only the signed text is addressed to Command. Briefing notes, choices and replies stay local.
+function SDACAddress(p){
+  var l=SDAC.l,local=p.to==='in';
+  return h('dl',{className:'sd-address'},
+    h('dt',null,local?l('작성','Author'):l('발신','From')),
+    h('dd',null,l('KR-INIT-001 지휘관 이중철','Lee Jung-cheol, KR-INIT-001 Commander')),
+    h('dt',null,local?l('보관','File'):l('수신','To')),
+    h('dd',null,local?l('지휘관실 · 특재사 미송신','Command log · Not sent to SDAC'):l('특재사','SDAC')));
+}
+function SDACReceipt(p){
+  var sd=p.sdac,day=p.day,f=sd[day],l=SDAC.l;
+  var legacy=f.format!==2,c=(legacy?SDAC.archive499:SDAC.content)(day,f.context||{},f.to);
+  var r=c.rows.find(function(o){return o.key===f.key});
+  if(!r)return null;
+  var reserve=day===10&&SDAC.reserved({10:f},11),local=f.to==='in';
+  return h('article',{className:'sd-slip','data-state':'success'},
+    h('div',{className:'sd-outcome'},h('span',null,SDAC.code(day)),
+      h('span',{role:'status'},local?l('지부 보관 완료','Filed locally'):l('특재사 송신 완료','Sent to SDAC'))),
+    h('h3',null,SDAC.title(day)),
+    legacy?h(React.Fragment,null,
+      h('small',null,l('이전 기록','Earlier entry')),h('strong',null,r.label),
+      h('details',null,h('summary',null,l('당시 상황 보기','View original briefing')),h('p',null,c.text))):
+      h(React.Fragment,null,h(SDACAddress,{to:f.to}),h('p',{className:'sd-body'},r.message)),
+    h('div',{className:'sd-response'},h('small',null,l('처리 결과','Outcome')),h('p',null,r.reply)),
+    reserve&&h('small',null,reserve+' · '+r.hint+' / '+(!sd.picked?l('배정 대기','Pending'):sd.picked===reserve?l('수령 완료','Collected'):l('미수령 · 선택 ','Passed · Chose ')+sd.picked)),
+    day===17&&sd.reviewed&&h('small',null,sd.gov?'DAY '+sd.govDay+' · '+SDAC.govLine(sd.gov):l('질의 검토 중','Review in progress')));
+}
+function SDACRecords(p){
+  return h('div',{className:'sd-records'},SDAC.days.slice().reverse().map(function(d){
+    return p.sdac[d]&&h(SDACReceipt,{key:d,day:d,sdac:p.sdac});
+  }));
+}
+
+function SDACPanel(p){
+  var d=p.day-1,l=SDAC.l,sd=p.sdac||{},f=sd[d];
+  var a=SDAC.snapshot(d,sd,p.logs,p.trust,p.stats);
+  var dest=useState(a.last||'out'),pick=useState(null),ref=React.useRef(null);
+  var c=SDAC.content(d,a,d===24?dest[0]:null);
+  var choice=c.rows.find(function(row){return row.key===pick[0]});
+  var phase=useState('ready'),busy=phase[0]==='loading',error=phase[0]==='error';
+  var locked=React.useRef(false),returnTo=React.useRef(null);
+  useEffect(function(){
+    var before=document.activeElement;
+    return function(){
+      var button=document.querySelector('.sd-open')||before;
+      if(button&&button.focus)button.focus({preventScroll:true});
+    };
+  },[]);
+  useEffect(function(){
+    var panel=ref.current;
+    panel.scrollTop=0;
+    // Keep focus off the submit action until the commander has read the draft.
+    var el=returnTo.current&&!choice&&!f&&panel.querySelector('[data-report="'+returnTo.current+'"]');
+    if(!el)el=panel.querySelector(f?'.sd-back':choice?'.sd-confirm':'.sd-dest [aria-pressed=true],.sd-opt');
+    (el||panel).focus({preventScroll:true});
+  },[f,pick[0]]);
+  function back(){
+    if(busy&&!f)return;
+    if(choice&&!f){pick[1](null);phase[1]('ready')}else p.onClose();
+  }
+  function key(e){
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();back()}
+    if(e.key==='Tab'){
+      var b=ref.current.querySelectorAll('button:enabled,summary'),first=b[0],last=b[b.length-1];
+      if(!first){e.preventDefault();return}
+      if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  }
+  function confirm(){
+    if(!choice||f||locked.current)return;
+    locked.current=true;
+    phase[1]('loading');
+    try{
+      if(p.onReport(d,choice.key,choice.to))return;
+    }catch(err){
+      console.error('SDAC',err);
+    }finally{
+      locked.current=false;
+    }
+    phase[1]('error');
+  }
+  var separate=d===24,onlyLocal=c.rows.every(function(row){return row.to==='in'});
+  var currentTo=choice?choice.to:(onlyLocal?'in':'out');
+  return h('div',{className:'sd-overlay',onClick:p.onClose},
+    h('section',{className:'sd-panel',role:'dialog','aria-modal':true,'aria-label':SDAC.title(d),tabIndex:-1,
+      ref:ref,onKeyDown:key,onClick:function(e){e.stopPropagation()}},
+      h('header',null,h('span',null,'DAY '+String(d).padStart(2,'0')+'　/　'+(f?l('처리 기록','Record'):SDAC.code(d))),
+        h('button',{className:'sd-x',type:'button',onClick:p.onClose,'aria-label':l('닫기','Close')},'×')),
+      f?h(SDACReceipt,{day:d,sdac:sd}):h(React.Fragment,null,
+        h('h2',null,SDAC.title(d)),
+        h(SDACAddress,{to:currentTo}),
+        !choice&&h(React.Fragment,null,
+          c.lead&&h('div',{className:'sd-lead'},h('small',null,l('이중철 · 보고 초안','Lee Jung-cheol · Draft')),h('p',null,c.lead)),
+          h('aside',{className:'sd-source'},h('small',null,c.source),h('p',null,c.text)),
+          c.memo&&h('p',{className:'sd-memo'},c.memo),
+          separate&&h('div',{className:'sd-dest',role:'group','aria-label':l('처리 방식','Destination')},['out','in'].map(function(to){
+            return h('button',{key:to,'aria-pressed':dest[0]===to,onClick:function(){dest[1](to)}},
+              to==='out'?l('특재사 보고','Report to SDAC'):l('지부 보관','File locally'))
+          })),
+          h('div',{className:'sd-prompt'},l('지휘관 판단','Your decision'),
+            h('span',null,l('선택 후 문안 확인','Preview before filing'))),
+          c.rows.map(function(row){
+            return h('button',{className:'sd-opt',key:row.key,'data-report':row.key,'data-route':row.to,
+              onClick:function(){returnTo.current=row.key;pick[1](row.key)}},
+              row.label,h('span',null,row.to==='in'?l('내부','Local'):l('특재사','SDAC')));
+          }),
+          c.note&&h('p',{className:'sd-note'},c.note)),
+        choice&&h('div',{className:'sd-confirm',tabIndex:-1},
+          h('small',null,choice.to==='out'?l('보고 전문','Outgoing report'):l('지휘일지','Command log')),
+          h('p',{className:'sd-body'},choice.message),
+          choice.hint&&h('p',{className:'sd-note'},(d===10?l('DAY 11 추천 · ','DAY 11 offer · '):'')+choice.hint),
+          error&&h('p',{className:'sd-error',role:'alert'},l('처리되지 않았습니다. 문안을 확인하고 다시 시도하세요.','Not filed. Check the text and try again.')),
+          h('button',{className:'sd-apply',onClick:confirm,disabled:busy,'aria-busy':busy,'aria-invalid':error,'data-state':phase[0]},
+            busy?l('처리 중','Filing…'):choice.to==='out'?l('특재사에 보고','Send to SDAC'):l('지휘일지에만 기록','File locally only')))),
+      h('button',{className:'sd-back',onClick:back,disabled:busy&&!f},
+        f?l('통신으로 돌아가기','Return to comms'):choice?l('다시 선택','Change decision'):l('작성하지 않고 닫기','Close without filing'))));
+}

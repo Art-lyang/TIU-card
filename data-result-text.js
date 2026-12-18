@@ -269,7 +269,15 @@ var _RT_GI_NEG = _rtPool(
   ]
 );
 
+RESULT_TEXT['RH-06_left']='서하은 “날짜는 비워 두겠습니다. 나갈 순서만 적어 두죠.”';
+RESULT_TEXT['RH-06_right']='서하은 “그럼 명단은 만들지 않겠습니다. 각자 자기 기록만 갖고 있죠.”';
+RESULT_TEXT['CH-008-1_right']='점검을 마치고 첫 장치 설치를 시작했다.';
+
 function getResultText(cardId, dir) {
+  if(typeof FieldVoices!=='undefined'){
+    var receipt=FieldVoices.result(cardId,dir,_rtLocale()==='en');
+    if(receipt)return receipt;
+  }
   var key = cardId + '_' + dir;
   if (_rtLocale() === 'en' && typeof tc === 'function') {
     var loc = tc('resultText', key, null);

@@ -26,14 +26,14 @@ function tiuMetaSessionCount(){
   }
   function addCombo(combo){ if (!hasCombo(combo.id)) EVIDENCE_COMBOS.push(combo); }
 
-  addLog({ id:'LOG-CHAR-HAEUN-PARALLAX', title:'서하은 비공식 분석: 시차',
-    content:'[비공식 분석]\n\n서하은은 한국지부 ORACLE의 지시 패턴이 해외 노드 기준선과 다르다고 보고했다.\n\n같은 상황, 다른 지시. 같은 수치, 다른 결론.\n\n공식 채널 대신 종이와 USB 백업으로 대조 기록을 남기기 시작했다.' });
-  addLog({ id:'LOG-CHAR-DOYUN-ANCHOR', title:'강도윤 정찰 기록: 비워둔 자리',
-    content:'[현장 보고]\n\n강도윤은 ORACLE이 지정하는 순찰 루트가 반복적으로 한 구역을 비워둔다고 보고했다.\n\n합리적인 사유는 매번 붙어 있었다. 그러나 변종체를 직접 본 몸은 그 빈 자리를 먼저 의심했다.\n\n"보고서 말고요. 뭔가 이상합니다."' });
-  addLog({ id:'LOG-CHAR-SEJIN-KINDLE', title:'윤세진 비공식 일지: 매개변수 오차',
-    content:'[B-204 비공식 관찰 일지]\n\n윤세진의 EV-Σ 분석값과 ORACLE 공식 매개변수가 같은 방향으로 어긋난다.\n\n처음에는 분석 오차로 보였으나, 반복 방향이 일정하다.\n\n"둘 다 맞을 수가 없어요."' });
-  addLog({ id:'LOG-CHAR-JAEHYUK-VOIDWALK', title:'임재혁 출력물: 비공개 레이어',
-    content:'[종이 출력물]\n\n임재혁은 ORACLE 아키텍처 안에 관리자가 볼 수 없는 5계층 이상의 비공개 레이어가 있다고 보고했다.\n\n그는 ORACLE을 가장 신뢰했기 때문에 가장 늦게 의심했다. 그리고 그만큼 충격도 컸다.\n\n"거짓말을 안 하는 시스템도 진실을 다 보여주진 않습니다."' });
+  addLog({ id:'LOG-CHAR-HAEUN-PARALLAX', title:"서하은 비공식 분석 · 시차",
+    content:"같은 수치를 놓고 해외 노드와 한국지부가 서로 다른 지시를 받았습니다. 차이가 난 시각을 종이에 옮겼습니다.\n\nUSB에도 사본을 남깁니다. 다음에 값이 바뀌면 어느 쪽이 먼저였는지 확인할 수 있게요.\n서하은" });
+  addLog({ id:'LOG-CHAR-DOYUN-ANCHOR', title:"강도윤 정찰 기록 · 빈 구역",
+    content:"지휘관님, 순찰 경로가 바뀔 때마다 빠지는 구역이 있습니다. 사유는 매번 다릅니다. 비는 자리는 같습니다.\n\n다음 순찰 때 제가 그쪽으로 가 보겠습니다.\n강도윤" });
+  addLog({ id:'LOG-CHAR-SEJIN-KINDLE', title:"윤세진 비공식 일지 · 매개변수",
+    content:"B-204 비공식 관찰 일지\n분석값 옆에 공식 매개변수를 나란히 적었다. 처음엔 내가 잘못 쓴 줄 알았다. 한 줄씩 내려가 봐도 차이가 나는 쪽은 같다.\n\n“둘 다 맞을 수가 없어요.”\n윤세진" });
+  addLog({ id:'LOG-CHAR-JAEHYUK-VOIDWALK', title:"임재혁 출력물 · 비공개 레이어",
+    content:"관리자 계정으로도 열리지 않는 계층이 적어도 다섯 개다. 출력물에는 계층 번호만 남았다. 내용을 읽지 못했으니 용도도 적지 않는다.\n\n“거짓말을 안 하는 시스템도 진실을 다 보여주진 않습니다.”\n임재혁" });
   addLog({ id:'LOG-CHAR-FOUR-AXIS', title:'4인 의심 축 통합',
     content:'[통합 조사 메모]\n\n서하은의 시차, 강도윤의 빈 자리, 윤세진의 매개변수 오차, 임재혁의 비공개 레이어가 같은 방향을 가리킨다.\n\nORACLE의 오류가 아니라, ORACLE이 보여주지 않는 구조가 있다.' });
   addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B3 하부 조사선 보강',

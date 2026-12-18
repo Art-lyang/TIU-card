@@ -59,9 +59,7 @@ function renderEvidenceInsights(unlocked, compact) {
     unlocked.map(function(cid) {
       var c = localizeEvidenceCombo(EVIDENCE_COMBOS.filter(function(x) { return x.id === cid; })[0]);
       if (!c) return null;
-      return h('div', { key: cid, style: { marginBottom: compact ? 6 : 8,
-        padding: compact ? '0 0 0 8px' : '0 0 0 10px',
-        borderLeft: '2px solid rgba(240,160,48,.25)' } },
+      return h('div', { key: cid, style: { marginBottom: compact ? 6 : 8 } },
         h('div', { style: { fontSize: compact ? 9 : 10, color: 'rgba(240,160,48,.72)',
           marginBottom: 2 } }, '\u2713 ' + c.name),
         h('div', { style: { fontSize: compact ? 9 : 10, color: 'rgba(var(--ui-rgb),.46)',
@@ -296,7 +294,7 @@ function EvidenceTable(p) {
 
       // 결과 표시
       result && result.success && h('div', { style: { marginTop: 4, padding: '10px 12px',
-        borderLeft: '3px solid rgba(var(--ui-rgb),.55)', background: 'rgba(var(--ui-rgb),.045)' } },
+        background: 'rgba(var(--ui-rgb),.045)' } },
         h('div', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 9,
           color: 'var(--ui)', letterSpacing: 1, marginBottom: 4 } },
           '\u25B8 ' + result.combo.name),
@@ -314,7 +312,7 @@ function EvidenceTable(p) {
           fontFamily: "'Share Tech Mono',monospace" } }, '[ RESET ]')),
 
       result && !result.success && h('div', { style: { marginTop: 4, padding: '8px 12px',
-        borderLeft: '3px solid rgba(255,68,68,.4)', background: 'rgba(255,68,68,.03)' } },
+        background: 'rgba(255,68,68,.03)' } },
         h('div', { style: { fontSize: 11, color: 'rgba(255,100,100,.7)',
           lineHeight: 1.5 } }, evidenceFailText(selected)),
         h('div', { onClick: reset, style: { marginTop: 6, fontSize: 10,
@@ -374,11 +372,10 @@ function EvidencePanel(p) {
     var isOpen = !!expanded[ev.id];
     var src = isOpen ? getEvidenceSourceLog(ev) : null;
     return h('div', { key: ev.id, className: 'ev2-card' + (isOpen ? ' is-open' : ''),
-        style: { borderLeftColor: catColor[ev.cat] || 'var(--ui)' },
         onClick: function(){ setExpanded(function(m){ var n = Object.assign({}, m); if (n[ev.id]) delete n[ev.id]; else n[ev.id] = true; return n; }); } },
       h('div', { className: 'ev2-cardhead' },
         h('div', { className: 'ev2-name' }, ev.name),
-        h('span', { className: 'ev2-caret' }, isOpen ? '\u25be' : '\u25b8')),
+        h('span', { className: 'ev2-caret', style: { color: catColor[ev.cat] || 'var(--ui)' } }, isOpen ? '\u25be' : '\u25b8')),
       h('div', { className: 'ev2-desc' }, ev.desc),
       isOpen && h('div', { className: 'ev2-detail' },
         src ? h('div', { className: 'ev2-detail-src' }, L('근거 기록', 'SOURCE') + ' \u00b7 ' + src.id) : null,

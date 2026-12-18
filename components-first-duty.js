@@ -1,0 +1,273 @@
+// ACT I. Keep the drawn card and the saved dialogue / evening key intact.
+var FirstDuty = (function(){
+  var officers = {
+    haeun:    {name:'서하은', log:'LOG-INTRO-SH', card:'CA-032', mission:'M-005', chat:'haeun_1_2-5'},
+    doyun:    {name:'강도윤', log:'LOG-INTRO-KD', card:'CA-031', mission:'M-001', chat:'doyun_1_2-5'},
+    sejin:    {name:'윤세진', log:'LOG-INTRO-YS', card:'CA-012', mission:'M-002', chat:'sejin_1_2-4'},
+    jaehyuk:  {name:'임재혁', log:'LOG-INTRO-IJ', card:'C-196', mission:'M-004', chat:'jaehyuk_1_2-5'}
+  };
+  var keys=Object.keys(officers);
+  var introIds=keys.map(function(k){return 'dlg_'+k+'_01'});
+  function text(scene,id){return FIRST_DUTY_LINES[scene][id][getLocale()==='en'?1:0]}
+  function label(ko,en){return getLocale()==='en'?en:ko}
+  function allowed(k,logs){
+    return officers[k]&&logs.indexOf(officers[k].log)>=0&&!isOfficerAbsent(k,logs)&&
+      !(k==='doyun'&&logs.indexOf('LOG-DOYUN-MINOR-WOUND')>=0);
+  }
+  // A consumed card and a single, matching journal entry must agree.
+  function decision(id,day,cd){
+    if(!(day>0)||!cd||cd[id]!==day)return null;
+    var hits=Journal.read().filter(function(e){return e&&e.t==='card'&&e.act===1&&e.day===day&&e.id===id});
+    return hits.length===1&&hits[0].edition===id&&['left','right'].indexOf(hits[0].d)>=0?hits[0].d:null;
+  }
+  function edition(card,stats,act,flags,logs,cd){
+    if(!card||act!==1||!flags.duty)return null;
+    var id=card.id,prev=stats.day-1;
+    if(id==='C-329'&&(decision('C-196',prev,cd)||decision('CA-031',prev,cd)))return 'DRAFT-LIFE-01';
+    if(id==='C-332'&&(decision('CA-032',prev,cd)||decision('C-198',prev,cd)))return 'DRAFT-LIFE-02';
+    var k=keys.find(function(k){return officers[k].card===id});
+    if(k&&allowed(k,logs))return id;
+    return null;
+  }
+  function local(pair){return label(pair[0],pair[1])}
+  function cardCopy(id,p){
+    if(!id)return null;
+    var prefix='',sources=id==='DRAFT-LIFE-01'?['C-196','CA-031']:id==='DRAFT-LIFE-02'?['CA-032','C-198']:[];
+    sources.some(function(source){
+      var side=decision(source,p.day-1,p.cooldowns);
+      if(side)prefix=local(DUTY_LIFE[source][side==='left'?0:1])+'\n\n';
+      return !!side;
+    });
+    return {msg:prefix+text(id,'body'),leftLabel:text(id,'left'),rightLabel:text(id,'right')};
+  }
+  function fieldLink(p,node){
+    var id=p.missionId;
+    if(!p.duty||!DUTY_RETURNS[id]||!DUTY_RETURNS[id][node])return null;
+    var k=keys.find(function(k){return officers[k].mission===id});
+    if(!allowed(k,p.logs))return null;
+    var card=officers[k].card,day=p.cooldowns&&p.cooldowns[card];
+    var side=day<=p.day&&decision(card,day,p.cooldowns);
+    var intro=p.duty['dlg_'+k+'_01'];
+    if(!side&&intro!==0&&intro!==1)return null;
+    return {key:k,source:side||(intro===0?'first':'second'),mission:id,returnNode:node};
+  }
+  function orders(state){
+    return (state.source==='right'||state.source==='second'?DUTY_ALTERNATE_ORDERS:DUTY_HANDOVER)[state.key];
+  }
+  function recordedOrder(report){return local(orders(report)[report.choice===0?'a':'b'])}
+  function field(state){
+    var k=state.key,lines=orders(state),s='FIELD.'+state.mission,n=state.choice;
+    function row(id,pair){return {scene:s,id:id,bg:'comms',who:k,text:local(pair)}}
+    var prompt=row(state.source,DUTY_HANDOVER[k][state.source]);
+    prompt.options=[local(lines.a),local(lines.b)];prompt.field='choice';prompt.picked=n;
+    var a=[row(state.returnNode,DUTY_RETURNS[state.mission][state.returnNode]),prompt];
+    if(n===0||n===1)a.push(row('reply'+n,lines['r'+n]));
+    return a;
+  }
+  function summary(report){return local(orders(report)['night'+report.choice])}
+  function followup(p,k,chat){
+    if(!p.duty||!chat||chat.priority==='urgent'||chat.priority==='event'||!allowed(k,p.logs))return null;
+    var events=Journal.read().filter(function(e){return e&&e.t==='mission'&&e.day===p.day-1&&e.handoff&&e.handoff.key===k&&
+      (e.handoff.choice===0||e.handoff.choice===1)});
+    return events.length?events[events.length-1].handoff:null;
+  }
+  function result(id,dir){return id&&FIRST_DUTY_LINES[id]&&FIRST_DUTY_LINES[id][dir+'Result']?text(id,dir+'Result'):null}
+  function contact(p,k,chat,used){
+    if(!p.duty||!chat||used||!allowed(k,p.logs)||chat.priority==='event'||chat.priority==='urgent')return null;
+    var info=officers[k],rk=getEveningResponseKey(chat);
+    if(!getEveningResponse(chat,p.trust))return null;
+    if(k==='doyun'&&chat.responseKey==='doyun_g1_2')return {key:'doyun_g1_2'};
+    if(p.act!==1||chat.responseKey||rk!==info.chat||chat.dayMin!==2)return null;
+    return {key:k,side:decision(info.card,p.day-1,p.cooldowns),tier:getTrustTier(p.trust,k)};
+  }
+
+  function line(scene,id,who,bg){
+    return {scene:scene,id:id,who:who||'lee',bg:bg||'command',text:text(scene,id)};
+  }
+  function add(lines,scene,ids,who,bg){
+    ids.forEach(function(id){lines.push(line(scene,id,who,bg))});
+  }
+  function opening(){var a=[];add(a,'VN07.OPEN',['folder','pen']);return a}
+  function handover(){return [line('VN07.BRIEF','handover')]}
+  function interview(d,progress,duty){
+    var a=[],k=keys[introIds.indexOf(d.id)],pre=progress.prelude,route=duty.route;
+    var receipt=progress.receipt;
+    if(!pre&&receipt&&result(receipt.edition,receipt.side))a.push(line(receipt.edition,receipt.side+'Result'));
+    if(pre==='revisit'){
+      route=progress.route;
+      a.push({scene:'VN07.REVISIT',id:'path',who:'lee',bg:'command',
+        text:label('어디부터 확인할까?','Where should I start?'),
+        options:['left','right'].map(function(side){return text('VN07.REVISIT',side)}),
+        picked:route==='right'?1:route==='left'?0:null,field:'route'});
+      if(!route)return a;
+    }else if(pre)route=pre;
+    if(pre){
+      var walk=route==='right',s=walk?'VN07.WALK':'VN07.REPORT',bg=walk?'corridor':'command';
+      add(a,s,[walk?'corridor':'roster','ask'],'lee',bg);
+      a.push(line(s,'answer',walk?'crew':'deputy',bg),line(s,'order','lee',bg));
+      add(a,'VN07.JOIN',['book','invite']);
+    }
+    var sh=k==='haeun'&&route;
+    add(a,d.id,['line1','line2','line3',sh?route+'4':'line4'],k);
+    var n=progress.choice;
+    Object.assign(a[a.length-1],{options:[text(d.id,'choice0'),text(d.id,'choice1')],picked:n,field:'choice'});
+    if(n===0||n===1)a.push(line(d.id,sh&&route==='right'&&n===0?'right0':'reply'+n,k));
+    return a;
+  }
+  function evening(state){
+    if(state.duty.recall)return SDAC.conversation(state);
+    var k=state.contact,copy=state.duty,s=copy.key,a=[],pick=state.choice;
+    if(state.report)a.push({scene:'FIELD.'+state.report.mission,id:'night'+state.report.choice,who:k,bg:'comms',text:summary(state.report)});
+    var late=s==='doyun_g1_2',base=!copy.side&&!late;
+    var ids=late?['line1','line2','line3','line4']:base?['base1','base2','base3']:[copy.side,copy.tier,'last'];
+    add(a,s,ids,k,'comms');
+    Object.assign(a[a.length-1],{options:[text(s,base?'baseA':'a'),text(s,base?'baseB':'b')],picked:pick==='a'?0:pick==='b'?1:null,field:'evening'});
+    if(pick==='a'||pick==='b')a.push(line(s,base?(pick==='a'?'baseRA':'baseRB'):'r'+pick,k,'comms'));
+    return a;
+  }
+  function name(k){
+    if(k==='crew')return label('당직 대원','Duty officer');
+    if(k==='deputy')return label('부지휘관','Deputy Commander');
+    if(k==='lee')return label('이중철','Lee Jung-cheol');
+    var entry=typeof tc==='function'&&tc('charNames',k,null);
+    return entry&&entry.value||officers[k].name;
+  }
+  return {officers:officers,keys:keys,introIds:introIds,edition:edition,cardCopy:cardCopy,result:result,
+    contact:contact,text:text,label:label,opening:opening,handover:handover,interview:interview,evening:evening,
+    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,summary:summary,followup:followup,name:name,allowed:allowed,decision:decision};
+})();
+
+
+// Each checkpoint contains the original scene identity and the exact visible beat.
+// Only acknowledged lines enter the device's per-language read history.
+function DutyReader(p){
+  var L=FirstDuty.label;
+  var pair=useState(p.progress||{}),pos=pair[0],setPos=pair[1];
+  var sub=useState(false),history=sub[0],setHistory=sub[1];
+  var lock=useRef(false),last=useRef(0),back=useRef(null),choices=useRef(null),doneRef=useRef(false);
+  var steps=p.build(pos),at=steps.findIndex(function(x){return x.scene===pos.sceneId&&x.id===pos.nodeId});
+  if(at<0)at=pos.choice!=null?steps.length-1:0;
+  var cur=steps[at],lang=getLocale(),final=at===steps.length-1&&!cur.options;
+  var read=Save.get('ts_vnReadV1',{})||{};
+  function token(x){
+    var hash=0;
+    for(var i=0;i<x.text.length;i++)hash=(Math.imul(hash,31)+x.text.charCodeAt(i))|0;
+    return lang+'|'+x.scene+'|'+x.id+'|'+hash;
+  }
+  var known=!cur.options&&!!read[token(cur)],scene=cur.scene;
+  var portraitKey=cur.who==='deputy'?'haeun':cur.who,officer=FirstDuty.officers[portraitKey];
+  var pic=officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
+  var heading=cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER');
+  var room=cur.bg==='corridor'?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE');
+  var panel=officer&&typeof CHAR_PANEL_IMG!=='undefined'&&CHAR_PANEL_IMG[officer.name];
+  var bg=cur.bg!=='corridor'?'assets/images/backgrounds/bg_control_room.webp':typeof IMG!=='undefined'&&IMG['bg_'+cur.bg]||'assets/images/backgrounds/bg_'+cur.bg+'.jpg';
+  var bar=useRef(null),historyBtn=useRef(null);
+  React.useLayoutEffect(function(){
+    lock.current=false;
+    if(bar.current)bar.current.scrollTop=0;
+    if(history&&back.current)back.current.focus();
+  },[pos,history]);
+  function move(which,skip){
+    if(lock.current||doneRef.current||history||p.blocked||document.hidden)return;
+    if(cur.options?which!==0&&which!==1:which!=null)return;
+    if(skip&&!known)return;
+    var now=performance.now();if(last.current&&now-last.current<125)return;
+    last.current=now;lock.current=true;
+    var draft=Object.assign({},pos),idx=at+1;
+    if(cur.options){
+      if(cur.field==='route')draft.route=which?'right':'left';
+      else draft.choice=cur.field==='evening'?(which?'b':'a'):which;
+    }else if(!known){
+      read[token(cur)]=1;Save.set('ts_vnReadV1',read);
+    }
+    var path=p.build(draft);
+    if(skip)while(idx<path.length&&!path[idx].options&&read[token(path[idx])])idx++;
+    if(idx>=path.length){
+      doneRef.current=true;
+      p.finish(draft);
+      return;
+    }
+    draft.sceneId=path[idx].scene;draft.nodeId=path[idx].id;
+    draft.line=idx;
+    p.save(draft,cur.field==='evening'?which:null);
+    setPos(draft);
+  }
+  function showHistory(on){
+    setHistory(on);
+    if(!on&&historyBtn.current)historyBtn.current.focus();
+  }
+  useEffect(function(){
+    function key(e){
+      if(p.blocked||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+      var k=e.key;
+      if(history){
+        if(k==='Escape'||k==='Tab'){e.preventDefault();if(k==='Escape')showHistory(false);else if(back.current)back.current.focus()}
+        return;
+      }
+      if(e.repeat&&[' ','Enter','1','2','ArrowLeft','ArrowRight'].indexOf(k)>=0){e.preventDefault();return}
+      if(cur.options&&(k==='1'||k==='ArrowLeft'||k==='2'||k==='ArrowRight')){
+        e.preventDefault();move(k==='1'||k==='ArrowLeft'?0:1);
+      }else if(k==='Enter'||k===' '){
+        if(e.target.tagName==='BUTTON')return;
+        e.preventDefault();
+        if(!cur.options)move(null);
+        else if(choices.current)choices.current.querySelector('button').focus();
+      }
+    }
+    window.addEventListener('keydown',key);
+    return function(){window.removeEventListener('keydown',key)};
+  });
+  function backlog(){
+    var rows=[];
+    steps.slice(0,at+1).forEach(function(x,i){
+      rows.push(h('p',{key:i},h('b',null,FirstDuty.name(x.who)),x.text));
+      if(x.options&&i<at&&x.picked!=null)rows.push(h('p',{key:'a'+i},h('b',null,FirstDuty.name('lee')),x.options[x.picked]));
+    });
+    return h('div',{className:'duty-history',role:'dialog','aria-modal':true,'aria-label':L('대화 기록','Backlog')},
+      h('div',{className:'duty-log'},rows),
+      h('button',{className:'duty-next',ref:back,onClick:function(){showHistory(false)}},L('대화로 돌아가기','Back to conversation')));
+  }
+  return h('div',{className:'duty-screen dialogue-screen'+(p.night?' evening-dialogue-screen':''),'data-scene':scene,'data-node':cur.id},
+    h('div',{className:'duty-bg',key:cur.bg,style:{backgroundImage:'url("'+bg+'")'},'aria-hidden':true}),
+    h('div',{className:'duty-frame','aria-hidden':history||undefined},
+      h('header',{className:'duty-top'},h('span',null,'KR-INIT-001'),h('span',null,'DAY '+p.day+'  //  '+heading)),
+      h('div',{className:'duty-stage','aria-hidden':true},panel&&h('img',{key:cur.who,src:panel,alt:'',className:'duty-portrait'})),
+      h('div',{className:'duty-place'},h('span',null,room),h('span',null,('0'+(at+1)).slice(-2))),
+      h('section',{className:'duty-message',ref:bar},
+        h('div',{className:'duty-person'},pic&&h('img',{className:'duty-face',src:pic,alt:'',onError:function(e){e.currentTarget.hidden=true}}),
+          h('strong',null,FirstDuty.name(cur.who)),
+          h('span',{className:'duty-meter','aria-hidden':true},'▏▎▏▍▎▏▌▏▎▏')),
+        h('div',{key:cur.id,className:'duty-text dialogue-line'+(cur.id.indexOf('reply')===0||at>0&&steps[at-1].options&&cur.id!=='roster'&&cur.id!=='corridor'?' dialogue-reply':''),'aria-live':'polite'},cur.text)),
+      h('div',{className:'duty-actions',ref:choices},
+        cur.options?cur.options.map(function(opt,i){return h('button',{key:i,className:'dialogue-choice-btn duty-answer',onClick:function(){move(i)}},h('span',null,i+1),opt)}):
+          h('button',{className:'duty-next',onClick:function(){move(null)}},final?p.exitLabel:L('다음','Next'),h('span',null,' →'))),
+      h('footer',{className:'duty-tools'},
+        h('button',{ref:historyBtn,onClick:function(){showHistory(true)}},L('대화 기록','Backlog')),
+        h('button',{disabled:!known,onClick:function(){move(null,true)}},L('읽은 대사 넘기기','Skip read lines')))),
+    history&&backlog());
+}
+
+
+function DutyBrief(p){
+  var record=Save.readScene('onboard',p.day,p.act);
+  var pair=useState(!!(record&&record.handover));
+  if(!pair[0])return h(CommandBrief,{onDone:p.onDone});
+  return h(DutyReader,{key:'handover',day:p.day,progress:record,build:FirstDuty.handover,
+    exitLabel:FirstDuty.label('운영 브리핑','Command briefing'),
+    finish:function(){Save.writeScene('onboard',p.day,p.act,{});pair[1](false)}});
+}
+
+// DOM-based playtest adapter. Report only what a player can currently see.
+if(typeof window!=='undefined'&&!window.render_game_to_text){
+  window.render_game_to_text=function(){
+    var el=document.querySelector('.duty-screen,.card-panel,.fm-ops,.fm-nchoices,.evening-select-grid')||document.querySelector('#root');
+    var modal=document.querySelector('[role="dialog"][aria-modal="true"]');
+    var visible=modal||el;
+    return JSON.stringify({
+      layout:'DOM, CSS pixels from top left, x right and y down',
+      scene:el&&el.dataset.scene||'',node:el&&el.dataset.node||'',
+      text:visible?visible.innerText.slice(0,1800):'',
+      actions:visible?Array.from(visible.querySelectorAll('button:not(:disabled)')).filter(function(b){return b.getClientRects().length>0}).map(function(b){return b.innerText}):[]
+    });
+  };
+}

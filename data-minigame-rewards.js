@@ -50,7 +50,7 @@
           endLabel: "[ 기지 귀환 — 핵심 발성원 제거 ]"
         },
         success: {
-          textSuffix: "[신호 정렬: 성공]\n발성 지점이 좁혀진다. 강도윤은 지체 없이 사격하고 숲은 다시 조용해진다.\n다만 마지막에 들린 목소리가 진짜였는지는 끝내 확신할 수 없다.",
+          textSuffix: "[신호 정렬: 성공]\n발성 지점이 좁혀진다. 강도윤은 지체 없이 사격하고 숲은 다시 조용해진다.\n개체의 제거는 확인했다. 복제된 목소리만으로 실종자의 마지막 순간까지 알 수는 없다.",
           endLabel: "[ 기지 귀환 — 제거 완료 ]"
         },
         partial: {
@@ -58,7 +58,7 @@
           endLabel: "[ 기지 귀환 — 제거 완료 / 음성 잔향 지속 ]"
         },
         fail: {
-          textSuffix: "[신호 정렬: 실패]\n판형 정렬에 실패한 채 진입한다. 강도윤은 결국 가장 위험한 지점을 먼저 쏘는 수밖에 없다.\n위협은 멎었지만, 방금 제거한 것이 진짜 발성원이었는지는 끝내 검증하지 못한다.",
+          textSuffix: "[신호 정렬: 실패]\n판형 정렬에 실패한 채 진입한다. 강도윤은 결국 가장 위험한 지점을 먼저 쏘는 수밖에 없다.\n현장팀이 개체 제거를 확인했다. 잡음 때문에 복제 음성의 세부만은 검증하지 못한다.",
           endLabel: "[ 기지 귀환 — 제거 완료 / 발성 검증 실패 ]"
         }
       },
@@ -216,33 +216,40 @@
   var staticNodeOverrides = {
     "M-001": {
       oracle: {
-        endLabel: "[ 기지 귀환 — ORACLE 원격 분석 완료 ]"
+        endLabel: "[ 기지 귀환 — ORACLE 원격 분석 완료 ]",
+        en: { endLabel: "[ Return to Branch — ORACLE Remote Analysis Complete ]" }
       }
     },
     "M-003": {
       record: {
-        endLabel: "[ 기지 귀환 — 비공식 좌표 보관 ]"
+        endLabel: "[ 기지 귀환 — 비공식 좌표 보관 ]",
+        en: { endLabel: "[ Return to Branch — Coordinates Kept Off the Record ]" }
       },
       report: {
-        endLabel: "[ 기지 귀환 — ORACLE 보고 완료 ]"
+        endLabel: "[ 기지 귀환 — ORACLE 보고 완료 ]",
+        en: { endLabel: "[ Return to Branch — Report Sent to ORACLE ]" }
       }
     },
     "M-005": {
       retreat: {
-        endLabel: "[ 기지 귀환 — 전술 철수 ]"
+        endLabel: "[ 기지 귀환 — 전술 철수 ]",
+        en: { endLabel: "[ Return to Branch — Tactical Withdrawal ]" }
       },
       retreat_data: {
-        endLabel: "[ 기지 귀환 — ORACLE 데이터 송신 ]"
+        endLabel: "[ 기지 귀환 — ORACLE 데이터 송신 ]",
+        en: { endLabel: "[ Return to Branch — Data Sent to ORACLE ]" }
       }
     },
     "M-006": {
       retreat: {
-        endLabel: "[ 기지 귀환 — 안개 구역 이탈 ]"
+        endLabel: "[ 기지 귀환 — 안개 구역 이탈 ]",
+        en: { endLabel: "[ Return to Branch — Exited the Fog Zone ]" }
       }
     },
     "M-008": {
       exit_quick: {
-        endLabel: "[ 기지 귀환 — 이상 구역 이탈 ]"
+        endLabel: "[ 기지 귀환 — 이상 구역 이탈 ]",
+        en: { endLabel: "[ Return to Branch — Exited the Anomalous Zone ]" }
       }
     }
   };
@@ -620,16 +627,16 @@
         en: { textSuffix: "[Signal Alignment: Great Success]\nOn the aligned waveform, a single true source of the voice rises clearly.\nDo-yun fires at that point without hesitation.\nThe echo lingers after the gunshot fades, but at least it is clear what just went down.", endLabel: "[ Return to Base — Primary Voice Source Eliminated ]" }
       },
       success: {
-        ko: { textSuffix: "[신호 정렬: 성공]\n발성 지점이 좁혀진다. 강도윤은 지체 없이 사격하고 숲은 다시 조용해진다.\n다만 마지막에 들린 목소리가 진짜였는지는 끝내 확신할 수 없다.", endLabel: "[ 기지 귀환 — 제거 완료 ]" },
-        en: { textSuffix: "[Signal Alignment: Success]\nThe source of the voice narrows down. Do-yun fires without delay and the woods fall quiet again.\nStill, whether the last voice you heard was real, you can never quite be sure.", endLabel: "[ Return to Base — Elimination Complete ]" }
+        ko: { textSuffix: "[신호 정렬: 성공]\n발성 지점이 좁혀진다. 강도윤은 지체 없이 사격하고 숲은 다시 조용해진다.\n개체의 제거는 확인했다. 복제된 목소리만으로 실종자의 마지막 순간까지 알 수는 없다.", endLabel: "[ 기지 귀환 — 제거 완료 ]" },
+        en: { textSuffix: "[Signal Alignment: Success]\nThe source of the voice narrows down. Do-yun fires without delay and the woods fall quiet again.\nThe elimination is confirmed. A copied voice cannot establish the missing soldiers' final moments.", endLabel: "[ Return to Base — Elimination Complete ]" }
       },
       partial: {
         ko: { textSuffix: "[신호 정렬: 부분 성공]\n신호는 맞췄지만 잡음이 끝까지 남는다.\n강도윤은 위협을 제거했지만, 당신의 귀에는 부하의 목소리와 비명이 겹친 채 남아 있다.", endLabel: "[ 기지 귀환 — 제거 완료 / 음성 잔향 지속 ]" },
         en: { textSuffix: "[Signal Alignment: Partial Success]\nThe signal is found, but the noise never fully clears.\nDo-yun removes the threat, yet in your ears the voice of your subordinate and a scream remain overlaid.", endLabel: "[ Return to Base — Elimination Complete / Voice Echo Persists ]" }
       },
       fail: {
-        ko: { textSuffix: "[신호 정렬: 실패]\n판형 정렬에 실패한 채 진입한다. 강도윤은 결국 가장 위험한 지점을 먼저 쏘는 수밖에 없다.\n위협은 멎었지만, 방금 제거한 것이 진짜 발성원이었는지는 끝내 검증하지 못한다.", endLabel: "[ 기지 귀환 — 제거 완료 / 발성 검증 실패 ]" },
-        en: { textSuffix: "[Signal Alignment: Failure]\nYou go in with the waveform alignment failed. In the end Do-yun has no choice but to fire on the most dangerous point first.\nThe threat stops, but whether what you just removed was the true voice source is never verified.", endLabel: "[ Return to Base — Elimination Complete / Voice Verification Failed ]" }
+        ko: { textSuffix: "[신호 정렬: 실패]\n판형 정렬에 실패한 채 진입한다. 강도윤은 결국 가장 위험한 지점을 먼저 쏘는 수밖에 없다.\n현장팀이 개체 제거를 확인했다. 잡음 때문에 복제 음성의 세부만은 검증하지 못한다.", endLabel: "[ 기지 귀환 — 제거 완료 / 발성 검증 실패 ]" },
+        en: { textSuffix: "[Signal Alignment: Failure]\nYou go in with the waveform alignment failed. In the end Do-yun has no choice but to fire on the most dangerous point first.\nThe field team confirms elimination. Noise prevents verification of the copied voice's finer details.", endLabel: "[ Return to Base — Elimination Complete / Voice Verification Failed ]" }
       }
     },
     capture: {

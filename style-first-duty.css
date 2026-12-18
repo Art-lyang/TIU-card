@@ -1,0 +1,91 @@
+/* DAY 1 / checkpointed reader. Local assets only. */
+#root .duty-screen{
+  --signal:#ffb352;--ice:#8dd7ec;--edge:#375767;
+  position:fixed;inset:0;z-index:30;isolation:isolate;box-sizing:border-box;
+  display:grid;place-items:center;overflow:auto;background:#03090d;color:#e3f2f6;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  text-align:left;line-height:1.55;font-family:inherit;
+}
+.duty-bg,.duty-bg:after{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.duty-bg{max-width:1360px;margin:auto;background:center 38% / cover no-repeat;animation:duty-in .48s ease-out}
+.duty-bg:after{content:'';z-index:0;background:linear-gradient(180deg,#020b11db,transparent 29%,#030b1066 44%,#030a10f5 85%),linear-gradient(90deg,#03090d,transparent 25% 75%,#03090d)}
+.duty-frame,.duty-history{box-sizing:border-box;display:flex;flex-direction:column;width:min(100%,680px);height:min(100%,880px);min-width:0;gap:12px}
+.duty-top,.duty-place,.duty-tools,.duty-person,.duty-screen button{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.duty-top,.duty-place,.duty-meter{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--ice);line-height:1.5}
+.duty-top{padding:14px 0;border-bottom:1px solid #85b2c47a;text-shadow:0 1px 4px #000}
+.duty-top span:first-child{color:var(--signal)}
+.duty-place{margin-top:auto;background:#030b10dd;padding:7px 15px;color:#d1e7ee}
+.duty-place span+span{font-family:monospace;color:var(--signal)}
+.duty-message,.duty-history{background:linear-gradient(120deg,#071116fa,#06131bee);border:1px solid var(--edge);padding:clamp(16px,3vw,28px);box-shadow:0 8px 34px #0007}
+.duty-message{overflow-y:auto;min-height:110px}
+.duty-person{justify-content:flex-start;margin-bottom:16px}
+.duty-face{width:76px;height:76px;object-fit:cover;object-position:center 32%;border:1px solid var(--edge);border-radius:3px}
+.duty-person strong,.duty-log b{color:var(--ice);font-size:18px;letter-spacing:.09em}
+.duty-meter{margin-left:auto;opacity:.64}
+#root .duty-screen .duty-text{font-size:clamp(18px,2.1vw,22px);line-height:1.75;min-height:3.5em;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere;color:#eef6fa;margin:0;animation:duty-in .21s ease-out}
+.duty-actions{display:grid;gap:8px}
+#root .duty-screen button{
+  cursor:pointer;border-radius:3px;padding:11px 18px;
+  border:1px solid #537c8c;background:#102632;color:#dff7ff;min-height:48px;
+  font:inherit;font-size:17px;line-height:1.5;text-align:left;white-space:normal;
+  touch-action:manipulation;transition:background .12s,border-color .12s;margin:0;
+}
+#root .duty-screen .duty-answer{justify-content:flex-start}
+#root .duty-screen .duty-next{color:#ffe0af;background:#302314;border-color:#be8645}
+.duty-answer span,.duty-next span{font-family:monospace;color:var(--signal)}
+#root .duty-tools button{justify-content:center;padding:6px 10px;font-size:14px;color:#bbd9e3;border-color:#395461;background:#071217;min-height:44px}
+#root .duty-screen button:disabled{cursor:default;opacity:.55}
+#root .duty-screen button:focus-visible{outline:2px solid #ffe4af;outline-offset:2px}
+@media(hover:hover){#root .duty-screen button:enabled:hover{color:#fff;border-color:#a4ddef;background:#23414f}}
+.duty-history{position:absolute;inset:0;margin:auto;height:min(88%,760px);width:min(92%,650px);box-shadow:0 0 0 100vmax #000c;background:#071318}
+.duty-log{overflow:auto;flex:1;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+.duty-log b{display:block;margin-bottom:4px;font-size:15px}
+.duty-log p{border-bottom:1px solid var(--edge);margin:0 0 13px;padding:0 0 12px}
+@keyframes duty-in{from{opacity:.45}to{opacity:1}}
+@media(max-width:660px){
+ .duty-bg:after{background:linear-gradient(#020b11d9,transparent 28%,#030b1066 49%,#030a10 89%)}
+ .duty-frame{gap:9px}
+ .duty-top,.duty-place{font-size:12px;letter-spacing:.04em}
+ .duty-face{width:64px;height:64px}
+ .duty-meter{font-size:11px}
+ #root .duty-screen .duty-text{min-height:5.25em}
+}
+@media(max-height:640px){
+ .duty-frame{gap:6px}
+ .duty-top,.duty-place{padding-block:3px}
+ .duty-message{padding:11px 14px}
+ .duty-face{width:40px;height:40px}
+ .duty-person{margin-bottom:6px}
+ #root .duty-screen .duty-text{font-size:16px;line-height:1.5;min-height:0}
+ #root .duty-screen button{font-size:15px;padding:5px 10px;min-height:44px}
+}
+#root:is(.fx-off,.fx-reduced) .duty-screen *{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){#root .duty-screen *{animation:none!important;transition:none!important}}
+
+
+/* Leave the radio strip under the full-screen reader. */
+#root .duty-screen{z-index:95}
+#root .duty-screen .duty-answer{flex-direction:row;align-items:center;text-align:left}
+#root .duty-screen .duty-answer span{min-width:22px;display:inline-block;flex:0 0 auto;font-size:14px;text-align:center;border-right:1px solid #517383;padding-right:12px}
+.duty-stage{position:relative;flex:1 1 10vh;min-height:0;align-self:stretch;isolation:isolate;overflow:hidden}
+.duty-portrait{height:100%;position:absolute;inset:0;margin:auto;width:100%;max-width:590px;object-fit:cover;object-position:center 32%;filter:brightness(1.16);mask-image:linear-gradient(0deg,transparent,#000 13% 85%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-composite:intersect;animation:duty-in .38s ease-out}
+.duty-screen.evening-dialogue-screen .duty-bg{filter:sepia(.26) hue-rotate(150deg) saturate(1.5)}
+@media(max-height:640px){.duty-stage{flex-basis:0}.duty-portrait{display:none}}
+@media(max-height:420px){#root .duty-screen{align-items:start}.duty-frame{height:auto;min-height:100%}.duty-stage{display:none}.duty-top{display:none}.duty-message{overflow:visible}}
+
+
+.duty-signal{font-size:12px;line-height:1.35;color:#ffbc6a;margin-top:5px;font-weight:600;letter-spacing:.06em}
+@media(max-height:900px),(max-width:640px){
+  .card-panel.duty-card .card-speaker-visual{width:76px}
+  .card-panel.duty-card .card-speaker-row{margin-bottom:8px}
+  .card-panel.duty-card .card-speaker-bars,.card-panel.duty-card .card-speaker-hr{display:none}
+}
+
+
+/* A guide or a card result must leave the swipe labels and reader controls clear. */
+#root [data-duty-note="true"]{
+  top:max(5px,env(safe-area-inset-top))!important;bottom:auto!important;
+  width:calc(100% - 24px);max-width:440px!important;box-sizing:border-box;
+  pointer-events:none;line-height:1.45;font-size:13px!important;letter-spacing:.02em!important;
+}
+

@@ -170,6 +170,7 @@
         subs: { survey: 'Survey all passages', interview: 'Deep-interview Agent Lee', lockdown: 'Seal zone, watch' }
       },
       'M-E01': {
+        subs: { analyze: 'Compare the recorded voices' },
         report: [
           { label: 'Encounter Type', value: 'EMERGENCY — NO PRIOR RECON', level: 'danger' },
           { label: 'Voice Mimicry', value: 'CONFIRMED — MISSING OPERATIVE VOICES', level: 'danger' },
@@ -180,6 +181,7 @@
         ]
       },
       'M-E02': {
+        subs: { seal: 'Contain the intrusion', track: 'Follow the heat signature' },
         report: [
           { label: 'Encounter Type', value: 'EMERGENCY — NO PRIOR RECON', level: 'danger' },
           { label: 'Breach Route', value: 'SEWER INTAKE — INSIDE THE LINE', level: 'danger' },
@@ -190,6 +192,7 @@
         ]
       },
       'M-E03': {
+        subs: { burn: 'Seal the affected ducts' },
         report: [
           { label: 'Encounter Type', value: 'EMERGENCY — NO PRIOR RECON', level: 'danger' },
           { label: 'Breach Route', value: 'UPPER VENT DUCT — MULTI-SPREAD', level: 'danger' },
@@ -200,6 +203,7 @@
         ]
       },
       'M-E04': {
+        subs: { scan: 'Confirm identity before isolation', match: 'Check against the roster' },
         report: [
           { label: 'Encounter Type', value: 'EMERGENCY — NO PRIOR RECON', level: 'danger' },
           { label: 'Breach Route', value: 'SUPPLY INTAKE — INTERNAL INFILTRATION', level: 'danger' },

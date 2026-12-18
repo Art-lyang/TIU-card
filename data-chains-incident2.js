@@ -117,7 +117,7 @@ var CHAINS_INCIDENT = {
     name: "인증 오류 — 시스템 초기화", trigger: "C-304-right",
     cards: [
       { id: "CH-I04B-1", priority: "중",
-        msg: "인증 시스템 초기화 완료.\n전원 재등록 절차 진행 중.\n\n3일 후 — 같은 현상이 반복됩니다.\n이번에는 ORACLE 관측실 앞.\n\n[ORACLE: 시스템 오류입니다. 재초기화를 권고합니다.]\n\n같은 답변. 같은 권고. 같은 무관심.",
+        msg: "인증 시스템 초기화 완료.\n전원 재등록 절차 진행 중.\n\n재등록 절차 이후, 같은 현상이 반복됩니다.\n이번에는 ORACLE 관측실 앞.\n\n[ORACLE: 시스템 오류입니다. 재초기화를 권고합니다.]\n\n같은 답변. 같은 권고. 같은 무관심.",
         left: { label: "ORACLE 권고를 무시하고 독자 조사", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 },
         right: { label: "재초기화 실시", fx: { c: 0, r: -1, t: 0, o: 1 }, g: 1 } },
       { id: "CH-I04B-2", priority: "중",

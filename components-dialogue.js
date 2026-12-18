@@ -96,16 +96,55 @@ function Dialogue(p){
   }
   var charName=getDialogueName(d,overlay);
   var charRole=getDialogueRole(d,overlay);
-  var s1=useState(0),li=s1[0],setLi=s1[1];var s2=useState(false),sc=s2[0],setSc=s2[1];
-  var s3=useState(-1),picked=s3[0],setPicked=s3[1];var s4=useState(null),chosen=s4[0],setChosen=s4[1];
-  var s5=useState(''),rTxt=s5[0],setRTxt=s5[1];var s6=useState(false),rDone=s6[0],setRDone=s6[1];
-  var textRef=useRef(null);var skipRef=useRef(false);
-  useEffect(function(){setLi(0);setSc(false);setPicked(-1);setChosen(null);setRTxt('');setRDone(false)},[d]);
-  useEffect(function(){if(li<lines.length){var t=setTimeout(function(){setLi(function(v){return v+1})},800);return function(){clearTimeout(t)}}else{var t2=setTimeout(function(){setSc(true)},400);return function(){clearTimeout(t2)}}},[li,lines]);
-  useEffect(function(){if(!chosen||!chosen.reply)return;var txt=chosen.reply;var i=0;skipRef.current=false;var t=setInterval(function(){if(skipRef.current){clearInterval(t);setRTxt(txt);skipRef.current=false;setTimeout(function(){setRDone(true)},150);return}if(i<txt.length){i++;setRTxt(txt.substring(0,i))}else{clearInterval(t);setTimeout(function(){setRDone(true)},800)}},30);return function(){clearInterval(t)}},[chosen]);
-  useEffect(function(){if(rDone&&chosen){var t=setTimeout(function(){p.onChoice(chosen)},1400);return function(){clearTimeout(t)}}},[rDone,chosen,p]);
+  var saved=p.progress;
+  var same=saved&&(d.id?saved.id===d.id:saved.index===DIALOGUES.indexOf(d));
+  var initialPick=same&&Number.isInteger(saved.choice)&&choices[saved.choice]?saved.choice:-1;
+  var startLine=initialPick>=0?lines.length:Math.min(lines.length,Math.max(0,same&&saved.line||0));
+  var s1=useState(startLine),li=s1[0],setLi=s1[1];
+  var s2=useState(startLine>=lines.length),sc=s2[0],setSc=s2[1];
+  var s3=useState(initialPick),picked=s3[0],setPicked=s3[1];
+  var s4=useState(initialPick>=0?choices[initialPick]:null),chosen=s4[0],setChosen=s4[1];
+  var s5=useState(''),rTxt=s5[0],setRTxt=s5[1];
+  var s6=useState(false),rDone=s6[0],setRDone=s6[1];
+  var textRef=useRef(null),skipRef=useRef(false),pickRef=useRef(initialPick),sent=useRef(false);
+  var onChoiceRef=useRef(p.onChoice);onChoiceRef.current=p.onChoice;
+  function showLines(n){
+    if(pickRef.current>=0)return;
+    if(p.onProgress)p.onProgress({line:n});
+    setLi(n);
+  }
+  useEffect(function(){
+    if(picked>=0)return;
+    var timer=li<lines.length?setTimeout(function(){showLines(li+1)},800):setTimeout(function(){setSc(true)},400);
+    return function(){clearTimeout(timer)};
+  },[li,lines.length,picked]);
+  useEffect(function(){
+    if(!chosen)return;
+    var txt=chosen.reply||'',i=0,wait;
+    skipRef.current=false;
+    var tick=setInterval(function(){
+      if(skipRef.current||i>=txt.length){
+        clearInterval(tick);setRTxt(txt);
+        wait=setTimeout(function(){setRDone(true)},skipRef.current?150:800);
+      }else{setRTxt(txt.substring(0,++i))}
+    },30);
+    return function(){clearInterval(tick);clearTimeout(wait)};
+  },[chosen]);
+  useEffect(function(){
+    if(!rDone||!chosen)return;
+    var timer=setTimeout(function(){if(!sent.current){sent.current=true;onChoiceRef.current(chosen)}},1400);
+    return function(){clearTimeout(timer)};
+  },[rDone,chosen]);
   useEffect(function(){var el=textRef.current;if(el)el.scrollTop=el.scrollHeight},[li,rTxt,rDone,chosen]);
-  var handlePick=function(c,i){if(picked>=0)return;setPicked(i);setTimeout(function(){setChosen(c)},500)};var skipReveal=function(){if(li<lines.length){setLi(lines.length);setSc(true);return}if(chosen&&!rDone){skipRef.current=true}};
+  var revealDelay=useRef(null);
+  useEffect(function(){return function(){clearTimeout(revealDelay.current)}},[]);
+  var handlePick=function(c,i){
+    if(pickRef.current>=0)return;
+    pickRef.current=i;
+    if(p.onProgress)p.onProgress({choice:i,line:lines.length});
+    setPicked(i);revealDelay.current=setTimeout(function(){setChosen(c)},500);
+  };
+  var skipReveal=function(){if(li<lines.length){showLines(lines.length);setSc(true);return}if(chosen&&!rDone)skipRef.current=true};
   useEffect(function(){
     var onKey=function(e){
       if(!sc||picked>=0||chosen)return;
@@ -145,9 +184,9 @@ function LogViewer(p){
   var helpRows=[
     [LJ('공식 기록','DATABASE'),LJ('ORACLE 데이터베이스에 동기화된 공식 기록입니다. 해금된 LOG를 열람합니다.','Official records synced to the ORACLE database. Browse unlocked logs here.')],
     [LJ('지휘관 메모','JOURNAL'),LJ('ORACLE에 동기화되지 않는 사적 일지입니다. 선택·기록 갱신·현장 대응이 DAY별로 쌓이고, 하루 끝에 짧은 소회가 남습니다.','A private journal never synced to ORACLE. Choices, record updates, and field responses stack by day, each closed with a short note.')],
-    [LJ('방향','DIRECTION'),LJ('부임 메모·루트·사건, 그리고 이브닝 대화에서 누구와 어떻게 지냈는지에 따라 일지의 결이 달라집니다. 회차가 끝난 뒤에도 남아 지난 세션을 돌아볼 수 있습니다.','The posting note, your route, events, and who you connect with on evening calls all shift the journal\'s tone. It survives the run\'s end so you can look back.')]
+    [LJ('관련 메모','RELATED NOTES'),LJ('공식 기록 아래에서 이번 회차에 내린 지시나 현장 결과를 따로 확인할 수 있습니다. 새 회차를 시작하면 지휘관 메모도 새로 시작합니다.','Some records have a separate note with your order or the field outcome. The journal starts fresh each run.')]
   ];
-  var vLogs=ORACLE_LOGS.filter(function(l){return !(l.hidden&&p.unlockedIds.indexOf(l.id)<0)});var ulAll=ORACLE_LOGS.filter(function(l){return p.unlockedIds.indexOf(l.id)>=0}),lk=vLogs.length-ulAll.length;
+  var vLogs=ORACLE_LOGS.filter(function(l){return !(l.hidden&&p.unlockedIds.indexOf(l.id)<0)});var ulAll=unlockedOfficialLogs(p.unlockedIds),lk=vLogs.length-ulAll.length;
   var LOG_TOPICS=[{k:'all',ko:'전체',en:'ALL'},{k:'spec',ko:'이변체',en:'SPECIMENS'},{k:'prom',ko:'프로메테우스',en:'PROMETHEUS'},{k:'oracle',ko:'ORACLE',en:'ORACLE'},{k:'people',ko:'인물',en:'PERSONNEL'},{k:'etc',ko:'기타',en:'OTHER'}];
   var SPEC_K=['SPEC-','이변체','CODENAME','관측 기록','마네킹','군체','포자','Brood','Spore','Shell Talker','Blood Pit'];
   var PROM_K=['프로메테우스','Prometheus','COASTAL MIRROR'];
@@ -155,6 +194,9 @@ function LogViewer(p){
   var PPL_K=['서하은','윤세진','임재혁','강도윤'];
   var anyIn=function(s,arr){for(var i=0;i<arr.length;i++){if(s.indexOf(arr[i])>=0)return true;}return false;};
   var classifyLog=function(l){var s=(l.id||'')+' '+(l.title||'')+' '+(l.content||'');
+    // Preserve the original topic after replacing generic incident headings with report titles.
+    if(l.id==='LOG-027'||l.id==='LOG-028')return 'spec';
+    if(l.id==='LOG-058')return 'oracle';
     if(anyIn(s,SPEC_K))return 'spec'; if(anyIn(s,PROM_K))return 'prom'; if(anyIn(s,ORC_K))return 'oracle'; if(anyIn(s,PPL_K))return 'people'; return 'etc';};
   var topicCount=function(k){return k==='all'?ulAll.length:ulAll.filter(function(l){return classifyLog(l)===k}).length;};
   var ul=(topic==='all')?ulAll:ulAll.filter(function(l){return classifyLog(l)===topic});
@@ -174,16 +216,20 @@ function LogViewer(p){
     var overlay=(isEn&&typeof tc==='function')?tc('oracleLogs',log.id,null):null;
     return {title:(overlay&&overlay.title)||log.title,content:(overlay&&overlay.content)||log.content};
   };
-  if(sel){
-    var log=ORACLE_LOGS.filter(function(l){return l.id===sel})[0];
+  var log=sel&&ulAll.find(function(l){return l.id===sel});
+  if(log){
     var text=getLogText(log);
+    var memo=Journal.related(log.id,isEn);
     return h('div',{className:'screen vw-screen'},
       h('div',{className:'vw-wrap'},
         h('div',{className:'vw-panel'},
           h('div',{className:'vw-panel-h'},'// ORACLE DATABASE',h('span',null,isEn?'RECORD VIEW':'기록 열람')),
           h('div',{style:{marginBottom:8}},h('span',{className:'vw-cat-badge'},log.id)),
           h('div',{className:'vw-detail-title'},text.title),
-          h('div',{className:'vw-detail-body'},text.content)),
+          h('div',{className:'vw-detail-body'},text.content),
+          memo&&h('details',{className:'vw-memo',key:log.id},
+            h('summary',null,LJ('지휘관 메모','COMMANDER’S JOURNAL')+' · DAY '+memo.day),
+            h('div',{className:'vw-memo-text'},memo.text))),
         h('div',{className:'vw-buttons'},
           h('button',{className:'btn',onClick:function(){setSel(null)}},tt('logs.list',null,isEn?'← List':'← 목록')),
           h('button',{className:'btn bf-enter',onClick:p.onClose},tt('logs.close',null,isEn?'Close':'닫기')))
@@ -191,6 +237,7 @@ function LogViewer(p){
   }
   var isJr=vmode==='journal'&&typeof CommanderJournal==='function';
   var modeTabs=h('div',{className:'vw-tabs',style:{marginBottom:6,alignItems:'center'}},
+    p.sdac&&h('button',{className:'vw-tab sd-tab'+(vmode==='sdac'?' active':''),onClick:function(){setVmode('sdac')}},isEn?'SDAC':'정기보고'),
     h('button',{className:'vw-tab'+(vmode==='db'?' active':''),onClick:function(){setVmode('db')}},isEn?'ORACLE DATABASE':'공식 기록'),
     h('button',{className:'vw-tab'+(vmode==='journal'?' active':''),onClick:function(){setVmode('journal')}},isEn?'COMMANDER\'S JOURNAL':'지휘관 메모'),
     h('span',{style:{marginLeft:'auto'}},h(RlabHelpButton,{onClick:help.show,title:LJ('기록 화면 안내','Records guide')})));
@@ -199,12 +246,12 @@ function LogViewer(p){
     h(RlabHelpOverlay,{open:help.open,onClose:help.close,title:LJ('기록 — 공식 기록과 지휘관 메모','RECORDS — DATABASE & JOURNAL'),ok:LJ('확인','GOT IT'),rows:helpRows}),
     h('div',{className:'vw-wrap'},
       h('div',{className:'vw-panel'},
-        h('div',{className:'vw-panel-h'},isJr?'// PRIVATE MEMO — L4 CLEARANCE':'// ORACLE DATABASE',h('span',null,isJr?(isEn?'NOT SYNCED TO ORACLE':'ORACLE 미동기화'):(ulAll.length+'/'+vLogs.length+(isEn?' UNLOCKED':' 해금')))),
+        h('div',{className:'vw-panel-h'},vmode==='sdac'?'// SDAC':isJr?'// PRIVATE MEMO — L4 CLEARANCE':'// ORACLE DATABASE',h('span',null,vmode==='sdac'?(isEn?'THIS SESSION':'이번 회차'):isJr?(isEn?'NOT SYNCED TO ORACLE':'ORACLE 미동기화'):(ulAll.length+'/'+vLogs.length+(isEn?' UNLOCKED':' 해금')))),
         modeTabs,
-        isJr?h(CommanderJournal,{}):h(React.Fragment,null,
+        vmode==='sdac'?h(SDACRecords,{sdac:p.sdac}):isJr?h(CommanderJournal,{}):h(React.Fragment,null,
           h('div',{className:'vw-tabs'},LOG_TOPICS.filter(function(tp){return tp.k==='all'||topicCount(tp.k)>0;}).map(function(tp){var c=topicCount(tp.k);return h('button',{key:tp.k,className:'vw-tab'+(topic===tp.k?' active':''),onClick:function(){setTopic(tp.k);setPage(0);}},(isEn?tp.en:tp.ko)+(c>0?(' '+c):''))})),
           pager(),
-          pageLogs.map(function(l){var text=getLogText(l);return h('div',{key:l.id,className:'vw-row vw-row-entry',onClick:function(){setSel(l.id)}},
+          pageLogs.map(function(l){var text=getLogText(l);return h('button',{key:l.id,type:'button',className:'vw-row vw-row-entry',onClick:function(){setSel(l.id)}},
             h('span',{className:'vw-row-name'},text.title),
             h('span',{className:'vw-row-meta'},l.id))}),
           pager(),

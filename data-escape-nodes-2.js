@@ -64,7 +64,7 @@ var ESCAPE_NODES_EN = {
     body: [
       'The quarantine ward doors are half open — the blackout released the containment seal.',
       'Something is imitating a human voice.',
-      'A soft whisper. Record says the entity is here.'
+      'A quarantined Shell Talker. A species tag alone cannot establish its identity.'
     ],
     choices: [
       { label:'Hold your breath and pass through the dark', hint:'Encounter response — silent passage' },

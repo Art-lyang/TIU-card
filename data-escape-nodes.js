@@ -5,6 +5,34 @@ var ESCAPE_DETECTION_WARNING = 70;
 var ESCAPE_OVERTIME_LIMIT = 0;
 var ESCAPE_FAIL_PENALTY_SEC = 20;
 
+// A species/voice archive is not proof that the M-002 individual survived.
+function getShellTalkerEscapeBody(logs, locale) {
+  var eliminated = logs.indexOf('LOG-M002-ELIMINATED') >= 0;
+  var captured = !eliminated && logs.indexOf('LOG-RES-011') >= 0;
+  var english = locale === 'en';
+  var lines = english ? [
+    'The quarantine doors are half open. The blackout released the containment seal.',
+    'Something imitates a human voice behind the door.'
+  ] : [
+    '격리실 앞. 정전으로 봉인이 풀린 문이 반쯤 열려 있다.',
+    '문 너머에서 무언가가 사람의 목소리를 흉내 낸다.'
+  ];
+  if (eliminated) {
+    lines.push(english
+      ? 'The large specimen from M-002 was confirmed eliminated. This is a different quarantined Shell Talker.'
+      : 'M-002의 큰 개체는 현장에서 제거했다. 이곳의 쉘 토커는 별도로 격리된 개체다.');
+  } else if (captured) {
+    lines.push(english
+      ? 'The live specimen secured during M-002. Its containment has failed.'
+      : 'M-002에서 생포한 개체다. 격리를 유지하던 전원이 끊겼다.');
+  } else {
+    lines.push(english
+      ? 'An unregistered specimen. The species tag alone cannot establish its identity.'
+      : '출처를 확인하지 못한 격리 개체. 종 분류만으로 과거의 어느 개체인지 단정할 수 없다.');
+  }
+  return lines;
+}
+
 var ESCAPE_NODES = {
   start: 'general_entry',
 
@@ -81,7 +109,7 @@ var ESCAPE_NODES = {
     body: [
       '격리실 앞. 문은 반쯤 열려 있다 — 정전으로 격리 봉인이 풀린 것이다.',
       '무언가가 사람 목소리를 흉내 낸다.',
-      '쉘 토커. 기록 속 그 개체가 여기 있다.'
+      '쉘 토커. 이 격리 개체와 과거 현장 개체의 동일성은 확인되지 않았다.'
     ],
     choices: [
       { label:'호흡을 죽이고 어둠 속을 통과한다', hint:'조우 대응 — 침묵 통과', shellbreak:true, to:'b3_final' },

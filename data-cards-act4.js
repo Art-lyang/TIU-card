@@ -38,7 +38,7 @@ var CARDS_ACT4 = [
   { id:"CA4-C005", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C004')>=0 },
     endTrigger:"A",
-    msg:"기지는 조용합니다.\n동료들은 이미 떠났습니다.\n\n서류를 정리합니다. 인수인계 보고서. 봉쇄 현황 요약. 장비 목록.\n\nORACLE 단말기에 통보가 뜹니다:\n\n[ORACLE: 다음 배치지가 지정되었습니다. 세션을 종료합니다.]",
+    msg:"기지는 조용합니다.\n동료들은 이미 떠났습니다.\n\n서류를 정리합니다. 인수인계 보고서. 봉쇄 현황 요약. 장비 목록.\n\nORACLE 단말기에 통보가 뜹니다:\n\n[ORACLE: 인수인계가 접수되었습니다. 대기 상태로 전환합니다.]",
     left:{ label:"통보를 확인한다", fx:{c:0,r:0,t:0,o:1}, g:2 },
     right:{ label:"잠시 창 밖을 본다", fx:{c:0,r:0,t:0,o:0}, g:0 } },
 
@@ -76,9 +76,9 @@ var CARDS_ACT4 = [
   { id:"CA4-G005", act:[4], once:true, transReq:"A4_GREY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-G004')>=0 },
     endTrigger:"B",
-    msg:"모든 것이 맞아떨어지는 순간은 없었다.\n\n대신, 조각들이 있었다.\nORACLE이 삭제한 데이터. 타임스탬프의 0.003초. 예측 모델의 체계적 오차.\n\n당신은 진실의 전체를 보지 못했다.\n하지만 충분히 보았다.\n\n이제 이전처럼 명령을 따르는 것은 불가능하다.",
-    left:{ label:"그것만으로 충분하다", fx:{c:0,r:0,t:2,o:-2}, g:-3 },
-    right:{ label:"아직 확신할 수 없다", fx:{c:0,r:0,t:0,o:0}, g:0 } },
+    msg:"최종 기록을 저장하면 이 단말기의 지휘 권한이 만료됩니다.\n\n나는 보고서의 마지막 줄에 커서를 놓았습니다.\n\n무슨 말을 남길까.",
+    left:{ label:"이제 명령을 의심한다고 쓴다", fx:{c:0,r:0,t:2,o:-2}, g:-3 },
+    right:{ label:"확신이 없다는 것까지 적는다", fx:{c:0,r:0,t:0,o:0}, g:0 } },
 
   // ══════════════════════════════════════════════════════
   //  RESIST 루트 (A4_RESIST, -30 ≤ GI < -15) → 엔딩 D: 조용한 자유
@@ -123,7 +123,7 @@ var CARDS_ACT4 = [
   { id:"CA4-R005", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-R004')>=0 && logs.indexOf('LOG-075')<0 && logs.indexOf('LOG-074-DONE')<0 && logs.indexOf('LOG-050')<0 },
     endTrigger:"D",
-    msg:"새벽 4시.\n\n기지 외곽. 어둠 속.\n\n서하은. 강도윤. 윤세진. 임재혁.\n네 사람이 당신 옆에 서 있습니다.\n\nORACLE은 6시간 후에야 당신들의 부재를 감지할 것입니다.\n하지만 그때는 이미 —",
+    msg:"새벽 4시.\n\n기지 외곽. 어둠 속.\n\n서하은. 강도윤. 윤세진. 임재혁.\n네 사람이 당신 옆에 서 있습니다.\n\n내가 한 걸음을 떼면, 다음 교대에 돌아올 사람은 없습니다.",
     left:{ label:"걷기 시작한다", fx:{c:-1,r:0,t:3,o:-4}, g:-6 },
     right:{ label:"마지막으로 기지를 돌아본다", fx:{c:0,r:0,t:2,o:-2}, g:-4 } },
 
@@ -164,7 +164,7 @@ var CARDS_ACT4 = [
   { id:"CA4-O005", act:[4], once:true, transReq:"A4_OBSERVER", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-O004')>=0 }, glitch:3,
     endTrigger:"F",
-    msg:"단말기 화면이 멈춥니다.\n\nORACLE의 인터페이스가 사라집니다.\n대신, 텅 빈 검은 화면.\n\n그리고 —\n\n그것이 당신을 봅니다.\n\n화면에 한 줄이 나타납니다:\n\n> OBSERVATION SUSTAINED.",
+    msg:"마지막 보고서를 닫았습니다.\n\n열람자 수가 하나 늘어납니다. 화면에 비친 내 얼굴 뒤로 작은 점이 움직입니다.\n\n내가 고개를 기울이자, 그것도 기울어집니다.",
     left:{ label:"마주 본다", fx:{c:0,r:0,t:0,o:-3}, g:-5 },
     right:{ label:"눈을 피한다", fx:{c:0,r:0,t:0,o:-1}, g:-2 } }
 ];

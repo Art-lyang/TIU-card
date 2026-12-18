@@ -235,7 +235,7 @@ window.TS_I18N.mergeUI('en', {
     restart:'[ RESTART SESSION — ACT 1 ]', ngPlus:'[ NEW GAME+ — ENHANCED START ]', logs:'Logs', archive:'Archive', endings:'Endings',
     grant:'GRANT: ACTIVE — RENEWAL AVAILABLE',
     skipEnding:'SKIP ▸', replayEnding:'⤢ REPLAY',
-    carryOver:'CARRY-OVER', combos:'COMBO', endingCodex:'ENDING CODEX', archiveRate:'ARCHIVE', nextRecord:'{n} unreached records',
+    carryOver:'THIS RUN', combos:'COMBO', endingCodex:'ENDING CODEX', archiveRate:'ARCHIVE', nextRecord:'{n} unreached records',
     msgHigh:'Thank you for your devoted service.', msgMid:'The session is now terminated. Results have been recorded.', msgLow:'Nonstandard operational patterns detected. Session data is under review...',
     reasons:{
       containmentLow:'Containment line collapse. Internal lockdown protocol activated — base disposal procedures have begun.',
@@ -325,7 +325,7 @@ window.TS_I18N.mergeUI('en', {
     cloudMetaOnly:'Meta only',
     slotEmpty:'Empty Slot', slotSave:'Save', slotLoad:'Load', slotDelete:'Delete', resetCurrent:'Reset Current Session', wipeAll:'Delete All Data', cancel:'Cancel', confirm:'Confirm',
     overwriteHint:'Existing data will be overwritten.', deleteKey:'DELETE',
-    typeDelete:'Type "DELETE" to continue', resetConfirm:'This resets the current active session.\nLogs and endings will be preserved.', wipeConfirm:'This deletes all data.\nLogs, endings, and session records will be lost.\nThis cannot be undone.',
+    typeDelete:'Type "DELETE" to continue', resetConfirm:'This resets your progress, incident records, journal and SDAC reports for this run.\nEnding seals and manual saves are kept.', wipeConfirm:'This deletes all data.\nLogs, endings, and session records will be lost.\nThis cannot be undone.',
     version:'Version', engine:'Engine', logsOpen:'Open LOG', archiveOpen:'Open ARCHIVE', archive:'Archive'
   },
   statusTags:{

@@ -124,7 +124,7 @@
           snaps.map(slotRow)),
         cloudSection(),
         h('div',{style:{marginTop:16,display:'flex',flexDirection:'column',gap:8}},
-          h('button',{className:'btn',style:{fontSize:11,padding:'8px 16px',marginTop:0,width:'100%'},onClick:function(){setCfm({msg:tr('settings.resetConfirm','This resets the current active session.\\nLogs and endings will be preserved.'),action:function(){if(p.onReset)p.onReset();p.onClose()}})}},tr('settings.resetCurrent','Reset Current Session')),
+          h('button',{className:'btn',style:{fontSize:11,padding:'8px 16px',marginTop:0,width:'100%'},onClick:function(){setCfm({msg:tr('settings.resetConfirm','This resets your progress, incident records, journal and SDAC reports for this run.\nEnding seals and manual saves are kept.'),action:function(){if(p.onReset)p.onReset();p.onClose()}})}},tr('settings.resetCurrent','Reset Current Session')),
           h('button',{className:'btn',style:{fontSize:11,padding:'8px 16px',marginTop:0,width:'100%',color:'#ff4444'},onClick:function(){var wipeMsg=tr('settings.wipeConfirm','This deletes all data.\\nLogs, endings, and session records will be lost.\\nThis cannot be undone.');if(cloud&&cloud.user)wipeMsg+='\\n\\n'+tr('settings.cloudWipeLocalOnly','Cloud save is not deleted here. Use Delete Cloud Data first if you also want to clear the cloud record.');setCfm({msg:wipeMsg,inputKey:tr('settings.deleteKey','DELETE'),action:function(){if(p.onFullReset)p.onFullReset();p.onClose()}})}},tr('settings.wipeAll','Delete All Data'))),
         cfmModal());
     };

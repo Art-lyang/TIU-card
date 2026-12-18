@@ -4,10 +4,10 @@
   var SDK_VERSION='12.7.0';
   var SDK_BASE='https://www.gstatic.com/firebasejs/'+SDK_VERSION+'/';
   var CURRENT_KEYS=[
-    'ts_game','ts_logs','ts_trust','ts_usedDlg','ts_usedEvening','ts_seenArchive','ts_facility',
+    'ts_game','ts_logs','ts_trust','ts_usedDlg','ts_usedEvening','ts_seenArchive','ts_onboardBriefDone','ts_facility',
     'ts_research','ts_combos','ts_evidence_used','ts_resourceReserveUsed','ts_onceShown','ts_activeSpecs',
-    'ts_sessionDeck','ts_recentNews','ts_recentRewards','ts_activeMission','ts_resumePhase',
-    'ts_pendingBriefing','ts_resumeHeadlines','ts_resumeRewards','ts_resumeDialogueIndex','ts_eveningLineState',
+    'ts_sessionDeck','ts_recentNews','ts_recentRewards','ts_activeMission','ts_resumePhase','ts_escapeCheckpoint',
+    'ts_pendingBriefing','ts_resumeHeadlines','ts_resumeRewards','ts_resumeDialogueIndex','ts_eveningLineState','ts_sceneCheckpoint',
     'ts_act2_reached','ts_observer_proto','ts_curCard','ts_journal'
   ];
   var SNAP_KEYS=['ts_snap_1','ts_snap_2','ts_snap_3'];
@@ -77,6 +77,13 @@
       }
     }catch(e){}
     return out;
+  }
+  // Merge each saved value as a whole. A recursive merge could keep yesterday's
+  // choice or a finished mission inside an otherwise new checkpoint.
+  function writeSaveDoc(batch,ref,doc){
+    var fields=Object.keys(doc).filter(function(k){return k!=='data'});
+    Object.keys(doc.data).forEach(function(k){fields.push('data.'+k)});
+    batch.set(ref,doc,{mergeFields:fields});
   }
   function applyPack(pack){
     if(!pack)return;
@@ -333,6 +340,11 @@
     },
     buildDoc:function(keys,type){
       var data=readPack(keys,type==='current');
+      if(type==='current'){
+        ['ts_sceneCheckpoint','ts_activeMission','ts_resumePhase','ts_resumeDialogueIndex','ts_onboardBriefDone'].forEach(function(k){
+          if(data[k]===undefined)data[k]=null;
+        });
+      }
       var game=data.ts_game||{};
       return {
         schemaVersion:1,
@@ -353,12 +365,12 @@
         self.setStatus('syncing');
         var ref=self.userRef();
         var batch=self.db.batch();
-        batch.set(ref.collection('saves').doc('current'),self.buildDoc(CURRENT_KEYS.concat(SETTINGS_KEYS),'current'),{merge:true});
+        writeSaveDoc(batch,ref.collection('saves').doc('current'),self.buildDoc(CURRENT_KEYS.concat(SETTINGS_KEYS),'current'));
         batch.set(ref.collection('meta').doc('progress'),self.buildDoc(PROGRESS_KEYS,'progress'),{merge:true});
         SNAP_KEYS.forEach(function(k,idx){
           var snap=readJson(k);
           var snapRef=ref.collection('saves').doc('snap_'+(idx+1));
-          if(snap!==undefined)batch.set(snapRef,self.buildDoc([k],'snapshot'),{merge:true});
+          if(snap!==undefined)writeSaveDoc(batch,snapRef,self.buildDoc([k],'snapshot'));
           else batch.delete(snapRef);
         });
         return batch.commit().then(function(){
@@ -388,6 +400,14 @@
         ]).then(function(docs){
           self.isApplyingRemote=true;
           try{
+            if(docs[0]&&docs[0].exists){
+              // Old remote saves predate scene checkpoints and may omit inactive phases.
+              var current=(docs[0].data()||{}).data||{};
+              ['ts_sceneCheckpoint','ts_activeMission','ts_resumePhase','ts_resumeDialogueIndex','ts_onboardBriefDone'].forEach(function(k){
+                if(current[k]===undefined)writeJson(k,null);
+              });
+              writeJson('ts_pendingSceneWrites',null);
+            }
             docs.forEach(function(doc){
               if(!doc||!doc.exists)return;
               var data=doc.data()||{};

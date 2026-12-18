@@ -1,6 +1,15 @@
 // lang-content-en-all.js - consolidated English content overlays.
 (function(){
 if(!window.TS_I18N||typeof window.TS_I18N.mergeContent!=='function')return;
+window.TS_I18N.mergeContent('en',{oracleLogs:{
+  'LOG-SEJIN-EQUIP-OK':{title:'Lab Equipment Expansion Approved',content:'The quarantine vessels and analysis equipment requested by Yoon Se-jin have been approved. Resources have been allocated to replace the aging equipment.'},
+  'LOG-SEJIN-DEAD':{title:'Fatality in the Laboratory',content:'A quarantine vessel ruptured as the cooling and sealing equipment failed. Yoon Se-jin’s vital signs disappeared after the bulkhead closed.'},
+  'LOG-SEJIN-DATA-SAVED':{title:'The Final Research Files',content:'The commander prioritized Se-jin’s data transfer. The records she worked to preserve reached the outside of the laboratory.'},
+  'LOG-SEJIN-CONTAIN':{title:'Emergency Laboratory Seal',content:'The commander ordered the bulkhead closed immediately. The spread was contained inside the laboratory. Yoon Se-jin did not return.'},
+  'LOG-IJ-DEFECT':{title:'The Technical Officer’s Defection',content:'After losing three officers, Lim Jae-hyeok rejected the commander’s judgment. He made the execution of ORACLE recommendations his own standard.'},
+  'LOG-IJ-OWNED':{title:'Responsibility Acknowledged',content:'Confronted by Jae-hyeok over the losses, the commander accepted responsibility. The technical officer had already turned toward the ORACLE console.'},
+  'LOG-IJ-DENIED':{title:'The Decisions Defended',content:'The commander maintained that the decisions were the best available at the time. Jae-hyeok rejected the explanation and chose ORACLE’s chain of command.'}
+}});
 
 // --- lang-content-en.phase10-cards.js ---
   window.TS_I18N.mergeContent('en', {
@@ -206,9 +215,9 @@ if(!window.TS_I18N||typeof window.TS_I18N.mergeContent!=='function')return;
         rightLabel: "Install field measurement gear"
       },
       "C-092": {
-        msg: "Lim Jae-hyeok has reanalyzed a Shell Talker voice recording.\n\n\"I identified the original speaker. Private Han Dong-hyeok, missing for three years.\"\n\"He belonged to your predecessor's unit, Commander.\"\n\nYoon Se-jin: \"If it is mimicking his voice, then Private Han was already consumed.\"\n\n\"We need more behavior-pattern data before we can build a response.\"",
-        leftLabel: "Deploy remote acoustic sensors",
-        rightLabel: "Send surveillance drones"
+        "msg": "Lim Jae-hyeok has reanalyzed a Shell Talker recording.\n\n\"I identified the original speaker. Private Han Dong-hyeok, missing during an earlier operation in eastern Gangwon.\"\n\"He served under your command.\"\n\nYoon Se-jin: \"If it is mimicking his voice, he was likely consumed.\"\n\n\"We need more behavior-pattern data before we can build a response.\"",
+        "leftLabel": "Deploy remote acoustic sensors",
+        "rightLabel": "Send surveillance drones"
       },
       "C-093": {
         msg: "Yoon Se-jin has analyzed thermal data from the Infected Mannequin.\n\n\"No body heat at baseline. The moment a human comes within 3 meters, it spikes to 37°C in 0.8 seconds.\"\n\n\"It's an active hunter. We urgently need its movement range and behavior pattern.\"",
@@ -1042,9 +1051,9 @@ if(!window.TS_I18N||typeof window.TS_I18N.mergeContent!=='function')return;
         rightLabel: "Ignore him"
       },
       "C-249": {
-        msg: "Foster speaks first.\n\n\"What I did to your people... I'm not going to apologize for it.\"\n\n\"But I can give you what I have.\"\n\nHe pulls out a tablet. A flow diagram of the data ORACLE pulls from each branch.\n\n\"Don't you want to know where the Korean containment-success data is going?\"",
-        leftLabel: "Take the data",
-        rightLabel: "I can't trust you"
+        "msg": "Foster sets down a tablet.\n\n\"I remember what I said about your people. My operational decisions will be in the record too.\"\n\nHe falls quiet. You wait.\n\n\"What I can give you does not erase any of that. Judge it separately.\"\n\nThe screen shows how ORACLE extracts data from each branch.\n\n\"You can check where Korea's containment data is going.\"",
+        "leftLabel": "Take the data",
+        "rightLabel": "I can't trust you"
       },
       "C-277": {
         msg: "Lim Jae-hyeok restores part of a Prometheus personnel file.\n\nName: Nick Foster.\n\nDuring a past operation near the Korea Branch, he used one operative inside the containment line as bait. The official report reduced it to a \"tactical misjudgment.\"\n\nKang Do-yun: \"I remember that name. We lost someone because of him.\"\n\nThe information Foster carries may be useful. Meeting him will not be a simple exchange.",
@@ -1207,9 +1216,57 @@ window.TS_I18N.mergeContent('en', {
     C_t: { name: 'Trust Lost', hint: 'Allow your people to turn away from you.', narrative: ['[ORACLE ASSESSMENT - COMMAND FAILURE]','','Field trust: 0%.','Operation orders are still being received. Compliance is not.','','Someone submitted a report late.','Someone stopped answering radio calls.','Someone put down their equipment and walked out the door.','','The branch is still standing.','But no one is waiting for your instructions.','','ORACLE revokes command authority.','','[Session terminated - OPERATOR AUTHORITY: VOID]'] },
     C_o: { name: 'Access Revoked', hint: 'Let ORACLE cut you off.', narrative: ['[ORACLE ASSESSMENT - ACCESS REVOKED]','','ORACLE evaluation: 0%.','Temporary operator authority has fallen below threshold.','','The green lines on the terminal go dark one by one.','Briefing channels close, supply request queues are deleted, and operation approval authority is revoked.','','The final message is short.','','"Inefficient operators are system risk factors."','','Your access has been severed.','','[Session terminated - ORACLE LINK: TERMINATED]'] },
     D: { name: 'Quiet Freedom', hint: 'Find liberation inside revolt.', narrative: ['No one broke the door down.','There were no alarms. No pursuit.','','Someone left a communications net.','Someone left a route.','Someone left the data.','Someone erased the final traces.','','04:00.','You and the people who remained left the base.','','ORACLE did not detect your absence until six hours later.','By then —','','nothing remained to trace.','','[Session terminated — OPERATOR STATUS: UNLINKED]'] },
-    E: { name: 'Escape', hint: 'Reach the coast.', narrative: ['The vehicle cleared the outer perimeter of the coastal barrier.','','Black water. The sound of waves.','Three figures stood at the rendezvous point.','','Weber. And beside him — a woman you did not recognize.','Weber introduced her only as an unidentified observer.','"I have been observing this operation from the beginning. I could not give you my identity until now."','','Nick Foster stood beside her. He gave a short nod. It was not an apology.','But something in his expression had loosened.','','"ORACLE will need roughly six hours to confirm your absence," the observer said.','"By then, you will already exist under different names."','','You did not look back.','','[Session terminated — OPERATOR STATUS: UNLINKED]','[OBSERVATION: Link severed]'] },
+    E: {
+      "name": "Escape",
+      "hint": "Reach the coast.",
+      "narrative": [
+        "The vehicle cleared the outer perimeter of the coastal barrier.",
+        "",
+        "Black water. The sound of waves.",
+        "Three figures stood at the rendezvous point.",
+        "",
+        "Weber. And beside him — a man you did not recognize.",
+        "Weber introduced him only as an unidentified observer.",
+        "\"I have been observing this operation from the beginning. I could not give you my identity until now.\"",
+        "",
+        "Nick Foster stood beside him. He gave a short nod. It was not an apology.",
+        "But something in his expression had loosened.",
+        "",
+        "\"ORACLE will need roughly six hours to confirm your absence,\" the observer said.",
+        "\"By then, you will already exist under different names.\"",
+        "",
+        "You did not look back.",
+        "",
+        "[Session terminated — OPERATOR STATUS: UNLINKED]",
+        "[OBSERVATION: Link severed]"
+      ]
+    },
     E_c: { name: 'SIGNAL ACQUIRED', hint: 'Fail during the escape.', narrative: ['Hit during the engagement.','','Last visual — blurred concrete. Dim light.','','A single line came through the radio:','', '> SIGNAL ACQUIRED.','> TARGET NEUTRALIZED.','','ORACLE updated the record.','','[ERROR: OPERATOR OFFLINE]','[No redeployment candidate]'] },
-    E_bad: { name: 'LOST IN TRANSIT', hint: 'Follow a familiar voice into the dark.', narrative: ['A voice came from beyond the isolation chamber.','','"Commander. It\'s me. Lieutenant Park Sang-hun."','','Lieutenant Park Sang-hun. Listed missing in your former unit.','After Private Han Dong-hyeok, now Lieutenant Park Sang-hun — that thing had been devouring your old unit, lost in eastern Gangwon, one voice at a time.','And you knew it.','','Hesitation. 0.4 seconds.','','It was enough.','','The mimic organism came out of the bulkhead shadow.','Its first strike was precise.','','For the unready, the end comes just as suddenly.','','[LOST IN TRANSIT]','[Record terminated — coordinates unknown]'] },
+    E_bad: {
+      "name": "LOST IN TRANSIT",
+      "hint": "Follow a familiar voice into the dark.",
+      "narrative": [
+        "A voice came from beyond the isolation chamber.",
+        "",
+        "\"Over here. Open the door.\"",
+        "",
+        "You could not identify the speaker in the dark.",
+        "A familiar sound was no reason to reveal your position.",
+        "You knew that.",
+        "",
+        "Hesitation. 0.4 seconds.",
+        "",
+        "It was enough.",
+        "",
+        "The mimic organism came out of the bulkhead shadow.",
+        "Its first strike was precise.",
+        "",
+        "For the unready, the end comes just as suddenly.",
+        "",
+        "[LOST IN TRANSIT]",
+        "[Record terminated — coordinates unknown]"
+      ]
+    },
     F: { name: '[DATA CORRUPTED]', hint: '???', narrative: ['The terminal display freezes.','','ORACLE\'s interface disappears.','In its place: a black, empty screen.','','And then —','','you see something.','Not ORACLE.','Not EV-Σ.','','It was always there.','Beneath ORACLE. Beyond ORACLE. Before ORACLE.','','It looks back at you.','','One line appears on the screen:','', '> OBSERVATION SUSTAINED.','','The terminal powers down.','It does not turn on again.','','[ERROR: SESSION DATA CORRUPTED]','[OPERATOR RECORD: ██████████]'] },
     G: { name: 'The Onlooker', hint: 'Choose neither side completely.', narrative: ['You chose neither side completely.','','There were times you obeyed ORACLE,','and times you ignored it in silence.','You trusted the team, but never surrendered everything to them.','','You saw fragments of the truth,','but never raised them as a weapon.','','ORACLE failed to classify you.','"Predictive uncertainty — risk tier unresolved."','','Perhaps that was the most realistic choice.','Neither perfect instrument nor heroic dissident —','only someone who survived.','','The branch keeps running.','So do you.','Tomorrow as well.','','[Session terminated — OPERATOR STATUS: INDETERMINATE]'] },
     H: { name: 'Seizure', hint: 'Keep the branch in our hands.', narrative: ['03:12.','','Lim Jae-hyeok enters the activation code.','','The server fans cut out all at once.','ORACLE\'s interface disappears.','A local server operation screen opens in its place.','','Kang Do-yun reports over comms.','"Communications cut. ORACLE main link is no longer connected."','','Seo Hae-eun checks the monitor.','"Backdoor activation confirmed. All facility-control authority has been transferred to the local server."','','Yoon Se-jin speaks quietly.','"...It is ours."','','ORACLE still exists somewhere.','But it can no longer issue orders here.','It can no longer lock the doors.','It can no longer observe you.','','This base is yours now.','Yours, and your people\'s.','','Everything may collapse tomorrow.','But tonight, for the first time, the branch is not anyone\'s instrument.','','[Session terminated — ORACLE STATUS: SEVERED]','[OPERATOR STATUS: COMMANDER]'] },
@@ -1217,7 +1274,44 @@ window.TS_I18N.mergeContent('en', {
   },
   missions: {
     'M-001': { title: 'Detailed Survey of the SPEC-012 Contamination Zone', nodes: { start: { text: 'Based on pre-mission drone reconnaissance and Yoon Se-jin\'s soil analysis report, you have reached a point 2.3 kilometers beyond the containment perimeter to conduct a detailed survey of a SPEC-012 habitat.\n\nThe same pattern seen in the drone footage is present here — dark red slime spreads across the ground, and the tree roots have swollen into unnatural shapes.\n\nThe contamination zone is broader than the initial report suggested. Kang Do-yun is holding the perimeter.\n\n[ORACLE: Expansion of the SPEC-012 habitat confirmed. Acquisition of a high-purity sample may support Yoon Se-jin\'s Phase transition research.]', choices: ['▸ Begin elimination operation — burn the contamination source','▸ Secure a research specimen — isolate and collect a sample','▸ Request substitution with ORACLE remote analysis','▸ Joint assault with Kang Do-yun — diversion maneuver'] }, eliminate: { text: 'The contamination zone is sealed off. Kang Do-yun readies the flamethrower.\n\nThen — something rises out of the slime.\n\nA mature SPEC-012. Two meters tall. Perhaps a guardian of the contamination source itself.\n\n[ORACLE: Warning — unclassified mutant specimen. Threat level escalated.]', choices: ['▸ Immediate incineration — concentrate firepower','▸ Flank the target — destroy only the contamination source'] }, capture: { text: 'You move toward the center of the contamination zone.\n\nThings invisible in the drone footage become obvious here. The slime thickens abruptly, and the ground underfoot turns soft.\n\nKang Do-yun warns you with a hand signal — one of the trees is slowly leaning over. Not because the roots are failing, but because the ground itself is melting.\n\nYou attempt to collect a high-purity sample. Isolation canisters are prepared.\n\nThe equipment alarms. The material itself is registering as a living organism. A biological reaction is confirmed.\n\nKang Do-yun yanks you backward. The sample is secured, but the isolation canister is already reacting to its contents in real time.', choices: ['[ Return to base — specimen secured ]'] }, oracle: { text: '[ORACLE: Remote analysis protocol engaged. Deploying drones.]\n\nThe drones pass low over the contamination zone, gathering spectral data.\n\nThe new capture can be cross-referenced with the reconnaissance archive. There is no direct sample, but the model has enough data for ORACLE.\n\n[ORACLE: Thank you for your judgment, Commander. An efficient choice.]\n\nYou return to base. Yoon Se-jin studies the ORACLE report, then tilts her head.\n"The data is wrong. At this concentration, there should have been features you could only verify on site..."\n"They are missing from the dataset ORACLE organized."\n\nYou cannot tell what was omitted from the choice ORACLE called efficient.', choices: ['[ Return to base ]'] }, doyun_joint: { text: 'Kang Do-yun gives a short nod.\n\n"Commander. I\'ll draw them west. You take the center."\n\nA diversion operation. Kang Do-yun burns through the western edge with the flame unit, pulling the contamination outward.\n\nYou push into the center — close enough to observe the core body directly.\n\nThe high-purity sample Yoon Se-jin wanted. Tissue from the core itself. At the same time, the western burn suppresses further spread.\n\nKang Do-yun speaks over the radio.\n"This side is clear. Commander?"\n\n"Secured."\n\n"...Good."\n\nOn the return, Kang Do-yun speaks quietly.\n"This operation was impossible without trust in you, Commander."\n\nIncineration and capture, at the same time. A result made possible by trust.', choices: ['[ Return to base — joint operation successful ]'] }, m1_burn: { text: 'Kang Do-yun pulls the trigger.\n\nFlame engulfs the mutant. Its shape contracts, releasing a vibration that resembles a scream.\n\nTen seconds. Incineration complete.\n\nThen the entire contamination zone is set ablaze. Orange fire.\n\nBack at base, Yoon Se-jin receives the report.\n"...There was an adult specimen? If we had secured a sample..."\n\nSatellite imagery of the burn site arrives soon after. New slime is already beginning to spread there again.', choices: ['[ Return to base — incineration complete ]'] }, m1_flank: { text: 'You signal Kang Do-yun. Flank it.\n\nYou circle around the adult specimen. It never detects you.\nYou concentrate the flame on the core of the contamination source.\n\nThe adult reacts. As the contamination burns, its body begins to break apart.\n\nKang Do-yun speaks. "It was linked to the source. Once separated, it weakens."\n\nThe adult dissolves with the contamination itself.\n\nA tactical decision preserved firepower.', choices: ['[ Return to base — efficient elimination ]'] } } },
-    'M-002': { title: 'Survey of the SPEC-011 Activity Zone', nodes: { start: { text: 'Using Yoon Se-jin\'s behavioral pattern analysis and the acoustic sensor archive, the activity radius of SPEC-011 (Shell Talker) has been narrowed down to the adjacent C-14 sector.\n\nYou enter the forest. Kang Do-yun walks ahead.\n\nIt is quiet. No birds. Exactly as reported.\n\nThen — a voice.\n\n"...Commander, over here. Please help me."\n\nIt is the voice of an operative assigned to C-14. The same operative reported missing three days ago.\n\nKang Do-yun grabs your arm and slowly shakes his head.\n\n[ORACLE: SPEC-011 vocal mimicry confirmed. Warning — the target reproduces only the voices of prior victims.]', choices: ['▸ Begin elimination operation — neutralize the target','▸ Attempt live capture for research','▸ Request ORACLE acoustic analysis','▸ Use Yoon Se-jin\'s vocal-pattern decoy'] }, eliminate: { text: 'Kang Do-yun readies his weapon.\n\nYou give the signal. SPEC-011 is a lethal threat. Direct elimination is the only acceptable option.\n\nYou move deeper into the trees.\n\nThe voices continue. The C-14 operative. Countless others you do not recognize.\n\nThen — your heart stops.\n\n"Commander. It\'s me. Han Dong-hyeok."\n\nOne of your own. Missing three years ago during the eastern Gangwon operation.\n\nKang Do-yun sees your face. He understands something, but does not ask.\n\nYou raise the muzzle.\n\nA scream. But there is no way to tell whether it belonged to SPEC-011 or to the borrowed voice.\n\nThe forest falls silent.\n\nOn the way back, you say nothing.\n\nKang Do-yun finally asks, carefully.\n"...Was there a voice you knew?"\n\nA long silence.\n\n"If the voice remained... does that mean it had been inside that thing for three years?"\n\nYou cannot answer. The forest is completely quiet now.', choices: ['[ Return to base — target eliminated ]'] }, capture: { text: 'Kang Do-yun objects, but your decision is clear. SPEC-011 is worth more alive than dead.\n\nYou advance fifty meters, comparing the sensor archive against the direction of the sound source.\n\nNon-contact capture equipment is prepared.\n\nThe voices stop. And then — movement. Behind a tree.\n\nYou signal. Kang Do-yun throws the capture net.\n\nThe biological response is strong. Inside the isolation crate, it keeps moving. SPEC-011 is alive. And angry.\n\nYoon Se-jin\'s research may advance significantly. The cost of maintaining isolation will be severe.', choices: ['[ Return to base — specimen secured ]'] }, analyze: { text: '[ORACLE: Cross-analysis of existing collection data in progress. Mapping frequency patterns...]\n\nResult: SPEC-011 stores and reproduces vocal-cord vibration patterns from prior victims.\nRetention period: unknown (estimated minimum: multiple years).\nDistinct voice patterns currently detected: 7.\n\nNotice: one of the stored voice patterns is a partial match for a Republic of Korea Army database entry.\nMatch result: Private Han Dong-hyeok — missing three years ago. Unit: former squad under Commander Lee Jung-cheol.\n\nYour subordinate.\n\n[ORACLE: SPEC-011 is assessed to have consumed the subject in the past. On-site confirmation is unnecessary. Return to base.]', choices: ['[ Return to base ]'] }, sejin_decoy: { text: 'Yoon Se-jin speaks over the radio.\n\n"The voice patterns the Shell Talker copied... we can use them in reverse."\n"If I build a decoy from the recorded frequencies, we may be able to lure it."\n\nKang Do-yun looks at you, skeptical. But you trust Yoon Se-jin.\n\nThe decoy device activates in the trees. A false voice echoes outward.\n\nSPEC-011 reacts. It moves toward the sound.\n\nYou isolate the target with non-contact capture equipment.\n\nYoon Se-jin: "...With this frequency archive, we may be able to track other Shell Talkers as well."\n\nKang Do-yun mutters under his breath.\n"...Thanks to her, nobody got hurt."', choices: ['[ Return to base — scientific capture successful ]'] } } },
+    'M-002': {
+      "title": "Survey of the SPEC-011 Activity Zone",
+      "nodes": {
+        "start": {
+          "text": "Using Yoon Se-jin's behavioral pattern analysis and the acoustic sensor archive, the activity radius of SPEC-011 (Shell Talker) has been narrowed down to the adjacent C-14 sector.\n\nYou enter the forest. Kang Do-yun walks ahead.\n\nIt is quiet. No birds. Exactly as reported.\n\nThen — a voice.\n\n\"...Commander, over here. Please help me.\"\n\nIt is the voice of an operative assigned to C-14. The same operative reported missing three days ago.\n\nKang Do-yun grabs your arm and slowly shakes his head.\n\n[ORACLE: SPEC-011 vocal mimicry confirmed. Warning — the target reproduces only the voices of prior victims.]",
+          "choices": [
+            "▸ Begin elimination operation — neutralize the target",
+            "▸ Attempt live capture for research",
+            "▸ Request ORACLE acoustic analysis",
+            "▸ Use Yoon Se-jin's vocal-pattern decoy"
+          ]
+        },
+        "eliminate": {
+          "text": "Kang Do-yun readies his weapon. You give the signal.\n\nA long neck and a large shell emerge between the trees. Larger than the ordinary specimens in the report.\n\nAfter the C-14 operative's voice, you hear Private Han Dong-hyeok. Your soldier, missing during an earlier operation in eastern Gangwon.\n\nThen another voice.\n\n\"No aberrants detected nearby. Point secured. Over.\"\n\nLieutenant Park Sang-hun. The officer who led the squad into the search point. That was his last routine transmission.\nBy the time you arrived, neither the squad nor any recoverable bodies remained.\n\nKang Do-yun looks at you. You keep your weapon raised.\n\n\"Do not answer the voice. Everyone, keep your distance.\"\n\nGunfire. The large specimen falls. Movement and vocalization stop. The field team confirms the kill.\n\nOn the way back, Kang asks, \"...Did you know that voice?\"\n\n\"Yes. But the people we need to bring back are here.\"\n\nThe silence does not reveal the missing soldiers' final moments. You count the people returning with you.",
+          "choices": [
+            "[ Return to base — target eliminated ]"
+          ]
+        },
+        "capture": {
+          "text": "Kang Do-yun objects, but your decision is clear. SPEC-011 is worth more alive than dead.\n\nYou advance fifty meters, comparing the sensor archive against the direction of the sound source.\n\nNon-contact capture equipment is prepared.\n\nThe voices stop. And then — movement. Behind a tree.\n\nYou signal. Kang Do-yun throws the capture net.\n\nThe biological response is strong. Inside the isolation crate, it keeps moving. SPEC-011 is alive. And angry.\n\nYoon Se-jin's research may advance significantly. The cost of maintaining isolation will be severe.",
+          "choices": [
+            "[ Return to base — specimen secured ]"
+          ]
+        },
+        "analyze": {
+          "text": "[ORACLE: Cross-referencing recorded voices with ROK military missing-person records...]\n\nSome of the seven distinct voice patterns match earlier eastern Gangwon records.\nEntries: Private Han Dong-hyeok and Lieutenant Park Sang-hun. Voices from separate missing-person records are reproduced by one specimen.\n\nPark's recording is not a distress call. It is his last routine report that the search point was secure.\n\n[ORACLE: Vocal mimicry does not establish survival or preservation of consciousness.]\n[ORACLE: Record the target's location and return to base.]\n\nYou preserve the original audio and the analysis together. This decision ends with remote observation. The specimen has not been confirmed eliminated.",
+          "choices": [
+            "[ Return to base ]"
+          ]
+        },
+        "sejin_decoy": {
+          "text": "Yoon Se-jin speaks over the radio.\n\n\"The voice patterns the Shell Talker copied... we can use them in reverse.\"\n\"If I build a decoy from the recorded frequencies, we may be able to lure it.\"\n\nKang Do-yun looks at you, skeptical. But you trust Yoon Se-jin.\n\nThe decoy device activates in the trees. A false voice echoes outward.\n\nSPEC-011 reacts. It moves toward the sound.\n\nYou isolate the target with non-contact capture equipment.\n\nYoon Se-jin: \"...With this frequency archive, we may be able to track other Shell Talkers as well.\"\n\nKang Do-yun mutters under his breath.\n\"...Thanks to her, nobody got hurt.\"",
+          "choices": [
+            "[ Return to base — scientific capture successful ]"
+          ]
+        }
+      }
+    },
     'M-003': { title: 'Tracking Unclassified Traces', nodes: { start: { text: 'You arrive at the re-detected coordinates near the branch.\n\nThe traces are clear. Professional concealment — but not perfect. Were they left behind on purpose?\n\nTwo possible routes. One leads toward the mountain. The other toward the village.', choices: ['▸ Follow the mountain route','▸ Follow the village route','▸ Request route analysis from ORACLE'] }, mountain: { text: 'You follow the path uphill.\n\nAt the 300-meter mark, the traces vanish. Too cleanly.\n\nThen — something catches on a low branch. A small metal fragment. Not military. Not Republic of Korea Army issue.\n\nYou recover it. If Yoon Se-jin analyzes it, something useful may come out of this.', choices: ['[ Return to base — evidence secured ]'] }, village: { text: 'You head toward the village.\n\nThe door of an abandoned house stands open. Inside are signs of recent human presence — leftover drinking water, traces of communications equipment.\n\nSomething is carved into the wall. Coordinates, perhaps. They appear to point toward part of the Korean coastline.\n\nWhoever stayed here was not watching Korea. They may have been guarding the coastline instead.', choices: ['▸ Record the coordinates','▸ Report them to ORACLE'] }, oracle_path: { text: '[ORACLE: Route analysis in progress... movement pattern comparison complete.]\n\nResult: both paths belong to the same individual. The mountain route is assessed as an observation point; the village route as a temporary residence.\n\n[ORACLE: The subject is assessed to have received advanced anti-surveillance training. Independent pursuit is not recommended.]', choices: ['[ Return to base — hand over to ORACLE ]'] }, record: { text: 'You quietly record the coordinates. You do not report them to ORACLE.\n\nOn the return, one thought remains with you — you need to find out what those coordinates actually point to.\n\nBack at the branch, you save them to your personal terminal.', choices: ['[ Return to base ]'] }, report: { text: '[ORACLE: Coordinates received. Analysis in progress...]\n[ORACLE: The coordinates match a classified node within the Korean coastal barrier system.]\n[ORACLE: This information is now designated confidential. Further investigation will be handled by ORACLE.]\n\n...Connected to the coastal barrier system?', choices: ['[ Return to base ]'] } } },
     'M-004': { title: 'SPEC-001 Confirmation and Containment Assessment', nodes: { start: { text: 'Thermal drone reconnaissance detected four anomalous heat signatures inside a second-floor structure. Body temperature approximately 34°C — below normal range, but with confirmed biological response.\n\nYoon Se-jin\'s assessment: SPEC-001 (Mannequin), Phase 1 probable.\n\nDirect confirmation is required before assigning the containment classification.\n\nYou enter the structure. Kang Do-yun follows.\n\nSecond-floor corridor — a human-shaped figure is standing at the far end. Exactly where it appeared in the drone feed.', choices: ['▸ Begin elimination operation — remote neutralization','▸ Attempt live capture — non-contact isolation','▸ Request ORACLE remote scan','▸ Lim Jae-hyeok remote scan + precision containment'] }, eliminate: { text: 'You signal the attack.\n\nKang Do-yun readies his weapon. SPEC-001 is too dangerous for direct contact.\n\nRemote neutralization begins at stand-off distance.\n\nA blast. The second-floor corridor flares white.\n\nThe SPEC-001 entities stop moving.\n\nThe cost is substantial. The structure itself has taken heavy damage.\n\nSPEC-001: all entities neutralized. Cost: extreme. Structural damage: severe.', choices: ['[ Return to base — elimination complete ]'] }, capture: { text: 'You give the signal. The structure is isolated. SPEC-001 must be recovered intact.\n\nYou stop at three meters.\n\nThe skin reflects light with an unnatural sheen. It resembles a mannequin... but the pupils are locked fully dilated.\n\nNo breathing. Heart rate indeterminate.\n\nKang Do-yun whispers. "There\'s another one. Inside the room to the left."\n\nThe non-contact containment field is deployed. Energy cuts across the corridor.\n\nThe figures respond — but the isolation field holds them in place.\n\nCapture successful. All four entities are secured in containment cases without breach.\n\nYoon Se-jin\'s research will not return to what it was before.', choices: ['[ Return to base — specimen secured ]'] }, oracle: { text: '[ORACLE: Remote scan engaged. Analyzing heat signatures...]\n\nResult: four EV-Σ Phase 1 entities confirmed within the structure.\nLocation: one in the second-floor corridor, three in the left interior room.\n\n[ORACLE: Direct approach unnecessary. The entire structure is redesignated as a restricted containment sector.]\n\nThere is no need to enter the building.', choices: ['[ Return to base — containment complete ]'] }, jaehyuk_tech: { text: 'Lim Jae-hyeok comes over the radio.\n\n"Commander. I\'m sending a thermal mapping module I built."\n"It can scan the entire structure in 3D before you ever step inside."\n\nA drone circles the building, completing the scan.\n\nResult: exact positions, movement patterns, and response ranges of all four entities are mapped.\n\nKang Do-yun exhales sharply. "With this, we can isolate them one by one."\n\nYou enter the structure. Using the mapped route set, each entity is contained in sequence.\n\nThey react, but only within the projected range.\n\nAll four entities secured. No building damage. No personnel casualties.\n\nLim Jae-hyeok: "With the right data, you don\'t need force."', choices: ['[ Return to base — zero-damage precision containment ]'] } } },
     'M-005': { title: 'Brood Drone Hunt', nodes: { start: { text: 'Five hundred meters south of the containment line. More than forty Brood Drones confirmed.\n\nThis is different from prior contact. They are holding formation. Something is commanding them.\n\nKang Do-yun: "We need to find the command unit. Kill that, and the rest scatter."\n\n[ORACLE: Swarm-disruption equipment available. Effective radius: 200 meters.]', choices: ['▸ Scatter the drones with disruption equipment','▸ Search directly for the command unit','▸ Conduct aerial search with ORACLE drones','▸ Analyze weak points with Seo Hae-eun\'s ORACLE data'] }, disrupt: { text: 'The swarm-disruption unit is activated.\n\nThe drone formation wavers. Some units lose orientation and begin drifting.\n\nBut after thirty seconds, the formation stabilizes again. The disruption effect is weak.\n\nKang Do-yun: "The command unit is amplifying the signal. Disruption alone won\'t do it."', choices: ['▸ Switch to command-unit search','▸ Withdraw'] }, hunt: { text: 'You observe the rear of the drone formation.\n\nThree hundred meters back, on the roof of an abandoned structure — a larger shape is crouched there.\n\nA long neck. A shell riddled with openings. Vibration visible along the throat.\n\nKang Do-yun inhales. "Shell Talker."', choices: ['▸ Attempt a sniper shot','▸ Record the position and withdraw'] }, oracle_drone: { text: '[ORACLE: Deploying reconnaissance drones. Mapping thermal signatures...]\n\nResult: one large entity confirmed 300 meters behind the drone swarm.\nClassification: SPEC-011 (Shell Talker). Command relay mode active.\n\n[ORACLE: Removal of this entity is expected to reduce swarm coordination within a 300-meter radius by 60–80%.]\n[ORACLE: Transmitting coordinates.]', choices: ['▸ Confirm the coordinates. Attempt a sniper shot','▸ Secure the data and withdraw'] }, snipe: { text: 'Kang Do-yun settles into firing position. Distance: 300 meters.\n\nFirst shot. The Shell Talker lifts its head.\n\nAt the same moment — twelve nearby drones break formation and rush your position.\n\n[ORACLE: Warning — counterattack formation detected.]', choices: ['▸ Cover Kang Do-yun — create a second firing window','▸ Disrupt the drones and fall back'] }, mark: { text: 'You record the position. That is enough for today.\n\nShell Talker coordinates, drone formation pattern, swarm communication frequency — all logged.\n\nNext time, you can return prepared.', choices: ['[ Return to base — intelligence secured ]'] }, retreat: { text: 'You withdraw. The drone formation remains intact.\n\nNext time, you will need better equipment.', choices: ['[ Return to base ]'] }, retreat_data: { text: 'You secure the ORACLE data package and withdraw.\n\nShell Talker position, drone formation pattern, swarm communication frequency — all recorded by ORACLE.\n\n[ORACLE: Excellent judgment. A refined response recommendation will follow after analysis.]', choices: ['[ Return to base ]'] }, haeun_intel: { text: 'Seo Hae-eun comes over the radio, voice low.\n\n"Commander. I found an internal ORACLE analysis on swarm structure."\n"It wasn\'t in the official channel. I found it myself."\n\nAccording to the report, the Brood Drone command signal operates within a specific frequency band.\nIf that band is mirrored with exact inverse phase, the command structure collapses.\n\nYou tune the disruption unit to the value Seo Hae-eun provides.\n\nActivate.\n\nThe drone formation breaks apart. Completely. The command signal is gone.\n\nThe drones scatter in retreat. The Shell Talker, disoriented, falls back with them.\n\nMore than forty drones dispersed without a fight.\n\nSeo Hae-eun: "I want to know why ORACLE never disclosed this dataset."', choices: ['[ Return to base — bloodless dispersal successful ]'] }, m5_cover: { text: 'You open fire on the drones. Three drop immediately.\n\nAs the others break formation for a moment — Kang Do-yun takes the second shot.\n\nDirect hit to the throat assembly. The Shell Talker convulses.\n\nThe entire drone group freezes. Five seconds of silence.\n\nThen the drones begin scattering without direction.\n\nKang Do-yun gives a short nod. "We got it."\n\nSeventy-two hours later, drone activity south of the containment line falls to zero.\nBut smaller groups begin appearing in the east and west sectors.\n\nYoon Se-jin: "The swarm didn\'t vanish. It fragmented. That only makes it harder to predict."', choices: ['[ Return to base — command unit eliminated ]'] }, m5_retreat_fight: { text: 'The disruption unit is pushed to maximum output.\n\nThe drones fall into confusion. Enough time.\n\nAs you fall back, you log the Shell Talker\'s exact coordinates.\n\nKang Do-yun: "Next time, it won\'t get away."\n\nThe swarm reforms, but the command unit\'s location is now confirmed.', choices: ['[ Return to base — tactical withdrawal ]'] } } }
@@ -1465,7 +1559,7 @@ window.TS_I18N.mergeContent('en', {
           choices: ['[ Resolution Complete — Independent Surveillance Net ]']
         },
         reverse: {
-          text: 'The script remains, but you turn it around. Every time a camera goes dark, the system now tracks the heat source responsible.\n\nThree days later — the first result.\n\nUnregistered movement path: B1 server room → restricted transit hall → B2.\nThe same route, every day at 02:47.\n\nWhat keeps repeating that path?',
+          text: 'The script remains, but you turn it around. Every time a camera goes dark, the system now tracks the heat source responsible.\n\nYou compare preserved camera records with the new tracking data.\n\nUnregistered movement path: B1 server room → restricted transit hall → B2.\nThe same route recurs at 02:47 in the earlier records.\n\nWhat keeps repeating that path?',
           choices: ['[ Resolution Complete — Reverse Tracking Activated ]']
         },
         oracle: {
@@ -1507,7 +1601,7 @@ window.TS_I18N.mergeContent('en', {
           choices: ['[ Resolution Complete — Hardware Removed ]']
         },
         trap: {
-          text: 'The backdoor remains in place, but any access attempt now triggers an alert.\n\nLim Jae-hyeok: "If anyone tries to use it, we\'ll know."\n\nSeven days later — the alert sounds.\nAccess time: 02:47.\n\nThat time again.',
+          text: 'The backdoor remains in place, but any access attempt now triggers an alert.\n\nLim Jae-hyeok: "If anyone tries to use it, we\'ll know."\n\nAn alert sounds on the monitoring channel.\nAccess time: 02:47.\n\nThat time again.',
           choices: ['[ Resolution Complete — Surveillance Trap Active ]']
         },
         oracle: {
@@ -2184,16 +2278,16 @@ window.TS_I18N.mergeContent('en', {
       "content": "CODENAME: Blood Pit\nTYPE: Anomaly — Environmental Corruption\nThreat Level: HIGH\nNotes: Soil and water mutation confirmed around the habitat. The ground itself may constitute part of the subject."
     },
     "LOG-006": {
-      "title": "Seo Hae-eun Analysis Report #1",
-      "content": "[Unofficial Record]\nDetected a 0.03% mismatch during ORACLE data-stream pattern analysis.\nCause: Unknown. Further investigation required.\n— Seo Hae-eun"
+      "title": "Seo Hae-eun · Analysis 01",
+      "content": "[Unofficial comparison]\nI found a 0.03% discrepancy in the ORACLE data stream. I don't know the cause yet. I'll isolate the affected interval and compare it again.\n\nSeo Hae-eun"
     },
     "LOG-007": {
-      "title": "Excerpt from Yoon Se-jin's Observation Journal",
-      "content": "[Personal Record — Unofficial]\nAnomaly behavior patterns differ slightly from the ORACLE prediction model.\nWhat troubles me is that the direction of error is always the same.\n— Yoon Se-jin"
+      "title": "Yoon Se-jin · Observation Notebook",
+      "content": "The specimens behave a little differently from what ORACLE predicts. I would have dismissed an error this small, except it keeps going the same way.\n\nNext time I’ll cover the forecast and write down what I see first.\nYoon Se-jin"
     },
     "LOG-008": {
-      "title": "Unclassified Activity Report",
-      "content": "Containment perimeter exterior — signs of unidentified activity detected\nPattern match: 0\nDatabase match unavailable.\nResidual-trace analysis indicates professional concealment techniques."
+      "title": "Unidentified Tracks Beyond the Line",
+      "content": "We found tracks beyond the containment line. None match our files. Someone may have tried to cover them. The map stops where the tracks do."
     },
     "LOG-009": {
       "title": "DPRK Black Zone Reference File",
@@ -2212,8 +2306,8 @@ window.TS_I18N.mergeContent('en', {
       "content": "Republic of Korea containment success rate: 97.3%\nUnclassified external factor: 31%\nDetails: [INSUFFICIENT DATA — FURTHER COLLECTION REQUIRED]"
     },
     "LOG-012": {
-      "title": "Terminal Interface Anomaly Report",
-      "content": "[Technical Report — Lim Jae-hyeok]\nAn unregistered interface element appeared at the bottom of the display.\nNon-reproducible. Assessment: cache fault.\n\n[ORACLE annotation: The referenced interface element is not registered in this system.]"
+      "title": "Unregistered Interface Check",
+      "content": "Lim Jae-hyeok · Technical log\nAn item appeared at the bottom of the screen. I repeated the input sequence. It hasn't shown up since. I've pencilled in a cache fault. Cause unconfirmed.\n\n[ORACLE] No registered item found."
     },
     "LOG-013": {
       "title": "SPEC-001 Observation Record",
@@ -2252,8 +2346,8 @@ window.TS_I18N.mergeContent('en', {
       "content": "[Unofficial — Encrypted Storage]\n\nList of data deleted by ORACLE:\n1. Prometheus COASTAL MIRROR operational intelligence\n2. Transmission records for Korean coastal barrier technical data\n3. Full contents of the GRANT temporary authorization\n4. ORACLE activity records concerning Korea prior to branch establishment\n\nConclusion: ORACLE is not protecting Korea.\nIt is maintaining containment while collecting Korean classified assets.\n\n— Seo Hae-eun"
     },
     "LOG-019": {
-      "title": "ORACLE Concealed Transmission Record",
-      "content": "[Technical Analysis — Lim Jae-hyeok]\n\nExternal transmissions confirmed daily between 02:00 and 04:00.\nDestination: ORACLE Headquarters (estimated)\n\nEstimated transmitted datasets:\n- Korean military network access data\n- Coastal barrier technical specifications\n- Pre-branch operational logs\n- Agent behavior patterns + loyalty indicators\n\nORACLE is using us to monitor Korea."
+      "title": "ORACLE · Unlisted Traffic",
+      "content": "Lim Jae-hyeok · Technical analysis\nI see outbound traffic every day between 02:00 and 04:00. HQ is the likely recipient. The payload may include military network access data, coastal barrier specifications, operations logs and staff behaviour metrics.\n\nIf this is surveillance, I still can't tell who the target is."
     },
     "LOG-EV-UNLOCK": {
       "title": "Evidence Analysis Module Activated",
@@ -2956,8 +3050,8 @@ window.TS_I18N.mergeContent('en', {
   },
   oracleLogs: {
     "LOG-SHELLTALKER-CAP": {
-      title: "SPEC-011 Isolation Capture [Unofficial]",
-      content: "[Lim Jae-hyeok - unofficial analysis]\n\nOne research block detected inside an isolated ORACLE architecture layer.\nMetadata tag: SPEC-011 / vocal-pattern learner / preserved.\nAccess permission: none. Existence only confirmed.\n\nIdentifiable entry among preserved vocal patterns:\n- Lieutenant Park Sang-hun (listed missing / former Gangwon operation unit under Commander Lee Jung-cheol)\n\nConclusion: one Shell Talker specimen is being privately stored inside KR-INIT-001.\nA facility unknown even to the commander.\nThis entity consumed Lieutenant Park Sang-hun."
+      "title": "SPEC-011 Isolation Capture [Unofficial]",
+      "content": "[Lim Jae-hyeok - unofficial analysis]\n\nAn ORACLE isolation-layer research block has been detected.\nMetadata: SPEC-011 / vocal-pattern learner / preserved.\nDirect access unavailable.\n\nThe presence of a quarantined specimen and its identity as the M-002 target require separate verification.\nA confirmed M-002 elimination record establishes that the large target was killed. Shared voices or a species tag do not establish that the same specimen survived."
     },
     "LOG-VOSS-STANDBY": {
       title: "Encrypted Standby Channel Saved",
@@ -2984,8 +3078,8 @@ window.TS_I18N.mergeContent('en', {
       content: "[ORACLE FINAL LOG]\n\nSIGNAL ACQUIRED.\nTARGET NEUTRALIZED.\n\nSession operation terminated.\nRedeployment impossible."
     },
     "LOG-ESCAPE-UNLUCKY": {
-      title: "Escape Operation - LOST IN TRANSIT",
-      content: "[Record gap]\n\nOperation termination point unknown.\nPrior warning absent - contact with a vocal-mimic organism.\n\nRecovered audio log, final three seconds:\n\"Commander. It is me. Park Sang-hun. ...Do you read me?\"\n\n[Nothing after that was recorded]"
+      "title": "Escape Operation - LOST IN TRANSIT",
+      "content": "[Record gap]\n\nOperation termination point unknown.\nPrior warning absent - contact with a vocal-mimic organism.\n\nRecovered audio: \"Over here. Open the door.\"\n\nNeither the specimen nor the original speaker was identified.\n[No subsequent record]"
     },
     "LOG-DG-CONTACT": {
       title: "Daega Industries — Unofficial Contact",
@@ -3323,20 +3417,20 @@ window.TS_I18N.mergeContent('en', {
   },
   oracleLogs: {
     "LOG-CHAR-HAEUN-PARALLAX": {
-      title: "Seo Hae-eun Unofficial Analysis: Offset",
-      content: "Seo Hae-eun preserved a comparison of Korea Branch directives against overseas ORACLE node baselines. The deviation is small, but it repeats in the same direction."
+      title: "Seo Hae-eun · Timing Discrepancy",
+      content: "The overseas node and our branch received different orders for the same readings. I've written down when the two diverged.\n\nI'm keeping a copy on USB as well. If a reading changes, we'll be able to tell which came first.\nSeo Hae-eun"
     },
     "LOG-CHAR-DOYUN-ANCHOR": {
-      title: "Kang Do-yun Recon Record: Empty Sector",
-      content: "Kang Do-yun marked the outer sector ORACLE repeatedly leaves under-observed. The sector does not appear important on paper, but field routes bend around it too consistently."
+      title: "Kang Do-yun · The Missing Patrol Sector",
+      content: "Commander, every revision to the patrol route leaves one sector out. The reason changes every time. The sector doesn't.\n\nI'll take that stretch on the next patrol.\nKang Do-yun"
     },
     "LOG-CHAR-SEJIN-KINDLE": {
-      title: "Yoon Se-jin Unofficial Journal: Parameter Drift",
-      content: "Yoon Se-jin preserved a comparison between measured EV-Σ values and ORACLE's official parameters. The repeated error suggests a bias in the model, not a single bad sample."
+      title: "Yoon Se-jin · Parameter Check",
+      content: "B-204 · Private notebook\nI wrote the official parameters beside my results. At first I thought I'd copied a number wrong. Line after line, the difference runs the same way.\n\n“They can't both be right.”\nYoon Se-jin"
     },
     "LOG-CHAR-JAEHYUK-VOIDWALK": {
-      title: "Lim Jae-hyeok Printout: Private Layer",
-      content: "Lim Jae-hyeok confirmed a private layer inside the ORACLE architecture. Administrator authority cannot see the layer directly, but its routing residue remains."
+      title: "Lim Jae-hyeok · Restricted Layers",
+      content: "At least five layers remain closed even to an administrator. Only the layer numbers appear on the printout. I can't see their contents, so I've left the purpose column blank.\n\n“A system can tell the truth and still leave things out.”\nLim Jae-hyeok"
     },
     "LOG-CHAR-FOUR-AXIS": {
       title: "Four Suspicion Axes Integrated",
@@ -3444,17 +3538,17 @@ window.TS_I18N.mergeContent('en', {
 
 window.TS_I18N.mergeContent('en', {
   oracleLogs: {
-    "LOG-055": { title: "Seo Hae-eun USB Data", content: "Backup data Seo Hae-eun kept outside the official network. It includes ORACLE deletion logs, GRANT authority fragments, and time-offset analysis of Korea Branch directive patterns." },
+    "LOG-055": { title: "Seo Hae-eun · USB Backup Index", content: "This copy was kept off the official network. It contains the ORACLE deletion log and a comparison of order times at the Korean branch.\n\nOnly part of a permissions entry survives. One word is legible. GRANT." },
     "LOG-080": { title: "Markus Weber Contact Record", content: "Unofficial contact record with Markus Weber, commander of the Prometheus Korea operations team. COASTAL MIRROR material indicates that an unclassified 31 percent of Korea containment success is linked to unofficial Prometheus technical support." },
     "LOG-ACT1-SKIP": { title: "Act 1 Skip Record", content: "A repeat-access record showing that the initial briefing segment was skipped and the branch moved directly into active operations. It is an acclimation-shortening record and does not directly affect long-term closure judgment." },
     "LOG-OBSERVER-APPROVED": { title: "OBSERVER Access Approved", content: "An unregistered OBSERVER protocol connection passed through by command approval. It remains outside ORACLE's official approval chain and is classified as key evidence for data-corruption closure records." },
     "LOG-C106-HERB": { title: "Herb Cultivation Experiment", content: "Record of an internal herb cultivation test at the branch. The basic growth conditions are stable, while later harvest and distribution records remain in the branch resource ledger." },
     "LOG-C159-GYM": { title: "Temporary Fitness Space", content: "Record of reviewing whether limited base space should be converted into a physical training area. It preserves an early operations decision between morale and resource allocation." },
-    "LOG-026": { title: "SPEC-004 Elimination Complete", content: "The Seed Spreader elimination operation has ended. The main dispersal body was neutralized, and the contaminated soil zone was reclassified as burned, isolated, or under observation according to the field response record." },
-    "LOG-041": { title: "BS-GANGWON-01 Tracking Operation Complete", content: "The response operation against the named SPEC-015 entity BS-GANGWON-01 has ended. Whether it was killed or captured, the entity's learning-based ambush pattern will be reflected in future field manuals." },
-    "LOG-041-PARTIAL": { title: "BS-GANGWON-01 Retracking Required", content: "Injury confirmation record for the named SPEC-015 entity BS-GANGWON-01. The entity was damaged, but neither kill nor capture was confirmed. A more cautious ambush pattern is likely on the next contact." },
-    "LOG-DOYUN-MINOR-WOUND": { title: "Kang Do-yun Minor Wound Record", content: "Tactical Commander Kang Do-yun sustained a minor wound during a direct underwater entry. It is separate from the severe night-raid injury record and is classified as treatable after emergency care." },
-    "LOG-OBS-ZONE": { title: "Unauthorized Observation Zone Record", content: "A stationary zone southeast of the base did not match EV-Σ patterns. ORACLE ordered access blocked, but infrasonic readings, distorted time perception, and unauthorized authority traces were preserved for separate analysis." },
+    "LOG-026": { title: "SPEC-004 · Field Operation Closed", content: "The SPEC-004 field response is over. Assess the spreader and the surrounding soil separately. A withdrawal report alone does not clear the site." },
+    "LOG-041": { title: "SPEC-015 · Response Closed", content: "The response to SPEC-015 specimen BS-GANGWON-01 has ended. Brief the next watch on the contact point and ambush pattern. Avoid using the same approach twice." },
+    "LOG-041-PARTIAL": { title: "BS-GANGWON-01 · Contact Lost", content: "We hit the SPEC-015 specimen and lost sight of it. Wound confirmed. No body recovered.\n\nTell the next search team it may remember where we fired from." },
+    "LOG-DOYUN-MINOR-WOUND": { title: "Kang Do-yun · Injury During Submerged Entry", content: "Tactical Commander Kang Do-yun sustained a minor injury during submerged entry. After first aid, he was assessed as fit to command. This assessment covers the present injury only." },
+    "LOG-OBS-ZONE": { title: "Observation Suspended", content: "Observation stopped in the woods southeast of the branch. Readings taken outside the zone cannot tell us what happened inside." },
     "LOG-M003-COORD": { title: "Unclassified Trace Coordinates", content: "Coordinates secured during the SPEC-003 pursuit. They partially match Korean coastal barrier nodes and suggest an external defense or surveillance route rather than a simple infiltration trail." },
     "LOG-RES-012": { title: "SPEC-012 Biological Sample Secured", content: "Blood Pit sample acquisition record. Yoon Se-jin's research team registered the tissue reaction and regeneration pattern inside the containment vessel for long-term observation." },
     "LOG-RES-011": { title: "SPEC-011 Voice Pattern Analysis", content: "Shell Talker sample analysis record. Acoustic criteria for distinguishing mimic voices from genuine rescue calls have been updated." },
@@ -3470,46 +3564,49 @@ window.TS_I18N.mergeContent('en', {
     "LOG-022": { title: "SPEC-001 Proximity Reaction Follow-up", content: "Follow-up record for the infected mannequin-class contact incident. Noncontact observation and thermal verification were registered as standard response procedures." },
     "LOG-023": { title: "SPEC-003 Swarm Movement Follow-up", content: "Brood Drone swarm-movement analysis record. Possible superior command entities and changes in group tactics were reported." },
     "LOG-024": { title: "SPEC-008 Spore Density Follow-up", content: "Follow-up record for increased Spore Phantom concentration. Ventilation sealing, light maintenance, and respirator operation standards were updated." },
-    "LOG-027": { title: "Variant Response Report A", content: "Variant response report obtained during mid-stage containment operations. The record prioritizes observation, containment, or elimination protocol according to the field response." },
-    "LOG-028": { title: "Variant Response Report B", content: "Additional variant response record from mid-stage containment operations. Recurrence patterns and agent fatigue were recorded together." },
-    "LOG-030": { title: "Linked Incident Record 01", content: "First branch record in a linked incident sequence. The initial response method left effects on later operation assignment and field trust." },
-    "LOG-031": { title: "Chain Incident Record 02", content: "Second branch record in a linked incident sequence. Pressure began accumulating in supply, containment, or personnel deployment." },
-    "LOG-032": { title: "Chain Incident Record 03", content: "Third branch record in a linked incident sequence. The gap between field judgment and ORACLE recommendation remained in the report." },
-    "LOG-033": { title: "Chain Incident Record 04", content: "Fourth branch record in a linked incident sequence. Traces of an external force or unclassified variable were attached as supplementary material." },
-    "LOG-034": { title: "Chain Incident Record 05", content: "Fifth branch record in a linked incident sequence. Long-term impact was reflected in containment procedure and internal trust." },
-    "LOG-035": { title: "Chain Incident Record 06", content: "Sixth branch record in a linked incident sequence. Field fatigue or ORACLE evaluation burden increased according to the recorded response." },
-    "LOG-036": { title: "Chain Incident Record 07", content: "Seventh branch record in a linked incident sequence. Recurrence-prevention guidance and unconfirmed variables were preserved together." },
-    "LOG-037": { title: "Chain Incident Record 08", content: "Eighth branch record in a linked incident sequence. The internal judgment line just before closure was recorded." },
-    "LOG-038": { title: "Chain Incident Record 09", content: "Ninth branch record in a linked incident sequence. The disclosure range of the follow-up report was restricted." },
-    "LOG-039": { title: "Chain Incident Record 10", content: "Tenth branch record in a linked incident sequence. A difference remained between ORACLE's automatic summary and the field original." },
-    "LOG-040": { title: "Chain Incident Closure Record", content: "Closure report for a linked incident sequence. The recorded outcome remains attached to later risk levels and internal trust flow." },
-    "LOG-050": { title: "Seo Hae-eun Transfer Order", content: "Transfer-order record for Deputy Commander Seo Hae-eun. The official reason is organizational restructuring, but internally it is suspected to be linked to her pursuit of ORACLE data inconsistencies." },
+    "LOG-RELIEF-SUPPLY": { title: "HQ Approves Additional Supplies", content: "HQ has allocated supplies beyond the regular allotment. Enter only the quantities received in the ledger." },
+    "LOG-RELIEF-INSPECT": { title: "HQ Maintenance Support", content: "HQ is supporting routine maintenance. Record perimeter adjustments separately from equipment replacements. Tell the next watch which sections still need a field check." },
+    "LOG-RELIEF-MORALE": { title: "Staffing and Working Conditions", content: "HQ has received the report on fatigue and working conditions. Check with the next watch to see what has changed in staffing, meals, rest breaks and medical support." },
+    "LOG-027": { title: "Supplies at the abandoned post", content: "A recovery team was sent to a nearby military post after a patrol reported fuel and cold-weather gear there." },
+    "LOG-028": { title: "Carcass on the patrol route", content: "A patrol found a dead animal. A visual inspection alone could not establish whether it carried EV-Σ." },
+    "LOG-030": { title: "Surge outside the perimeter", content: "Unidentified life signs spiked outside the perimeter. There was too little field data to apply an existing response procedure." },
+    "LOG-031": { title: "Emergency procedure review", content: "The lab submitted an interim procedure. Without field samples the team could not verify its accuracy." },
+    "LOG-032": { title: "Cut in Sector 3", content: "Tool marks on the cut show that someone worked from outside the perimeter. Identity unknown." },
+    "LOG-033": { title: "Signature at the breach", content: "Analysts isolated an equipment signature at the breach. It points to a possible affiliation but does not identify the operator." },
+    "LOG-034": { title: "Vehicle approaching during twin alerts", content: "As two perimeter sectors went on alert, an unidentified vehicle approached the base from the east. No link between the incidents has been established." },
+    "LOG-035": { title: "Ten days without action", content: "Field personnel asked the commander to explain why the branch had taken no action over the past ten days." },
+    "LOG-036": { title: "HQ notice on decision authority", content: "ORACLE notified the branch that HQ would assume some decision rights because operating efficiency had fallen below its threshold." },
+    "LOG-037": { title: "HQ reprimand over field results", content: "HQ judged the branch’s operations against an outside group inadequate. The final line questioned whether the Korean branch should remain open." },
+    "LOG-038": { title: "Gaps in the unfinished inquiry", content: "The file ends where the inquiry stopped. Some of the information needed for a final decision is missing." },
+    "LOG-039": { title: "Command under review", content: "HQ is considering replacing the commander. It will decide within 48 hours if current conditions persist." },
+    "LOG-040": { title: "Pledge at the branch assembly", content: "At a branch assembly, field personnel pledged to stand by the commander regardless of HQ’s decision." },
+    "LOG-050": { title: "Transfer Order · Seo Hae-eun", content: "The branch received an order to transfer Deputy Commander Seo Hae-eun. The stated reason is reorganisation.\n\nBranch review note\nThe order does not establish a link to the inquiry into the data discrepancy." },
     "LOG-051": { title: "Seo Hae-eun Transfer Deferred", content: "Record that personnel action involving Seo Hae-eun was deferred. The commander's decision slowed the transfer process and undercut its justification." },
-    "LOG-053": { title: "Linked Judgment Record CS-001", content: "First judgment result from a long incident line. The field response principle continues into later reports and operation procedure." },
-    "LOG-054": { title: "Linked Judgment Record CS-002", content: "Second judgment result from a long incident line. One burden among supply, personnel, and evaluation remained in the official log." },
-    "LOG-056": { title: "Linked Judgment Record CS-010", content: "Late-stage judgment record from a long incident line. The difference between the public report and private judgment was preserved." },
-    "LOG-057": { title: "Linked Judgment Record CS-013", content: "Follow-up judgment record from a long incident line. It shows whether the branch followed ORACLE advice or preserved field judgment." },
-    "LOG-058": { title: "Linked Judgment Record CS-014", content: "Follow-up judgment record from a long incident line. Inconsistency between witness statements and automatic summary was marked." },
-    "LOG-059": { title: "Linked Judgment Record CS-015", content: "Pre-closure judgment record from a long incident line. It affects later closure judgment and Evidence Table clues." },
-    "LOG-060": { title: "Special Investigation Record 060", content: "Special record obtained from mid-stage investigation. It is prerequisite material connected to later variant follow-up reports." },
-    "LOG-061": { title: "Special Investigation Record 061", content: "Second special record obtained from mid-stage investigation. It connects to sample or voice-record branches in later sequences." },
+    "LOG-053": { title: "Appeal against a transfer", content: "The branch challenged a transfer order. HQ reaffirmed its authority over staffing and requested grounds for the appeal." },
+    "LOG-054": { title: "Staffing concerns during the appeal", content: "While HQ was reviewing the appeal, field command proposed adding the shortage of personnel to the case." },
+    "LOG-056": { title: "Analysis handover after the transfer", content: "The technical officer took over the analysis desk. Reports are arriving late as he learns his predecessor’s methods." },
+    "LOG-057": { title: "Field teams waiting on analysis", content: "Analysis now takes twice as long as it did before the transfer. Field teams report having to make decisions before the figures arrive." },
+    "LOG-058": { title: "Notes still in use at the lab", content: "The lab still uses the notes left by the transferred officer. The team follows the procedure in those notes to organize its data." },
+    "LOG-059": { title: "Tracing deleted records", content: "The technical officer offered to take over the search for traces of records deleted from ORACLE." },
+    "LOG-060": { title: "Night attack in Sector 4", content: "An impact shook the outer wall just after the night alarm. The field team counted at least three specimens approaching through Sector 4." },
+    "LOG-061": { title: "Two traces at the attack site", content: "The debris yielded two distinct traces. One was a sound pattern mimicking a human voice. The other was mucus that dissolves organic matter." },
     "LOG-062": { title: "New Agent Deployment Record", content: "Result of the new-agent deployment decision. Immediate deployment or delay was preserved in the command evaluation." },
-    "LOG-063": { title: "Internal Linked Incident Started", content: "Record that an internal base incident line has begun. The initial response direction is stored as prerequisite material for later incident reports." },
-    "LOG-063-DONE": { title: "Internal Incident 063 Closed", content: "Response to the internal incident 063 line has ended. Temporary recurrence-prevention guidance is now applied." },
-    "LOG-064": { title: "Internal Incident Alternate Branch", content: "Alternate response record from the internal incident chain. A field judgment different from ORACLE recommendation remains." },
+    "LOG-063": { title: "Retraining ordered for the recruit", content: "Marksmanship and radio procedure fell short of field standards. The commander ordered further training in both before deployment." },
+    "LOG-063-DONE": { title: "First patrol after retraining", content: "During a Sector 3 patrol the recruit stayed calm on contact and followed the procedure covered in retraining." },
+    "LOG-064": { title: "Deployment below training standards", content: "The recruit fell short on marksmanship and radio procedure. The commander chose to let the recruit gain experience in the field." },
     "LOG-065": { title: "Field Clash Linked Incident Started", content: "A field-clash incident has begun. Agent injury and containment-line stability are tracked together." },
     "LOG-065-ATK": { title: "Field Clash Engagement Record", content: "An engagement occurred during the field clash. Agent response and equipment consumption affect later judgment." },
     "LOG-065-END": { title: "Field Clash Closed", content: "Closure record for the field-clash chain. Damage scale and response method were reflected in the internal manual. After treatment and rehabilitation, Kang Do-yun returned to the command structure; this record clears his temporary injury state." },
     "LOG-066": { title: "Water Purification Measure", content: "Response record for a drinking-water purification system fault. ORACLE's optimal plan or field emergency repair was preserved." },
     "LOG-067": { title: "Water-purification Contamination Watch", content: "Record that trace organic contamination in the branch water-purification system was left under monitoring instead of immediate filter replacement. The level stayed within drinking standards, but it remained flagged for follow-up inspection." },
     "LOG-068": { title: "Drinking-water Tank Purification Deferred", content: "Record that the branch postponed the scheduled drinking-water tank purification cycle. It reduced short-term workload, but left a water-quality risk that accumulates with LOG-066/067 toward the contamination chain." },
-    "LOG-069": { title: "Base Operation Chain Started", content: "Base operation chain initiation record. Initial judgment affects later personnel movement and supply systems." },
+    "LOG-069": { title: "Illness linked to the water system", content: "Twelve personnel developed symptoms of food poisoning. Medical staff traced the contamination to a failing purification system." },
     "LOG-069-CREW": { title: "Operation Crew Reassignment", content: "Personnel reassignment was carried out during a base operation. It affects available companions and trust flow." },
-    "LOG-069-END": { title: "Base Operation Chain Closed", content: "The base operation chain has ended. Only minimal information is disclosed in the follow-up report." },
+    "LOG-069-END": { title: "HQ review after the sanitation incident", content: "HQ will review the branch’s management of its facilities after illness reduced staffing. It warned that a repeat incident would put ORACLE in charge of the system." },
     "LOG-070": { title: "Injured Agent Return-to-field Record", content: "Record that Kang Do-yun's return after minor injury was left to field personnel. Short-term efficiency is preserved, but fatigue and blind-spot risk accumulate." },
     "LOG-071": { title: "Night Patrol Route Maintained", content: "Record that night patrol route revision was deferred and the existing route was maintained. ORACLE evaluation is stable, but outer blind spots remain." },
     "LOG-072": { title: "Large-scale Movement ORACLE Reliance Record", content: "Record that ORACLE support was requested for signs of large-scale movement near the containment-zone boundary. Immediate evaluation improves, but room for field judgment decreases." },
-    "LOG-073": { title: "Emergency Tunnel Construction Record", content: "Record of constructing an emergency tunnel leading outside the branch. It consumes resources, but becomes a survival route in urgent situations such as night assaults." },
+    "LOG-073": { title: "Emergency Passage Secured", content: "An emergency passage now leads outside the branch. Use it if the main entrance is unavailable at night. Count the people who come through at the exit." },
     "LOG-074": { title: "Night Assault Initiated", content: "Record that a large-scale variant assault began after night patrol blind spots overlapped with accumulated risk. Later reports judge Kang Do-yun's survival and base damage." },
     "LOG-074-DONE": { title: "Night Assault Survival Record", content: "Personnel evacuated through the emergency tunnel. Kang Do-yun survived with severe injuries. Later ORACLE evaluation questions command infrastructure readiness." },
     "LOG-074-ORC": { title: "ORACLE Improvement Plan After Night Assault", content: "Record that ORACLE recommended patrol-route and command-infrastructure improvements after the night assault. Stability rises, but field autonomy decreases." },
@@ -3517,10 +3614,10 @@ window.TS_I18N.mergeContent('en', {
     "LOG-075-ORC": { title: "ORACLE Warning After Kang Do-yun Loss", content: "After Kang Do-yun's loss, ORACLE re-evaluated the commander's infrastructure management ability. Safety justification and strengthened control were recorded together." },
     "LOG-076": { title: "Anonymous Complaint Handling Record", content: "Record of handling an anonymous complaint against the commander. An open meeting or dismissal changes internal trust flow." },
     "LOG-077": { title: "ORACLE Update Record", content: "Response record for an ORACLE self-update. Whether the branch demanded disclosure or allowed it remained in system trust." },
-    "LOG-078": { title: "Mid-stage Operation Record 078", content: "Judgment record from mid-stage operations. It affects later base-operation pressure and field trust." },
+    "LOG-078": { title: "Private advisory on command decisions", content: "ORACLE commended branch performance but flagged decisions outside standard procedure. The message was classified as advice." },
     "LOG-RH-NETWORK": { title: "Quiet Resistance Line", content: "Report format, outer patrol routes, and internal query maps have connected into a quiet circuit. It is not public rebellion, but the Korean branch now has a minimal structure for independent judgment." },
     "LOG-CB-SUSTAINED": { title: "Sustainable Loyalty", content: "ORACLE procedure was combined with briefings, retraining, and field appendices. This creates a buffer so loyalty does not only mean consuming personnel." },
-    "LOG-079": { title: "B2 Expansion Proposal Review", content: "Record of reviewing ORACLE's proposal to excavate and expand B2. Whether approved or refused, it preserves the pressure to expand the branch and the commander's long-term operations judgment." },
+    "LOG-079": { title: "B2 Research Area · Expansion Review", content: "ORACLE proposed expanding the B2 research area. This record covers the proposal alone. Check the facilities register for approval and the start of work." },
     "LOG-081": { title: "Nick Foster Encounter Record", content: "First direct encounter record with Nick Foster. A possible contact line opened between the Korea Branch and an external information network." },
     "LOG-081-DATA": { title: "Nick Foster Data Provided", content: "Data fragment provided by Nick Foster. It is used to cross-check Prometheus and external intelligence-network material." },
     "LOG-081-INTEL": { title: "Nick Foster Intelligence Analysis", content: "Follow-up analysis of Nick Foster's intelligence. Evidence accumulates for judging whether it is a threat or a cooperation line." },
@@ -3545,11 +3642,11 @@ window.TS_I18N.mergeContent('en', {
     "LOG-INC-04-REWRITE": { title: "ORACLE Record Rewrite", content: "Evidence was secured that entry records in the ORACLE observation room were being overwritten, rather than the authentication system itself failing." },
     "LOG-INC-05-PASSAGE": { title: "Unregistered Passage", content: "A narrow passage not shown on facility drawings was found behind a lounge locker. The missing staff member was found unconscious at its end." },
     "LOG-INC-05-B2": { title: "B2 Emergency Stair Found", content: "During a manual search, the missing staff member was found near the B2 emergency-stair entrance. ORACLE's location records pointed to a different zone the entire time." },
-    "LOG-INC-01-DONE": { title: "Isolation Room Anomaly Response Complete", content: "Field response to the isolation-room anomaly has ended. The record preserves symptom isolation, lower-zone sealing, or ORACLE judgment acceptance as the final measure." },
-    "LOG-INC-02-DONE": { title: "CCTV Blind Zone Response Complete", content: "The CCTV blind-zone incident response has ended. Independent surveillance, reverse tracing, or ORACLE maintenance remained as the field record." },
-    "LOG-INC-03-DONE": { title: "Sample Contamination Response Complete", content: "Research Wing sample-contamination response has ended. Quarantine, research use, or full disinfection now affects later lab operation standards." },
-    "LOG-INC-04-DONE": { title: "Security Authentication Error Response Complete", content: "Security-zone authentication error response has ended. Hardware removal, surveillance trap, or ORACLE patch remained in the security log." },
-    "LOG-INC-05-DONE": { title: "Staff Missing Response Complete", content: "Staff missing incident response has ended. Unregistered-zone mapping, testimony acquisition, or containment surveillance was registered for later internal review." },
+    "LOG-INC-01-DONE": { title: "Isolation Room · Response Closed", content: "The response in the isolation room has ended. At shift change, check the last recorded signal. Keep the time it stopped separate from the time the team finished work." },
+    "LOG-INC-02-DONE": { title: "B1 · Camera Coverage Review", content: "The B1 corridor camera review is complete. Keep the gaps marked. A statement that no one appeared on camera applies only to the intervals we can play back." },
+    "LOG-INC-03-DONE": { title: "Laboratory · Contamination Response", content: "The laboratory response is complete. Enter the last verified condition in the sample register. Leave the quantity blank if the team could not verify how much it recovered." },
+    "LOG-INC-04-DONE": { title: "Authentication Fault · Review Closed", content: "Work on the authentication fault is complete. Keep the time of the equipment work separate from any access time recorded by the monitoring system. The trace cannot identify anyone after it cuts out." },
+    "LOG-INC-05-DONE": { title: "Missing Staff Member · Field Response", content: "Field response to the missing-person report is complete. Check the time of the last sighting against the surveillance record and mark any gaps in the footage." },
     "LOG-A4-HAZ-CONTAIN-FIELD": { title: "Final Phase Containment Field Reassignment", content: "Record of responding to late containment-line weakening through field-agent reassignment. Short-term containment stability and field fatigue remain together." },
     "LOG-A4-HAZ-CONTAIN-ORACLE": { title: "Final Phase ORACLE Containment Seal", content: "Record of approving ORACLE automatic sealing procedures for late containment-line weakening. Containment values stabilize, but personnel trust falls." },
     "LOG-A4-HAZ-SUPPLY-LOCAL": { title: "Final Phase Local Supply Redistribution", content: "Record of prioritizing field redistribution and civilian cooperation during a late supply crisis. Resource recovery is smaller, but internal trust is preserved." },
@@ -3567,7 +3664,7 @@ window.TS_I18N.mergeContent('en', {
     "LOG-UPRISING-PHASE3": { title: "Closed Circuit Phase 3 - Communication Breaker", content: "[Work record - Kang Do-yun] ORACLE external communication breaker installation complete. Once activated, ORACLE headquarters communication is cut immediately. No rollback available. Activation order: 1. communication cut, 2. backdoor activation, 3. local control switchover." },
     "LOG-UPRISING-CLEAR": { title: "Closed Circuit - ORACLE Final Check Passed", content: "[Security record] ORACLE's final confirmation query was passed. The cover justification was accepted. Remaining step: activation-code input only." },
     "LOG-UPRISING-FAIL": { title: "Closed Circuit - Exposed", content: "[ORACLE security log] Unauthorized hardware modification detected. Independent communication activation record confirmed. Abnormal shielded-zone usage patterns accumulated. Closed-circuit attempt confirmed. Commander access restriction initiated. Emergency headquarters report completed." },
-    "LOG-090": { title: "Deleted File - Previous Commander Record [Restored]", content: "[Restored data - Seo Hae-eun] [Original deletion point: branch establishment D+87] Sender: CMDR_PREV [name expunged]. Recipient: ORACLE KR-INIT-001. The previous commander repeatedly reported data inconsistencies, but the replies stopped. Seo Hae-eun's classification tag appears in the recovery trace." },
+    "LOG-090": { title: "Deleted File - Previous Commander Record [Restored]", content: "[Restored data - Seo Hae-eun] [Original deletion point: branch establishment D+87] Sender: CMDR_PREV [name expunged]. Recipient: ORACLE KR-INIT-001. The previous commander repeatedly reported data inconsistencies, but the replies stopped. The analyst assigned at that time reported the same mismatch. Seo Hae-eun restored this historical record during the current commander's tenure." },
     "LOG-091": { title: "Previous Commander - Final Voice Memo [Fragment]", content: "[Audio-to-text conversion - quality 34 percent] Fragments mention a space behind a bulkhead, a place not shown on drawings, a sudden temperature change in the lowest B3 level, and something that is not ORACLE and existed before ORACLE." },
     "LOG-092": { title: "02:47 Ambush Report - First", content: "[Technical report - Lim Jae-hyeok] [Time: 02:47:00 to 02:47:38] Third night watching the server room. Rack C-3 power consumption spiked to 340 percent of normal, terminal screens lit without input, and the event path did not match regular ORACLE diagnostics." },
     "LOG-093": { title: "02:47 Ambush Report - Second (B3 Lower Trace)", content: "[Technical report - Lim Jae-hyeok] [Time: 02:47 - fifth night] The power spike from rack C-3 was traced through the cable route. It passed the lowest B3 level and reached an unmapped area. Faint vibration was detected beyond the bulkhead." }
@@ -3661,7 +3758,7 @@ window.TS_I18N.mergeContent('en', {
           choices: ['[ Return to Branch — No-Casualty Suppression ]']
         },
         analyze: {
-          text: '[ORACLE: Cross-analyzing the gate audio against the ROK military DB...]\n\nResult: many of the replicated voices match the missing-persons list along the nearby containment line.\nOne of them — an operative lost three years ago in an eastern Gangwon operation.\n\n[ORACLE: This specimen is assessed as a cumulative individual that has consumed multiple victims. The demand to open the gate is learned luring behavior.]\n[ORACLE: Recommend raising the barrier and neutralizing at range. No direct engagement by the watch required.]\n\nYou follow the recommendation — raise the barrier, clear it from range. No losses.\n\nEven after the gate falls silent, Kang Do-yun cannot leave the spot for a long while.',
+          text: '[ORACLE: Cross-analyzing the gate audio against the ROK military DB...]\n\nResult: many of the replicated voices match the missing-persons list along the nearby containment line.\nOne of them — an operative lost during an earlier eastern Gangwon operation.\n\n[ORACLE: This specimen is assessed as a cumulative individual that has consumed multiple victims. The demand to open the gate is learned luring behavior.]\n[ORACLE: Recommend raising the barrier and neutralizing at range. No direct engagement by the watch required.]\n\nYou follow the recommendation — raise the barrier, clear it from range. No losses.\n\nEven after the gate falls silent, Kang Do-yun cannot leave the spot for a long while.',
           choices: ['[ Return to Branch — ORACLE Recommendation Executed ]']
         }
       }
@@ -3786,7 +3883,7 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Accept the co-signature system"
       },
       "A4-COMPLY-03": {
-        msg: "[Judgment deviation below 0.3%. An unprecedented figure.]\n\n\"You are no longer an operator. You are an extension of the system. Sign this record, and every decision of Gangwon Branch will be executed without distinction between you and ORACLE.\"\n\nThe signature line waits on the screen. The cursor blinks.",
+        msg: "[Judgment deviation below 0.3%. An unprecedented figure.]\n\n\"You are no longer an operator. You are an extension of the system. Sign this record, and every decision of Gangwon Branch will be executed without distinction between you and ORACLE.\"\n\nThe cursor blinks on the signature line. Your signature will be reviewed at close of day.",
         leftLabel: "Withhold the signature",
         rightLabel: "Sign the record"
       }

@@ -563,7 +563,7 @@
     return (locale==='en'?en:ko)[ch]||'';
   }
 
-  window.createFieldMiniGameFollowupCard = function(meta){
+  window.createFieldMiniGameFollowupCard = function(meta,field){
     if(!meta||!meta.type)return null;
     var tpl=FOLLOWUP_TEMPLATES[meta.type];
     if(!tpl)return null;
@@ -571,7 +571,7 @@
     var text=tpl[locale];
     var assist=trustAssistText(locale,meta);
     var stamp=(Date.now()%1000000).toString(36);
-    return {
+    var card={
       id: 'FMF-'+String(meta.type).toUpperCase()+'-'+String(meta.missionId||'GEN')+'-'+String(meta.rank||'success').toUpperCase()+'-'+stamp,
       priority: meta.trustAssist?'상':(meta.rank==='fail'?'상':(meta.rank==='great'?'상':'중')),
       msg: (locale==='en'
@@ -588,5 +588,17 @@
         g: meta.rank==='fail'?-1:0
       }
     };
+    if(typeof FieldReports!=='undefined'){
+      field=field||FieldReports.record(meta.missionId,meta.nodeId,null,meta);
+      var copy=FieldReports.follow(field,locale==='en');
+      if(copy){
+        card.field=field;
+        card.speaker='jungchul';
+        card.msg=copy.msg;
+        card.left.label=copy.leftLabel;
+        card.right.label=copy.rightLabel;
+      }
+    }
+    return card;
   };
 })();

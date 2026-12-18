@@ -7,9 +7,68 @@
 //  - 개체 명명: ORACLE 내부 시점이므로 SPEC-### 단일 표기(MISSIONS[id].spec). 대외 맥락은 '아베란트'.
 //  - 히든 로그는 수집 시점에 이미 제외(tryUnlock 가시 분기만 훅). GI 수치는 어떤 형태로도 기록하지 않는다.
 
+// Presentation only. The two entries are the official record associated with the left and right orders.
+// A shared ID does not identify which instruction the commander actually gave.
+var JOURNAL_ORDER_LOGS={
+  "A2-TRIAGE-01": ["LOG-A2-TRIAGE-01","LOG-A2-TRIAGE-01"],
+  "C-114": ["LOG-027",null],
+  "C-124": ["LOG-028","LOG-028"],
+  "CT-001": ["LOG-030","LOG-030"],
+  "CT-002": ["LOG-031","LOG-031"],
+  "CT-003": ["LOG-032","LOG-032"],
+  "CT-004": ["LOG-033","LOG-033"],
+  "CT-005": ["LOG-034","LOG-034"],
+  "CT-006": ["LOG-035","LOG-035"],
+  "CT-007": ["LOG-036","LOG-036"],
+  "CT-008": ["LOG-037","LOG-037"],
+  "CT-009": ["LOG-038","LOG-038"],
+  "CT-010": ["LOG-039","LOG-039"],
+  "CT-011": ["LOG-040","LOG-040"],
+  "CS-001": ["LOG-053","LOG-053"],
+  "CS-002": ["LOG-054","LOG-054"],
+  "CS-010": ["LOG-056","LOG-056"],
+  "CS-013": ["LOG-057","LOG-057"],
+  "CS-014": ["LOG-058","LOG-058"],
+  "CS-015": ["LOG-059","LOG-059"],
+  "C-177": ["LOG-060","LOG-060"],
+  "C-178": ["LOG-061","LOG-061"],
+  "C-179": ["LOG-063","LOG-064"],
+  "C-180": ["LOG-063-DONE","LOG-063-DONE"],
+  "C-184": ["LOG-069","LOG-069"],
+  "C-186": ["LOG-069-END","LOG-069-END"],
+  "C-078": ["LOG-078","LOG-078"],
+  "C-278": ["LOG-041","LOG-041"]
+};
+
 var Journal={
   _cap:1000,
   read:function(){try{var a=Save.get('ts_journal',[]);return Array.isArray(a)?a:[]}catch(e){return[]}},
+  related:function(logId,isEn){
+    var entries=this.read();
+    for(var i=entries.length-1;i>=0;i--){
+      var e=entries[i];
+      if(!e||!e.day||!e.id)continue;
+      if(e.t==='card'&&(e.d==='left'||e.d==='right')){
+        var pair=JOURNAL_ORDER_LOGS[e.id];
+        if(pair&&pair[e.d==='left'?0:1]===logId){
+          var order=getResultText(e.id,e.d);
+          if(order)return {day:e.day,text:order};
+        }
+      }
+      if(e.t!=='mission'||!e.field||e.field.id!==e.id||!e.field.node)continue;
+      if(e.node&&e.node!==e.field.node)continue;
+      var mission=MISSIONS[e.id],node=mission&&mission.nodes&&mission.nodes[e.field.node];
+      if(!node||!node.choices)continue;
+      var choice=node.choices.length===1?node.choices[0]:node.choices[e.returnChoice];
+      if(!choice||choice.next!=='end')continue;
+      // C-019 follows the initial tracks report even when the wall coordinates stay private.
+      var tracks=logId==='LOG-008'&&e.id==='M-003';
+      if(!tracks&&[].concat(choice.log||[]).indexOf(logId)<0)continue;
+      var line=FieldReports.note(e.field,isEn);
+      if(line)return {day:e.day,text:line};
+    }
+    return null;
+  },
   push:function(e){
     if(!e||!e.t)return;
     try{
@@ -140,22 +199,22 @@ var JOURNAL_MOODS_BOND={
 
 // ── 선택 기반 소회 ── 임팩트 있는 카드 선택(카드ID|방향)에 붙는 전용 메모. 플레이어 선택이 일지에 그대로 남는다. [KO,EN].
 var MEMO_BY_CHOICE={
-  'C-096|left':["Blood Pit을 태웠다. 확산은 멈췄고, 표본은 재가 됐다. 옳은 결정이라고 적어둔다 — 적어두면 옳은 게 되기라도 할 것처럼.","We burned the Blood Pit. The spread stopped, the specimen turned to ash. I write that it was the right call — as if writing it makes it so."],
-  'C-096|right':["Blood Pit을 살려 가뒀다. 윤세진은 만족했고, 나는 밤새 그 웅덩이가 숨 쉬는 상상을 했다.","We caged the Blood Pit alive. Se-jin was satisfied. I spent the night imagining that pit breathing."],
-  'C-097|left':["한동혁 일병이었던 것을 제거했다. 음성은 그쳤다. 그의 이름은 보고서 어디에도 남기지 않았다.","We put down what used to be Private Han. The voice went quiet. I left his name off every line of the report."],
-  'C-097|right':["한동혁이었던 것을 산 채로 이송했다. 연구 가치가 있다고 했다. 가치라는 단어를 사람에게 쓰는 데 익숙해지고 있다.","We shipped what used to be Han away alive. They said it held research value. I am getting used to using the word value for a person."],
-  'C-098|left':["감염체 마네킹을 원거리에서 정리했다. 접촉은 없었다. 접촉이 없으면 죄책감도 덜한지, 요즘 시험해보는 중이다.","We cleared the mannequin from a distance. No contact. Lately I test whether less contact means less guilt."],
-  'C-098|right':["마네킹을 격리로 확보했다. Phase 1이라 예측은 가능하다고 했다. 예측 가능한 것과 안전한 것은 다르다.","We contained the mannequin. Phase 1, so it is predictable, they said. Predictable and safe are not the same thing."],
-  'C-099|left':["Brood Drone 둥지를 태웠다. 편대는 와해됐다. 통신 메커니즘은 재와 함께 사라졌고, 윤세진은 아무 말도 하지 않았다.","We torched the Brood Drone nest. The swarm collapsed. The comms mechanism went up with the ash, and Se-jin said nothing."],
-  'C-099|right':["지휘 개체를 산 채로 잡았다. 연구는 계속되고, 우리는 그것이 무엇과 통신하는지 아직 모른다.","We took the command unit alive. The research continues, and we still do not know what it talks to."],
-  'C-100|left':["포자 발생원을 태웠다. 집합체는 형성되지 못했다. 방독면 너머로 본 것은, 그냥 곰팡이 슨 지하실이었다.","We burned the spore source. No aggregate formed. Behind the gas mask, it was just a mold-choked basement."],
-  'C-100|right':["포자를 먼저 채취하고 태웠다. 차단제 연구가 가능하다고 했다. 무언가를 남기려 잠깐 멈추는 그 순간이, 늘 제일 위험하다.","We sampled the spores first, then burned them. A blocker might be possible, they said. That pause to keep something is always the most dangerous moment."],
-  'C-089|left':["ORACLE의 선제 타격 권고를 받아들여 작전을 검토했다. 권고와 내 판단이 또 일치했다. 편한 일치일수록 오래 들여다봐야 한다.","I took up ORACLE's strike recommendation and began planning. Its counsel and my judgment aligned again. The more convenient the agreement, the longer I should stare at it."],
+  'C-096|left':['소각을 지시했다. 서명하고 나니 빈 표본 용기가 눈에 들어왔다.','I ordered the burn. After signing, I noticed the empty sample container.'],
+  'C-096|right':['살아 있는 표본을 가져오라고 했다. 명령서에는 들어갈 사람의 이름을 먼저 적었다.','I ordered a live sample. I wrote the names of the people going in first.'],
+  'C-097|left':["숲에서 누구 목소리가 들리든 응답하지 말라고 했다. 제거 지시는 내가 내렸다.","I told them to answer no one in the forest. The order to eliminate was mine."],
+  'C-097|right':["산 채로 데려오라고 했다. 목소리의 주인을 찾았다고 기록할 수는 없다.","I asked for a live specimen. That won’t tell us where the missing people are."],
+  'C-098|left':["드론은 넷을 셌다. 거리를 둔 채 무력화하라고 지시했다.","The drone counted four. I ordered remote neutralization."],
+  'C-098|right':["비접촉 격리를 지시했다. 화면에서 센 넷을 현장에서도 확인해야 한다.","I ordered contactless isolation. We still have to account for all four in person."],
+  'C-099|left':["둥지 소각을 지시했다. 둥지를 비운 무리가 어디로 갈지 아직 모른다.","I ordered the nest burned. Where would the swarm go?"],
+  'C-099|right':["지휘 개체를 산 채로 확보하라고 했다. 마흔이 넘는 무리 속에서 먼저 찾아야 한다.","I gave orders to take the leader alive. First we have to find it among more than forty."],
+  'C-100|left':["발생원을 찾으면 소각하라고 했다. 안개가 걷히면 인원부터 세기로 했다.","I ordered a burn once we found the source. The first thing out of the fog would be a headcount."],
+  'C-100|right':["불을 붙이기 전에 시료를 챙기라고 했다. 철수 시각은 늦추지 않기로 했다.","I asked for a sample before the burn. The withdrawal time stands."],
+  "C-089|left":["ORACLE이 먼저 보낸 건 좌표였다. 내가 먼저 물은 건 안에 누가 있느냐였다.", "ORACLE sent coordinates. My first question was who was inside."],
   'C-089|right':["ORACLE의 선제 타격 권고를 거부했다. 기록에 남을 것이다. 거부는 군에서 못 배운 유일한 기술인데, 늦게라도 배우는 중이다.","I refused ORACLE's pre-emptive strike. It will go on the record. Refusal is the one skill the army never taught me — I am learning it late."],
-  'C-090|left':["강도윤의 긴급 호출에 먼저 움직였다. ORACLE 보고는 뒤로 미뤘다. 현장이 먼저인지 절차가 먼저인지 — 오늘의 답은 현장이었다.","I moved on Do-yun's emergency call first. The report to ORACLE waited. Field first or procedure first — today the answer was the field."],
-  'C-090|right':["강도윤이 직접 보라고 했지만, 나는 ORACLE에 먼저 보고했다. 절차대로였다. 강도윤은 아무 말도 하지 않았고, 그 침묵이 오래 남았다.","Do-yun said to see it myself, but I reported to ORACLE first. By the book. He said nothing, and the silence stayed."],
-  'C-019|left':["미분류 흔적에 경계만 강화했다. 성급하게 쫓지 않았다. 신중한 건지 겁이 난 건지, 나도 아직 구분이 안 된다.","I only tightened watch over the unclassified traces. I did not chase. Cautious or afraid, I still cannot tell the two apart."],
-  'C-019|right':["미분류 흔적을 단독으로 추적하기로 했다. 보고 체계 밖으로 한 발 내디뎠다. 그 한 발이 어디까지 이어질지는 아직 모른다.","I chose to track the unclassified traces alone. One step outside the reporting chain. Where that step leads, I do not yet know."],
+  'C-090|left':["두 사진의 시각을 다시 확인했다. 사슴이 있던 곳까지 직접 가 보기로 했다.","I checked the times on both photos again. I decided to see the clearing for myself."],
+  'C-090|right':["사진을 먼저 보냈다. 전송이 끝날 때까지도 앞발은 그대로였다.","I sent the photographs first. The hoof was still in the air when the transfer ended."],
+  'C-019|left':["경계조를 늘렸다. 다음 발자국이 어느 쪽을 향할지 확인해 두라고 했다.","I reinforced the watch and asked which way the next tracks led."],
+  'C-019|right':["혼자 나섰다. 한 사람만 지나가도 자국은 원래 모양을 잃는다.","I went alone. One more pair of boots could change the trail."],
   'CA-001|left':["부임 첫날, 나는 보고서부터 폈다. 사람보다 숫자를 먼저 본 셈이다. 습관은 이렇게 첫날부터 자리를 잡는다.","My first day, and I opened the reports first. Numbers before faces. Habits take their seat on day one, just like this."],
   'CA-001|right':["부임 첫날, 나는 기지부터 걸었다. 보고서는 기다릴 수 있지만 사람 얼굴은 그날만의 것이라서.","My first day, and I walked the base first. Reports can wait; a person's face belongs only to that day."],
   'CA-002|left':["석 달치 보류 항목을 ORACLE 분류 그대로 결재했다. 빠르고 깔끔했다. 빠르고 깔끔한 결재가 늘 좋은 결재는 아니다.","I cleared three months of held items exactly as ORACLE sorted them. Fast and clean. Fast and clean is not always good."],
@@ -218,8 +277,8 @@ var MEMO_BY_CHOICE={
   "C-141|right":["새 신경 경로 자료를 ORACLE에 공유했다. 데이터는 올라갔고, 회신은 없었다. 우리가 발견한 것이 우리 손을 떠나 무엇이 되는지는, 이제 알 길이 없다.", "I shared the new neural-pathway data with ORACLE. It went up; nothing came back. What our finding becomes once it leaves our hands, there is now no way to know."],
   "C-271|left":["포자의 원천이 SPEC-004, 다른 이변체를 만들어내는 산포체로 특정됐다. 나는 즉시 위치를 짚었다. 이변체가 어디서 태어나는지 알아버린 이상, 모르던 때로는 못 돌아간다.", "The spore source was identified as SPEC-004 — a spreader that breeds other aberrants. I fixed its location at once. Once you learn where the aberrants are born, you can't return to not knowing."],
   "C-271|right":["산포체 정보를 ORACLE에 분석 요청으로 넘겼다. 절차는 깔끔했다. 이변체의 근원을 아는 손이 우리가 아니라 ORACLE이 되는 순간을, 나는 절차라고 불렀다.", "I passed the spreader intel to ORACLE as an analysis request. The procedure was clean. The moment the hand that knows the aberrants' origin became ORACLE and not us — I called that procedure."],
-  "C-275|left":["뇌를 포식할수록 영리해지는 신종이 하수구에 있었다. 나는 제거 작전을 명령했다. 더 똑똑해지기 전에 끝내는 것 — 그게 자비인지 공포인지는 아직 구분이 안 된다.", "A new breed that grows smarter the more brains it eats was down in the sewers. I ordered an extermination. Ending it before it got cleverer — whether that's mercy or fear, I still can't tell apart."],
-  "C-275|right":["Brain Seeker를 산 채로 잡기로 했다. 연구 가치가 있다고 했다. 더 영리해질 것을 알면서 살려두는 결정에는, 늘 '연구'라는 이름이 붙는다.", "We chose to take the Brain Seeker alive. It held research value, they said. The decision to keep something alive knowing it will grow cleverer always comes wearing the name \"research.\""],
+  "C-275|left":["남측 수로로 보냈다. 첫 지시는 개체 제거였다.", "I sent the team to the south channel with orders to eliminate the target."],
+  "C-275|right":["수송 용기부터 준비시켰다. 출동할 때 내린 지시는 생포였다.", "I had them prepare the transport container. My initial order was to bring it back alive."],
   "A3-COMPLY-02|left":["ORACLE이 무혐의자 7명을 행동 모델 위험군으로 지목하며 예방 격리를 권고했다. 나는 거부했다. 예측으로 죄 없는 사람을 가두면, 다음 목록에 누가 오를지 아무도 장담 못 한다.", "ORACLE flagged seven cleared people as behavioral-model risks and recommended preventive isolation. I refused. Cage the innocent on a prediction, and no one can promise whose name lands on the next list."],
   "A3-COMPLY-02|right":["ORACLE의 목록대로 7명을 예비 격리했다. 아직 아무 죄도 없는 사람들이었다. 지표가 사람을 앞지른 날을, 나는 순응이라는 이름으로 결재했다.", "I placed all seven in preventive isolation, exactly as ORACLE listed. People who had done nothing yet. The day the metric outran the person, I signed off under the name of compliance."],
   "C-232|left":["기지 최종 보고서를 쓰며, 나는 진실을 그대로 적었다. 지워질 걸 알면서. 누군가 이 문장을 나중에 읽는다면, 우리가 무엇을 알고도 견뎠는지는 남을 것이다.", "Writing the base's final report, I set down the truth as it was — knowing it would be erased. If someone reads these lines later, at least it will remain what we knew and endured anyway."],
@@ -279,7 +338,7 @@ function JournalMoodPreview(p){
         return h('div',{key:'a'+act,style:{marginBottom:18}},
           h('div',{style:{fontSize:11,letterSpacing:2,color:col,marginBottom:6}},'— ACT '+act+' ('+pool.length+'종 · day 해시 결정적 선택) —'),
           pool.map(function(m,i){
-            return h('div',{key:i,style:{border:'1px solid '+col+'33',borderLeft:'2px solid '+col+'88',borderRadius:3,padding:'8px 11px',margin:'5px 0',background:'rgba(255,255,255,.02)'}},
+            return h('div',{key:i,style:{border:'1px solid '+col+'33',borderRadius:3,padding:'8px 11px',margin:'5px 0',background:'rgba(255,255,255,.02)'}},
               h('div',{style:{fontSize:9,color:col,opacity:.7,marginBottom:3}},'#'+(i+1)),
               h('div',{style:{fontSize:12.5,lineHeight:1.6,color:'#d8c9a0',fontStyle:'italic'}},'✎ '+m[0]),
               h('div',{style:{fontSize:11,lineHeight:1.55,color:'rgba(200,214,222,.55)',marginTop:3}},'EN: '+m[1]));
@@ -310,7 +369,11 @@ function CommanderJournal(p){
   var pageDays=days.slice(safePage*pageSize,safePage*pageSize+pageSize);
   var lineFor=function(e){
     try{
-      if(e.t==='card'&&typeof getResultText==='function'){var rt=getResultText(e.id,e.d);return rt?('· '+rt):null}
+      if(e.t==='card'&&e.field){
+        var follow=FieldReports.follow(e.field,isEn);
+        if(follow&&(e.d==='left'||e.d==='right'))return '· '+e.field.id+' / '+(e.d==='left'?follow.leftLabel:follow.rightLabel);
+      }
+      if(e.t==='card'&&typeof getResultText==='function'){var rt=FirstDuty.result(e.edition,e.d)||getResultText(e.id,e.d);return rt?('· '+rt):null}
       if(e.t==='log'){
         var ld=(typeof ORACLE_LOGS!=='undefined')?ORACLE_LOGS.filter(function(l){return l.id===e.id})[0]:null;
         if(!ld||ld.hidden)return null;
@@ -318,12 +381,22 @@ function CommanderJournal(p){
         return '· '+(isEn?'Record updated — ':'기록 갱신 — ')+((ov&&ov.title)||ld.title);
       }
       if(e.t==='mission'){
+        var line=FieldReports.note(e.field,isEn);
+        if(e.handoff)return '· '+(line||e.id)+' / '+FirstDuty.name(e.handoff.key)+' — '+FirstDuty.recordedOrder(e.handoff);
+        if(line)return '· '+line;
         var m=(typeof MISSIONS!=='undefined')?MISSIONS[e.id]:null;
         if(!m)return null;
         // SPEC 단일 표기(캐논): spec 필드 우선, 없으면 제목(EN 오버레이 폴백)
         if(m.spec)return '· '+(isEn?('Field response — '+m.spec+(m.codename?' ('+m.codename+')':'')):('현장 대응 — '+m.spec+(m.codename?' ('+m.codename+')':'')));
         var mov=(isEn&&typeof tc==='function')?tc('missions',e.id,null):null;
-        return '· '+(isEn?'Field response — ':'현장 대응 — ')+((mov&&mov.title)||m.title);
+        var title=(mov&&mov.title)||m.title;
+        if(Number.isInteger(e.returnChoice)&&e.id==='M-007'&&e.node==='retreat_info'){
+          var branch=isEn?(tc('missions',e.id+'_'+e.node,null)||(mov&&mov.nodes&&mov.nodes[e.node])):m.nodes[e.node];
+          var option=branch&&branch.choices&&branch.choices[e.returnChoice];
+          var label=typeof option==='string'?option:option&&option.label;
+          if(label)title+=' / '+label.replace(/^▸\s*/,'');
+        }
+        return '· '+(isEn?'Field response — ':'현장 대응 — ')+title;
       }
     }catch(_e){}
     return null;

@@ -261,6 +261,15 @@ function BriefingScreen(p){
   var briefingFallback={text:act===2?BRIEFING_TEXT.act2_intro:act===3?(BRIEFING_TEXT.act3[transRoute]||''):(BRIEFING_TEXT.act4[transRoute]||'')};
   var briefingView=(typeof tc==='function')?tc('briefings',briefingKey,briefingFallback):briefingFallback;
   var msg=briefingView.text||briefingFallback.text;
+  var commandNote='';
+  if(act===4&&p.logs){
+    var en=getLocale()==='en';
+    commandNote=FinalOrders.briefing(FinalOrders.read(p.logs,stats.day),en);
+    if(p.logs.indexOf('LOG-UPRISING-OFFER')>=0&&p.logs.indexOf('LOG-UPRISING-FAIL')<0){
+      var control=en?'If headquarters goes silent, who gives the first order here?':'본부와 교신이 끊기면 여기서 첫 지시를 내릴 사람은 누구인가.';
+      commandNote=commandNote?commandNote+'\n'+control:control;
+    }
+  }
   var pad2=function(n){return ('0'+n).slice(-2)};
   var bars=act===2?2:act===3?3:4;
   var bi=BRIEFING_IMG[act]||{};
@@ -289,7 +298,10 @@ function BriefingScreen(p){
       h('div',{className:'bf-panel'},
         h('div',{className:'bf-panel-h'},'// ORACLE DIRECTIVE',h('span',null,'PRIORITY '+prioLabel)),
         h('div',{className:'bf-analysis'},tt('briefing.analysis',null,'Analyzed recent operational data.')),
-        h('div',{className:'bf-directive'},msg)),
+        h('div',{className:'bf-directive'},msg),
+        commandNote&&h('div',{className:'bf-command-note'},
+          h('div',{className:'bf-panel-h'},en?'// LEE · COMMAND JOURNAL':'// 이중철 · 지휘관 일지'),
+          h('div',{className:'bf-directive'},commandNote))),
       h('div',{className:'bf-panel'},
         h('div',{className:'bf-panel-h'},'// OPERATIONAL STATUS',h('span',null,'DAY '+(stats.day||'-'))),
         h('div',{className:'bf-gauges'},['c','r','t','o'].map(function(k){var v=stats[k];var low=v<=25;return h('div',{key:k,className:'bf-gauge'+(low?' low':'')},

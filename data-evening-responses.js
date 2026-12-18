@@ -57,17 +57,22 @@ var EVENING_RESPONSES = {
 
 // 현재 챗에 맞는 응답 찾기
 function getEveningResponse(chat, trust) {
+  var key=getEveningResponseKey(chat);
+  return key?EVENING_RESPONSES[key]:null;
+}
+
+function getEveningResponseKey(chat) {
   if (!chat || !EVENING_RESPONSES) return null;
   // 이벤트 챗에 responseKey가 지정되어 있으면 직접 매칭
   if (chat.responseKey && EVENING_RESPONSES[chat.responseKey]) {
-    return EVENING_RESPONSES[chat.responseKey];
+    return chat.responseKey;
   }
   var charKeyMap = {'서하은':'haeun','강도윤':'doyun','윤세진':'sejin','임재혁':'jaehyuk','마르쿠스 베버':'weber','닉 포스터':'foster','박소영':'soyoung'};
   var ck = charKeyMap[chat.char];
   if (!ck) return null;
   // key 매칭: "charKey_act_dayRange" — 정확 매칭 우선, fallback으로 범위 매칭
   var exactKey = ck + '_' + chat.act[0] + '_' + chat.dayMin + '-' + chat.dayMax;
-  if (EVENING_RESPONSES[exactKey]) return EVENING_RESPONSES[exactKey];
+  if (EVENING_RESPONSES[exactKey]) return exactKey;
   var keys = Object.keys(EVENING_RESPONSES);
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
@@ -78,7 +83,7 @@ function getEveningResponse(chat, trust) {
     var dMin = parseInt(rangePart[0]);
     var dMax = parseInt(rangePart[1] || rangePart[0]);
     if (chat.act.indexOf(actPart) >= 0 && chat.dayMin >= dMin && chat.dayMin <= dMax) {
-      return EVENING_RESPONSES[k];
+      return k;
     }
   }
   return null;

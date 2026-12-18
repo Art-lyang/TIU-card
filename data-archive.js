@@ -108,7 +108,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-ORG-BRANCH", cat: "조직", title: "한국지부 KR-INIT-001",
     unlock: function(logs){ return logs.indexOf("LOG-001")>=0 && logs.indexOf("LOG-INTRO-KD")>=0 },
-    content: "ORACLE 프록시 네트워크 소속 격리 기지.\n\n위치: 강원도 [기밀]\n지휘관: PILEHEAD (이중철)\n\n임무: 대한민국 EV-Σ 봉쇄 체계 관찰 및 지원.\n\n전임 지휘관 부재로 3개월간 ORACLE 단독 운영 이력." },
+    content: "강원도 소재. 상세 위치는 비공개다. 한국지부는 대한민국 EV-Σ 봉쇄 체계를 관측하고 지원한다.\n\n이중철 지휘관이 부임하기 전 석 달 동안 지휘관 자리는 비어 있었다. 그 기간의 운영 기록은 ORACLE 명의로 남아 있다." },
 
   { id: "ARC-ORG-WHITESHIELD", cat: "조직", title: "White Shield (한국 군사대응)",
     unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
@@ -123,9 +123,9 @@ var ARCHIVE_ENTRIES = [
     unlock: function(logs){ return logs.indexOf("LOG-073")>=0 },
     content: "기지 북측 지하 비상 통로.\n\n지휘관의 사전 결정에 따라 구축된 대피 경로. 기존에는 기지에서 외부로 나가는 경로가 1개뿐이었으나, 봉쇄선 붕괴 시 30초 내 판단이 필요하다는 강도윤의 건의를 반영하여 추가 경로를 확보.\n\n구조: 기지 북측 → 봉쇄선 외곽 약 200m 지점까지 연결. 단방향 대피 전용.\n\n수용 인원: 최대 8명 동시 이동 가능.\n조명: 비상 배터리 구동 (48시간).\n\n참고: 이 터널의 존재가 야간 대규모 습격 시 요원 생존의 결정적 요소가 될 수 있음." },
 
-  { id: "ARC-FAC-LAB", cat: "시설", title: "연구실",
+  { id: "ARC-FAC-LAB", cat: "시설", title: "B2 연구실",
     unlock: function(logs){ return logs.indexOf("LOG-INTRO-YS")>=0 },
-    content: "기지 내 EV-Σ 연구 시설.\n\n장비 현황: 현미경(배율 기준 미달), 생체 샘플 보관 장치(온도 편차 ±2도).\n\n윤세진이 억제제 연구 및 이변체 행동 패턴 분석을 수행.\n\nSPEC-001 등 이변체 모니터링 가능." },
+    content: "B2 연구실에서 시료를 인수하고 연구 대상을 격리해 관찰한다. 윤세진이 억제제 연구와 이변체 행동 분석을 맡는다.\n\n시료 보관 장치의 온도 편차는 ±2도다. 환자 진료는 B1 의무실에서 담당한다." },
 
   { id: "ARC-FAC-SENSOR", cat: "시설", title: "봉쇄선 센서 체계",
     unlock: function(logs){ return logs.indexOf("LOG-070")>=0 },
@@ -192,7 +192,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-LOC-SILENT", cat: "지역", title: "Silent Belt",
     unlock: function(logs){ return logs.indexOf("LOG-015")>=0 },
-    content: "광역 포자 오염 지대.\n진화 분류: DELAYED (지연진화).\n\nSeed Spreader(SPEC-004)가 주요 형성 원인.\n\n40km 반경 내 12개 이상의 Spreader 구조체 확인.\n\n소리가 없다 — 동물, 새, 곤충 모두 부재.\n\n확장 속도: 월 1.2km.\n\nPermafrost Unit(러시아)가 경계 관리.\n\n한국지부 직접 관여: 없음. ORACLE 데이터베이스를 통한 열람." }
+    content: "광역 포자 오염 지대.\n진화 분류: DELAYED (지연진화).\n\nSeed Spreader(SPEC-004)가 주요 형성 원인.\n\n40km 반경 내 12개 이상의 Spreader 구조체 확인.\n\n소리가 없다 — 동물, 새, 곤충 모두 부재.\n\n확장 속도: 월 1.2km.\n\nPermafrost Unit(러시아)가 경계 관리.\n\n현지 비정규 세력 기록: Silent Wolves. 볼코프와 수로프는 2024년 후반 처음 합류했다. 2025년 4단계 유도 체계를 완성했으며, 2032년 기준 협력 기간은 약 8년이다.\n\n한국지부 직접 관여: 없음. ORACLE 데이터베이스를 통한 열람." }
 ];
 
 // 카테고리 목록 (표시 순서)

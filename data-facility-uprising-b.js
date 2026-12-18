@@ -12,7 +12,7 @@ if (typeof CHAINS !== 'undefined') {
       { id: "CH-008-1", priority: "상",
         msg: "임재혁이 서버실에서 작업 중입니다.\n\n\"1단계 — ORACLE 제어 노드에 하드웨어 바이패스를 설치합니다.\n전력 흐름을 독립 발전기로 전환할 수 있는 물리적 스위치입니다.\"\n\n\"작업 시간: 약 2시간. ORACLE의 정기 점검 시간을 이용합니다.\"",
         left: { label: "진행해라", fx: { c: 0, r: -1, t: 1, o: 0 }, g: -2, log: "LOG-UPRISING-PHASE1" },
-        right: { label: "타이밍을 기다린다", fx: { c: 0, r: 0, t: 0, o: 0 }, g: -1, log: "LOG-UPRISING-PHASE1" } },
+        right: { label: "점검을 마치고 진행한다", fx: { c: 0, r: 0, t: 0, o: 0 }, g: -1, log: "LOG-UPRISING-PHASE1" } },
 
       // CH-008-1B: ORACLE 확인 #1
       { id: "CH-008-1B", priority: "상",

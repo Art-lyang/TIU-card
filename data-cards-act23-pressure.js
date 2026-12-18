@@ -136,6 +136,7 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "conspiracy", minAct: 3, minDay: 16 },
     req: function(s,g,logs){
       return (logs.indexOf("LOG-A2-FORESHADOW-01") >= 0 || logs.indexOf("LOG-A2-FORESHADOW-02") >= 0) &&
+        (logs.indexOf("LOG-090") >= 0 || logs.indexOf("LOG-091") >= 0 || logs.indexOf("LOG-093") >= 0) &&
         logs.indexOf("LOG-B3-LINEAGE-01") < 0;
     },
     bg: "restricted",
@@ -153,6 +154,7 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "conspiracy", minAct: 3, minDay: 22 },
     req: function(s,g,logs){
       return (logs.indexOf("LOG-B3-LINEAGE-01") >= 0 || logs.indexOf("LOG-A2-TRIAGE-01") >= 0) &&
+        (logs.indexOf("LOG-090") >= 0 || logs.indexOf("LOG-091") >= 0 || logs.indexOf("LOG-093") >= 0 || logs.indexOf("LOG-B3-LINEAGE-01") >= 0) &&
         logs.indexOf("LOG-B3-LINEAGE-02") < 0;
     },
     bg: "base",
@@ -175,6 +177,7 @@ var CARDS_ACT23_PRESSURE = [
           logs.indexOf("LOG-A2-TRIAGE-01") >= 0 ||
           logs.indexOf("LOG-CHAR-B3-BRIDGE") >= 0
         ) &&
+        (logs.indexOf("LOG-090") >= 0 || logs.indexOf("LOG-091") >= 0 || logs.indexOf("LOG-093") >= 0 || logs.indexOf("LOG-B3-LINEAGE-01") >= 0 || logs.indexOf("LOG-B3-LINEAGE-02") >= 0 || logs.indexOf("LOG-CHAR-B3-BRIDGE") >= 0) &&
         logs.indexOf("LOG-A4-B3-LINEAGE") < 0;
     },
     bg: "restricted",
@@ -345,7 +348,7 @@ var CARDS_ACT23_PRESSURE = [
     req: function(s,g,logs){
       return g>=15 && (logs.indexOf("LOG-A4-COMPLY-01")>=0 || logs.indexOf("LOG-A4-COMPLY-02")>=0);
     },
-    msg: "[판단 편차 0.3% 미만. 전례 없는 수치입니다.]\n\n\"귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다. 본 기록에 서명하면, 강원지부의 모든 결정은 귀하와 ORACLE의 구분 없이 집행됩니다.\"\n\n서명란이 화면에 떠 있습니다. 커서가 깜빡입니다.",
+    msg: "[판단 편차 0.3% 미만. 전례 없는 수치입니다.]\n\n\"귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다. 본 기록에 서명하면, 강원지부의 모든 결정은 귀하와 ORACLE의 구분 없이 집행됩니다.\"\n\n서명란에 커서가 깜빡입니다. 접수된 서명은 마감 심사에 반영됩니다.",
     left: { label: "서명을 보류한다", fx: { c:0,r:0,t:0,o:0 }, g:-1 },
     right: { label: "기록에 서명한다", fx: { c:0,r:0,t:0,o:2 }, g:5, log:"LOG-A4-COMPLY-03" }
   },
@@ -366,7 +369,7 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A4-COMPLY-03", title:"시스템의 연장", content:"지휘관이 최종 기록에 서명했다. 강원지부의 결정은 지휘관과 ORACLE의 구분 없이 집행된다." },
     { id:"LOG-A2-FORESHADOW-01", title:"외부 경유 흔적", content:"임재혁이 ORACLE 기록에도 없는 외부 경유 흔적을 분리 기록했다. 아직 특정 세력으로 단정하지 않고 패턴만 남겼다." },
     { id:"LOG-A2-FORESHADOW-02", title:"조사테이블 분류 기준", content:"조사테이블이 외부 경유, 내부 기록, 현장 이상을 분리해 보관하기 시작했다. 결론은 후속 교차 검증에 맡겨졌다." },
-    { id:"LOG-A2-TRIAGE-01", title:"교차검증 목록", content:"조사테이블 미해결 기록을 외부 경유, 내부 기록, 현장 이상으로 나눠 후속 교차검증 목록에 넘겼다." },
+    { id:"LOG-A2-TRIAGE-01", title:"미해결 단서 검토", content:"외부를 거친 자료, 지부 내부 기록, 현장 보고가 서로 다른 방향을 가리킨다. 현재 자료만으로는 어느 쪽이 맞는지 판단하기 어렵다." },
     { id:"LOG-A4-DG-SUPPORT", title:"DG 긴급 물류 지원", content:"최종 위기 중 DG가 비공식 물류 지원을 제공했다. 즉각적인 자원 압박은 줄었지만 향후 영향력 비용이 남았다." },
     { id:"LOG-A4-MD-SUPPORT", title:"메리디안 관측값 지원", content:"메리디안이 봉쇄선 관측값을 제공했다. 정확한 정보가 위기를 완화했지만 외부 감시의 깊이도 확인됐다." },
     { id:"LOG-A4-PROM-SUPPORT", title:"프로메테우스 현장 좌표", content:"프로메테우스가 ORACLE이 지우는 현장 좌표를 제공했다. 협력인지 조작 방지인지 판단은 유보됐다." },

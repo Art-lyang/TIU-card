@@ -420,10 +420,12 @@ function Stats(p){
       var v=p.stats[s.k],d=v<=15,hi=v>=85;
       var delta=pv.__delta?(pv[s.k]||0):((pv[s.k]||0)*5);
       var newV=Math.max(0,Math.min(100,v+delta));
-      return h('div',{key:s.k,className:'cg-cell'+(d?' gauge-danger':'')+(hi?' gauge-high':'')},
+      return h('div',{key:s.k,'data-stat':s.k,className:'cg-cell'+(d?' gauge-danger':'')+(hi?' gauge-high':'')},
+        pv.sealWarning&&s.k==='c'?
+          h('div',{className:'cg-top seal-preview',role:'status'},isKo?'봉쇄 100 · 종료 위험':'SEAL 100 · END RISK'):
         h('div',{className:'cg-top'},
           h('div',{className:'gauge-icon gauge-icon-'+s.k}),
-          h('span',{className:'cg-label'},s.l),
+          h('span',{className:'cg-label',title:s.l},s.l),
           h('span',{className:'cg-val',style:delta!==0?{color:delta>0?'var(--ui)':'#ff4444'}:{}},delta!==0?((delta>0?'+':'')+delta):v)),
         h('div',{className:'cg-bar'},
           h('div',{className:'cg-fill',style:{width:(delta<0?newV:v)+'%'}}),
@@ -490,6 +492,7 @@ function DayObjectiveLegacy(p){
     else if(weak)sub=isEn?'ORACLE suspicion is high. Expect harsher oversight.':'ORACLE 의심이 높습니다. 감시성 카드가 강화될 수 있습니다.';
   }
   var text=tt('objective.'+key,{act:act,day:day},null)||tt('objective.act1',null,'한국지부 초기 안정화 절차를 유지하십시오.');
+  if(p.duty&&key==='day1')text=FirstDuty.text('VN07.GOAL','pending');
   var hasLog=function(id){return logs.indexOf(id)>=0};
   var oracleRel=(typeof getFactionRelations==='function'?(getFactionRelations(logs,p.gi||0).filter(function(r){return r.id==='oracle'})[0]||{}).value:(65+(p.gi||0)));
   var corruption=0;
@@ -573,6 +576,7 @@ function DayObjective(p){
     else if(weak)sub=isEn?'ORACLE suspicion is high. Expect harsher oversight.':'ORACLE 의심이 높습니다. 감시형 카드가 강화될 수 있습니다.';
   }
   var text=tt('objective.'+key,{act:act,day:day},null)||tt('objective.act1',null,'한국지부 초기 안정화 절차를 유지하십시오.');
+  if(p.duty&&key==='day1')text=FirstDuty.text('VN07.GOAL','pending');
   var hasLog=function(id){return logs.indexOf(id)>=0};
   var oracleRel=(typeof getFactionRelations==='function'?(getFactionRelations(logs,p.gi||0).filter(function(r){return r.id==='oracle'})[0]||{}).value:(65+(p.gi||0)));
   var corruption=0;
@@ -645,10 +649,29 @@ function CardC(p){
   // 만료 시 자동 스와이프 방향 — ORACLE 순응(=GI 이득 큰) 쪽.
   var complyDir=((card.right&&resolveVal(card.right.g))||0)>=((card.left&&resolveVal(card.left.g))||0)?'right':'left';
   var cardLoc=(typeof tc==='function')?tc('cards',card.id,null):null;
+  if(p.dutyEdition)cardLoc=FirstDuty.cardCopy(p.dutyEdition,p);
+  else cardLoc=SDAC.cardCopy(p,cardLoc);
+  var absent=function(key){return isOfficerAbsent(key,p.logs)};
+  var enCard=getLocale()==='en';
+  var fieldCopy=FieldReports.cardCopy(card,p.logs||[],enCard);
+  if(fieldCopy)cardLoc=Object.assign({},cardLoc,fieldCopy);
+  var orderScene=React.useMemo(function(){
+    return FinalOrders.card(card.id,p.logs||[],p.day,enCard);
+  },[card.id,p.logs,p.day,enCard]);
+  var alternateText=orderScene?orderScene.msg:endingCardText(card.id,p.logs||[],p.day,enCard,(cardLoc&&cardLoc.msg)||card.msg);
+  if(!alternateText&&card.id==='RH-06'&&['doyun','sejin','jaehyuk'].some(absent)){
+    alternateText=enCard?'Seo Hae-eun closes the folder.\n\n“We don’t all have to leave at the same time.”\n\nA duty roster, a patient list and a queue of delayed reports lie on the desk.':'서하은이 문서철을 덮습니다.\n\n“모두가 한꺼번에 움직일 필요는 없습니다.”\n\n책상 위에는 교대표와 환자 명단, 전송을 기다리는 보고 목록이 놓여 있습니다.';
+  }else if((card.id==='CH-008-1'&&absent('jaehyuk'))||(card.id==='CH-008-2'&&absent('haeun'))||(card.id==='CH-008-3'&&absent('doyun'))){
+    var original=(cardLoc&&cardLoc.msg)||card.msg;
+    alternateText=(enCard?'[Independent operation · work order]':'[독립 운영 · 작업 지시서]')+'\n\n'+original.split('\n\n').slice(1).join('\n\n');
+  }
+  if(alternateText)cardLoc=Object.assign({},cardLoc||{},{msg:alternateText});
   var leftLabel=resolveVal((cardLoc&&cardLoc.leftLabel!=null)?cardLoc.leftLabel:(card.left&&card.left.label))||'';
   var rightLabel=resolveVal((cardLoc&&cardLoc.rightLabel!=null)?cardLoc.rightLabel:(card.right&&card.right.label))||'';
   var cardHint=(cardLoc&&cardLoc.hint)||card.hint;
   var inlineCardHint=card.isFacilityProposal?null:cardHint;
+  if(!card.isFacilityProposal&&!inlineCardHint&&((card.left&&card.left.mission)||(card.right&&card.right.mission)))
+    inlineCardHint=enCard?'Field missions may cost more depending on the outcome.':'현장 임무는 결과에 따라 추가 비용이 들 수 있습니다.';
   var facilityCardHint=card.isFacilityProposal?cardHint:null;
   var defaultBlockMsgs=tt('card.blockMsgs',null,null);
   if(!Array.isArray(defaultBlockMsgs))defaultBlockMsgs=[
@@ -657,10 +680,27 @@ function CardC(p){
     '[ORACLE: Warning - noncompliance being recorded]'
   ];
   var blockMsgs=(cardLoc&&cardLoc.oracleBlockMsgs)||card.oracleBlockMsgs||defaultBlockMsgs;
-  var s1=useState(0),dx=s1[0],setDx=s1[1];var s2=useState(false),dragging=s2[0],setDragging=s2[1];var s3=useState(0),sx=s3[0],setSx=s3[1];var s4=useState(null),chosen=s4[0],setChosen=s4[1];
+  var s2=useState(false),dragging=s2[0],setDragging=s2[1];var s4=useState(null),chosen=s4[0],setChosen=s4[1];
   var s5=useState(0),blockCount=s5[0],setBlockCount=s5[1];var s6=useState(false),shaking=s6[0],setShaking=s6[1];
   var s8=useState(null),choiceCue=s8[0],setChoiceCue=s8[1];
   var cardRef=useRef(null),sxRef=useRef(0),dragActiveRef=useRef(false),holdPreviewTimer=useRef(null),holdPreviewDir=useRef(null),choiceCueTimer=useRef(null),armedDirRef=useRef(null),previewDirRef=useRef(null);
+  // Distance is presentation-only: move the composited layer once per frame,
+  // without rebuilding the card text / portrait or reading saves on every move.
+  var dragXRef=useRef(0),dragFrameRef=useRef(0),leftDragRef=useRef(null),rightDragRef=useRef(null);
+  var paintDrag=function(){
+    dragFrameRef.current=0;
+    var el=cardRef.current;if(!el)return;
+    var x=dragXRef.current;
+    el.style.transform='translateX('+x+'px) rotate('+(x*0.032)+'deg)';
+    if(leftDragRef.current)leftDragRef.current.style.opacity=x<-30?Math.min(0.8,-x/80):0;
+    if(rightDragRef.current)rightDragRef.current.style.opacity=x>30?Math.min(0.8,x/80):0;
+  };
+  var setDx=function(x){
+    dragXRef.current=x;
+    if(dragFrameRef.current)cancelAnimationFrame(dragFrameRef.current);
+    paintDrag();
+  };
+  useEffect(function(){return function(){if(dragFrameRef.current)cancelAnimationFrame(dragFrameRef.current)}},[]);
   // ═══ 카드 타이머 (card.timer 초 단위) — 만료 시 오른쪽 자동 선택 ═══
   var s7=useState(effTimer),remaining=s7[0],setRemaining=s7[1];
   // ── 이미지 플래시 연출 (opt-in card.flashImg · fxMode 존중 · 카드당 1회) ──
@@ -704,17 +744,29 @@ function CardC(p){
   useEffect(function(){return function(){clearHoldPreview();clearChoiceCue()}},[]);
   useEffect(function(){setDx(0);setChosen(null);setBlockCount(0);setShaking(false);setRemaining(effTimer);clearHoldPreview();clearChoiceCue();setChoiceCue(null);dragActiveRef.current=false;previewDirRef.current=null;if(p.onPreview)p.onPreview(null);setEntering(true);var _et=setTimeout(function(){setEntering(false)},340);return function(){clearTimeout(_et)}},[card.id]);
   // 선택지 확정 시(매뉴얼/오라클차단 아님) + replyMsg 있으면 토스트 호출 후 onSwipe
+  var swipeDelay=useRef(null),inputBlocked=useRef(false);
+  React.useLayoutEffect(function(){
+    inputBlocked.current=p.modalActive||p.disabled;
+    if(inputBlocked.current){
+      if(swipeDelay.current!==null){clearTimeout(swipeDelay.current);swipeDelay.current=null}
+      setChosen(null);clearHoldPreview();clearChoiceCue();setChoiceCue(null);setDragging(false);
+      dragActiveRef.current=false;previewDirRef.current=null;setDx(0);
+      if(p.onPreview)p.onPreview(null);
+    }
+    return function(){if(swipeDelay.current!==null){clearTimeout(swipeDelay.current);swipeDelay.current=null}};
+  },[p.modalActive,p.disabled]);
   var performSwipe=function(kdir,isAuto){
+    if(inputBlocked.current||swipeDelay.current!==null)return;
     var branch=card[kdir];
     var replyKey=kdir==='left'?'leftReplyMsg':'rightReplyMsg';
     var replyMsg=(cardLoc&&cardLoc[replyKey])||(branch&&branch.replyMsg);
     if(replyMsg&&p.onReply){p.onReply(replyMsg)}
     setChosen(kdir);
     setChoiceCue(kdir);
-    setTimeout(function(){p.onSwipe(kdir,!!isAuto);setDx(0);setChosen(null);setChoiceCue(null)},replyMsg?1500:300);
+    swipeDelay.current=setTimeout(function(){swipeDelay.current=null;if(inputBlocked.current)return;p.onSwipe(kdir,!!isAuto);setDx(0);setChosen(null);setChoiceCue(null)},replyMsg?1500:300);
   };
   var requestChoice=function(kdir){
-    if(p.disabled||chosen||shaking||entering)return;
+    if(p.disabled||p.modalActive||chosen||shaking||entering)return;
     clearHoldPreview();
     if(p.onPreview)p.onPreview(null);
     var shouldBlock=card.oracleBlock&&blockCount<card.oracleBlock&&kdir===(card.oracleBlockDir||'left');
@@ -731,11 +783,11 @@ function CardC(p){
   };
   // 타이머 카운트다운
   useEffect(function(){
-    if(!effTimer||p.disabled||chosen||shaking)return;
+    if(!effTimer||p.disabled||p.modalActive||chosen||shaking)return;
     if(remaining<=0){performSwipe(complyDir,true);return}
     var t=setTimeout(function(){setRemaining(function(r){return Math.max(0,r-0.1)})},100);
     return function(){clearTimeout(t)};
-  },[remaining,card.id,p.disabled,chosen,shaking]);
+  },[remaining,card.id,effTimer,p.disabled,p.modalActive,chosen,shaking]);
   useEffect(function(){
     var onKey=function(e){
       // 설정/시설/증거 등 오버레이 모달이 떠 있을 때는 카드 키 입력을 무시한다.
@@ -752,18 +804,18 @@ function CardC(p){
     };
     window.addEventListener('keydown',onKey);
     return function(){window.removeEventListener('keydown',onKey)};
-  },[card,chosen,shaking,blockCount,p.modalActive,p.disabled]);
-  var th=80,dir=dx>th?'right':dx<-th?'left':null,tx=chosen==='left'?-400:chosen==='right'?400:dx;
-  var curDir=Math.abs(dx)>20?(dx<0?'left':'right'):null;
+  },[card,chosen,shaking,entering,blockCount,p.modalActive,p.disabled]);
+  var th=80;
   var hS=function(x){
-    if(p.disabled||entering)return;
-    sxRef.current=x;setSx(x);setDragging(true);dragActiveRef.current=true;armedDirRef.current=null;previewDirRef.current=null;holdPreviewDir.current=choiceDirFromX(x);clearHoldPreview();
-    holdPreviewTimer.current=setTimeout(function(){if(dragActiveRef.current&&Math.abs(dx)<8)previewChoice(holdPreviewDir.current)},180);
+    if(p.disabled||p.modalActive||chosen||shaking||entering)return;
+    setDx(0);sxRef.current=x;setDragging(true);dragActiveRef.current=true;armedDirRef.current=null;previewDirRef.current=null;holdPreviewDir.current=choiceDirFromX(x);clearHoldPreview();
+    holdPreviewTimer.current=setTimeout(function(){if(dragActiveRef.current&&Math.abs(dragXRef.current)<8)previewChoice(holdPreviewDir.current)},180);
   };
   var hM=function(x){
-    if(p.disabled)return;
+    if(p.disabled||p.modalActive)return;
     if(dragging||dragActiveRef.current){
-      var nd=x-sxRef.current;setDx(nd);
+      var nd=x-sxRef.current;dragXRef.current=nd;
+      if(!dragFrameRef.current)dragFrameRef.current=requestAnimationFrame(paintDrag);
       // 방향 확정 임계점(±80px) 통과/해제 순간 짧은 햅틱 틱 — '손 떼면 이 방향' 확정감.
       var armed=nd>80?'right':nd<-80?'left':null;
       if(armed!==armedDirRef.current){armedDirRef.current=armed;if(armed&&typeof Haptics!=='undefined')Haptics.fire(10);}
@@ -774,7 +826,7 @@ function CardC(p){
       }
     }
   };
-  var hE=function(){clearHoldPreview();setDragging(false);dragActiveRef.current=false;if(p.onPreview)p.onPreview(null);if(p.disabled){setDx(0);setChoiceCue(null);return}if(dir){requestChoice(dir)}else{setDx(0);setChoiceCue(null)}};
+  var hE=function(){if(!dragActiveRef.current)return;var x=dragXRef.current;var dir=x>th?'right':x<-th?'left':null;setDx(0);clearHoldPreview();setDragging(false);dragActiveRef.current=false;if(p.onPreview)p.onPreview(null);if(p.disabled){setDx(0);setChoiceCue(null);return}if(dir){requestChoice(dir)}else{setDx(0);setChoiceCue(null)}};
   var pcClass=card.priority==='상'?' card-p-high':card.priority==='중'?' card-p-mid':' card-p-low';
   var glitchOn=!!card.glitch;
   try{if(glitchOn&&((typeof Save!=='undefined'&&Save.getSessions)?Save.getSessions():0)<1)glitchOn=false}catch(e){} // 글리치 연출은 2회차부터
@@ -819,12 +871,13 @@ function CardC(p){
   var msgRef=useRef(null);var _mMore=useState(false),msgMore=_mMore[0],setMsgMore=_mMore[1];
   var updateMsgMore=function(){var el=msgRef.current;if(!el)return;setMsgMore(el.scrollHeight-el.clientHeight>8&&el.scrollTop+el.clientHeight<el.scrollHeight-8)};
   useEffect(function(){updateMsgMore();var t=setTimeout(updateMsgMore,420);window.addEventListener('resize',updateMsgMore);return function(){clearTimeout(t);window.removeEventListener('resize',updateMsgMore)}},[card.id]);
-  return h('div',{style:{flex:1,width:'100%',maxWidth:440,position:'relative',display:'flex',flexDirection:'column',minHeight:0,marginBottom:12}},
+  // Keep the reading area usable on short phones; the outer screen can scroll.
+  return h('div',{className:'card-stage',style:{flex:1,width:'100%',maxWidth:440,position:'relative',display:'flex',flexDirection:'column',minHeight:380,marginBottom:12}},
     h('div',{className:'card-stack-dummy','aria-hidden':true}),
     (flashOn&&flashSrc)?h('div',{className:'card-flash'+(_fxMode==='reduced'?' card-flash--reduced':''),onClick:dismissFlash},h('div',{className:'card-flash-img',style:{backgroundImage:'url('+flashSrc+')'}})):null,
-    h('div',{style:{position:'absolute',top:'50%',left:4,fontSize:11,color:'var(--ui)',opacity:dx<-30?Math.min(0.8,Math.abs(dx)/th):0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',pointerEvents:'none',zIndex:2}},'← '+leftLabel),
-    h('div',{style:{position:'absolute',top:'50%',right:4,fontSize:11,color:'var(--ui)',opacity:dx>30?Math.min(0.8,dx/th):0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',textAlign:'right',pointerEvents:'none',zIndex:2}},rightLabel+' →'),
-    h('div',{ref:cardRef,className:'card-panel'+pcClass+cueClass+(entering?' is-entering':'')+(dragging?' is-dragging':''),style:{transform:shaking?'none':(chosen?('translateX('+(chosen==='left'?-480:480)+'px) rotate('+(chosen==='left'?-14:14)+'deg)'):('translateX('+tx+'px) rotate('+(tx*0.032)+'deg)')),animation:shaking?'oracleShake 0.6s ease':undefined,transition:dragging||shaking?'none':'transform 0.32s cubic-bezier(0.4,0,0.6,1), opacity 0.3s ease',opacity:chosen?0:1,touchAction:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:p.disabled?'none':'auto'},
+    h('div',{ref:leftDragRef,style:{position:'absolute',top:'50%',left:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',pointerEvents:'none',zIndex:2}},'← '+leftLabel),
+    h('div',{ref:rightDragRef,style:{position:'absolute',top:'50%',right:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',textAlign:'right',pointerEvents:'none',zIndex:2}},rightLabel+' →'),
+    h('div',{ref:cardRef,className:'card-panel'+(p.dutyEdition?' duty-card':'')+pcClass+cueClass+(entering?' is-entering':'')+(dragging?' is-dragging':''),style:{transform:shaking?'none':(chosen?('translateX('+(chosen==='left'?-480:480)+'px) rotate('+(chosen==='left'?-14:14)+'deg)'):'translateX(0px) rotate(0deg)'),animation:shaking?'oracleShake 0.6s ease':undefined,transition:dragging||shaking?'none':'transform 0.32s cubic-bezier(0.4,0,0.6,1), opacity 0.3s ease',opacity:chosen?0:1,touchAction:'pan-y',WebkitUserSelect:'none',userSelect:'none',pointerEvents:p.disabled?'none':'auto'},
       onMouseDown:function(e){hS(e.clientX)},onMouseMove:function(e){hM(e.clientX)},onMouseUp:hE,onMouseLeave:function(){if(dragging)hE()},
       onTouchStart:function(e){hS(e.touches[0].clientX)},onTouchMove:function(e){hM(e.touches[0].clientX)},onTouchEnd:hE,onTouchCancel:function(){clearHoldPreview();clearChoiceCue();setChoiceCue(null);dragActiveRef.current=false;setDragging(false);setDx(0);if(p.onPreview)p.onPreview(null)}},
       h('span',{className:'card-corner-node card-corner-node--tl','aria-hidden':true}),
@@ -847,6 +900,7 @@ function CardC(p){
           '\u26a0 '+(isEnT?('No response \u2192 ORACLE auto-approves: "'+clbl+'"'):('\ubbf8\uc120\ud0dd \uc2dc ORACLE\uc774 \uc790\ub3d9 \uc2b9\uc778\ud569\ub2c8\ub2e4 \u2192 "'+clbl+'"')));
       })(),
       h('div',{className:'card-msg'+(msgDense?' card-msg--dense':'')+(msgMore?' card-msg--more':''),ref:msgRef,onScroll:updateMsgMore},
+      card.id==='GOV-ORC-02'&&p.onReview&&h(SDACReview,p),
       (function(){
         var rawMsg=(cardLoc&&cardLoc.msg!=null?resolveVal(cardLoc.msg):(typeof card.msg==='function'?card.msg():(card.msg||'')));var paras=String(rawMsg||'').split('\n\n');
         var renderPara=function(para,pi,isLast){
@@ -855,7 +909,7 @@ function CardC(p){
             lines.map(function(line,li){
               var s=line.trim();if(!s)return null;
               // [ORACLE ...] 대괄호 스타일
-              if(s.match(/^\[ORACLE[\s:：]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:12,padding:'6px 10px',margin:'4px 0',background:'rgba(var(--ui-rgb),.06)',borderLeft:'2px solid rgba(var(--ui-rgb),.32)',borderRadius:2}},s);
+              if(s.match(/^\[ORACLE[\s:：]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:12,padding:'6px 10px',margin:'4px 0',background:'rgba(var(--ui-rgb),.06)',borderRadius:2}},s);
               // ORACLE 분석/권고/통신 등 (대괄호 없는 ORACLE 라인)
               if(s.match(/^ORACLE[\s]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:12,padding:'4px 0',margin:'2px 0'}},s);
               // 캐릭터 대사 — 이름(+직책/수식어) + 콜론
@@ -867,7 +921,15 @@ function CardC(p){
             }));
         };
         var sp=null;
-        if(typeof resolveCardSpeaker==='function'){try{sp=resolveCardSpeaker(card,{act:p.act||1,trust:p.trust,logs:p.logs,glitch:!!glitchOn})}catch(e){}}
+        var voice=fieldCopy?'jungchul':null;
+        if(alternateText){
+          if(orderScene)voice=orderScene.voice;
+          else if(card.id==='CA4-ESCAPE-OFFER')voice='weber';
+          else if(card.id==='A4-COMPLY-03'||card.id==='CA4-C003')voice='oracle';
+          else if(card.id==='RH-06'&&!absent('haeun'))voice='haeun';
+          else voice=glitchOn?'glitch':'jungchul';
+        }
+        if(typeof resolveCardSpeaker==='function'){try{sp=resolveCardSpeaker(voice?{id:card.id,speaker:voice}:card,{act:p.act||1,trust:p.trust,logs:p.logs,glitch:!!glitchOn})}catch(e){}}
         if(!sp||!sp.img)return paras.map(function(para,pi){return renderPara(para,pi,pi===paras.length-1)});
         // 화자 행 = 통신 헤더: [포트레잇 | 이름|직책 + 식별코드 + 바코드 + 수신 메타].
         // 본문은 전부 그 아래 전폭·동일 크기 — 문단 길이와 무관하게 레이아웃이 흔들리지 않는다.
@@ -891,7 +953,7 @@ function CardC(p){
           paras.map(function(para,pi){return renderPara(para,pi,pi===paras.length-1)})
         ];
       })()),
-      inlineCardHint&&h('div',{style:{marginTop:8,padding:'6px 10px',background:'rgba(var(--ui-rgb),.06)',borderLeft:'2px solid rgba(var(--ui-rgb),.3)',fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:'var(--ui)',letterSpacing:0.5}},inlineCardHint),
+      inlineCardHint&&h('div',{style:{marginTop:8,padding:'6px 10px',background:'rgba(var(--ui-rgb),.06)',fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:'var(--ui)',letterSpacing:0.5}},inlineCardHint),
       card.isFacilityProposal&&h('div',{style:{marginTop:'auto',padding:'7px 10px',background:'rgba(var(--ui-rgb),.055)',border:'1px solid rgba(var(--ui-rgb),.28)',fontFamily:"'Share Tech Mono',monospace",color:'var(--ui)',letterSpacing:1.2,textTransform:'uppercase'}},
         h('div',{style:{fontSize:9,letterSpacing:2,textAlign:'center'}},'FACILITY PROPOSAL'),
         facilityCardHint&&h('div',{style:{fontSize:10,lineHeight:1.5,letterSpacing:.3,color:'rgba(var(--ui-rgb),.72)',textAlign:'center',marginTop:4,textTransform:'none'}},facilityCardHint)),
@@ -1059,8 +1121,12 @@ function GameOver(p){
     var endView=tc('endings',p.endId,null);
     if(endView)narr=Object.assign({},narr||{},endView);
   }
+  if(narr&&narr.run&&narr.narrative){
+    narr=Object.assign({},narr,{narrative:SDAC.ending(p.endId,sessionEndingLines(p.endId,narr.narrative,narr.run,getLocale()==='en'),narr.run.sdac)});
+  }
   var resultDay=(p.resultDay||(p.stats&&p.stats.day)||'?');
-  var sessionNo=(p.sessions||0)+1;
+  // doGO has already counted a real session. Gallery previews do not increment it.
+  var sessionNo=narr&&narr.run?Math.max(1,p.sessions||0):(p.sessions||0)+1;
   var statNames={c:tt('stats.c',null,'Containment'),r:tt('stats.r',null,'Resources'),t:tt('stats.t',null,'Trust'),o:tt('stats.o',null,'Evaluation')};
   var eImg=(p.endImg&&IMG[p.endImg])||(p.endId?IMG['ending_'+p.endId]:null);
   if(!eImg){var _eid=p.endId||'',_rsn=p.reason||'';if(_eid.indexOf('C_c')===0||/봉쇄|Containment/i.test(_rsn))eImg=IMG.ending_C_c;else if(_eid==='C_r'||/자원|Resource/i.test(_rsn))eImg=IMG.ending_C_r;else if(_eid==='C_t'||/신뢰|Trust/i.test(_rsn))eImg=IMG.ending_C_t;else if(_eid==='C_o'||/평가|접속|Evaluation|ORACLE access/i.test(_rsn))eImg=IMG.ending_C_o;}
@@ -1093,7 +1159,14 @@ function GameOver(p){
   if(isNarr){
     body=h('div',{className:'bf-panel'},
       h('div',{className:'bf-panel-h'},'// FINAL TRANSMISSION',h('span',null,'SESSION #'+sessionNo)),
-      h('div',{className:'go-narr'},narr.narrative.map(function(l,i){var isCmd=l.indexOf('>')===0||l.indexOf('[')===0;var isEmpty=l==='';return h('div',{key:i,className:isCmd?'go-narr-cmd':'go-narr-line',style:{minHeight:isEmpty?10:'auto'}},isEmpty?' ':l)})));
+      h('div',{className:'go-narr'},narr.narrative.map(function(line,i){
+        if(!line)return h('div',{key:i,className:'go-narr-space','aria-hidden':true});
+        var split=line.indexOf('　');
+        if(split>0)return h('div',{key:i,className:'go-narr-line go-exchange'},
+          h('span',{className:'go-voice'},line.slice(0,split)),'　',line.slice(split+1));
+        var cmd=line[0]==='>'||line[0]==='[';
+        return h('div',{key:i,className:cmd?'go-narr-cmd':'go-narr-line'},line);
+      })));
   }else{
     body=h('div',{className:'bf-panel'},
       h('div',{className:'bf-panel-h'},tt('gameOver.reportSection',null,'ORACLE 최종 보고'),h('span',null,tt('gameOver.duration',{days:p.stats.day},'DAY '+p.stats.day))),
@@ -1119,8 +1192,12 @@ function GameOver(p){
   }
   var _arch=null;
   if(typeof ARCHIVE_ENTRIES!=='undefined'&&Array.isArray(p.logs)){
-    var _au=0;ARCHIVE_ENTRIES.forEach(function(en){try{if(en.unlock&&en.unlock(p.logs))_au++}catch(err){}});
-    _arch={total:ARCHIVE_ENTRIES.length,got:_au};
+    _arch={total:0,got:0};
+    ARCHIVE_ENTRIES.forEach(function(entry){
+      var open=entry.unlock(p.logs);
+      if(open)_arch.got++;
+      if(open||!entry.hidden)_arch.total++;
+    });
   }
   var _nextHint=null;
   if(_codex&&_codex.next){
@@ -1128,7 +1205,7 @@ function GameOver(p){
     _nextHint=(_nv&&_nv.hint)||_codex.next.hint;
   }
   var ledger=(_sum||_codex||_arch)&&h('div',{className:'bf-panel go-ledger'},
-    h('div',{className:'bf-panel-h'},'// SESSION LEDGER',h('span',null,tt('gameOver.carryOver',null,'기록 이월'))),
+    h('div',{className:'bf-panel-h'},'// SESSION LEDGER',h('span',null,tt('gameOver.carryOver',null,'이번 회차 기록'))),
     _sum&&h('div',{className:'go-ledger-strip',style:{gridTemplateColumns:'repeat(3,1fr)'}},
       /* GI는 숨김 수치 — 레저에 노출하지 않는다 (내부 미도달 티저 휴리스틱에만 사용) */
       h('div',{className:'go-ledger-cell'},h('span',{className:'go-ledger-k'},'DAY'),h('span',{className:'go-ledger-v'},String(_sum.day))),
@@ -1219,8 +1296,14 @@ function RewardScreen(p){
     }
     return pool;
   };
-  var s0=useState(function(){var base=(Array.isArray(p.initialRewards)&&p.initialRewards.length>0)?p.initialRewards.slice():buildRewardPool();return applySafeOption(base)}),av=s0[0];var s1=useState(-1),sel=s1[0],setSel=s1[1];
+  var reserved=SDAC.reserved(p.sdac,p.stats.day);
+  var s0=useState(function(){var base=(Array.isArray(p.initialRewards)&&p.initialRewards.length>0)?p.initialRewards.slice():buildRewardPool();return SDAC.offer(applySafeOption(base),reserved)}),av=s0[0];var s1=useState(-1),sel=s1[0],setSel=s1[1];
   useEffect(function(){if(p.onRewardsReady)p.onRewardsReady(av)},[]);
+  useEffect(function(){
+    if(!reserved||sel<0||!_scrollRef.current)return;
+    var selected=_scrollRef.current.querySelector('.oracle-card.is-selected');
+    if(selected)selected.scrollIntoView({block:'nearest'});
+  },[reserved,sel]);
   useEffect(function(){var onKey=function(e){
     var idx=-1;
     if(/^[1-9]$/.test(e.key))idx=parseInt(e.key,10)-1;
@@ -1248,7 +1331,7 @@ function RewardScreen(p){
     h('div',{className:'title-frame'},h('span',null,'ORACLE // RESOURCE DIRECTIVE')),
     h('div',{style:{width:'100%',maxWidth:440,display:'flex',justifyContent:'center',gap:12,margin:'4px 0',flexShrink:0,flexWrap:'wrap'}},
       ['c','r','t','o'].map(function(k){var v=p.stats[k];var nm={c:tt('stats.c',null,'봉쇄'),r:tt('stats.r',null,'자원'),t:tt('stats.t',null,'신뢰'),o:tt('stats.o',null,'평가')};var d=v<=20;return h('span',{key:k,style:{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:d?'#ff4444':'rgba(var(--ui-rgb),.7)',letterSpacing:1}},nm[k]+':'+v)})),
-    h('div',{style:{fontSize:13,color:'var(--ui-text)',textAlign:'center',margin:'4px 0 8px'}},tt('reward.pickCount',{count:count},count+'개 중 선택')),
+    h('div',{style:{fontSize:13,color:'var(--ui-text)',textAlign:'center',margin:'4px 0 8px'}},tt('reward.pickCount',{count:av.length},av.length+'개 중 선택')+(reserved?SDAC.l(' · 정기보고 추천 포함',' · Report offer included'):'')),
     dangerC&&h('div',{style:{background:'rgba(var(--ui-rgb),.05)',border:'1px solid rgba(var(--ui-rgb),.22)',borderRadius:3,padding:'8px 12px',margin:'0 0 8px',maxWidth:440,width:'100%',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.8)',letterSpacing:.5,lineHeight:1.7,boxSizing:'border-box'}},
       h('div',{style:{color:'rgba(var(--ui-rgb),.4)',fontSize:9,marginBottom:4,letterSpacing:1}},tt('news.headlineAlert',null,'[ ORACLE // 운영 상태 경보 ]')),
       h('div',null,tt('news.headlineWarn1',null,'KR-INIT-001 봉쇄 완전성 임계 도달 예측.')),
@@ -1261,9 +1344,9 @@ function RewardScreen(p){
       scrollHint.bottom&&h('div',{style:{position:'absolute',bottom:0,left:0,right:0,zIndex:3,textAlign:'center',pointerEvents:'none',animation:'scrollArrowBlink 1.2s ease-in-out infinite'}},
         h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▼  ▼  ▼')),
       h('div',{ref:_scrollRef,style:{height:'100%',overflowY:'auto',padding:'0 2px'}},
-      av.map(function(r,i){var pd=previewDelta(r);var fl=fxList(pd);var isSel=sel===i;var willEnd=p.stats.c+previewValue(pd,'c')>=100;var rLoc=(typeof tc==='function')?tc('rewards',r.id,null):null;var rTitle=(rLoc&&rLoc.title)||r.title;var rDesc=(rLoc&&rLoc.desc)||r.desc;return h('div',{key:r.id,className:'oracle-card'+(isSel?' is-selected':''),onClick:function(){setSel(i)}},
+      av.map(function(r,i){var pd=previewDelta(r);var fl=fxList(pd);var isSel=sel===i;var emptySupply=p.stats.r+previewValue(pd,'r')<=0;var rLoc=(typeof tc==='function')?tc('rewards',r.id,null):null;var rTitle=(rLoc&&rLoc.title)||r.title;var rDesc=(rLoc&&rLoc.desc)||r.desc;return h('div',{key:r.id,className:'oracle-card'+(isSel?' is-selected':''),onClick:function(){setSel(i)}},
         h('div',{className:'oracle-card__glow'}),
-        h('span',{className:'oracle-card__tag'},r.feId?'FACILITY COMPLETE':'OPTION 0'+(i+1)),
+        h('span',{className:'oracle-card__tag','data-offer':r.id},reserved===r.id?SDAC.l('정기보고 추천','REPORT OFFER'):r.feId?'FACILITY COMPLETE':'OPTION 0'+(i+1)),
         h('div',{className:'oracle-card__title'},rTitle),
         h('div',{className:'oracle-card__desc'},rDesc),
         h('div',{className:'oracle-card__effects'},
@@ -1271,6 +1354,8 @@ function RewardScreen(p){
           fl.neg.map(function(e){var arrow=Math.abs(e.v)>=10?'▼▼':'▼';return h('span',{key:e.k,className:'oracle-card__effect oracle-card__effect--neg'},arrow+' '+SN[e.k]+' '+e.v)})
         ),
         miniBar(pd),
+        isSel&&emptySupply&&h('div',{role:'status',className:'reward-supply-notice',style:{color:'#ffc36b',fontSize:12,marginTop:8,lineHeight:1.5}},
+          getLocale()==='en'?'Projected supplies after daily settlement are zero.':'일일 정산 후 예상 잔량 0. 다음 교대 물자가 부족합니다.'),
         isSel&&h('button',{className:'oracle-card__execute',onClick:function(e){e.stopPropagation();p.onPick(r)}},tt('reward.execute',null,'— EXECUTE —'))
       )}))
     ),

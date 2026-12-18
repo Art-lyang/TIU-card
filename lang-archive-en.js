@@ -105,8 +105,8 @@
         content: "Unidentified organization with confirmed traces of activity inside Korea.\n\nAdvanced technical capability is suspected, but equipment origin and purpose are unconfirmed.\n\nORACLE classifies Prometheus as a hostile actor.\n\nDetailed research activity and its relationship to the Korean containment system remain restricted until related logs are confirmed."
       },
       "ARC-ORG-BRANCH": {
-        title: "Korea Branch KR-INIT-001",
-        content: "Quarantine branch belonging to the ORACLE proxy network.\n\nLocation: Gangwon Province [classified]\nCommander: PILEHEAD (Lee Jung-cheol)\n\nMission: observe and support the Republic of Korea EV-Sigma containment system.\n\nBefore the current commander's arrival, the branch was operated for three months under ORACLE-only direction."
+        title: "Korean Branch · KR-INIT-001",
+        content: "The branch monitors and supports containment of EV-Σ in the Republic of Korea. Its exact location in Gangwon Province is classified.\n\nThe command post stood vacant for three months before Lee Jung-cheol arrived. The operations log for that period bears ORACLE's name."
       },
       "ARC-ORG-WHITESHIELD": {
         title: "White Shield (Korean Military Response)",
@@ -121,8 +121,8 @@
         content: "Underground emergency passage north of the branch.\n\nBuilt as an evacuation route following a prior command decision. Previously, the branch had only one external exit. Kang Do-yun argued that a containment collapse would leave only thirty seconds to decide; the route was added on that basis.\n\nStructure: branch north side to roughly 200 meters beyond the containment perimeter. One-way evacuation only.\n\nCapacity: up to eight people at once.\nLighting: emergency battery system, approximately forty-eight hours.\n\nThis tunnel may become decisive for personnel survival during a major night assault."
       },
       "ARC-FAC-LAB": {
-        title: "Research Lab",
-        content: "In-branch EV-Sigma research facility.\n\nEquipment status: microscope below required magnification standard; biological sample storage with temperature variance of plus or minus two degrees.\n\nYoon Se-jin conducts suppressor research and anomaly behavior analysis here.\n\nMonitoring of variants such as SPEC-001 is possible."
+        title: "B2 Laboratory",
+        content: "The B2 laboratory receives samples and isolates specimens for observation. Yoon Se-jin leads suppressant research and studies specimen behaviour.\n\nThe sample storage unit has a temperature tolerance of ±2 °C. The B1 infirmary handles patient care."
       },
       "ARC-FAC-SENSOR": {
         title: "Containment Sensor Grid",
@@ -186,7 +186,7 @@
       },
       "ARC-LOC-SILENT": {
         title: "Silent Belt",
-        content: "Wide-area spore contamination zone.\nEvolution classification: DELAYED.\n\nSeed Spreaders (SPEC-004) are the primary formation cause.\n\nTwelve or more Spreader structures confirmed within a forty-kilometer radius.\n\nThere is no sound. No animals, birds, or insects remain.\n\nExpansion rate: approximately 1.2 kilometers per month.\n\nPermafrost Unit in Russia manages the perimeter.\n\nNo direct Korea Branch involvement. Access is through the ORACLE database."
+        content: "Wide-area spore contamination zone.\nEvolution classification: DELAYED.\n\nSeed Spreaders (SPEC-004) are the primary formation cause.\n\nTwelve or more Spreader structures confirmed within a forty-kilometer radius.\n\nThere is no sound. No animals, birds, or insects remain.\n\nExpansion rate: approximately 1.2 kilometers per month.\n\nPermafrost Unit in Russia manages the perimeter.\n\nLocal irregular faction record: Silent Wolves. Volkov and Surov first joined forces in late 2024. They completed their four-stage control system in 2025; by 2032, their partnership spans approximately eight years.\n\nNo direct Korea Branch involvement. Access is through the ORACLE database."
       }
     }
   });

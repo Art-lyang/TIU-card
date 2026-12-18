@@ -3,20 +3,51 @@ var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useR
 function FieldMission(p){
   var mission=MISSIONS[p.missionId];
   var tr=p.trust||{};
-  var s1=useState('start'),nodeId=s1[0],setNodeId=s1[1];
+  var missionLogs=Array.isArray(p.logs)?p.logs:[];
+  function choiceAvailable(c){
+    if(!c)return false;
+    if(c.blockLog&&missionLogs.indexOf(c.blockLog)>=0)return false;
+    if(Array.isArray(c.blockLogs)&&c.blockLogs.some(function(id){return missionLogs.indexOf(id)>=0}))return false;
+    if(c.trustReq){
+      for(var k in c.trustReq)if((tr[k]||0)<c.trustReq[k])return false;
+    }
+    return true;
+  }
+  var state=useState(function(){
+    var saved=p.progress;
+    if(!saved||saved.id!==p.missionId||!Object.prototype.hasOwnProperty.call(mission.nodes,saved.node))return {node:'start'};
+    if(FieldReports.target(saved.id)){
+      saved=Object.assign({},saved,{order:FieldReports.restoreOrder(p,saved)});
+    }
+    // A saved operation has not paid out yet. Recheck its original choice before resuming.
+    if(Number.isInteger(saved.operation)&&!choiceAvailable(mission.nodes[saved.node].choices[saved.operation])){
+      return Object.assign({},saved,{operation:null});
+    }
+    return saved;
+  }),progress=state[0],setProgress=state[1];
+  var live=useRef(progress);
+  var nodeId=progress.node,missionBonus=progress.bonus||null,lastRoll=progress.roll||null;
+  var miniResult=missionBonus&&missionBonus.miniGame;
+  var field=FieldReports.record(p.missionId,nodeId,progress.order,miniResult,missionLogs);
+  if(p.missionId==='M-008'&&progress.viaRemote===true)field.viaRemote=true;
+  var missionNarrative=miniResult&&!field?getFieldMiniGameNarrative(p.missionId,miniResult.nodeId,miniResult.rank):null;
+  if(missionNarrative)missionNarrative=Object.assign({nodeId:miniResult.nodeId},missionNarrative);
   var s2=useState(''),textShown=s2[0],setTextShown=s2[1];
-  var s3=useState(false),showChoices=s3[0],setShowChoices=s3[1];
-  var s4=useState(null),activeMiniGame=s4[0],setActiveMiniGame=s4[1];
-  var s5=useState(null),pendingChoice=s5[0],setPendingChoice=s5[1];
-  var s6=useState(null),missionBonus=s6[0],setMissionBonus=s6[1];
-  var s7=useState(null),missionNarrative=s7[0],setMissionNarrative=s7[1];
+  var s3=useState(null),showChoices=s3[0]===nodeId,setShowChoices=s3[1];
   var s8=useState(true),briefOpen=s8[0],setBriefOpen=s8[1];
-  var s9=useState(false),reportOpen=s9[0],setReportOpen=s9[1]; // ANALYSIS REPORT 기본 접힘
-  var briefRef=useRef(null);
-  var rootRef=useRef(null);
-  var completedRef=useRef(false); // 미션 종료 onComplete 중복 호출 가드(더블클릭/더블탭 시 result 이중 적용 방지)
-  var riskBonusRef=useRef(null); // 비미니게임 위험 선택 d100 판정 보너스(접근→종료까지 보관)
-  var sRoll=useState(null),lastRoll=sRoll[0],setLastRoll=sRoll[1]; // 직전 판정 결과 배너용
+  var s9=useState(false),reportOpen=s9[0],setReportOpen=s9[1];
+  var briefRef=useRef(null),rootRef=useRef(null),completedRef=useRef(false);
+  var node=localizeMissionNode(mission,mission.nodes[nodeId],nodeId);
+  var pendingChoice=Number.isInteger(progress.operation)?node.choices[progress.operation]:null;
+  var activeMiniGame=pendingChoice?getFieldMiniGameConfig(p.missionId,nodeId,pendingChoice.next):null;
+  function checkpoint(next){
+    if(progress.order)next.order=progress.order;
+    // 같은 진입 지점에 직접 도착한 경우와 원격 분석을 거절당한 뒤 도착한 경우를 구별한다.
+    if(p.missionId==='M-008'&&(progress.viaRemote===true||(nodeId==='oracle_remote'&&next.node==='enter_zone')))next.viaRemote=true;
+    live.current=next;
+    if(p.onProgress)p.onProgress(next);
+    setProgress(next);
+  }
   // 미니게임 진입 시 화면을 상단으로 스냅 — 절대배치 오버레이가 직전 스크롤 위치에 가려지지 않게(몰입도)
   useEffect(function(){ if(activeMiniGame&&rootRef.current){ rootRef.current.scrollTop=0; } },[activeMiniGame]);
   // 이변체(SPEC 연계) 미션 진입 시 앰비언트 베드 재생, 이탈(언마운트) 시 정지
@@ -50,7 +81,19 @@ function FieldMission(p){
       out.choices=node.choices.map(function(choice,idx){
         var patch=loc.choices[idx]||{};
         if(typeof patch==='string')patch={label:patch};
-        return Object.assign({},choice,patch);
+        // Mission conditions and destinations belong to the original choice.
+        return Object.assign({},choice,{label:patch.label||choice.label});
+      });
+    }
+    if(field&&nodeId==='start'){
+      out.choices=out.choices.map(function(c){
+        var title=FieldReports.operation(missionKey,c.next,getLocale()==='en');
+        return title?Object.assign({},c,{label:'▸ '+title}):c;
+      });
+    }
+    if(missionKey==='M-005'&&nodeId==='snipe'){
+      out.choices=out.choices.map(function(c){
+        return c.next==='m5_cover'?Object.assign({},c,{label:getLocale()==='en'?'▸ Cover the team and stay with the leader':'▸ 현장반 엄호 — 지휘 개체 대응 계속'}):c;
       });
     }
     if(staticOverride){
@@ -63,10 +106,17 @@ function FieldMission(p){
         });
       }
     }
-    var localizedNarrative=resolveLocalePatch(missionNarrative);
+    // 명령과 실제 정산 등급이 있는 현장 보고는 기존의 고정 성공 본문을 통째로 대체한다.
+    var localizedNarrative=field?FieldReports.scene(field,missionLogs,getLocale()==='en'):resolveLocalePatch(missionNarrative);
     if(localizedNarrative&&localizedNarrative.nodeId===nodeId){
       if(localizedNarrative.text)out.text=localizedNarrative.text;
       else if(localizedNarrative.textSuffix)out.text=(out.text||'')+'\n\n'+localizedNarrative.textSuffix;
+      if(localizedNarrative.labels){
+        out.choices=out.choices.map(function(choice,idx){
+          var label=localizedNarrative.labels[idx];
+          return label?Object.assign({},choice,{label:label}):choice;
+        });
+      }
       if(localizedNarrative.endLabel&&out.choices&&out.choices.length){
         out.choices=out.choices.map(function(choice,idx){
           if(idx!==0||choice.next!=='end')return choice;
@@ -110,59 +160,52 @@ function FieldMission(p){
       mid==='M-009'?IMG.spec_004_seedspreader:
       mid==='M-010'?IMG.spec_015_brainseeker:null;
   }
-  var node=localizeMissionNode(mission,mission.nodes[nodeId],nodeId);
   var missionTitle=localizeMissionTitle(mission);
   var mImg=getMissionImage(p.missionId);
-
-  useEffect(function(){
-    setNodeId('start');
-    setActiveMiniGame(null);
-    setPendingChoice(null);
-    setMissionBonus(null);
-    setMissionNarrative(null);
-    completedRef.current=false;
-  },[p.missionId]);
 
   var choiceLabelSignature=(node.choices||[]).map(function(c){ return c.label||''; }).join('||');
 
   useEffect(function(){
     setTextShown('');
-    setShowChoices(false);
+    setShowChoices(null);
     var i=0;
-    var txt=node.text;
+    var txt=node.text,reveal;
     var t=setInterval(function(){
       if(i<txt.length){i++;setTextShown(txt.substring(0,i));}
-      else{clearInterval(t);setTimeout(function(){setShowChoices(true);},400);}
+      else{clearInterval(t);reveal=setTimeout(function(){setShowChoices(nodeId);},400);}
     },25);
-    return function(){clearInterval(t);};
+    return function(){clearInterval(t);clearTimeout(reveal);};
   },[nodeId,node.text,choiceLabelSignature]);
 
   // BRIEFING 박스 내부 스크롤: 타이핑 중엔 최신 줄을 따라가고, 완료되면 상단으로 리셋해 처음부터 읽히게 한다.
   useEffect(function(){ if(!briefRef.current)return; briefRef.current.scrollTop=showChoices?0:briefRef.current.scrollHeight; },[textShown,briefOpen,showChoices]);
 
-  function finalizeChoice(choice,extraBonus){
+  function finalizeChoice(choice,bonus,roll){
     if(choice.next==='end'){
-      if(completedRef.current)return; // 이미 완료 처리됨 — 중복 호출(더블클릭) 차단
+      if(completedRef.current)return;
       completedRef.current=true;
-      var bonus=(extraBonus!==undefined)?extraBonus:missionBonus;
-      if(riskBonusRef.current){bonus=mergeMissionBonus(bonus||{},riskBonusRef.current);riskBonusRef.current=null;}
-      p.onComplete(mergeMissionBonus(choice,bonus));
-      return;
+      if(roll)bonus=mergeMissionBonus(bonus||{},roll.bonus);
+      var report=mergeMissionBonus(choice,bonus);
+      if(field)report.field=field;
+      // M-007의 같은 철수 지점에서 보고 여부를 결정한다. 번역문 대신 선택 번호만 남긴다.
+      if(node.choices.filter(function(c){return c.next==='end'}).length>1)report.returnChoice=node.choices.indexOf(choice);
+      p.onComplete(Object.assign({},report,{returnNode:nodeId,handoff:progress.handoff}));
+    }else{
+      checkpoint({node:choice.next,bonus:bonus,roll:roll});
     }
-    setNodeId(choice.next);
   }
 
   function handleChoice(choice){
-    var miniConfig=getFieldMiniGameConfig(mission.id||p.missionId,nodeId,choice.next);
+    if(live.current!==progress||completedRef.current||activeMiniGame||!choiceAvailable(choice))return;
+    if(choice.personal&&link){checkpoint(Object.assign({},progress,{handoff:link}));return}
+    var miniConfig=getFieldMiniGameConfig(p.missionId,nodeId,choice.next);
     if(miniConfig&&!missionBonus){
-      setPendingChoice(choice);
+      checkpoint(Object.assign({},progress,{operation:node.choices.indexOf(choice)}));
       if(typeof markMinigameSeen==='function')markMinigameSeen(miniConfig.type);
-      setActiveMiniGame(miniConfig);
       return;
     }
-    // 미니게임이 없는 위험 선택 → d100 판정으로 결과 변동(접근 선택에서 굴리고 종료 시 결과에 병합)
-    if(choice.risk&&!missionBonus){var rr=rollRiskOutcome(choice);if(rr){riskBonusRef.current=rr.bonus;setLastRoll(rr);}}
-    finalizeChoice(choice);
+    var roll=choice.risk&&!missionBonus?rollRiskOutcome(choice):null;
+    finalizeChoice(choice,missionBonus,roll||lastRoll);
   }
 
   function getTrustAssist(choice){
@@ -203,12 +246,12 @@ function FieldMission(p){
   }
 
   function handleMiniGameDone(rank){
+    if(!choiceAvailable(pendingChoice)||live.current!==progress||completedRef.current)return;
     if(rank==='fail'&&typeof SFX!=='undefined'){try{SFX.play('fail')}catch(e){}}
     var assist=getTrustAssist(pendingChoice);
     var finalRank=boostRank(rank,assist);
     var baseReward=getFieldMiniGameReward(mission.id||p.missionId,finalRank)||null;
     var nextNodeId=pendingChoice?pendingChoice.next:null;
-    var narrative=nextNodeId?getFieldMiniGameNarrative(mission.id||p.missionId,nextNodeId,finalRank):null;
     var reward=Object.assign({},baseReward||{},{ miniGame:{
       missionId: mission.id||p.missionId,
       nodeId: nextNodeId,
@@ -218,30 +261,19 @@ function FieldMission(p){
       key: activeMiniGame?(activeMiniGame.followupKey||activeMiniGame.key):null,
       trustAssist: assist
     }});
-    if(reward)setMissionBonus(reward);
-    setMissionNarrative(narrative?Object.assign({nodeId:nextNodeId},narrative):null);
-    setActiveMiniGame(null);
-    if(pendingChoice){
-      var nextChoice=pendingChoice;
-      setPendingChoice(null);
-      finalizeChoice(nextChoice,reward);
-    }
+    finalizeChoice(pendingChoice,reward,lastRoll);
   }
 
-  var missionLogs=Array.isArray(p.logs)?p.logs:[];
-  var visChoices=node.choices.filter(function(c){
-    if(c.blockLog&&missionLogs.indexOf(c.blockLog)>=0)return false;
-    if(Array.isArray(c.blockLogs)){
-      for(var bi=0;bi<c.blockLogs.length;bi++){if(missionLogs.indexOf(c.blockLogs[bi])>=0)return false;}
-    }
-    if(!c.trustReq)return true;
-    for(var k in c.trustReq){if((tr[k]||0)<c.trustReq[k])return false;}
-    return true;
-  });
+  var visChoices=node.choices.filter(choiceAvailable);
+  var link=FirstDuty.fieldLink(p,nodeId);
+  // Only plain, single return actions can be handed over. Preserve the original payoff.
+  if(link&&visChoices.length===1&&visChoices[0].next==='end'&&!getFieldMiniGameConfig(p.missionId,nodeId,'end')){
+    visChoices.push(Object.assign({},visChoices[0],{label:FirstDuty.label('직접 인계 후 귀환 · ','Debrief before returning · ')+FirstDuty.name(link.key),personal:true}));
+  }
 
   useEffect(function(){
     var onKey=function(e){
-      if(activeMiniGame||!showChoices)return;
+      if(activeMiniGame||!showChoices||progress.handoff||e.repeat)return;
       var idx=-1;
       if(/^[1-9]$/.test(e.key))idx=parseInt(e.key,10)-1;
       else if(e.code&&/^Numpad[1-9]$/.test(e.code))idx=parseInt(e.code.slice(6),10)-1;
@@ -252,6 +284,12 @@ function FieldMission(p){
   },[showChoices,visChoices,activeMiniGame,missionBonus]);
 
   // ── HUD dossier 렌더 (시안 기반). 데이터 필드(codename/threat/intel/report, 선택지 sub/crew/risk/icon)는 전부 optional·폴백. ──
+  if(progress.handoff&&link&&visChoices[0]&&visChoices[0].next==='end'){
+    return h(DutyReader,{key:p.missionId,day:p.day,field:true,progress:progress.handoff,build:FirstDuty.field,
+      save:function(state){checkpoint(Object.assign({},progress,{handoff:state}))},
+      exitLabel:FirstDuty.label('인계 완료 · 귀환','Finish debrief and return'),
+      finish:function(){handleChoice(visChoices[0])}});
+  }
   var act=p.act||1;
   var fxOff=(function(){try{return (typeof Save!=='undefined'&&Save.get&&Save.get('ts_fxMode',null)==='off')}catch(e){return false}})();
   var isStart=nodeId==='start';
@@ -263,6 +301,17 @@ function FieldMission(p){
   var mLoc=(typeof tc==='function')?tc('missions',mission.id||p.missionId,null):null;
   var intel=(mLoc&&mLoc.intel)?Object.assign({},mission.intel||{},mLoc.intel):mission.intel;
   var report=(mLoc&&mLoc.report)||mission.report;
+  if(field&&FieldVoices.target(field.id))report=FieldVoices.dossier(field,locale==='en')||report;
+  if(p.missionId==='M-008')intel=Object.assign({},intel,{env:'WINTER FOREST'});
+  if(p.missionId==='MI-04')intel=Object.assign({},intel,{depth:'B2 / SECURE DATA'});
+  if(field&&FieldDecisions.target(field.id)){
+    report=FieldDecisions.dossier(field,locale==='en')||report;
+    if(field.id==='MI-02')intel=Object.assign({},intel,{depth:'B1'});
+  }
+  if(p.missionId==='MI-05'){
+    report=FieldReports.dossier(progress.order,locale==='en');
+    intel=Object.assign({},intel,{depth:null,env:locale==='en'?'UNDER REVIEW':'조사 중'});
+  }
   // 헤더 중앙=코드네임(BLOOD PIT), 위협 스트립=SPEC — 중복 제거
   var headBig=codename||missionTitle;
   var headName='';
@@ -418,12 +467,13 @@ function FieldMission(p){
 
   return h('div',{ref:rootRef,className:'screen fm-screen'+(isStart?' fm-screen--brief':' fm-screen--node')+(fxOff?' fm-no-anim':''),style:{'--fm-accent':actAccent(act)}},
     IMG.bg_restricted&&h('div',{className:'bg-overlay',style:{backgroundImage:'url('+IMG.bg_restricted+')',opacity:0.06}}),
-    h('div',{className:'fm-wrap'},
+    // 재개 후 늦게 나타난 작전 목록이 미니게임 뒤에서 스크롤되지 않게 한다.
+    h('div',{className:'fm-wrap',style:activeMiniGame?{display:'none'}:undefined},
       fmHeader(),
       fmThreat(),
       body,
       h('div',{className:'fm-foot'},tt('fieldMission.footer',null,'ORACLE REMOTE TERMINAL — FIELD OPS'))
     ),
-    activeMiniGame&&h(FieldMiniGameOverlay,{game:activeMiniGame,onDone:handleMiniGameDone})
+    activeMiniGame&&h(FieldMiniGameOverlay,{missionId:p.missionId,operation:pendingChoice.next,order:progress.order,game:activeMiniGame,onDone:handleMiniGameDone})
   );
 }

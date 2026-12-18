@@ -92,8 +92,8 @@ window.TS_I18N.mergeContent('en', {
       content: "The evidence table began separating outside relay traces, internal records, and field anomalies as a distinct pattern. Conclusions will be cross-checked later."
     },
     "LOG-A2-TRIAGE-01": {
-      title: "Cross-Check List",
-      content: "Unresolved evidence-table records were not fixed into a conclusion. They were separated into outside relay, internal record, and field anomaly lines, then passed into the next cross-check list."
+      title: "Review of Open Leads",
+      content: "Material from outside the branch, internal records and field reports point in different directions. The evidence on hand does not settle the question."
     },
     "LOG-B3-LINEAGE-01": {
       title: "Lower B3 Path Comparison",
@@ -141,4 +141,17 @@ window.TS_I18N.mergeContent('en', {
     return items;
   })()
 });
+})();
+
+// M-002 outcome-specific record, paired with the Korean definition.
+(function(){
+  if (!window.TS_I18N || typeof window.TS_I18N.mergeContent !== 'function') return;
+  window.TS_I18N.mergeContent('en', {
+    oracleLogs: {
+      'LOG-M002-ELIMINATED': {
+        title: 'SPEC-011 Large Specimen Elimination Confirmed',
+        content: 'The M-002 field team confirmed elimination of the large Shell Talker that reproduced Lieutenant Park Sang-hun\'s last routine report. This record confirms a field kill and is distinct from acoustic observation or live capture.'
+      }
+    }
+  });
 })();

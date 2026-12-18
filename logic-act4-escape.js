@@ -33,14 +33,14 @@ window.resolveAccomp = function(trust){
 };
 
 // ═══════════════ 2. 엔딩 E 동적 텍스트 조립 ═══════════════
-// CH-007-5에서 CLEAR 확정 시 호출. ENDING_DEFS.E.narrative를 동적으로 덮어씀.
+// 마지막 동행자 명단으로 이번 탈출의 문단만 조립한다. 공용 엔딩 정의는 그대로 둔다.
 // 입력: logs 배열 (ACCOMP-* 및 LOG-B3-ROUTE 포함)
-window.buildEEnding = function(logs){
+window.buildEEnding = function(logs,base,en){
   var accompAll = [
-    { log:'ACCOMP-HAEUN',   name:'서하은' },
-    { log:'ACCOMP-DOYUN',   name:'강도윤' },
-    { log:'ACCOMP-SEJIN',   name:'윤세진' },
-    { log:'ACCOMP-JAEHYUK', name:'임재혁' }
+    { log:'ACCOMP-HAEUN',   name:en?'Seo Hae-eun':'서하은' },
+    { log:'ACCOMP-DOYUN',   name:en?'Kang Do-yun':'강도윤' },
+    { log:'ACCOMP-SEJIN',   name:en?'Yoon Se-jin':'윤세진' },
+    { log:'ACCOMP-JAEHYUK', name:en?'Lim Jae-hyeok':'임재혁' }
   ];
   var accomp = accompAll.filter(function(a){ return logs.indexOf(a.log) >= 0; });
   var b3 = logs.indexOf('LOG-B3-ROUTE') >= 0;
@@ -63,6 +63,16 @@ window.buildEEnding = function(logs){
     ? 'B3 비상구. 격리실의 어둠을 지나왔다. 대가가 있었지만, 여기까지 왔다.'
     : '기지 정문 돌파. 외곽 감염 구역을 가로질렀다. 지금은 그 뒤편에.';
 
+  if(base){
+    if(en){
+      accompLine=accomp.length?'Beside you stood '+accomp.map(function(a){return a.name}).join(', ')+'.':'You made it out alone.';
+      routeLine=b3?'The emergency exit on B3. You made it through the dark of the isolation ward.':'You crossed the outer perimeter through the main gate.';
+    }
+    var insert=[];
+    if(b3||logs.indexOf('LOG-GENERAL-ROUTE')>=0)insert.push(routeLine,'');
+    insert.push(accompLine,'');
+    return base.slice(0,3).concat(insert,base.slice(3));
+  }
   return [
     '차량이 해안 방벽 외곽을 벗어났다.',
     '',
@@ -72,12 +82,12 @@ window.buildEEnding = function(logs){
     accompLine,
     '',
     '접선점에 세 사람이 서 있었다.',
-    '베버. 그 옆에 — 낯선 여성.',
+    '베버. 그 옆에 — 낯선 남성.',
     '',
-    '베버는 그녀를 \'미확인 관찰자\'라고만 소개했다.',
+    '베버는 그를 \'미확인 관찰자\'라고만 소개했다.',
     '"이 작전 내내 당신을 관측해왔습니다. 지금까지 신원을 드리지 못했습니다."',
     '',
-    '그녀 옆에는 닉 포스터. 짧게 고개를 숙였다. 사과는 아니었다.',
+    '그 옆에는 닉 포스터. 짧게 고개를 숙였다. 사과는 아니었다.',
     '하지만 표정에서 무언가가 풀려 있었다.',
     '',
     '"ORACLE이 당신의 부재를 감지하는 데 약 6시간이 걸릴 겁니다." 관찰자가 말했다.',

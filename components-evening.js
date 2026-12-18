@@ -38,21 +38,41 @@ function FactionRelationPanel(p){
     )
   );
 }
-function englishEveningResponseFallback(resp){
-  if(!resp||!window.TS_I18N||window.TS_I18N.getLocale()!=='en')return resp;
-  var out={a:null,b:null};
-  if(resp.a)out.a=Object.assign({},resp.a,{label:'Ask them to share the details.',reply:'Understood. I will brief you directly, Commander.'});
-  if(resp.b)out.b=Object.assign({},resp.b,{label:'Proceed carefully for now.',reply:'Understood. I will keep it contained until it is safe.'});
-  return out;
+
+// One full-width target. An internal log entry must never look like a sent report.
+function EveningReportButton(p){
+  var l=SDAC.l,record=p.record;
+  var note=record
+    ?(record.to==='in'?l('지휘일지에 보관','Filed locally'):l('특재사 송신 완료','Sent to SDAC'))
+    :l('통화와 별도로 작성할 수 있습니다','Optional · No call used');
+  return h('button',{type:'button',className:'sd-open','aria-haspopup':'dialog',
+      'data-state':record?'success':'ready',disabled:p.disabled,onClick:p.onOpen},
+    h('svg',{className:'sd-document',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+        strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},
+      h('path',{d:'M14 2.5H5.5a1 1 0 0 0-1 1v17a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8L14 2.5ZM14 2.5V8h5.5'}),
+      h('path',{d:record?'m8.5 14 2.5 2.5 4.5-5':'M8.5 8h2M8.5 12H15.5M8.5 16H13'})),
+    h('span',{className:'sd-caption'},
+      h('strong',null,l('특재사 정기보고','SDAC report')),h('small',null,note)),
+    h('span',{className:'sd-action-label'},record?l('기록 보기','View record'):l('작성하기','Write'),
+      h('svg',{viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.7,
+          strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},
+        h('path',{d:'m6 3.5 4.5 4.5L6 12.5'}))));
+}
+
+// Resolve the original response once by scene, never by today's date. Only translate copy.
+function localizeEveningResponse(ec,resp){
+  if(!resp||typeof tc!=='function'||!window.TS_I18N||window.TS_I18N.getLocale()!=='en')return resp;
+  var key=getEveningResponseKey(ec);
+  var loc=key&&tc('eveningResponses',key,null);
+  if(!loc)return resp;
+  function side(base,en){
+    if(!base||!en)return base;
+    return Object.assign({},base,{label:en.label||base.label,reply:en.reply||base.reply});
+  }
+  return {a:side(resp.a,loc.a),b:side(resp.b,loc.b)};
 }
 function isEveningContactUnavailableByLogs(c,logs){
-  logs=logs||[];
-  if(!c)return true;
-  if(c.key==='haeun'&&logs.indexOf('LOG-050')>=0)return true;
-  if(c.key==='doyun'&&(logs.indexOf('LOG-075')>=0||logs.indexOf('LOG-074-DONE')>=0))return true;
-  if(c.key==='sejin'&&logs.indexOf('LOG-SEJIN-DEAD')>=0)return true;
-  if(c.key==='jaehyuk'&&logs.indexOf('LOG-IJ-DEFECT')>=0)return true;
-  return false;
+  return !c||isOfficerAbsent(c.key,logs);
 }
 function EveningChat(p){
   var s1=useState(null),selChar=s1[0],setSelChar=s1[1];
@@ -80,15 +100,6 @@ function EveningChat(p){
     var key = getChatI18nKey(ec);
     var loc = (typeof tc==='function')?tc('eveningChats',key,null):null;
     return (loc && loc.lines) ? loc.lines : fallbackLines;
-  }
-  function localizeResp(ec, resp){
-    var key = getChatI18nKey(ec);
-    var loc = (typeof tc==='function')?tc('eveningResponses',key,null):null;
-    if(!loc || !resp) return englishEveningResponseFallback(resp);
-    var out = { a:null, b:null };
-    if(resp.a) out.a = Object.assign({}, resp.a, loc.a || {});
-    if(resp.b) out.b = Object.assign({}, resp.b, loc.b || {});
-    return out;
   }
   var chat=null;
   if(selChar){
@@ -129,7 +140,7 @@ function EveningChat(p){
     }
   }
   var chatLines=chat?localizeChatLines(chat,chat.lines||[]):[];
-  var resp=(chat)?localizeResp(chat,(typeof getEveningResponse==='function')?getEveningResponse(chat,p.trust):null):null;
+  var resp=(chat)?localizeEveningResponse(chat,(typeof getEveningResponse==='function')?getEveningResponse(chat,p.trust):null):null;
   var noChat=selChar&&(!chat||chatLines.length===0);
   var noChatText=tt('evening.noAvailableChat',null,'오늘은 추가 대화 기록이 없습니다.');
   var s4=useState(0),ci=s4[0],setCi=s4[1];
@@ -200,7 +211,7 @@ function EveningChat(p){
   if(!selChar)return h(React.Fragment,null,
     h('div',{className:'screen'},
       h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
-      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'rgba(var(--ui-rgb),.9)',textAlign:'center',margin:'12px 0 4px',letterSpacing:1}},'DAY '+p.day+' '+tt('evening.dayEnd',null,'종료')),
+      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'rgba(var(--ui-rgb),.9)',textAlign:'center',margin:'12px 0 4px',letterSpacing:1}},'DAY '+Math.max(1,(p.day||1)-1)+' '+tt('evening.dayEnd',null,'종료')),
       h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.6)',textAlign:'center',marginBottom:20}},tt('evening.selectChar',null,'간부진 한 명과 대화할 수 있습니다.')),
       h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2, minmax(96px, 112px))',gap:'16px 18px',justifyContent:'center',maxWidth:260,margin:'0 auto'}},
         available.map(function(c,idx){var portrait=CHAR_IMG[c.name]||null;return h('div',{key:c.name,onClick:function(){pickChar(c)},style:{cursor:'pointer',textAlign:'center',padding:'14px 10px 10px',border:'1px solid rgba(var(--ui-rgb),.15)',borderRadius:8,background:'rgba(var(--ui-rgb),.045)',width:'100%',minHeight:128,transition:'all 0.2s',position:'relative',boxSizing:'border-box'}},
@@ -211,7 +222,7 @@ function EveningChat(p){
       (p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')>=0)&&h('button',{className:'btn evening-evidence-open',onClick:function(){if(p.onOpenEvidence)p.onOpenEvidence()},style:{display:'block',margin:'16px auto 0',fontSize:12,padding:'10px 24px',letterSpacing:1.5}},tt('evening.openEvidence',null,'▸ 조사 테이블 — 증거 조합')),
       !showSkipConfirm&&h('button',{className:'btn',style:{display:'block',order:20,margin:'20px auto 0',fontSize:11,padding:'8px 20px',opacity:0.5},onClick:function(){setShowSkipConfirm(true)}},'[ '+tt('evening.skip',null,'건너뛰기')+' ]')),
     showSkipConfirm&&h('div',{style:{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,.5)',zIndex:9998},onClick:function(){setShowSkipConfirm(false)}}),
-    showSkipConfirm&&h('div',{style:{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:9999,maxWidth:320,width:'90%',boxSizing:'border-box',border:'1px solid rgba(var(--ui-rgb),.25)',background:'rgba(3,7,8,.98)',borderRadius:4,padding:'18px 20px',textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,.6)'}},
+    showSkipConfirm&&h('div',{style:{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:9999,maxWidth:320,maxHeight:'92dvh',overflowY:'auto',width:'90%',boxSizing:'border-box',border:'1px solid rgba(var(--ui-rgb),.25)',background:'rgba(3,7,8,.98)',borderRadius:4,padding:'18px 20px',textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,.6)'}},
       h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},tt('evening.skipConfirm',null,'대화를 건너뛰시겠습니까?')),
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'취소')),
@@ -228,7 +239,7 @@ function EveningChat(p){
       chatLines.length>0?h(React.Fragment,null,
         chatLines.slice(0,li).map(function(l,i){return h('div',{key:i,style:{fontSize:14,lineHeight:1.7,color:'rgba(var(--ui-rgb),.9)',marginBottom:8}},l)}),
         li<chatLines.length&&h('div',{key:'typing-'+li,style:{fontSize:14,lineHeight:1.7,color:'rgba(var(--ui-rgb),.9)',marginBottom:8}},chatLines[li].substring(0,ci),!done&&h('span',{style:{color:'var(--ui)',animation:'blink 1s infinite',marginLeft:1}},'█')),
-        replyLine&&h('div',{style:{fontSize:13,lineHeight:1.7,color:'var(--ui)',marginTop:8,borderLeft:'2px solid rgba(var(--ui-rgb),.55)',paddingLeft:10,fontStyle:'italic'}},replyLine)
+        replyLine&&h('div',{style:{fontSize:13,lineHeight:1.7,color:'var(--ui)',marginTop:8,fontStyle:'italic'}},replyLine)
       ):h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.7}},noChatText)),
     done&&!choiceDone&&resp&&h('div',{style:{width:'100%',maxWidth:440,flexShrink:0,display:'flex',flexDirection:'column',gap:8,padding:'8px 0',margin:'0 auto'}},
       [resp.a,resp.b].map(function(opt,i){var bdrCol=i===0?'rgba(var(--ui-rgb),.55)':'rgba(var(--ui-rgb),.35)';return h('button',{key:i,style:{background:'rgba(var(--ui-rgb),.045)',border:'1px solid '+bdrCol,color:'var(--ui)',fontFamily:'inherit',fontSize:14,padding:'10px 20px',cursor:'pointer',textAlign:'center',minHeight:44,display:'flex',flexDirection:'column',alignItems:'center',gap:2,transition:'all 0.3s ease'},onClick:function(){
@@ -239,14 +250,21 @@ function EveningChat(p){
 }
 
 function EveningChat2(p){
-  var s1=useState(null),selChar=s1[0],setSelChar=s1[1];
-  var _active=useState(null),activeChat=_active[0],setActiveChat=_active[1];
-  var s2=useState(0),li=s2[0],setLi=s2[1];
-  var s3=useState(false),done=s3[0],setDone=s3[1];
-  var _doneToday=useState({}),doneToday=_doneToday[0],setDoneToday=_doneToday[1];
+  var state=useState(function(){return p.progress||{}}),visit=state[0],setVisit=state[1];
+  var visitRef=useRef(visit);
+  function record(next){
+    visitRef.current=next;
+    if(p.onProgress)p.onProgress(next);
+    setVisit(next);
+  }
+  var s2=useState(visit.line||0),li=s2[0],setLi=s2[1];
+  var s3=useState(!!visit.read),done=s3[0],setDone=s3[1];
   var _skipC=useState(false),showSkipConfirm=_skipC[0],setShowSkipConfirm=_skipC[1];
   // 첫 도달 안내 — 연구/시설/조사 탭과 동일한 패턴 (ts_eveningHelpSeen, ? 버튼으로 재열람)
   var help=useRlabHelp('ts_eveningHelpSeen',false);
+  var reportOpen=useState(false),reportDay=p.day-1,hasReport=p.sdac&&p.sdac[reportDay];
+  var reportDue=p.onReport&&SDAC.days.indexOf(reportDay)>=0;
+  var inputCovered=!!(p.modalActive||help.open||reportOpen[0]);
   var _isEnH=(typeof window!=='undefined'&&window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');
   var LH=function(ko,en){return _isEnH?en:ko};
   var helpRows=[
@@ -259,6 +277,10 @@ function EveningChat2(p){
   var chars=[{name:'서하은',key:'haeun',role:'부지휘관 / 데이터분석관'},{name:'강도윤',key:'doyun',role:'전술지휘관'},{name:'윤세진',key:'sejin',role:'연구원 / 의료관'},{name:'임재혁',key:'jaehyuk',role:'정보분석관 / 기술관'},{name:'마르쿠스 베버',key:'weber',role:'프로메테우스'},{name:'닉 포스터',key:'foster',role:'프로메테우스'},{name:'박소영',key:'soyoung',role:'분석관'}];
   var INTRO_LOG_BY_CONTACT_KEY={haeun:'LOG-INTRO-SH',doyun:'LOG-INTRO-KD',sejin:'LOG-INTRO-YS',jaehyuk:'LOG-INTRO-IJ'};
   var available=chars.filter(function(c){var reqIntro=INTRO_LOG_BY_CONTACT_KEY[c.key];if(reqIntro&&p.logs.indexOf(reqIntro)<0&&p.act<2)return false;if(isEveningContactUnavailableByLogs(c,p.logs))return false;if(c.key==='haeun'&&p.logs.indexOf('LOG-050')>=0)return false;if(c.key==='doyun'&&p.logs.indexOf('LOG-075')>=0)return false;if(c.key==='weber'&&(p.logs.indexOf('LOG-080')<0||p.act<4||p.day<29))return false;if(c.key==='foster'&&(p.day<27||p.act<3||(p.logs.indexOf('LOG-081')<0&&p.logs.indexOf('LOG-080')<0)))return false;if(c.key==='soyoung'&&(p.logs.indexOf('LOG-082')<0||p.logs.indexOf('LOG-INTRO-SY')<0||p.act<4||p.day<29))return false;return true});
+  var contact=chars.find(function(c){return c.key===visit.contact});
+  var selChar=visit.finished?null:contact;
+  var doneToday={};
+  if(visit.finished&&contact)doneToday[contact.name]=true;
   var usedEv=p.usedEvening||[];
   var ecBaseKey=function(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax};
   var _ecKeyCounts={};EVENING_CHATS.forEach(function(ec){var k=ecBaseKey(ec);_ecKeyCounts[k]=(_ecKeyCounts[k]||0)+1});
@@ -272,36 +294,6 @@ function EveningChat2(p){
     var ck = charKeyMap2[ec.char] || '';
     return ck ? (ck + '_' + ec.act[0] + '_' + ec.dayMin + '-' + ec.dayMax) : '';
   }
-  function resolveEveningBucketEntry(bucketName, ec){
-    if(typeof tc!=='function' || !ec) return null;
-    var locale=(window.TS_I18N&&window.TS_I18N.getLocale)?window.TS_I18N.getLocale():'ko';
-    if(locale!=='en') return null;
-    var directKey=getChatI18nKey(ec);
-    var direct=tc(bucketName,directKey,null);
-    if(direct) return direct;
-    var ck=charKeyMap2[ec.char]||'';
-    var contentStore=(window.TS_I18N&&window.TS_I18N._content)||{};
-    if(!ck || !contentStore.en) return null;
-    var bucket=contentStore.en[bucketName];
-    if(!bucket) return null;
-    var prefix=ck+'_'+ec.act[0];
-    var day=p.day||0;
-    var keys=Object.keys(bucket).filter(function(k){return k.indexOf(prefix)===0});
-    var bestKey=null,bestScore=Infinity;
-    keys.forEach(function(k){
-      var tail=k.slice(prefix.length);
-      var m=tail.match(/(\d+)-(\d+)$/) || tail.match(/(\d+)$/);
-      if(!m) return;
-      var start=parseInt(m[1],10);
-      var end=parseInt(m[2]||m[1],10);
-      if(day<start || day>end) return;
-      var span=(end-start);
-      var dist=Math.abs(start-(ec.dayMin||start))+Math.abs(end-(ec.dayMax||end));
-      var score=span*100+dist;
-      if(score<bestScore){bestScore=score;bestKey=k;}
-    });
-    return bestKey?bucket[bestKey]:null;
-  }
   function linesSame(a,b){
     if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;
     for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
@@ -311,25 +303,17 @@ function EveningChat2(p){
     var baseLines=resolveChatLines((ec&&ec.lines)||[]);
     var adjustedLines=resolveChatLines(fallbackLines);
     if(!linesSame(baseLines,adjustedLines))return adjustedLines;
-    var loc = resolveEveningBucketEntry('eveningChats', ec);
+    var loc=locale==='en'&&typeof tc==='function'&&tc('eveningChats',getChatI18nKey(ec),null);
     return resolveChatLines((loc && loc.lines) ? loc.lines : adjustedLines);
   }
   function eveningContext(){
-    return {logs:p.logs||[],trust:p.trust,facility:p.facility,day:p.day,act:p.act,sessions:p.sessions||0};
+    return {logs:p.logs||[],trust:p.trust,facility:p.facility,day:p.day,act:p.act,sessions:p.sessions||0,gi:p.gi||0};
   }
   function resolveChatLines(lines){
     if(typeof lines==='function'){
       try{return lines(eveningContext())||[]}catch(e){return []}
     }
     return Array.isArray(lines)?lines:[];
-  }
-  function localizeResp(ec, resp){
-    var loc = resolveEveningBucketEntry('eveningResponses', ec);
-    if(!loc || !resp) return englishEveningResponseFallback(resp);
-    var out = { a:null, b:null };
-    if(resp.a) out.a = Object.assign({}, resp.a, loc.a || {});
-    if(resp.b) out.b = Object.assign({}, resp.b, loc.b || {});
-    return out;
   }
   function localizeCharName(charObj){
     if(!charObj)return '';
@@ -341,67 +325,46 @@ function EveningChat2(p){
     var loc=(typeof tc==='function')?tc('charRoles',charObj.key,null):null;
     return (loc&&loc.value)||charObj.role;
   }
-  var chatState=activeChat;
-  var chat=(chatState&&chatState.chat)?chatState.chat:null;
-  if(selChar&&!chat){
-    var ck=charKeyMap2[selChar.name]||'';
-    var tier=(typeof getTrustTier==='function'&&ck)?getTrustTier(p.trust,ck):'mid';
-    var tierDayCap={low:10,mid:24,high:99,bond:99};
-    var dayCap=tierDayCap[tier]||99;
-    var sortByDay=function(a,b){return a.dayMin-b.dayMin};
-    var introLog=INTRO_LOG_MAP[selChar.name];
-    var introDone=introLog&&p.logs.indexOf(introLog)>=0;
-    var skipIntro=function(ec){return !(introDone&&ec.dayMin===1&&ec.act.indexOf(1)>=0)};
-    var evalCond=function(ec){
-      if(!ec.condFn)return true;
-      try{return ec.condFn(eveningContext())}catch(e){return true}
-    };
-    var deckCond=function(ec){
-      try{return (typeof sessionDeckEveningOk!=='function')||sessionDeckEveningOk(ec,eveningContext())}catch(e){return true}
-    };
-    var matches=EVENING_CHATS.filter(function(ec){
-      return ec.char===selChar.name&&ec.act.indexOf(p.act)>=0&&p.day>=ec.dayMin&&p.day<=ec.dayMax&&ec.dayMin<=dayCap&&!ecUsed(ec)&&skipIntro(ec)&&evalCond(ec)&&deckCond(ec)
-    }).sort(sortByDay);
-    var urgentMatches=matches.filter(function(ec){return ec.priority==='urgent'});
-    var eventMatches=matches.filter(function(ec){return ec.priority==='event'});
-    if(urgentMatches.length>0){chat=urgentMatches[0]}
-    else if(eventMatches.length>0){chat=eventMatches[0]}
-    else if(matches.length>0){chat=matches[0]}
-    else{
-      matches=EVENING_CHATS.filter(function(ec){return ec.char===selChar.name&&ec.act.indexOf(p.act)>=0&&p.day>=ec.dayMin&&ec.dayMin<=dayCap&&!ecUsed(ec)&&skipIntro(ec)&&evalCond(ec)&&deckCond(ec)}).sort(sortByDay);
-      if(matches.length>0){chat=matches[0]}
-      else{
-        matches=EVENING_CHATS.filter(function(ec){return ec.char===selChar.name&&ec.act.indexOf(p.act)>=0&&p.day>=ec.dayMin&&p.day<=ec.dayMax&&skipIntro(ec)&&evalCond(ec)&&deckCond(ec)}).sort(sortByDay);
-        if(matches.length>0)chat=matches[matches.length-1];
-        else{
-          matches=EVENING_CHATS.filter(function(ec){return ec.char===selChar.name&&ec.act.indexOf(p.act)>=0&&p.day>=ec.dayMin&&skipIntro(ec)&&evalCond(ec)&&deckCond(ec)}).sort(sortByDay);
-          chat=matches.length>0?matches[matches.length-1]:null
-        }
-      }
-    }
+  var chat=React.useMemo(function(){
+    if(!selChar||!visit.chatKey)return null;
+    return EVENING_CHATS.find(function(ec){return ec.char===selChar.name&&ecKey(ec)===visit.chatKey})||null;
+  },[visit.contact,visit.chatKey,visit.finished]);
+  var locale=window.TS_I18N&&window.TS_I18N.getLocale();
+  var chatState=React.useMemo(function(){
+    if(!chat)return {lines:[],resp:null};
+    var atContact=visit.initialTrust||p.trust;
+    var adjusted=chat.lines;
+    try{if(typeof getEveningLines==='function')adjusted=getEveningLines(chat,atContact,p.logs||[])||adjusted}catch(e){}
+    var response=typeof getEveningResponse==='function'?getEveningResponse(chat,atContact):null;
+    return {lines:localizeChatLines(chat,adjusted),resp:localizeEveningResponse(chat,response)};
+  },[chat,locale]);
+  var chatLines=chatState.lines,resp=chatState.resp;
+  if(chat&&ecBaseKey(chat)==='임재혁_2_18-30'&&chatLines.length){
+    chatLines=chatLines.slice();
+    chatLines[0]=locale==='en'?'Commander, one question about the handover. Who takes the next shift if headquarters goes silent?':'지휘관님. 인수인계서에 질문 하나를 남겼습니다. 본부에서 답이 없으면 누가 당직을 넘겨받습니까?';
   }
-  function trustAdjustedChatLines(ec){
-    var base=(ec&&ec.lines)||[];
-    if(ec&&typeof getEveningLines==='function'){
-      try{return getEveningLines(ec,p.trust,p.logs||[])||base}catch(e){return base}
-    }
-    return base;
-  }
-  var chatLines=(chatState&&Array.isArray(chatState.lines))?chatState.lines:(chat?localizeChatLines(chat,trustAdjustedChatLines(chat)):[]);
-  var resp=(chatState&&chatState.hasOwnProperty('resp'))?chatState.resp:((chat)?localizeResp(chat,(typeof getEveningResponse==='function')?getEveningResponse(chat,p.trust):null):null);
+  if(visit.report&&!visit.duty)chatLines=[FirstDuty.summary(visit.report)].concat(chatLines);
   var noChat=selChar&&(!chat||chatLines.length===0);
   var noChatText=tt('evening.noAvailableChat',null,'오늘은 추가 대화 기록이 없습니다.');
   var evidenceUnlocked=!!(p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')>=0);
+  var choiceDone=visit.choice==='a'||visit.choice==='b';
+  var replyLine=choiceDone&&resp&&resp[visit.choice]?resp[visit.choice].reply:'';
   var s4=useState(0),ci=s4[0],setCi=s4[1];
-  var _ch=useState(false),choiceDone=_ch[0],setChoiceDone=_ch[1];
-  var _rl=useState(''),replyLine=_rl[0],setReplyLine=_rl[1];
   var textRef=useRef(null);
-  useEffect(function(){if(selChar){setLi(0);setCi(0);setDone(false);setChoiceDone(false);setReplyLine('')}},[selChar]);
-  useEffect(function(){if(!chat||!selChar||chatLines.length===0)return;
-    var curLine=chatLines[li];if(!curLine)return;
-    if(ci<curLine.length){var ch=curLine[ci];var spd=(ch==='.'||ch==='!'||ch==='?')?80:35;var t=setTimeout(function(){setCi(function(v){return v+1})},spd);return function(){clearTimeout(t)}}
-    else{if(li<chatLines.length-1){var t2=setTimeout(function(){setLi(function(v){return v+1});setCi(0)},500);return function(){clearTimeout(t2)}}
-    else{var t3=setTimeout(function(){setDone(true)},400);return function(){clearTimeout(t3)}}}},[li,ci,chat,selChar,chatLines]);
+  function moveToLine(n,read){
+    setLi(n);setCi(read?(chatLines[n]||'').length:0);setDone(read);
+    record(Object.assign({},visitRef.current,{line:n,read:read}));
+  }
+  useEffect(function(){
+    if(visit.duty||!chat||!selChar||!chatLines.length||done)return;
+    var curLine=chatLines[li]||'',timer;
+    if(ci<curLine.length){
+      var ch=curLine[ci],speed=(ch==='.'||ch==='!'||ch==='?')?80:35;
+      timer=setTimeout(function(){setCi(function(v){return v+1})},speed);
+    }else if(li<chatLines.length-1){timer=setTimeout(function(){moveToLine(li+1,false)},500)}
+    else{timer=setTimeout(function(){moveToLine(li,true)},400)}
+    return function(){clearTimeout(timer)};
+  },[li,ci,chat,done,chatLines]);
   // 이브닝 챗 라인 블립 제거 — 실기기 테스트에서 매 라인 반복음이 소음으로 확인됨 (BUILD 426)
   useEffect(function(){var el=textRef.current;if(el)el.scrollTop=el.scrollHeight},[li,ci,replyLine,done,choiceDone,selChar]);
   var isEveningContactDisabled=function(c){
@@ -411,8 +374,7 @@ function EveningChat2(p){
     var locked=Object.keys(doneToday).length>0&&!completed;
     return completed||locked;
   };
-  var pickChar=function(c){
-    if(isEveningContactDisabled(c))return;
+  function nextChat(c){
     var ck2=charKeyMap2[c.name]||'';var tier2=(typeof getTrustTier==='function'&&ck2)?getTrustTier(p.trust,ck2):'mid';
     var dayCap2=({low:10,mid:24,high:99,bond:99})[tier2]||99;
     var sortD=function(a,b){return a.dayMin-b.dayMin};
@@ -437,25 +399,55 @@ function EveningChat2(p){
         }
       }
     }
-    setActiveChat(chosen?{chat:chosen,lines:localizeChatLines(chosen,trustAdjustedChatLines(chosen)),resp:localizeResp(chosen,(typeof getEveningResponse==='function')?getEveningResponse(chosen,p.trust):null)}:{chat:null,lines:[],resp:null});
-    setSelChar(c);if(p.onChat)p.onChat(c.name);
+    return chosen;
+  }
+  function signal(c,disabled){
+    if(disabled||!p.duty||!FirstDuty.allowed(c.key,p.logs))return null;
+    var chosen=nextChat(c);
+    if(!chosen)return null;
+    var direct=FirstDuty.followup(p,c.key,chosen);
+    var duty=FirstDuty.contact(p,c.key,chosen,ecUsed(chosen));
+    duty=SDAC.contact(p,c.key,duty,direct);
+    if(!direct&&!(duty&&(duty.side||duty.recall)))return null;
+    return h('div',{className:'duty-signal'},direct?FirstDuty.label('임무 인계','DEBRIEF'):FirstDuty.label('오늘 지시','ORDERS'));
+  }
+  var pickChar=function(c){
+    if(inputCovered||showSkipConfirm||(visitRef.current.contact&&contact)||isEveningContactDisabled(c))return;
+    var chosen=nextChat(c);
+    commitScene(function(){
+      record({contact:c.key,chatKey:chosen?ecKey(chosen):null,initialTrust:p.trust,line:0,read:false,
+        duty:SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,chosen&&ecUsed(chosen)),FirstDuty.followup(p,c.key,chosen)),report:FirstDuty.followup(p,c.key,chosen)});
+      // Officers earn trust for the reply. Late contacts retain their first-visit point.
+      if(p.onChat&&(!p.relationshipV2||(chosen&&!ecUsed(chosen)&&!INTRO_LOG_MAP[c.name])))p.onChat(c.name);
+    });
+    setLi(0);setCi(0);setDone(false);
   };
-  var pickResp=function(opt){
-    var cn=selChar.name;if(p.onResponse)p.onResponse(cn,opt.trust||0);
-    if(opt.log&&p.onLog)p.onLog(opt.log);
-    setReplyLine(opt.reply||'');setChoiceDone(true)
+  var pickResp=function(opt,updated){
+    if(inputCovered||!selChar||!resp||visitRef.current.choice||visitRef.current.finished)return;
+    var side=opt===resp.a?'a':'b';
+    commitScene(function(){
+      record(Object.assign({},updated||visitRef.current,{choice:side,read:true}));
+      var intro=chat.dayMin===1&&chat.act.indexOf(1)>=0&&INTRO_LOG_MAP[selChar.name];
+      if(p.onResponse&&(!p.relationshipV2||(!intro&&!ecUsed(chat)&&opt.trust)))p.onResponse(selChar.name,opt.trust||0);
+      if(opt.log&&p.onLog)p.onLog(opt.log);
+    });
   };
   var returnToEvening=function(){
-    if(selChar)setDoneToday(function(prev){var next=Object.assign({},prev);next[selChar.name]=true;return next});
-    if(chat&&p.onMarkEvening)p.onMarkEvening(ecKey(chat));
-    setActiveChat(null);setSelChar(null);setShowSkipConfirm(false);
+    if(!selChar||visitRef.current.finished)return;
+    commitScene(function(){
+      record(Object.assign({},visitRef.current,{finished:true}));
+      if(chat&&p.onMarkEvening)p.onMarkEvening(ecKey(chat));
+    });
+    setShowSkipConfirm(false);
   };
   useEffect(function(){
     var onKey=function(e){
+      if(inputCovered||(selChar&&visit.duty)||(e.target.closest&&e.target.closest('.sd-open')))return;
       if(!selChar){
         if(showSkipConfirm){
           if(e.key==='Enter'||e.key===' '||e.key==='2'||e.code==='Numpad2'){e.preventDefault();p.onDone();return}
           if(e.key==='Escape'||e.key==='Backspace'||e.key==='1'||e.code==='Numpad1'){e.preventDefault();setShowSkipConfirm(false);return}
+          return;
         }
         var n=-1;
         if(/^[0-9]$/.test(e.key))n=parseInt(e.key,10);
@@ -476,21 +468,42 @@ function EveningChat2(p){
     };
     window.addEventListener('keydown',onKey);
     return function(){window.removeEventListener('keydown',onKey)};
-  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat]);
+  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,p.onDone]);
+  var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
+  // Rewards have advanced the counter. The evening still belongs to the previous day.
+  var orders=React.useMemo(function(){
+    return p.act>=3?FinalOrders.read(p.logs,reportDay):null;
+  },[p.act,reportDay,p.logs]);
+  var signedOff=visit.finished&&contact&&visit.chatKey&&INTRO_LOG_MAP[contact.name]&&
+    EVENING_CHATS.some(function(ec){return ec.char===contact.name&&ecKey(ec)===visit.chatKey});
+  var note=orders&&!selChar?FinalOrders.evening(orders,p.act,reportDay,signedOff?contact.key:null,locale==='en'):'';
+  var nightWarning='',nightCue=endingNightCue(closing,locale==='en');
+  if(orders&&closing&&closing.ending)nightCue=FinalOrders.closing(closing.ending,orders,locale==='en')||nightCue;
+  if(closing&&(closing.ending||closing.go)){
+    nightWarning=closing.ending==='TIME_UP'
+      ?(locale==='en'?'Your assignment expires when you close this final report.':'파견 마지막 날입니다. 이 보고를 마감하면 임기가 끝납니다.')
+      :(locale==='en'?'Closing this report will end your command.':'이 보고를 마감하면 지휘가 종료됩니다.');
+  }
   if(!selChar)return h(React.Fragment,null,
-    h('div',{className:'screen'},
+    reportOpen[0]&&h(SDACPanel,Object.assign({},p,{onClose:function(){reportOpen[1](false)}})),
+    h('div',{className:'screen',inert:reportOpen[0]?'':undefined},
       h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
       h('span',{style:{position:'absolute',right:14,top:'max(10px, env(safe-area-inset-top))',zIndex:5}},h(RlabHelpButton,{onClick:help.show,title:LH('야간 통신 안내','Night comms guide')})),
       h(RlabHelpOverlay,{open:help.open,onClose:help.close,title:LH('야간 통신 안내','NIGHT COMMS'),ok:LH('확인','GOT IT'),rows:helpRows}),
-      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'rgba(var(--ui-rgb),.9)',textAlign:'center',margin:'12px 0 4px',letterSpacing:1}},'DAY '+p.day+' '+tt('evening.dayEnd',null,'END')),
-      h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.6)',textAlign:'center',marginBottom:20}},tt('evening.selectChar',null,'You can speak with one senior officer.')),
+      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'rgba(var(--ui-rgb),.9)',textAlign:'center',margin:'12px 0 4px',letterSpacing:1}},'DAY '+Math.max(1,(p.day||1)-1)+' '+tt('evening.dayEnd',null,'END')),
+      h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.6)',textAlign:'center',marginBottom:note?8:20}},tt('evening.selectChar',null,'You can speak with one senior officer.')),
+      note&&h('div',{className:'evening-command-note','aria-live':'polite'},
+        h('span',null,note.indexOf('　')>=0?LH('교신 끝에','SIGN-OFF'):LH('이중철','LEE')),note),
       !showSkipConfirm&&h('button',{className:'btn',style:{display:'block',order:20,margin:'18px auto 0',fontSize:11,padding:'8px 20px',opacity:Object.keys(doneToday).length>0?0.85:0.5},onClick:function(){setShowSkipConfirm(true)}},'[ '+(Object.keys(doneToday).length>0?tt('evening.proceedNextDay',null,'다음 DAY 진행'):tt('evening.skip',null,'SKIP'))+' ]'),
       h(FactionRelationPanel,{logs:p.logs,gi:p.gi}),
+      reportDue&&h(EveningReportButton,{record:hasReport,disabled:!!(inputCovered||showSkipConfirm),
+        onOpen:function(){reportOpen[1](true)}}),
       h('div',{className:'evening-select-grid'},
         available.map(function(c,idx){var portrait=CHAR_IMG[c.name]||null;var _emoP=(typeof resolveEveningEmotionImg==='function')?resolveEveningEmotionImg(c.key,{tier:(typeof getTrustTier==='function')?getTrustTier(p.trust,c.key):'mid',act:p.act,logs:p.logs}):null;if(_emoP)portrait=_emoP;var completed=!!doneToday[c.name];var locked=Object.keys(doneToday).length>0&&!completed;var disabled=isEveningContactDisabled(c);return h('div',{key:c.name,onClick:disabled?undefined:function(){pickChar(c)},className:'evening-contact-card'+(completed?' is-complete':'')+(locked?' is-locked':''),'aria-disabled':disabled?'true':undefined},
           h('span',{className:'evening-contact-index'},'0'+(idx+1)),
           portrait?h('img',{src:portrait,className:'evening-contact-portrait'}):h('div',{className:'evening-contact-portrait evening-contact-portrait-empty'}),
           h('div',{className:'evening-contact-name'},localizeCharName(c)),
+          signal(c,disabled),
           h('div',{className:'evening-contact-role'},completed?tt('evening.completedRole',null,'오늘 대화 완료했습니다'):(locked?tt('evening.lockedRole',null,'오늘은 대화 불가'):localizeCharRole(c))))}),
         // 상실 간부는 무언의 증발 대신 '응답 없는 채널'로 표시 — 최대 서사 이벤트(사망/전향/전출)의 잔향.
         // 사유는 중립 문구로 통일(스포일러·히든 은닉 안전). 소개 이전(intro log 미보유)엔 표시하지 않음.
@@ -503,15 +516,24 @@ function EveningChat2(p){
       evidenceUnlocked&&h('button',{className:'btn evening-evidence-open',onClick:function(){if(p.onOpenEvidence)p.onOpenEvidence()},style:{display:'block',margin:'16px auto 0',fontSize:12,padding:'10px 24px',letterSpacing:1.5}},tt('evening.openEvidence',null,'▸ 조사 테이블 — 증거 조합')),
       Object.keys(doneToday).length>0&&h('div',{className:'evening-complete-note'},evidenceUnlocked?tt('evening.completeNote',null,'오늘 대화를 완료했습니다. 조사테이블을 확인한 뒤 다음 DAY로 진행할 수 있습니다.'):tt('evening.completeNoteNoEvidence',null,'오늘 대화를 완료했습니다. 다음 DAY로 진행할 수 있습니다.'))),
     showSkipConfirm&&h('div',{style:{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,.5)',zIndex:9998},onClick:function(){setShowSkipConfirm(false)}}),
-    showSkipConfirm&&h('div',{style:{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:9999,maxWidth:320,width:'90%',boxSizing:'border-box',border:'1px solid rgba(var(--ui-rgb),.25)',background:'rgba(3,7,8,.98)',borderRadius:4,padding:'18px 20px',textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,.6)'}},
-      h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
+    showSkipConfirm&&h('div',{style:{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:9999,maxWidth:320,maxHeight:'92dvh',overflowY:'auto',width:'90%',boxSizing:'border-box',border:'1px solid rgba(var(--ui-rgb),.25)',background:'rgba(3,7,8,.98)',borderRadius:4,padding:'18px 20px',textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,.6)'}},
+      nightCue&&h('div',{className:'evening-final-cue'},nightCue),
+      nightWarning&&h('div',{role:'alert',className:'evening-final-notice',style:{fontSize:14,color:'#ffc36b',lineHeight:1.6,marginBottom:10}},nightWarning),
+      h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},
+        (reportDue||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'Cancel')),
         h('button',{className:'btn btn-amber',style:{fontSize:11,padding:'8px 20px'},onClick:p.onDone},tt('common.confirm',null,'Confirm')))));
+  if(visit.duty&&chat&&resp)return h(DutyReader,{
+    key:visit.chatKey,day:Math.max(1,p.day-1),night:true,blocked:inputCovered,progress:visit,
+    build:FirstDuty.evening,exitLabel:FirstDuty.label('통신 종료','End call'),
+    save:function(next,which){if(which!=null)pickResp(which===0?resp.a:resp.b,next);else record(next)},
+    finish:returnToEvening
+  });
   var portrait=CHAR_IMG[selChar.name]||null;
   var _emoPortrait=(typeof resolveEveningEmotionImg==='function')?resolveEveningEmotionImg(selChar.key,{tier:(typeof getTrustTier==='function')?getTrustTier(p.trust,selChar.key):'mid',act:p.act,chatKey:(chat&&typeof getChatI18nKey==='function')?getChatI18nKey(chat):'',logs:p.logs}):null;
   if(_emoPortrait)portrait=_emoPortrait;
-  var skipChat=function(){if(!chatLines.length||done)return;setLi(chatLines.length-1);setCi(chatLines[chatLines.length-1].length);setDone(true)};
+  var skipChat=function(){if(chatLines.length&&!done)moveToLine(chatLines.length-1,true)};
   return h('div',{className:'screen dialogue-screen evening-dialogue-screen',onClick:skipChat,style:(chatLines.length&&!done)?{cursor:'pointer'}:null},
     h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
     h(CharacterCommPanel,{nameKey:selChar.name,charKey:selChar.key,displayName:localizeCharName(selChar),role:localizeCharRole(selChar),portrait:portrait}),
@@ -520,7 +542,7 @@ function EveningChat2(p){
       h('div',{className:'dialogue-scroll',ref:textRef},
       chatLines.length>0?h(React.Fragment,null,
         chatLines.slice(0,li).map(function(l,i){return h('div',{key:i,className:'dialogue-line'},l)}),
-        li<chatLines.length&&h('div',{key:'typing-'+li,className:'dialogue-line'},chatLines[li].substring(0,ci),!done&&h('span',{style:{color:'var(--ui)',animation:'blink 1s infinite',marginLeft:1}},'_')),
+        li<chatLines.length&&h('div',{key:'typing-'+li,className:'dialogue-line'},chatLines[li].substring(0,done?undefined:ci),!done&&h('span',{style:{color:'var(--ui)',animation:'blink 1s infinite',marginLeft:1}},'_')),
         replyLine&&h('div',{className:'dialogue-reply dialogue-reply--evening'},replyLine)
       ):h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.7}},noChatText))),
     done&&!choiceDone&&resp&&h('div',{className:'dialogue-choices'},

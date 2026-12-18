@@ -1,6 +1,38 @@
 // TERMINAL SESSION — app-logic.js
 // 게임 로직 순수 함수 (App() 외부로 분리)
 
+// Personal effects are explicitly assigned. A legacy choice.trust alone has no target.
+// The first resolved direction consumes the opportunity, including a neutral decision.
+var CARD_TRUST_EFFECTS={
+  'C-071':       {key:'haeun',left:2},
+  'CA4-CH-01':   {key:'haeun',left:2},
+  'CA4-CH-03':   {key:'sejin',left:2},
+  'CA4-CH-04':   {key:'jaehyuk',left:2,right:-1},
+  'HH-01':       {key:'jaehyuk',left:1},
+  'A3-SUPPLY-02':{key:'doyun',right:1},
+  'A3-MORALE-02':{key:'sejin',right:1},
+  'CH-001-2':    {key:'haeun',left:2},
+  'CH-002-2':    {key:'doyun',left:1},
+  'CH-005-3':    {key:'doyun',right:1}
+};
+function cardTrustEffect(id,dir,logs,cooldowns){
+  var rule=CARD_TRUST_EFFECTS[id];
+  if(!rule||(dir!=='left'&&dir!=='right')||!rule[dir])return null;
+  // Existing per-session card dates travel with saves and snapshots, unlike persistent LOGs.
+  if(Object.prototype.hasOwnProperty.call(cooldowns||{},id))return null;
+  if(isOfficerAbsent(rule.key,logs))return null;
+  return {key:rule.key,delta:rule[dir]};
+}
+
+function isOfficerAbsent(key,logs){
+  logs=logs||[];
+  if(key==='haeun')return logs.indexOf('LOG-050')>=0;
+  if(key==='doyun')return logs.indexOf('LOG-075')>=0||logs.indexOf('LOG-074-DONE')>=0;
+  if(key==='sejin')return logs.indexOf('LOG-SEJIN-DEAD')>=0;
+  if(key==='jaehyuk')return logs.indexOf('LOG-IJ-DEFECT')>=0;
+  return false;
+}
+
 function chk(s){
   var tr=function(key,fb){return typeof tt==='function'?tt('gameOver.reasons.'+key,null,fb):fb};
   if(s.c<=0)return tr('containmentLow','봉쇄선 붕괴. 시설 자체 봉쇄 프로토콜 발동 — 기지 폐기 절차가 개시되었습니다.');
