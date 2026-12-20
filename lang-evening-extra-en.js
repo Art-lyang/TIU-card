@@ -8,6 +8,21 @@ window.TS_I18N.mergeContent('en', {
     "sejin_anxiety_3": { lines: ["…It's fine. I'm fine. I keep telling myself that.", "The samples, the equipment, me — we're all at our limit. But I can't let go, can I.", "If… something happens to me, please keep the data. That's all I ask."] }
   },
   eveningResponses: {
+    "doyun_route_comply": { a: { label: "Call me directly. I’ll check before I send you in.", reply: "I’ll radio you directly instead of going through headquarters." }, b: { label: "Check with whoever issued the orders.", reply: "Understood. I’ll keep the team on standby until they answer." } },
+    "haeun_route_comply": { a: { label: "Tell me yourself. Why object?", reply: "One patrol already covers two sectors. Cut it again and one goes unwatched." }, b: { label: "Is the note still in the original?", reply: "Yes. I can show you the original and the copy headquarters received, side by side." } },
+    "sejin_route_comply": { a: { label: "I’ll put in a request. Which results first?", reply: "The most recent sample. I have a local analysis to compare it with." }, b: { label: "Check what you can access first.", reply: "I just did. I can see when I sent the data and when the analysis ended. That’s all." } },
+    "jaehyuk_route_comply": { a: { label: "Have you seen that happen?", reply: "Yes. A guard recorded “It’s unsafe to enter” three times, then erased it." }, b: { label: "Leave out the speculation. Give me the equipment report.", reply: "Understood. I’ll report that the equipment passed." } },
+    "doyun_route_resist": { a: { label: "Put my name on the order. I’ll take responsibility.", reply: "That’s what I needed to hear, sir. I’ll tell the crew." }, b: { label: "Don’t decide in advance. Check with me when it happens.", reply: "Understood. If the orders conflict, I’ll ask for confirmation first." } },
+    "haeun_route_resist": { a: { label: "Let’s go through them. Read me the first one.", reply: "You held off on entry. Just below that I put the patrol’s warning." }, b: { label: "Make sure the record says I refused.", reply: "I kept that part. I added your reasons underneath." } },
+    "sejin_route_resist": { a: { label: "Good call. Show me what went missing.", reply: "Right here. The gap starts when I turned the lights on and ends when I switched them off." }, b: { label: "How many copies do you have?", reply: "I’ll get the list. I filed them by the date I sent each study." } },
+    "jaehyuk_route_resist": { a: { label: "What else has eyes on that spot?", reply: "That’s the question. I haven’t checked the ground cameras yet." }, b: { label: "A blind spot belongs in your official report.", reply: "Yes, sir. I’ll include the location and time in my inspection report." } },
+    "doyun_route_comply_a2": { a: { label: "I read yours. Let’s look at the map together.", reply: "Start in the east, sir. I marked where the road ends." }, b: { label: "I’ll check who signed off.", reply: "I’ll send you the screen with the approval time." } },
+    "doyun_route_resist_a2": { a: { label: "Yes. I’ll hear it in person before you leave.", reply: "I’ll bring the patrol leader along." }, b: { label: "Attach it to your report as usual.", reply: "Understood. I’ll put our assessment on the first page." } },
+    "haeun_route_comply_a2": { a: { label: "What did they miss?", reply: "Why the shift change ran late. All they asked was how many people were late for work." }, b: { label: "Just send the numbers they asked for.", reply: "Understood. I’ll keep my assessment in the branch copy." } },
+    "haeun_route_resist_a2": { a: { label: "Was there a decision you wanted to challenge?", reply: "Yes. The night watch assignments. I still have my draft." }, b: { label: "Don’t count on me doing that every time.", reply: "Understood. I’ll limit my note to today’s decision." } },
+    "foster_4_33-35": { a: { label: "Why would success make it more dangerous?", reply: "They repeat what works. We don’t know where they’ll try it next." }, b: { label: "How do you know it was the same experiment?", reply: "Different sites, identical procedure. Compare the records I found." } },
+    "soyoung_4_34-35": { a: { label: "What do they have in common?", reply: "They all challenge ORACLE’s recommendations. The other reports sent that day arrived on time." }, b: { label: "Show me the send and arrival times together.", reply: "I’ll bring up the reports that arrived on time beside them. You’ll see the difference." } },
+    "doyun_2_11-14_training": { a: { label: "Yes. Start with what our patrols have seen.", reply: "Most questions are about what the aberrants do just before they move." }, b: { label: "Use the issued training material only.", reply: "I’ll collect the questions it doesn’t answer and send them to you." } },
     "sejin_anxiety_1": { a: { label: "Don't overwork yourself. I'll get you more support.", reply: "…Thank you. That's a little breathing room." }, b: { label: "Resources are tight right now. Hold on.", reply: "…Yes. I'll manage somehow." } },
     "sejin_anxiety_2": { a: { label: "Fix the equipment first. People come first.", reply: "…If you say that, I can hold on." }, b: { label: "Stay calm. Set the emotions aside.", reply: "…Understood. I'll keep it objective." } },
     "sejin_anxiety_3": { a: { label: "Don't carry it all alone. I'm here.", reply: "…Yes. I'll remember that for a long time." }, b: { label: "Just bring me results. That's your job.", reply: "…Right. My job. Understood." } }
@@ -19,7 +34,7 @@ window.TS_I18N.mergeContent('en', {
     "doyun_1_3-5": { lines: ["Back in special forces, I only had to follow orders.", "Here is different. The enemy's shape is different, and so are the rules.", "...Still getting a read on it. It'll take time to get used to."] },
     "doyun_1_4-5": { lines: ["There was something strange outside the containment line.", "There were marks on a tree. Not made by a person.", "Maybe an anomaly marking territory... I should ask Se-jin."] },
     "doyun_2_7-11": { lines: ["Morale is slipping a little among the agents.", "Night-shift rotation is off. Three people are short on sleep.", "I will rebuild the roster, with your permission."] },
-    "doyun_2_11-14_training": { lines: ["I noticed something during training today.", "The agents are not afraid of anomalies. They are afraid of what they do not know.", "More information should be shared... but ORACLE only gives the minimum."] },
+    "doyun_2_11-14_training": { lines: ["I noticed something during training today.", "The crew is more afraid of what an aberrant might do next than of seeing one.", "May I teach from field notes as well as ORACLE’s briefing?"] },
     "haeun_1_2-5": { lines: ["I am taking a short break from organizing data.", "I am restructuring the branch reports to match the standard format.", "Since you have arrived, Commander, I wanted to clean up the document system too."] },
     "haeun_1_3-5": { lines: ["When I work late alone, I start thinking too much.", "The ORACLE patterns I saw in overseas analysis do not quite match the texture of this Korea Branch.", "It is too early to conclude anything. That is why I am watching it carefully."] },
     "haeun_1_4-5": { lines: ["I am organizing communication logs.", "There are quite a few external reception records, so they need classification.", "I will report once they are sorted."] },
@@ -158,7 +173,7 @@ window.TS_I18N.mergeContent('en', {
     "sejin_3_15-21": { a: { label: "Find out what that structure is.", reply: "Yes. I will organize the observation protocol." }, b: { label: "Hypotheses come after proof.", reply: "...Understood. I will approach it carefully." } },
     "sejin_3_22-28": { a: { label: "Find proof of parameter tampering.", reply: "Thank you. You will review it with me, right?" }, b: { label: "Keep observing for now.", reply: "...Yes. I will keep the records going." } },
     "sejin_4_29-99": { a: { label: "The inhibitor research is top priority.", reply: "...Thank you. I will complete it." }, b: { label: "Work only within safe limits.", reply: "Yes. I will proceed carefully." } },
-    "jaehyuk_2_18-30": { a: { label: "Start preparing for independent operation.", reply: "Understood. I will begin. I will trust you, Commander.", log: "LOG-UPRISING-OFFER" }, b: { label: "Withhold approval today.", reply: "Understood. I will keep preparations ready. Tell me when you need it.", log: null } },
+    "jaehyuk_2_18-30": { a: { label: "Approved. Prepare the closed circuit.", reply: "I’ll start by checking the lines to each department.", log: "LOG-UPRISING-OFFER" }, b: { label: "Hold off. Don’t connect it yet.", reply: "Understood. I’ll leave the equipment as it is and wait for approval.", log: null } },
     "weber_4_29-35": { a: { label: "I want to find the truth.", reply: "...Good. We will share what we have." }, b: { label: "I will withhold judgment for now.", reply: "A wise posture. There is still time." } },
     "weber_4_40-99": { a: { label: "I understand that difference.", reply: "...Then I hope you will work with us, Commander." }, b: { label: "I still cannot trust the organization.", reply: "...That is rational too." } },
     "foster_4_31-35": { a: { label: "You can still change.", reply: "...Thank you. I do not deserve to hear that." }, b: { label: "Leave the past buried.", reply: "...Thank you. That may let me take one step forward." } },
@@ -182,7 +197,7 @@ window.TS_I18N.mergeContent('en', {
 
 window.TS_I18N.mergeContent('en', {
   eveningChats: {
-    "jaehyuk_2_18-30": { lines: ["Commander. Do you have a moment?", "I would like to speak in the shielded conference room.", "...", "Independent server, independent comms, independent power. Everything is ready.", "These are the facilities you approved.", "It means this base can operate without ORACLE.", "...", "We plant the closed circuit.", "An independent control system that bypasses ORACLE's command structure.", "Seo Hae-eun will handle the software. I will handle the hardware.", "Kang Do-yun will handle physical control.", "...", "We can trust Prometheus, or we can escape.", "But we are the ones who protected this base.", "There is no reason to hand it over."] },
+    "jaehyuk_2_18-30": { lines: ["Commander, do you have a moment?", "I checked how long the base could operate if headquarters went silent.", "Here’s what I found.", "The independent servers, comms and power you approved are all in place.", "We’ll keep power and communications even if we lose contact.", "The problem is getting orders through.", "Right now every department gets its orders through ORACLE.", "I propose installing a closed circuit.", "You could issue orders directly from this office to each department.", "Deputy Commander Seo could handle the software. I’d connect the hardware.", "I’d coordinate field control with Tactical Commander Kang.", "I’m not asking you to cut contact with headquarters today.", "We could seek help from Prometheus or leave the base.", "If we stay, we need a way to run it ourselves.", "May I start preparing the closed circuit?"] },
     "haeun_3_20-24": { lines: ["Commander... this is not an official report.", "I found something while restoring deleted operations logs.", "Before your assignment... it was not that this base had no commander.", "There was one. The records were deleted.", "And that person had the same questions you do."] },
     "jaehyuk_3_19-23": { lines: ["Commander. 02:47.", "You remember that something happens in the server room at that time.", "I lay in wait. Three days. Alone.", "And I saw it.", "...You need to see this yourself. Words are not enough."] },
     "weber_4c_29-30": { lines: ["Prometheus is not a government.", "It is a civilian organization. We are not asking you to join. We are asking for cooperation.", "Few people understand that distinction.", "I thought you might."] },
@@ -222,27 +237,10 @@ window.TS_I18N.mergeContent('en', {
       ]
     },
     doyun_minor_wound: {
-      low: [
-        "...My left arm has been treated.",
-        "It would be better to reduce direct field deployment.",
-        "That is the report."
-      ],
-      mid: [
-        "The arm is wrapped. I can still move.",
-        "But another underwater entry like that is out of the question for a while.",
-        "If needed, I will revise the field assignments myself."
-      ],
-      high: [
-        "Commander. The arm injury is not severe.",
-        "But if I go in the same way again, my judgment may slip.",
-        "I will command outer operations, but direct entry should go to another team."
-      ],
-      bond: [
-        "Commander.",
-        "I want to say I am fine, but Se-jin is right this time.",
-        "Instead of going in myself, I will handle placement and extraction routes.",
-        "...I will not make you pull me out because I overdid it."
-      ]
+      low: ["My left arm’s been treated. I’m off entry duty for now."],
+      mid: ["My arm is bandaged. Another team will handle underwater entry for now."],
+      high: ["The arm’s better. I’ll direct operations from outside for now."],
+      bond: ["For once I’m taking Yoon’s advice about overdoing it. I’ll cover the way out."]
     },
     "doyun_1_1-4": {
       low: ["Kang Do-yun. Tactical commander.","I handle field operations and containment line management.","That is all."],
@@ -410,9 +408,9 @@ window.TS_I18N.mergeContent('en', {
       bond: ["Commander, honestly, I was scared.","For three days I hid in the server room every night. Alone.","At 02:47 the terminal powers on, and... a screen observing you comes up.","OBSERVER SESSION. Trust index. Defection score.","We aren't the ones using ORACLE. Someone is watching us through ORACLE.","I followed the cable. All the way to the lower bulkhead of B3.","Below B3... it connects to where the previous commander disappeared."]
     },
     "jaehyuk_2_18-30": {
-      low: ["Reporting in.","After analyzing the facility status, independent operation without ORACLE is feasible.","I recommend installing a closed circuit.","I'll leave the decision to you, Commander."],
-      high: ["Commander. I'd like to speak in the shielded conference room.","Independent servers, independent comms, independent power. We have it all.","If we plant a closed circuit, we can bypass ORACLE's command chain.","Seo Hae-eun, Kang Do-yun, Yoon Se-jin. Everyone's ready.","All that's left is your decision."],
-      bond: ["Commander.","I'll be honest.","It wasn't ORACLE that built this base into what it is. It was us.","The independent infrastructure is complete. You approved every piece of it.","A closed circuit. One time is all it takes.","Let's drive ORACLE out and protect this place with our own hands.","We don't have to live as tools anymore."]
+      low: ["The independent systems are ready.", "Power and comms will hold if headquarters goes silent.", "We need a separate closed circuit to send orders directly.", "May I prepare the installation?"],
+      high: ["I tested what happens if headquarters stops answering.", "We have our own servers, comms and power now.", "Orders to the departments still go through ORACLE.", "A closed circuit would let you issue orders directly.", "May I start preparing it?"],
+      bond: ["Commander, I want to stay here too.", "That’s why I’m asking this.", "If headquarters stops answering, I can’t get your orders to the departments.", "We have our own servers, comms and power.", "A closed circuit would let you issue orders directly.", "You can decide later whether to break contact.", "Please let me start the preparations."]
     }
   }
 });
@@ -434,72 +432,72 @@ window.TS_I18N.mergeContent('en', {
 window.TS_I18N.mergeContent('en', {
   eveningChats: {
     "doyun_route_comply_a2": { lines: [
-      "Commander. Word is going around the field too — approvals have gotten faster lately.",
-      "Fast is not bad. Only — my reports used to get held up once. Now they just pass straight through.",
-      "Someone is still reading them, right? ...Never mind. End of report."
+      "My reports have been getting approved the instant I send them.",
+      "Today nobody even opened the map I attached.",
+      "Is anyone reading my reports, Commander?"
     ] },
     "doyun_route_resist_a2": { lines: [
-      "Commander, you went against the recommendation on this one.",
-      "The field notices. Who stopped to think once more on their side.",
-      "Nobody says it out loud. Just — figured you should know."
+      "Commander, you went against ORACLE’s recommendation this time.",
+      "The crew said someone finally read their report.",
+      "Can we give you our assessment before the next operation too?"
     ] },
     "haeun_route_comply_a2": { lines: [
-      "Lately my summaries do not go up alone — the raw data goes with them.",
-      "At first I called it convenient... but a report without my read on it is a different thing.",
-      "It is fine for now. For now."
+      "Headquarters now receives my summary and the original together.",
+      "But the replies only quote figures from the original.",
+      "I’m not sure they’re getting my explanation."
     ] },
     "haeun_route_resist_a2": { lines: [
-      "You left a judgment of your own today. You did not just take the recommendation.",
-      "One line, and somehow it put me at ease.",
-      "For three months before you came, there was a time I wrote only yes, alone. It reminded me of that."
+      "I saw you wrote down why you rejected today’s recommendation.",
+      "For three months before you arrived I wrote “No objection” in that space.",
+      "I’d forgotten what a relief it is to put a different view on the record."
     ] },
     "doyun_route_comply": { lines: [
-      "Commander. The directives coming down lately... they've gotten fast.",
-      "Fast approval is a good thing. But the room for field judgment shrank with it.",
-      "A soldier follows orders. I do — but some days lately, the orders feel like they never passed through human hands.",
-      "...Just saying. That's all the report I have."
+      "Commander, we just got orders to advance.",
+      "Did you hear the patrol’s call? The road is out. They need to go around.",
+      "Our orders still send us down that road.",
+      "When the orders don’t match what we see, who do we check with?"
     ] },
     "haeun_route_comply": { lines: [
-      "My work has gotten smaller lately. Strange, isn't it — less work, heavier heart.",
-      "Summarizing, interpreting, attaching judgment — that was my job. Now the raw feed just goes up.",
-      "A report without interpretation is data. And data never says no.",
-      "Commander. Do you remember the last time we wrote 'no' in a report?"
+      "Commander, did you see my note on today’s report?",
+      "I advised against cutting patrol strength.",
+      "Headquarters got the patrol counts and staffing figures.",
+      "My objection and the reason for it are both missing."
     ] },
     "sejin_route_comply": { lines: [
-      "My desk in the research wing is still there. My research isn't.",
-      "Somewhere on a central server my data is being analyzed. Forty times faster, was it?",
-      "Fast isn't bad. But the results never come back. I don't even know what they're used for.",
-      "...I keep wondering what she would have said. Lately I think about that a lot."
+      "They said the central server could analyze my data forty times faster.",
+      "All I get back is a notice saying “Analysis complete.”",
+      "I need the results to see if my hypothesis held up.",
+      "Would they release them if you asked, Commander?"
     ] },
     "jaehyuk_route_comply": { lines: [
-      "Something I noticed doing comms maintenance. The base has gone quiet lately.",
-      "It's not that the equipment got better — people are holding their words.",
-      "Nobody knows what the filter catches, so everyone filters themselves.",
-      "One thing from a technician's view... the most efficient censorship is the kind people do on their own."
+      "Radio calls kept cutting off, so I checked the transmitters.",
+      "The sets are fine. People are letting go of the transmit button.",
+      "They don’t know what the filter flags. They stop themselves mid-sentence.",
+      "What happens when they’re afraid to warn us about danger?"
     ] },
     "doyun_route_resist": { lines: [
-      "About your recent decisions, Commander.",
-      "They're not the direction the top likes. I have a rough idea how they're being recorded, too.",
-      "But from the field — it's the direction where fewer people die.",
-      "I follow orders. Your orders. I just wanted that order of precedence on the record."
+      "Commander, I know you’ve gone against ORACLE’s recommendations lately.",
+      "I know what that costs you on your evaluation.",
+      "Some of my people made it home because you did.",
+      "If the orders conflict again, I’ll follow yours."
     ] },
     "haeun_route_resist": { lines: [
-      "Sorting this week's reports, your approval pattern caught my eye.",
-      "A streak of choices against ORACLE's recommendations. You know all of it gets logged, right?",
-      "...So I added some 'interpretation' at the summary stage on a few. Less conspicuous that way.",
-      "That's my job, after all. Attaching context to data."
+      "I went through the times you went against ORACLE this week.",
+      "The list alone makes it look as if you refused orders for no reason.",
+      "I added what was happening in the field each time.",
+      "Would you review those passages before signing?"
     ] },
     "sejin_route_resist": { lines: [
-      "This is just between us, Commander.",
-      "Lately I keep a local copy of the research data before it goes to central. I know it's against regulation.",
-      "But after seeing how the uploaded data gets summarized... the originals need to stay here.",
-      "I thought you'd understand. Given the decisions you've been making."
+      "Commander, I’ve been keeping a copy of each study before I send it to Central.",
+      "I know it’s against regulations.",
+      "But a whole response I observed was missing from the summary they sent back.",
+      "How can I prove it if we lose the original too?"
     ] },
     "jaehyuk_route_resist": { lines: [
-      "Commander, this is just tech talk.",
-      "The shadow of the east comms tower — satellite blind spot for forty minutes from 2 AM. Orbit correction.",
-      "Whatever anyone does there in that window — it never makes the record.",
-      "Why am I telling you? Well. I figured you're someone who should know."
+      "Commander, there’s a gap in satellite coverage by the east tower.",
+      "Forty minutes starting at two in the morning, during an orbital correction.",
+      "Anyone directly under the tower is out of the satellite’s view then.",
+      "I thought you should hear it from me first."
     ] }
   }
 });

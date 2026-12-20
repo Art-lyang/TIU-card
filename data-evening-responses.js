@@ -4,6 +4,67 @@
 // reply: 선택 후 캐릭터 짧은 반응 (1줄)
 
 var EVENING_RESPONSES = {
+  // 장면별 응답. 같은 날짜의 보고와 훈련도 선택지는 공유하지 않는다.
+  'doyun_route_comply': {
+    a: { label: "나한테 바로 연락해. 진입은 내가 확인하고 지시하지.", trust: 2, reply: "예. 그럼 본부를 거치지 않고 지휘관님께 바로 무전하겠습니다." },
+    b: { label: "명령을 내린 쪽에 다시 문의해.", trust: -1, reply: "예. 답이 올 때까지 대원들을 대기시키겠습니다." }
+  },
+  'haeun_route_comply': {
+    a: { label: "내가 직접 듣지. 왜 반대했나?", trust: 2, reply: "지금도 순찰 한 번에 두 구역을 돕니다. 더 줄이면 한쪽은 비워야 합니다." },
+    b: { label: "원본에 의견이 남아 있는지 확인해 줘.", trust: 0, reply: "원본엔 있습니다. 본부에 도착한 사본과 나란히 보여 드리겠습니다." }
+  },
+  'sejin_route_comply': {
+    a: { label: "내 이름으로 요청하지. 어떤 자료부터 받으면 되나?", trust: 2, reply: "가장 최근에 보낸 표본이요. 제가 여기서 분석한 결과랑 비교해 볼 수 있어요." },
+    b: { label: "우선 어디까지 조회할 수 있는지 확인해 봐.", trust: 0, reply: "방금 확인했어요. 제가 보낸 시각과 분석이 끝난 시각까지만 보여요." }
+  },
+  'jaehyuk_route_comply': {
+    a: { label: "직접 들은 사례가 있나?", trust: 2, reply: "예. 한 대원이 “진입하면 위험합니다”를 세 번 녹음하고 끝내 지웠습니다." },
+    b: { label: "추측은 빼고 장비 점검 결과만 올려.", trust: -1, reply: "알겠습니다. 장비에 이상은 없다고 보고하겠습니다." }
+  },
+  'doyun_route_resist': {
+    a: { label: "그래. 내 지시였다고 보고해. 책임은 내가 진다.", trust: 2, reply: "그 말씀을 듣고 싶었습니다. 대원들한테도 그대로 전하겠습니다." },
+    b: { label: "미리 정해 두지 마. 그때 내게 다시 물어.", trust: -1, reply: "알겠습니다. 지시가 엇갈리면 먼저 확인을 요청하겠습니다." }
+  },
+  'haeun_route_resist': {
+    a: { label: "같이 보지. 첫 번째 건부터 읽어 줘.", trust: 2, reply: "첫 건은 진입 보류입니다. 바로 아래에 당시 순찰조가 보낸 경고를 붙였습니다." },
+    b: { label: "내가 거부했다는 사실도 분명히 적어 둬.", trust: 0, reply: "그 대목은 그대로 뒀습니다. 이유를 덧붙인 겁니다." }
+  },
+  'sejin_route_resist': {
+    a: { label: "잘했어. 뭐가 빠졌는지 같이 보자.", trust: 2, reply: "여기요. 제가 조명을 켠 뒤부터 끌 때까지, 딱 그 구간이 없어요." },
+    b: { label: "지금 보관 중인 사본이 몇 개지?", trust: 0, reply: "목록을 가져올게요. 보낸 날짜별로 정리해 뒀어요." }
+  },
+  'jaehyuk_route_resist': {
+    a: { label: "위성 말고도 그 자리를 보는 장비가 있나?", trust: 2, reply: "그게 문제입니다. 지상 카메라는 아직 확인하지 못했습니다." },
+    b: { label: "사각지대를 발견했으면 정식으로 보고해.", trust: -1, reply: "예. 위치와 시간을 적어서 점검 보고서에 넣겠습니다." }
+  },
+  'doyun_route_comply_a2': {
+    a: { label: "나는 읽었어. 지도는 지금 같이 보지.", trust: 2, reply: "그럼 동쪽부터 봐 주십시오. 길이 끊긴 곳을 표시했습니다." },
+    b: { label: "누가 결재했는지 확인해 보지.", trust: 0, reply: "예. 승인 시각이 찍힌 화면을 보내 드리겠습니다." }
+  },
+  'doyun_route_resist_a2': {
+    a: { label: "그래. 출발하기 전에 내가 직접 듣겠다.", trust: 2, reply: "예. 이번엔 순찰조장도 데려오겠습니다." },
+    b: { label: "지금처럼 보고서에 붙여서 올려.", trust: 0, reply: "알겠습니다. 첫 장에 현장 의견부터 적겠습니다." }
+  },
+  'haeun_route_comply_a2': {
+    a: { label: "어떤 판단이 빠졌는데?", trust: 2, reply: "교대가 늦어진 이유입니다. 본부에서는 지각한 인원이 몇 명인지 묻더군요." },
+    b: { label: "본부에서 요청한 수치만 보내면 돼.", trust: -1, reply: "알겠습니다. 제 의견은 지부에 보관할 보고서에 남기겠습니다." }
+  },
+  'haeun_route_resist_a2': {
+    a: { label: "그때 이의가 있었던 건이 있나?", trust: 2, reply: "네. 야간조 배치 건입니다. 그때 쓴 초안이 아직 제게 있습니다." },
+    b: { label: "오늘 건만 보고 앞으로도 그럴 거라 생각하진 마.", trust: -1, reply: "네. 오늘 결정에 한해서만 그렇게 기록하겠습니다." }
+  },
+  'foster_4_33-35': {
+    a: { label: "성공했다는데 왜 더 위험하다는 거지?", trust: 2, reply: "한 번 성공한 방식은 다른 곳에도 쓰니까요. 다음엔 어디가 될지 모릅니다." },
+    b: { label: "다른 봉쇄선도 같은 실험이었다는 근거는?", trust: 1, reply: "지역은 달라도 실험 절차가 같습니다. 제가 본 기록을 대조해 보시죠." }
+  },
+  'soyoung_4_34-35': {
+    a: { label: "어떤 보고가 늦게 도착하나?", trust: 2, reply: "제가 확인한 건 모두 ORACLE 권고에 이의를 제기한 보고였습니다. 다른 보고는 제때 도착했고요." },
+    b: { label: "전송 시각과 도착 시각을 같이 보여 줘.", trust: 1, reply: "네. 바로 옆에 정상적으로 도착한 보고도 띄우겠습니다. 차이가 보일 겁니다." }
+  },
+  'doyun_2_11-14_training': {
+    a: { label: "그래. 순찰조가 직접 본 것부터 짚어 줘.", trust: 2, reply: "예. 대원들이 제일 많이 묻는 게 이변체가 움직이기 직전의 행동입니다." },
+    b: { label: "훈련은 지급된 자료로만 진행해.", trust: -1, reply: "알겠습니다. 자료에 없는 질문은 따로 모아 보고드리겠습니다." }
+  },
   'doyun_1_1-3': {
     a: { label: '잘 부탁한다. 믿고 맡기겠다.', trust: 2, reply: '...감사합니다. 기대에 부응하겠습니다.' },
     b: { label: '현장 상황 보고 부탁한다.', trust: 1, reply: '알겠습니다. 내일까지 정리해서 올리겠습니다.' }
@@ -63,28 +124,18 @@ function getEveningResponse(chat, trust) {
 
 function getEveningResponseKey(chat) {
   if (!chat || !EVENING_RESPONSES) return null;
-  // 이벤트 챗에 responseKey가 지정되어 있으면 직접 매칭
-  if (chat.responseKey && EVENING_RESPONSES[chat.responseKey]) {
-    return chat.responseKey;
-  }
+  // A named scene must never borrow a reply from an overlapping date range.
+  var topic = chat.responseKey || chat.lineKey;
+  if (topic) return EVENING_RESPONSES[topic] ? topic : null;
   var charKeyMap = {'서하은':'haeun','강도윤':'doyun','윤세진':'sejin','임재혁':'jaehyuk','마르쿠스 베버':'weber','닉 포스터':'foster','박소영':'soyoung'};
   var ck = charKeyMap[chat.char];
   if (!ck) return null;
-  // key 매칭: "charKey_act_dayRange" — 정확 매칭 우선, fallback으로 범위 매칭
   var exactKey = ck + '_' + chat.act[0] + '_' + chat.dayMin + '-' + chat.dayMax;
   if (EVENING_RESPONSES[exactKey]) return exactKey;
-  var keys = Object.keys(EVENING_RESPONSES);
-  for (var i = 0; i < keys.length; i++) {
-    var k = keys[i];
-    if (k.indexOf(ck + '_') !== 0) continue;
-    var parts = k.split('_');
-    var actPart = parseInt(parts[1]);
-    var rangePart = parts[2].split('-');
-    var dMin = parseInt(rangePart[0]);
-    var dMax = parseInt(rangePart[1] || rangePart[0]);
-    if (chat.act.indexOf(actPart) >= 0 && chat.dayMin >= dMin && chat.dayMin <= dMax) {
-      return k;
-    }
+  // The four original intro windows were extended from DAY 3 to DAY 4.
+  if (chat.act[0] === 1 && chat.dayMin === 1 && chat.dayMax === 4) {
+    var intro = ck + '_1_1-3';
+    if (EVENING_RESPONSES[intro]) return intro;
   }
   return null;
 }

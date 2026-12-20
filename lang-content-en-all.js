@@ -2019,10 +2019,10 @@ window.TS_I18N.mergeContent('en', {
     },
     "foster_4_33-35": {
       "lines": [
-        "There's something you should know.",
-        "What ORACLE calls an experiment—it isn't limited to Korea.",
-        "Philadelphia. Kyushu. Other containment lines erased from the public record. It's the same structure everywhere.",
-        "The difference is that Korea is the successful case. That's what makes it more dangerous."
+        "There’s something you should know.",
+        "ORACLE ran this experiment outside Korea too.",
+        "Philadelphia, Kyushu and other perimeters erased from the records.",
+        "Korea is listed as a success. That makes it more dangerous."
       ]
     },
     "soyoung_4_32-35": {
@@ -2034,10 +2034,10 @@ window.TS_I18N.mergeContent('en', {
     },
     "soyoung_4_34-35": {
       "lines": [
-        "I've been mapping ORACLE's data flow.",
-        "That selective delay Seo Hae-eun identified... I've confirmed it too.",
-        "This isn't a bug. It's intentional filtering.",
-        "There's a pattern you need to see, Commander."
+        "I’ve been mapping ORACLE’s data flow.",
+        "I confirmed the selective delays Seo Ha-eun found.",
+        "Some reports arrive much later than others sent at the same time.",
+        "I think I know why those particular reports were held up."
       ]
     }
   },
@@ -2396,13 +2396,13 @@ window.TS_I18N.mergeContent('en', {
   window.TS_I18N.mergeContent('en', {
     cards: {
       "CA-001": {
-        msg: "Four officers are waiting outside my office. My name appears on the terminal.\n\n[ORACLE] Lee Jung-cheol registered as commander of KR-INIT-001, Korea Branch. Initialization at 97.1%.\n\n“Where would you like to start, Commander?”",
+        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Terminal initialization 97.1%.\n\nFour officers came in. My deputy laid the roster on my desk.\n\n“Commander, one of last night’s guards is still on 1F.”",
         leftLabel: "Brief me here first.",
-        rightLabel: "Show me around the base."
+        rightLabel: "Take me to the guard."
       },
       "CA-001B": {
-        msg: "Four officers are waiting outside my office. The terminal has already assessed me.\n\n[ORACLE] Lee Jung-cheol registered as commander of KR-INIT-001, Korea Branch. You may skip orientation and start expanded operations.\n\nMy deputy asks if I want a briefing.",
-        leftLabel: "Start with orientation.",
+        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Your assessment qualifies you to skip orientation.\n\nFour officers came in. Roster in hand, my deputy waited for an answer.\n\n“Shall we start with the briefing, Commander?”",
+        leftLabel: "Yes. Start at the beginning.",
         rightLabel: "Skip to ACT II."
       },
       "CA-002": {

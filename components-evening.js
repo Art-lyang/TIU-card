@@ -336,18 +336,18 @@ function EveningChat2(p){
     var adjusted=chat.lines;
     try{if(typeof getEveningLines==='function')adjusted=getEveningLines(chat,atContact,p.logs||[])||adjusted}catch(e){}
     var response=typeof getEveningResponse==='function'?getEveningResponse(chat,atContact):null;
-    return {lines:localizeChatLines(chat,adjusted),resp:localizeEveningResponse(chat,response)};
+    var body=localizeChatLines(chat,adjusted);
+    var update=eveningWoundUpdate(chat,atContact,p.logs);
+    return {lines:update.concat(body),resp:localizeEveningResponse(chat,response)};
   },[chat,locale]);
   var chatLines=chatState.lines,resp=chatState.resp;
-  if(chat&&ecBaseKey(chat)==='임재혁_2_18-30'&&chatLines.length){
-    chatLines=chatLines.slice();
-    chatLines[0]=locale==='en'?'Commander, one question about the handover. Who takes the next shift if headquarters goes silent?':'지휘관님. 인수인계서에 질문 하나를 남겼습니다. 본부에서 답이 없으면 누가 당직을 넘겨받습니까?';
-  }
   if(visit.report&&!visit.duty)chatLines=[FirstDuty.summary(visit.report)].concat(chatLines);
   var noChat=selChar&&(!chat||chatLines.length===0);
   var noChatText=tt('evening.noAvailableChat',null,'오늘은 추가 대화 기록이 없습니다.');
   var evidenceUnlocked=!!(p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')>=0);
   var choiceDone=visit.choice==='a'||visit.choice==='b';
+  // 'read' is a completed contact, even when the old text had fewer lines.
+  if(done&&chatLines.length)li=chatLines.length-1;
   var replyLine=choiceDone&&resp&&resp[visit.choice]?resp[visit.choice].reply:'';
   var s4=useState(0),ci=s4[0],setCi=s4[1];
   var textRef=useRef(null);
@@ -543,7 +543,8 @@ function EveningChat2(p){
       chatLines.length>0?h(React.Fragment,null,
         chatLines.slice(0,li).map(function(l,i){return h('div',{key:i,className:'dialogue-line'},l)}),
         li<chatLines.length&&h('div',{key:'typing-'+li,className:'dialogue-line'},chatLines[li].substring(0,done?undefined:ci),!done&&h('span',{style:{color:'var(--ui)',animation:'blink 1s infinite',marginLeft:1}},'_')),
-        replyLine&&h('div',{className:'dialogue-reply dialogue-reply--evening'},replyLine)
+        choiceDone&&resp&&resp[visit.choice]&&h(CommanderLine,{text:resp[visit.choice].label}),
+        replyLine&&h('div',{className:'dialogue-reply dialogue-reply--evening'},h('strong',{className:'reply-speaker'},localizeCharName(selChar)),replyLine)
       ):h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.7}},noChatText))),
     done&&!choiceDone&&resp&&h('div',{className:'dialogue-choices'},
       [resp.a,resp.b].map(function(opt,i){return h('button',{key:i,className:'dialogue-choice-btn',onClick:function(){pickResp(opt)}},h('span',null,opt.label))})),

@@ -96,7 +96,7 @@ var FirstDuty = (function(){
       // Old saves only have edition + side. Resolve in the current language on every resume.
       var outcome=result(receipt.edition,receipt.side)||SDAC.result(receipt.edition,receipt.side)||
         (receipt.card&&getResultText(receipt.card,receipt.side));
-      if(outcome)a.push({scene:receipt.edition||receipt.card,id:receipt.side+'Result',who:'lee',bg:'command',text:outcome});
+      if(outcome)a.push({scene:receipt.edition||receipt.card,id:receipt.side+'Result',who:'record',bg:'command',text:outcome});
     }
     if(pre==='revisit'){
       route=progress.route;
@@ -110,7 +110,9 @@ var FirstDuty = (function(){
       var walk=route==='right',s=walk?'VN07.WALK':'VN07.REPORT',bg=walk?'corridor':'command';
       add(a,s,[walk?'corridor':'roster','ask'],'lee',bg);
       a.push(line(s,'answer',walk?'crew':'deputy',bg),line(s,'order','lee',bg));
-      add(a,'VN07.JOIN',['book','invite']);
+      var back=line('VN07.JOIN','book');
+      if(walk)back.text=text('VN07.JOIN','walkBook');
+      a.push(back,line('VN07.JOIN','invite'));
     }
     var sh=k==='haeun'&&route;
     add(a,d.id,['line1','line2','line3',sh?route+'4':'line4'],k);
@@ -131,6 +133,7 @@ var FirstDuty = (function(){
     return a;
   }
   function name(k){
+    if(k==='record')return label('상황 기록','Situation log');
     if(k==='crew')return label('당직 대원','Duty officer');
     if(k==='deputy')return label('부지휘관','Deputy Commander');
     if(k==='lee')return label('이중철','Lee Jung-cheol');
@@ -160,6 +163,8 @@ function DutyReader(p){
     return lang+'|'+x.scene+'|'+x.id+'|'+hash;
   }
   var known=!cur.options&&!!read[token(cur)],scene=cur.scene;
+  var previous=steps[at-1];
+  var command=previous&&previous.options&&Number.isInteger(previous.picked)&&previous.field!=='route'&&previous.options[previous.picked];
   var portraitKey=cur.who==='deputy'?'haeun':cur.who,officer=FirstDuty.officers[portraitKey];
   var pic=officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
   var heading=cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER');
@@ -239,6 +244,7 @@ function DutyReader(p){
       h('div',{className:'duty-stage','aria-hidden':true},panel&&h('img',{key:cur.who,src:panel,alt:'',className:'duty-portrait'})),
       h('div',{className:'duty-place'},h('span',null,room),h('span',null,('0'+(at+1)).slice(-2))),
       h('section',{className:'duty-message',ref:bar},
+        command&&h(CommanderLine,{text:command}),
         h('div',{className:'duty-person'},pic&&h('img',{className:'duty-face',src:pic,alt:'',onError:function(e){e.currentTarget.hidden=true}}),
           h('strong',null,FirstDuty.name(cur.who)),
           h('span',{className:'duty-meter','aria-hidden':true},'▏▎▏▍▎▏▌▏▎▏')),

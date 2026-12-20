@@ -9,16 +9,16 @@ var CARDS_PROLOGUE = [
   // CA-001: 1회차 — 기본 도착 카드
   { id: "CA-001", act: [1], priority: "중", bg: "base", once: true,
     req: function(s){ return s.day <= 1 && (typeof Save!=='undefined' ? Save.getSessions() : 0) === 0; },
-    msg: "지휘관실 문 앞에 간부 네 명이 기다리고 있다. 단말기에 내 이름이 뜬다.\n\n[ORACLE] KR-INIT-001 한국지부 지휘관 이중철. 부임 등록 완료. 초기화 진행률 97.1%.\n\n“지휘관님, 어디부터 보시겠습니까?”",
-    left: { label: "여기서 현황부터 보고해.", fx: { c: 1, r: 0, t: 0, o: 1 }, g: 1 },
-    right: { label: "기지부터 둘러보지. 안내해.", fx: { c: 0, r: 0, t: 1, o: 0 }, g: 0 } },
+    msg: "[ORACLE] KR-INIT-001 한국지부. 지휘관 이중철 부임 등록 완료. 단말기 초기화 97.1%.\n\n간부 네 명이 지휘관실로 들어왔다. 부지휘관이 내 앞에 교대표를 놓았다.\n\n“지휘관님, 야간 당직을 마친 대원 한 명이 아직 1층에 남아 있습니다.”",
+    left: { label: "여기서 먼저 보고를 듣지.", fx: { c: 1, r: 0, t: 0, o: 1 }, g: 1 },
+    right: { label: "그 대원한테 가 보지. 안내해.", fx: { c: 0, r: 0, t: 1, o: 0 }, g: 0 } },
 
   // CA-001B: 2회차+ — ORACLE이 지휘관 적성 데이터 분석 후 Act 1 생략 제안 (메타 인식 플레이어만 의미 해석)
   { id: "CA-001B", act: [1], priority: "중", bg: "base", once: true,
     req: function(s){ return s.day <= 1 && (typeof Save!=='undefined' ? Save.getSessions() : 0) >= 1; },
-    msg: "지휘관실 앞에 간부 네 명이 기다리고 있다. 단말기는 벌써 내 적성 평가를 끝냈다.\n\n[ORACLE] KR-INIT-001 한국지부 지휘관 이중철. 부임 등록 완료. 기지 적응 절차를 생략하고 확장 운영을 시작할 수 있습니다.\n\n현황 보고를 받겠느냐고 부지휘관이 묻는다.",
-    left: { label: "처음부터 보고받겠다.", fx: { c: 1, r: 0, t: 0, o: 0 }, g: 0 },
-    right: { label: "적응 기간은 건너뛴다. ACT II로.", fx: { c: 0, r: -1, t: -1, o: 2 }, g: 2 } },
+    msg: "[ORACLE] KR-INIT-001 한국지부. 지휘관 이중철 부임 등록 완료. 적성 평가 결과에 따라 기지 적응 절차를 생략할 수 있습니다.\n\n간부 네 명이 들어왔다. 부지휘관이 교대표를 든 채 내 대답을 기다렸다.\n\n“지휘관님, 현황 보고부터 시작할까요?”",
+    left: { label: "그래. 처음부터 듣겠다.", fx: { c: 1, r: 0, t: 0, o: 0 }, g: 0 },
+    right: { label: "보고는 생략한다. ACT II로.", fx: { c: 0, r: -1, t: -1, o: 2 }, g: 2 } },
 
   { id: "CA-002", act: [1], priority: "하", bg: "base", once: true,
     req: function(s){ return s.day <= 2; },

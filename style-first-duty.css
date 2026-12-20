@@ -89,3 +89,10 @@
   pointer-events:none;line-height:1.45;font-size:13px!important;letter-spacing:.02em!important;
 }
 
+/* Show the order and its reply in the same scrollable transcript. */
+.commander-line{color:#e0edf1;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;margin:10px 0}
+.commander-line strong{display:inline-block;color:#ffbd70;font-weight:600;margin-right:.7em}
+.duty-message .commander-line{margin-top:0;padding-bottom:9px;border-bottom:1px solid var(--edge)}
+@media(max-width:360px){.commander-line{font-size:14px}}
+.dialogue-screen .dialogue-scroll .dialogue-reply{font-size:15px;font-style:normal;line-height:1.6;color:#deeff6;background:transparent;padding:0;word-break:keep-all}
+.reply-speaker{display:inline-block;font-weight:600;color:#8dd7ec;margin-right:.7em}
