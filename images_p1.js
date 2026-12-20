@@ -53,6 +53,8 @@
     bg_base_coast: 'assets/images/backgrounds/bg_base_coast.webp',
     bg_corridor_b1: 'assets/images/backgrounds/bg_corridor_b1.webp',
     bg_control_room: 'assets/images/backgrounds/bg_control_room.webp',
+    bg_handover_1f: 'assets/images/backgrounds/bg_handover_1f.webp',
+    bg_handover_1f_answer: 'assets/images/backgrounds/bg_handover_1f_answer.webp',
     card_researcher_lab: 'assets/images/cards/card_researcher_lab.webp',
     card_raid_aftermath: 'assets/images/cards/card_raid_aftermath.webp',
     card_prometheus_infil: 'assets/images/cards/card_prometheus_infil.webp',

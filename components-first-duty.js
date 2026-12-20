@@ -107,7 +107,7 @@ var FirstDuty = (function(){
       if(!route)return a;
     }else if(pre)route=pre;
     if(pre){
-      var walk=route==='right',s=walk?'VN07.WALK':'VN07.REPORT',bg=walk?'corridor':'command';
+      var walk=route==='right',s=walk?'VN07.WALK':'VN07.REPORT',bg=walk?'handover':'command';
       add(a,s,[walk?'corridor':'roster','ask'],'lee',bg);
       a.push(line(s,'answer',walk?'crew':'deputy',bg),line(s,'order','lee',bg));
       var back=line('VN07.JOIN','book');
@@ -168,9 +168,12 @@ function DutyReader(p){
   var portraitKey=cur.who==='deputy'?'haeun':cur.who,officer=FirstDuty.officers[portraitKey];
   var pic=officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
   var heading=cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER');
-  var room=cur.bg==='corridor'?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE');
+  var handover=cur.bg==='handover';
+  var room=handover?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE');
   var panel=officer&&typeof CHAR_PANEL_IMG!=='undefined'&&CHAR_PANEL_IMG[officer.name];
-  var bg=cur.bg!=='corridor'?'assets/images/backgrounds/bg_control_room.webp':typeof IMG!=='undefined'&&IMG['bg_'+cur.bg]||'assets/images/backgrounds/bg_'+cur.bg+'.jpg';
+  // Keep the saved 'corridor' node. Only the 1F walk uses these two stills.
+  var bg=IMG.bg_control_room;
+  if(handover)bg=cur.id==='answer'||cur.id==='order'?IMG.bg_handover_1f_answer:IMG.bg_handover_1f;
   var bar=useRef(null),historyBtn=useRef(null);
   React.useLayoutEffect(function(){
     lock.current=false;
@@ -238,7 +241,7 @@ function DutyReader(p){
       h('button',{className:'duty-next',ref:back,onClick:function(){showHistory(false)}},L('대화로 돌아가기','Back to conversation')));
   }
   return h('div',{className:'duty-screen dialogue-screen'+(p.night?' evening-dialogue-screen':''),'data-scene':scene,'data-node':cur.id},
-    h('div',{className:'duty-bg',key:cur.bg,style:{backgroundImage:'url("'+bg+'")'},'aria-hidden':true}),
+    h('div',{className:'duty-bg'+(handover?' duty-handover':''),key:cur.bg,style:{backgroundImage:'url("'+bg+'")'},'aria-hidden':true}),
     h('div',{className:'duty-frame','aria-hidden':history||undefined},
       h('header',{className:'duty-top'},h('span',null,'KR-INIT-001'),h('span',null,'DAY '+p.day+'  //  '+heading)),
       h('div',{className:'duty-stage','aria-hidden':true},panel&&h('img',{key:cur.who,src:panel,alt:'',className:'duty-portrait'})),

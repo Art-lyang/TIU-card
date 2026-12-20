@@ -50,6 +50,15 @@
  .duty-meter{font-size:11px}
  #root .duty-screen .duty-text{min-height:5.25em}
 }
+/* Keep the face and handover sign above the dialogue on narrow screens. */
+.duty-bg.duty-handover{
+  top:max(26px,50% - 414px);bottom:auto;height:min(72%,680px);
+  max-width:min(100vh,880px);background-position:42% top;
+}
+.duty-bg.duty-handover:after{
+  background:linear-gradient(#03090d,transparent 17%,transparent 41%,#03090d 90%),
+             linear-gradient(90deg,#03090d,transparent 15% 85%,#03090d);
+}
 @media(max-height:640px){
  .duty-frame{gap:6px}
  .duty-top,.duty-place{padding-block:3px}
