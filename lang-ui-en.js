@@ -174,6 +174,11 @@ window.TS_I18N.mergeUI('en', {
     headlineWarn2:'Korean branch stabilization projected at 100% — temporary command privileges nearing expiration.',
     headlineWarn3:'Preparing GRANT EXPIRED sequence. Exercise caution in your choice.',
     assess:{
+      duty1:"First shift logged. You can review today’s orders in the command journal.",
+      duty2:"Before handover, check which orders the next shift needs.",
+      duty3:"Check the night crew’s rest period when reviewing the next roster.",
+      duty4:"Review perimeter conditions and available supplies before the next shift.",
+      dutyLow:"One or more readings need attention. Check the status panel before the next shift.",
       high1:'Operational efficiency stable. Maintain current directive.',
       high2:'High compliance with ORACLE advisories. Korea Branch performance remains above average.',
       high3:'Commander trust index elevated. Expanded authority under review.',

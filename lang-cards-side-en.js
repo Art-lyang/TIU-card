@@ -122,19 +122,19 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-INTRO-SH": {
       title: "Seo Hae-eun First Interview Record",
-      content: "The first formal interview with Deputy Commander Seo Hae-eun is complete. ORACLE data discrepancies and branch reporting structure are now recorded as an investigation axis."
+      content: "Deputy Commander Seo Hae-eun showed me the map she’s used for three months. She’d written the staff names beside each department."
     },
     "LOG-INTRO-KD": {
       title: "Kang Do-yun First Interview Record",
-      content: "The first formal interview with Tactical Commander Kang Do-yun is complete. Field safety, patrol routes, and personnel trust are now recorded as an operational axis."
+      content: "Tactical Commander Kang Do-yun oversees field operations and the perimeter. We served on different teams in the same operation in Gangwon."
     },
     "LOG-INTRO-YS": {
       title: "Yoon Se-jin First Interview Record",
-      content: "The first formal interview with Yoon Se-jin, the branch researcher and medical officer, is complete. Future research decisions will draw on observations of anomalies, Phase readings and clinical assessments."
+      content: "Yoon Se-jin conducts research and sees patients in the infirmary. Her notebook included a guard’s sketch of an anomaly track with a boot print beside it for scale."
     },
     "LOG-INTRO-IJ": {
       title: "Lim Jae-hyeok First Interview Record",
-      content: "The first formal interview with Analyst Lim Jae-hyeok is complete. ORACLE system structure and unofficial analysis possibilities are now recorded as a technical axis."
+      content: "Intelligence analyst Lim Jae-hyeok showed me how to use the command terminal. ORACLE can find a post by a guard’s name or list the guards at a post."
     },
     "LOG-RH-SUMMARY": {
       title: "Report Priority Reordering",

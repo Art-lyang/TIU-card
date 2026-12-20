@@ -46,18 +46,18 @@ function BriefingImage(p){
 var COMMAND_BRIEF=[
   {char:'서하은', name:['서하은','Seo Hae-eun'], role:['부지휘관 · 데이터분석','Deputy Commander · Data'], lines:[
     ['부임 전 3개월간, 지부는 ORACLE 지시만으로 운영됐습니다.','For three months before your posting, the branch ran on ORACLE directives alone.'],
-    ['기지 상태는 네 지표로 관리합니다 — 봉쇄, 자원, 신뢰, 평가.','The base is tracked by four gauges — Containment, Resources, Trust, Evaluation.'],
-    ['어느 하나라도 0이 되면, 봉쇄가 100까지 차올라도 임무는 종료됩니다.','If any of them hits zero — or Containment climbs to 100 — the assignment ends.']
+    ['기지 현황은 봉쇄, 자원, 신뢰, 평가 네 가지 지표로 확인하실 수 있습니다.','The base is tracked by four gauges — Containment, Resources, Trust, Evaluation.'],
+    ['하나라도 0이 되거나 봉쇄가 100에 도달하면 임무가 종료됩니다.','If any of them hits zero — or Containment climbs to 100 — the assignment ends.']
   ]},
   {char:'윤세진', name:['윤세진','Yoon Se-jin'], role:['연구 · 의료','Research · Medical'], lines:[
     ['EV-Σ에 감염된 개체는 이변체로 변이합니다.','Anything infected by EV-Σ mutates into an aberrant.'],
     ['ORACLE은 이들을 SPEC-### 코드로 분류·관리합니다. 대외 기관엔 \'아베란트\'로 통합니다.','ORACLE classifies them under SPEC-### codes; outside agencies only ever hear \'Aberrant.\''],
-    ['SPEC 명칭은 인가자 외엔 알 수 없어요. 지휘관님은 인가자세요.','The SPEC designations are for cleared personnel only. You are cleared.']
+    ['지휘관님은 인가를 받으셨으니 관찰 일지에서 SPEC 코드를 보실 수 있어요.','Your clearance lets you see the SPEC codes in our field notes.']
   ]},
   {char:'임재혁', name:['임재혁','Lim Jae-hyeok'], role:['정보 · 기술','Intel · Systems'], lines:[
     ['기지의 모든 정보는 ORACLE 단말기를 통해 들어옵니다.','Every piece of intel reaches this base through the ORACLE terminal.'],
     ['판단 근거도, 권고도, 경보도 전부 이 체계를 거칩니다.','Rationale, recommendations, alerts — all of it passes through that system.'],
-    ['시스템 이상 징후는 제가 실시간으로 감시합니다.','I watch that system for anomalies, around the clock.']
+    ['초소에서 보낸 복귀 보고도 여기서 확인하실 수 있습니다.','You can check patrol returns from each post here too.']
   ]},
   {char:'강도윤', name:['강도윤','Kang Do-yun'], role:['전술 · 현장','Tactical · Field'], lines:[
     ['봉쇄선은 감염 확산을 막는 최전선입니다. 현장 대응은 제 담당입니다.','The containment line is the front that holds the spread. Field response is mine to run.'],
@@ -70,8 +70,8 @@ function CommandBrief(p){
   return h('div',{className:'screen cbrief-screen'},
     h('div',{className:'cbrief-wrap'},
       h('div',{className:'cbrief-head'},
-        h('div',{className:'cbrief-head-t'},isEn?'[ OPERATIONS BRIEFING — PROCEDURAL REVIEW ]':'[ 운영 브리핑 — 절차상 재확인 ]'),
-        h('div',{className:'cbrief-head-s'},isEn?'You already know all of this, Commander. Per intake procedure, each section restates the essentials once.':'지휘관님도 숙지하신 내용이나, 취임 절차에 따라 각 부서가 한 번 더 정리해 드립니다.')),
+        h('div',{className:'cbrief-head-t'},isEn?'[ FIRST SHIFT BRIEFING ]':'[ 첫 근무 안내 ]'),
+        h('div',{className:'cbrief-head-s'},isEn?'We’ve put the essentials for your first shift on one page.':'첫 근무에 필요한 내용을 한 장에 모았습니다.')),
       COMMAND_BRIEF.map(function(sec,i){
         var portrait=(typeof CHAR_IMG!=='undefined')?CHAR_IMG[sec.char]:null;
         return h('div',{className:'cbrief-sec',key:i},
@@ -80,7 +80,7 @@ function CommandBrief(p){
             h('div',{className:'cbrief-name'},(isEn?sec.name[1]:sec.name[0])+' — '+(isEn?sec.role[1]:sec.role[0])),
             sec.lines.map(function(l,j){return h('div',{className:'cbrief-line',key:j},isEn?l[1]:l[0])})));
       }),
-      h('div',{className:'cbrief-foot'},isEn?'Full references have been filed to the Archive.':'상세 자료는 아카이브에 등록해두었습니다.'),
+      h('div',{className:'cbrief-foot'},isEn?'Full references have been filed to the Archive.':'자세한 내용은 아카이브에 정리해 뒀습니다.'),
       h('button',{className:'btn bf-enter',style:{margin:'8px auto 0'},onClick:p.onDone},isEn?'[ Acknowledged ]':'[ 확인 ]')));
 }
 

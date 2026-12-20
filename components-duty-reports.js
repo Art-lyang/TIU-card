@@ -29,10 +29,10 @@ var SDAC=(function(){
     if(eligible(p)){
       var c=copy(id);
       loc={msg:c[0],leftLabel:c[1],rightLabel:c[2]};
-      if(id==='CA-002'&&p.day===1&&p.sessions===0&&p.logs.indexOf('ONCE-CA-001')>=0&&
+      if(id==='CA-002'&&(p.day===1||p.day===2&&p.duty.welcome)&&p.sessions===0&&p.logs.indexOf('ONCE-CA-001')>=0&&
         FirstDuty.introIds.some(function(k){return Number.isInteger(p.duty[k])})){
-        if(p.duty.route==='left')lines.push(l('교대표에 아까 그 대원이 근무를 넘긴 시간과 의무실에서 전화가 온 시간이 나란히 적혀 있었다.','The roster showed when he was relieved and when the infirmary called, side by side.'));
-        if(p.duty.route==='right')lines.push(l('아까 같이 앉아 기다린 대원의 이름 옆에도 이제 복귀 시간이 적혀 있었다.','The guard I’d sat with had a return time beside his name now.'));
+        if(p.duty.route==='left')lines.push(l("교대표에서 봤던 이름이 야간조 신청서에도 있었다.","I recognized a name from the duty roster on the night crew’s request."));
+        if(p.duty.route==='right')lines.push(l("전화를 같이 기다렸던 대원의 이름이 야간조 신청서에 있었다.","The guard I’d waited with had signed the night crew’s request."));
       }
     }
     if(p.notes)Object.keys(ACT08_COPY).forEach(function(key){

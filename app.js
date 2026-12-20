@@ -516,7 +516,7 @@ function App(launch){
       if(missionResult)setCurMission(null);
     },goDelay);
   };
-  var tryDlg=function(logsOverride,prelude,receipt){
+  var tryDlg=function(logsOverride,prelude,receipt,introId){
     var lg=Array.isArray(logsOverride)?logsOverride:logs;
     var usedDialogueList=getUsedDialogueList();
     var dlgAvailable=function(d){
@@ -540,18 +540,23 @@ function App(launch){
       setPhase('dialogue');
       return true;
     };
-    if(!isIntrosDone(lg)){var introAv=av.filter(function(d){return isIntroDlgCheck(d,DIALOGUES.indexOf(d))});if(introAv.length>0)return beginDialogue(pick(introAv));return false}
+    if(!isIntrosDone(lg)){
+      var introAv=av.filter(function(d){return isIntroDlgCheck(d,DIALOGUES.indexOf(d))});
+      if(!introAv.length)return false;
+      var requested=introId&&introAv.find(function(d){return d.id===introId});
+      return beginDialogue(requested||pick(introAv));
+    }
     // 박소영 합류 후 첫 대화 보장
     if(lg.indexOf('LOG-082')>=0&&lg.indexOf('LOG-INTRO-SY')<0){var syAv=av.filter(function(d){return d.char==='\ubc15\uc18c\uc601'});if(syAv.length>0)return beginDialogue(syAv[0])}
     var prob=0.35;if(av.length>0&&Math.random()<prob)return beginDialogue(pick(av));return false};
-  var nextCard=function(s,g,lg,cq,curAct,cdOverride,rcOverride,trOverride,facOverride){
+  var nextCard=function(s,g,lg,cq,curAct,cdOverride,rcOverride,trOverride,facOverride,welcomeCard){
     var a=curAct||act,base=rcOverride||recentCards,queue=cq||[],recent=base,card;
     var liveLg=getLiveLogs(lg);
     if(queue.length){card=queue[0];queue=queue.slice(1)}
     else{
       var demo=window.TIU_DEMO;
       if(demo&&demo.enabled&&s.day>=(demo.forceMissionDay||7)&&liveLg.indexOf('ONCE-C-096')<0&&typeof CARD_BY_ID!=='undefined')card=CARD_BY_ID['C-096'];
-      if(!card)card=drawCard(s,g,liveLg,cdOverride||cooldowns,base,a,typeof trOverride==='string'?trOverride:transRoute,facOverride||facility);
+      if(!card)card=drawCard(s,g,liveLg,cdOverride||cooldowns,base,a,typeof trOverride==='string'?trOverride:transRoute,facOverride||facility,welcomeCard);
       if(!card)card={id:'SYS-FALLBACK',msg:tt('app.fallbackCardMsg',null,'[ORACLE: 데이터 스트림 일시 중단]\n\n통신 복구 대기 중...'),left:{label:tt('app.fallbackCardLeft',null,'대기'),fx:{},g:0},right:{label:tt('app.fallbackCardRight',null,'재접속 시도'),fx:{},g:0}};
       recent=base.concat([card.id]).slice(-60);setRecentCards(recent);
     }
@@ -841,11 +846,15 @@ function App(launch){
     if(cq&&cq.length>0){nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext)}
     else if(nct>=cpd){closeCardDay(ns,ng,nextLogs,400)}
     else if(!isIntrosDone(nextLogs)){
-      // 같은 결정에서 대기 카드와 첫 면담 ID까지 저장한다. 300ms 지연은 표시만 담당한다.
-      nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext);
       var prelude=actFlags.duty?(curCard.id==='CA-001'?dir:curCard.id==='CA-001B'&&dir==='left'?'revisit':null):null;
       var receipt=actFlags.duty&&!prelude?{edition:dutyEdition||sample||null,card:curCard.id,side:dir}:null;
-      inInterview=tryDlg(nextLogs,prelude,receipt)&&!!actFlags.duty;
+      var welcome=FirstDuty.welcome(stats.day,act,actFlags.duty,nextLogs);
+      // The returning player chooses the route inside the prelude. Draw once Seo has heard the choice.
+      var defer=prelude&&welcome&&welcome.id==='dlg_haeun_01';
+      if(defer)setCurCard(null);
+      else nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext,welcome&&welcome.card);
+      inInterview=tryDlg(nextLogs,prelude,receipt,welcome&&welcome.id)&&!!actFlags.duty;
+      if(defer&&!inInterview)nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext);
     }
     else{
       nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext);
@@ -1046,7 +1055,11 @@ function App(launch){
     setCurDlg(null);
     // 대화 종료 시: 아직 안 넘긴 다음 카드가 준비돼 있으면(=대화 전에 뽑아둔 버퍼) 다시 뽑지 않고 그대로 노출.
     // 버퍼가 없을 때(미션/복원 등 예외)만 새 카드를 뽑는다.
-    if(!freshCardRef.current)nextCard(ns,ng,dlgLogs,chainQueue);
+    var afterWelcome=position&&position.prelude&&curDlg&&curDlg.id==='dlg_haeun_01'&&!needsBrief&&
+      FirstDuty.welcome(ns.day,act,afterFlags.duty,dlgLogs);
+    if(!freshCardRef.current)nextCard(ns,ng,dlgLogs,chainQueue,act,cooldowns,recentCards,transRoute,facility,afterWelcome&&afterWelcome.card);
+    // The second greeting uses the same command slot. Keep its card buffered across save/resume.
+    if(afterWelcome&&tryDlg(dlgLogs,null,null,afterWelcome.id))return;
     // 간부 면담 4/4 완료 직후 1회 운영 브리핑(온보딩). ts_onboardBriefDone 플래그로 1회 게이트, Act1 한정.
     if(needsBrief){
       Save.writeScene('onboard',ns.day,act,{handover:!!(afterFlags.duty&&FirstDuty.introIds.every(function(id){return Number.isInteger(afterFlags.duty[id])}))});
@@ -1073,7 +1086,7 @@ function App(launch){
     setStats(ns);setGi(0);setCt(0);setUsedDlg([]);setUsedEvening([]);
     setTrust({haeun:50,doyun:50,sejin:50,jaehyuk:50,weber:20,foster:15,soyoung:40});
     setCooldowns({});setRecentCards([]);setAct(1);setTransRoute('');
-    var initialFlags={prom_met:false,mission_done:false,chain_done:false,prom_mission:false,relationshipV2:true,duty:{}};
+    var initialFlags={prom_met:false,mission_done:false,chain_done:false,prom_mission:false,relationshipV2:true,duty:{welcome:true}};
     setActFlags(initialFlags);
     setChainQueue([]);setPendingBonus(null);setCurMission(null);setCurDlg(null);setNh([]);
     setGor('');setGoDay(null);setEndNarr(null);setEndId(null);setAct2Reached(false);

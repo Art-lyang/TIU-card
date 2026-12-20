@@ -219,7 +219,7 @@ var getRouteSafeguardCard=function(stats,gi,logs,tRoute){
   if(rs)return rs;
   return getOracleSafeguardCard(stats,gi,logs,tRoute);
 };
-var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility){
+var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,welcomeCard){
   var day=stats.day||1;var cd=cooldowns||{};var rec=recent||[];var ca=currentAct||1;var tr=tRoute||'';
   var facComp=(facility&&facility.completed)||[];
   var facAll=[].concat((facility&&facility.approved)||[],(facility&&facility.pending)||[],facComp,(facility&&facility.proposed)||[]);
@@ -263,6 +263,11 @@ var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility)
     if(!cardFlowOk(c,stats,gi,logs,ca,rec))return false;
     return true;
   });
+  // First-day introductions can prioritize an eligible card only. Forced events still win.
+  if(day===1&&ca===1&&welcomeCard){
+    var guided=valid.find(function(c){return c.id===welcomeCard});
+    if(guided)return guided;
+  }
   // valid 풀 고갈 시: flow 제한(cardFlowOk)만 완화하되, req가 '통과하는' 미션/체인/긴급 카드는
   // 영구 제외하지 않고 다시 후보에 포함 (저자원 Act3 등에서 현장임무/연계/긴급이 사라지던 문제 방지)
   var reqPass=function(c){try{return !!c.req&&c.req(stats,gi,logs)}catch(e){return false}};

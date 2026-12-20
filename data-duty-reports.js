@@ -2,18 +2,18 @@
 var ACT08_COPY={
   "CA-002": {
     "ko": [
-      "서하은이 결재 서류 열두 건을 올렸다. 석 달 동안 밀린 서류다.\n\n“ORACLE이 정한 순서대로 정리했습니다. 그런데 맨 아래에 있는 이 신청서를 먼저 봐 주셨으면 합니다.”\n\n야간조의 교대 시간 변경 신청서다. 접수일은 석 달 전이다.",
+      "서하은이 지휘관 결재를 기다리던 서류 열두 건을 올렸다.\n\n“ORACLE이 처리 기한이 가까운 순으로 정리해 뒀습니다.”\n\n서하은의 손이 맨 아래 서류에서 멈췄다. 석 달 전 야간조가 낸 교대 시간 변경 신청서였다.",
       "순서대로 열두 건을 모두 결재한다",
       "야간조 신청서부터 함께 검토한다",
       "마지막 신청서에 서명하자 서하은이 곧장 전화를 걸었다. “네, 승인됐습니다. 다음 근무표부터 바꿀 수 있어요.”",
-      "서하은이 두 근무표를 나란히 폈다. “여길 보시면 야간조 근무가 끝난 뒤에야 다음 조가 출근합니다. 그동안은 누군가 남아야 합니다.”"
+      "서하은이 두 근무표를 나란히 폈다. “야간조 근무가 끝나고 나서야 다음 조가 출근합니다. 그동안은 누군가 남아야 해요.”"
     ],
     "en": [
-      "Seo brought me twelve requests from the past three months.\n\n“I put them in ORACLE’s order. Could you look at the one on the bottom first?”\n\nThe night crew had asked for a change in shift times. The request was three months old.",
+      "Seo brought me twelve requests awaiting my signature.\n\n“ORACLE sorted them by deadline.”\n\nHer hand lingered on the last page. The night crew had asked to change shifts three months ago.",
       "Sign all twelve in order",
       "Review the shift change with Seo first",
-      "As I signed the last form, Seo picked up the phone. “Yes, it went through. We can change the next roster.”",
-      "Seo laid out two rosters. “The next shift starts after the night watch ends. Someone has to stay to cover the gap.”"
+      "As soon as I signed the last page, Seo made a call. “Yes, it’s approved. We can change it on the next roster.”",
+      "Seo laid the two rosters side by side. “The next shift gets here after the night crew finishes. Someone has to stay to cover the gap.”"
     ],
     "echo": [
       [

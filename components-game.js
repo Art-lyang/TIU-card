@@ -752,7 +752,12 @@ function DayObjective(p){
   //    검열(corruption>=2) 전까지만. 평가(o, ORACLE 충성) 최우선, 그 외 가장 낮은 c/r/t.
   //    ≤35(o)·≤30(c/r/t)=firm(지시), 그보다 높고 ≤40=advisory(권고)로 두 단계.
   //    권고(oSub)는 진행 안내(sub)를 덮어쓰되, 조사테이블 미해금 안내(subLocked)는 진행 필수라 보존.
-  if(corruption<2&&!introPending){
+  // Finish the first shift before offering routine advice. Never suppress a critical alert.
+  var welcomeDone=p.duty&&p.duty.welcome&&act===1&&day===1&&introN===4&&!critical.length;
+  if(welcomeDone){
+    text=isEn?'Finish the last order and review the daily report.':'남은 안건을 처리하고 일일 보고를 확인하십시오.';
+    sub=isEn?'Officer interviews: 4/4':'간부 면담: 4/4';
+  }else if(corruption<2&&!introPending){
     var subLocked=(act===2&&logs.indexOf('LOG-EV-UNLOCK')<0)||(act>=3&&logs.indexOf('LOG-EV-UNLOCK')<0);
     var oDir=null,oSub=null;
     if(typeof st.o==='number'&&st.o<=40){
@@ -1221,6 +1226,11 @@ function NewsReport3(p){
   };
   var aPool=gi>=40?AP.h:gi>=10?AP.m:gi>=0?AP.l:AP.v;
   var assess=stablePickFromPool(aPool,[p.day,act,gi,st.c,st.r,st.t,st.o,headlines.join('|'),locale].join('|'));
+  // During orientation, report actual low readings without inferring a command pattern from the starting GI.
+  if(act===1&&p.day>=1&&p.day<=4){
+    var needsAttention=['c','r','t','o'].some(function(k){return st[k]!=null&&st[k]<=20});
+    assess=tt('news.assess.duty'+(needsAttention?'Low':p.day),null,assess);
+  }
   var statBar=function(k,v,nm){
     var d=v<=20;
     return h('div',{key:k,style:{display:'grid',gridTemplateColumns:'96px minmax(0,1fr) 32px',alignItems:'center',columnGap:10,fontFamily:"'Share Tech Mono',monospace",fontSize:10,lineHeight:1.2}},

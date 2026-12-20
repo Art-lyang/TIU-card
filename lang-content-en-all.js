@@ -607,9 +607,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Keep the current layout"
       },
       "C-160": {
-        msg: "ORACLE sends a revised daily report.\n\n[ORACLE] Physical condition, mental state and trust rating required for each agent.\n\nLim points at the screen. “They want names attached. Do we switch?”",
-        leftLabel: "Keep the old form.",
-        rightLabel: "Use the new form."
+        msg: "Lim opens the new ORACLE form beside the old daily report.\n\n“This one just asks how many people are off duty. The new one asks us to list them by name.”\n\n[ORACLE] Required for each agent — name, physical condition, mental state and trust rating.",
+        leftLabel: "Just send the headcount as before.",
+        rightLabel: "Use the new form. List each person."
       },
       "C-161": {
         msg: "During the infirmary inspection, Yoon sets five medicines aside.\n\n“Three antibiotics and two painkillers. They’ve all expired, but the ledger still counts them as usable.”",
@@ -627,7 +627,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Stay on the current route."
       },
       "C-164": {
-        msg: "After the perimeter inspection, Lim reads out a part number.\n\n“This one’s missing from the next shipment. Looks like ORACLE skipped it. Should I put in another order?”",
+        msg: "Back from the perimeter check, Lim sets a worn part on the desk.\n\n“This isn’t in the next shipment. If we want to replace it today, we need a separate order.”",
         leftLabel: "Send ORACLE an urgent order.",
         rightLabel: "Repair it with what we have."
       },
@@ -2396,39 +2396,39 @@ window.TS_I18N.mergeContent('en', {
   window.TS_I18N.mergeContent('en', {
     cards: {
       "CA-001": {
-        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Terminal initialization 97.1%.\n\nFour officers came in. My deputy laid the roster on my desk.\n\n“Commander, the night shift has been relieved, but one guard still hasn’t made it back to quarters.”",
-        leftLabel: "Tell me here.",
-        rightLabel: "Let’s go see him."
+        msg: "[ORACLE] Command authority confirmed. Lee Jung-cheol, Korea Branch.\n\nI looked up at a knock. My deputy came in with a duty roster, followed by three other officers.\n\n“Commander, the night crew is just coming in.”",
+        leftLabel: "Let’s go over the roster.",
+        rightLabel: "Let’s go meet them."
       },
       "CA-001B": {
-        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Your assessment qualifies you to skip orientation.\n\nFour officers came in. Roster in hand, my deputy waited for an answer.\n\n“Shall we start with the briefing, Commander?”",
-        leftLabel: "Yes. Start at the beginning.",
-        rightLabel: "Skip to ACT II."
+        msg: "[ORACLE] Commander Lee Jung-cheol. You may skip orientation.\n\nFour people stood in the doorway. My deputy held out a roster.\n\n“Commander, the night crew is just coming in.”",
+        leftLabel: "Let’s meet everyone first.",
+        rightLabel: "Skip to ACT II"
       },
       "CA-002": {
-        msg: "The deputy brings twelve requests for approval.\n\n“These came in over the last three months. ORACLE’s orders only took us so far. Each one needs your signature.”\n\n[ORACLE] Requests ranked by priority.",
-        leftLabel: "Sign in ORACLE’s order",
-        rightLabel: "Review each with my deputy"
+        msg: "Seo brought me twelve requests awaiting my signature.\n\n“ORACLE sorted them by deadline.”\n\nHer hand lingered on the last page. The night crew had asked to change shifts three months ago.",
+        leftLabel: "Sign all twelve in order",
+        rightLabel: "Review the shift change with Seo first"
       },
       "CA-003": {
-        msg: "The technician steps aside.\n\n“Try asking ORACLE a question, Commander. It’ll even show you the sources it used.”\n\n[ORACLE] Orientation mode active.",
-        leftLabel: "Show me how it works.",
-        rightLabel: "Later. Let’s see the site first."
+        msg: "I selected the east post. Both shifts came up, showing the time of each guard’s last call and return.\n\n[ORACLE] Night crew back on base. Day shift on duty.\n\nThe map traced a route from my office to the post.",
+        leftLabel: "Check the next shift change.",
+        rightLabel: "Walk the route myself."
       },
       "CA-004": {
-        msg: "An agent points out the eastern patrol path.\n\n“No sign of anomalous activity. Should we check the woods on foot?”\n\n[ORACLE] Perimeter stability 93%. Threat low.",
-        leftLabel: "Walk the whole route.",
-        rightLabel: "Use the cameras for the woods."
+        msg: "The east post called in.\n\n“Morning patrol here. We’re about to make a circuit of the forest path.”\n\n[ORACLE] Eastern perimeter stability 93%. Cameras cover the entire trail.",
+        leftLabel: "Call me when you’re back.",
+        rightLabel: "Use the cameras today."
       },
       "CA-005": {
-        msg: "A researcher points to an empty bench.\n\n“No active samples right now. Would you like to see our observations?”\n\n[ORACLE] Anomaly activity index 0.7. Lowest on record.",
-        leftLabel: "Hear the team’s findings first.",
-        rightLabel: "Check ORACLE’s criteria first."
+        msg: "I opened the research team’s field notebook. Someone had tucked ORACLE’s weekly readings beside a page of sketches of tracks.\n\n[ORACLE] Anomaly activity index 0.7. Lowest level on record.",
+        leftLabel: "Start with the sketches.",
+        rightLabel: "How did we get 0.7?"
       },
       "CA-006": {
-        msg: "[ORACLE] Reinforce surveillance in the east, then check reserve supplies.\n\nThe same crew is assigned to both jobs. They’re waiting to hear where to go first.",
-        leftLabel: "Send them east first",
-        rightLabel: "Hear both teams before deciding"
+        msg: "One inspection crew is available this morning. They need to cover the eastern perimeter and the reserve storehouse.\n\n[ORACLE] Recommend inspecting the eastern perimeter first.\n\nThe crew climbs aboard. The driver rolls down the window and waits for my orders.",
+        leftLabel: "East first, then the storehouse.",
+        rightLabel: "Hold on. Let me hear from both sides."
       },
       "CA-007": {
         msg: "The supply truck is twenty minutes early. Kang Do-yun meets it with the unloading list.\n\n[ORACLE] Food for eleven days. Fuel normal. Medical supplies D+.\n\n“The infirmary’s here. Medicines first?”",

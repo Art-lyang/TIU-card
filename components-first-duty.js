@@ -87,6 +87,13 @@ var FirstDuty = (function(){
   function add(lines,scene,ids,who,bg){
     ids.forEach(function(id){lines.push(line(scene,id,who,bg))});
   }
+  function welcome(day,act,duty,logs){
+    if(day!==1||act!==1||!duty||!duty.welcome)return null;
+    var order=duty.route==='right'?['haeun','doyun','jaehyuk','sejin']:['haeun','jaehyuk','doyun','sejin'];
+    var k=order.find(function(key){return logs.indexOf(officers[key].log)<0});
+    if(!k)return null;
+    return {id:'dlg_'+k+'_01',card:({haeun:null,jaehyuk:'CA-003',doyun:'CA-004',sejin:'CA-005'})[k]};
+  }
   function opening(){var a=[];add(a,'VN07.OPEN',['folder','pen']);return a}
   function handover(){return [line('VN07.BRIEF','handover')]}
   function interview(d,progress,duty){
@@ -141,7 +148,7 @@ var FirstDuty = (function(){
     return entry&&entry.value||officers[k].name;
   }
   return {officers:officers,keys:keys,introIds:introIds,edition:edition,cardCopy:cardCopy,result:result,
-    contact:contact,text:text,label:label,opening:opening,handover:handover,interview:interview,evening:evening,
+    contact:contact,text:text,label:label,welcome:welcome,opening:opening,handover:handover,interview:interview,evening:evening,
     recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,summary:summary,followup:followup,name:name,allowed:allowed,decision:decision};
 })();
 
