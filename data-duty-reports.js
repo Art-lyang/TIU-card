@@ -32,14 +32,14 @@ var ACT08_COPY={
       "보급차가 스무 분 일찍 도착했습니다. 강도윤이 배분표를 들고 하역장에서 무전을 보냅니다.\n\n[ORACLE] 식량 11일분. 연료 정상. 의약품 D+ 등급.\n\n“의무실에서 벌써 받으러 나왔습니다. 약부터 내릴까요, 배분표대로 갈까요?”",
       "의약품을 먼저 인계한다",
       "권고 배분표대로 내린다",
-      "보급차가 도착하기로 했던 시각에 지하 1층 의무실에서 연락이 옵니다. “약품은 벌써 정리까지 마쳤습니다.”",
+      "보급차가 원래 오기로 한 시간에 의무실에서 전화가 옵니다. “약은 벌써 다 정리해 뒀습니다.”",
       "강도윤이 배분표의 마지막 줄을 긋습니다. “의무실까지 전부 받아 갔습니다.”"
     ],
     "en": [
       "The supply truck arrives twenty minutes early. Kang calls from the loading bay.\n\n[ORACLE] Food for eleven days. Fuel normal. Medical supplies D+.\n\n“The infirmary’s here already. Medicines first, or follow the list?”",
       "Hand medical supplies over first",
       "Follow the recommended allocation",
-      "At the truck’s scheduled arrival time, the B1 infirmary calls. “We’ve already put the medicine away.”",
+      "The infirmary calls at the time the truck was due. “We’ve already put the medicine away.”",
       "Kang crosses off the last line. “That’s the infirmary. Everyone’s collected their share.”"
     ],
     "echo": [

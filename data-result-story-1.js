@@ -2,8 +2,8 @@
 // RESULT_TEXT[cardId_left] / RESULT_TEXT[cardId_right]
 
 // ═══ 프롤로그 (CA-001~018) ═══
-RESULT_TEXT['CA-001_left'] = '첫 보고는 야간 근무 현황이었다. 교대표를 펼쳤다.';
-RESULT_TEXT['CA-001_right'] = '서류철을 내려놓고 간부들과 1층 복도로 나섰다.';
+RESULT_TEXT['CA-001_left'] = '교대표를 내 쪽으로 당겨 야간조 명단을 훑었다.';
+RESULT_TEXT['CA-001_right'] = '서류철을 덮고 부지휘관을 따라 복도로 나섰다.';
 RESULT_TEXT['CA-002_left'] = '열두 건을 결재하자 부지휘관이 순서대로 각 부서에 보냅니다.';
 RESULT_TEXT['CA-002_right'] = '부지휘관이 첫 장을 펼칩니다. “이 건은 석 달째 기다리고 있습니다.”';
 RESULT_TEXT['CA-003_left'] = '기술관이 질문을 입력하자 답변 아래에 근거 자료가 차례로 뜹니다.';

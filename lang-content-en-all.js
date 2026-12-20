@@ -2396,9 +2396,9 @@ window.TS_I18N.mergeContent('en', {
   window.TS_I18N.mergeContent('en', {
     cards: {
       "CA-001": {
-        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Terminal initialization 97.1%.\n\nFour officers came in. My deputy laid the roster on my desk.\n\n“Commander, one of last night’s guards is still on 1F.”",
-        leftLabel: "Brief me here first.",
-        rightLabel: "Take me to the guard."
+        msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Terminal initialization 97.1%.\n\nFour officers came in. My deputy laid the roster on my desk.\n\n“Commander, the night shift has been relieved, but one guard still hasn’t made it back to quarters.”",
+        leftLabel: "Tell me here.",
+        rightLabel: "Let’s go see him."
       },
       "CA-001B": {
         msg: "[ORACLE] KR-INIT-001 Korea Branch. Commander Lee Jung-cheol registered. Your assessment qualifies you to skip orientation.\n\nFour officers came in. Roster in hand, my deputy waited for an answer.\n\n“Shall we start with the briefing, Commander?”",

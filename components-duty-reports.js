@@ -31,8 +31,8 @@ var SDAC=(function(){
       loc={msg:c[0],leftLabel:c[1],rightLabel:c[2]};
       if(id==='CA-002'&&p.day===1&&p.sessions===0&&p.logs.indexOf('ONCE-CA-001')>=0&&
         FirstDuty.introIds.some(function(k){return Number.isInteger(p.duty[k])})){
-        if(p.duty.route==='left')lines.push(l('교대표에 아까 그 대원의 교대 시각과 환자 인계 시각이 따로 적혀 있다.','The roster now shows when the guard was relieved and when the patient handoff was complete.'));
-        if(p.duty.route==='right')lines.push(l('교대표에서 아까 1층에서 만난 대원의 이름을 찾았다. 환자 인계를 마친 시각이 적혀 있다.','A handover time now stands beside the name of the guard I waited with on 1F.'));
+        if(p.duty.route==='left')lines.push(l('교대표에 아까 그 대원이 근무를 넘긴 시간과 의무실에서 전화가 온 시간이 나란히 적혀 있었다.','The roster showed when he was relieved and when the infirmary called, side by side.'));
+        if(p.duty.route==='right')lines.push(l('아까 같이 앉아 기다린 대원의 이름 옆에도 이제 복귀 시간이 적혀 있었다.','The guard I’d sat with had a return time beside his name now.'));
       }
     }
     if(p.notes)Object.keys(ACT08_COPY).forEach(function(key){
