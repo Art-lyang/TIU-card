@@ -9,6 +9,8 @@
   };
   var clampRel = function(v){ return Math.max(0, Math.min(100, v)); };
 
+  var mdSupportNews = "[해외] 메리디언 관측망, 한국 방벽 변동값 보정 자료를 비공개 전달";
+  if (typeof registerNewsAliases === 'function') registerNewsAliases(mdSupportNews);
   var prevNews = (typeof window.genChoiceReactionNews === 'function') ? window.genChoiceReactionNews : null;
   window.genChoiceReactionNews = function(s, g, logs, recent){
     var rn = recent || [];
@@ -27,7 +29,7 @@
       pushUnique(out, "[국내] DG 연계 긴급 민간 보급망 가동 — 방벽 인접 물류 공백 일부 완화", rn);
     }
     if (has(lg, 'LOG-A4-MD-SUPPORT')) {
-      pushUnique(out, "[해외] 메리디안 관측망, 한국 방벽 변동값 보정 자료를 비공개 전달", rn);
+      pushUnique(out, mdSupportNews, rn);
     }
     if (has(lg, 'LOG-A4-PROM-SUPPORT')) {
       pushUnique(out, "[분류 보류] 프로메테우스 제공 좌표와 ORACLE 누락 구역 일부 일치 — 공식 검증 대기", rn);

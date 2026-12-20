@@ -145,10 +145,10 @@ window.TS_I18N.mergeUI('ko', {
     highlights:['PILEHEAD','ORACLE','EV-Σ','이변체','프로메테우스','[검열됨]','봉쇄선','봉쇄','자원','신뢰도','신뢰','평가']
   },
   guide:{
-    h1:'[ORACLE: 카드를 기울이면 판단 결과 예측치가 표시됩니다]',
-    h3:'[야간 통신 개방: 하루 한 명과의 대화가 신뢰를 만듭니다]',
-    h4:'[현장 모듈은 메인메뉴 ▸ 미니게임 가이드에서 무보상 연습이 가능합니다]',
-    h5:'[경고: 봉쇄 100 도달 시 임무 종료 — 과잉 통제 역시 실패로 기록됩니다]'
+    h1:'카드를 좌우로 살짝 끌면 어느 지표가 달라질지 보입니다.',
+    h3:'야간 통신이 열렸습니다. 오늘은 한 명과 이야기할 수 있습니다.',
+    h4:'주 메뉴의 미니게임 가이드에서 현장 임무를 연습할 수 있습니다.',
+    h5:'경고. 봉쇄가 100에 도달하면 임무가 종료됩니다.'
   },
   guideProtocol:{
     s1:'[ 핵심 지표 ]',
@@ -416,13 +416,13 @@ window.TS_I18N.mergeUI('ko', {
     fallbackCardMsg:'[ORACLE: 데이터 스트림 일시 중단]\n\n통신 복구 대기 중...',
     fallbackCardLeft:'대기',
     fallbackCardRight:'재접속 시도',
-    facilityAdded:'시설 확장이 보상 풀에 추가되었습니다',
-    facilityPending:'확장 제안이 대기 목록에 추가되었습니다',
-    facilityRegistered:'시설 확장이 보상 풀에 등록되었습니다',
-    facilityRewardOff:'보상카드를 보상 풀에서 제외했습니다',
-    facilityRewardOn:'보상카드를 보상 풀에 포함했습니다',
+    facilityAdded:'확장을 승인했습니다. 보상으로 공사를 선택할 수 있습니다.',
+    facilityPending:'확장을 보류했습니다. 시설에서 다시 검토할 수 있습니다.',
+    facilityRegistered:'보상으로 시설 공사를 선택할 수 있습니다.',
+    facilityRewardOff:'이 공사는 당분간 보상으로 나오지 않습니다.',
+    facilityRewardOn:'이 공사를 다시 보상으로 받을 수 있습니다.',
     observerError:'[ORACLE: 시스템 에러 — ERR:0x8F2A UNHANDLED EXCEPTION]',
-    followupCardAdded:'[후속 카드 추가] {id}',
+    followupCardAdded:'임무 보고가 도착했습니다. 후속 지시를 내려 주십시오.',
     facilityComplete:'[{title}] 확장 공사 완료{suffix}',
     facilityDefault:'시설',
     uprisingSuffix:' | 내부 기록 갱신',

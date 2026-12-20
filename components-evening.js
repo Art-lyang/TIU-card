@@ -97,7 +97,7 @@ function EveningChat(p){
     return ck ? (ck + '_' + ec.act[0] + '_' + ec.dayMin + '-' + ec.dayMax) : '';
   }
   function localizeChatLines(ec, fallbackLines){
-    var key = getChatI18nKey(ec);
+    var key = ec.lineKey || getChatI18nKey(ec);
     var loc = (typeof tc==='function')?tc('eveningChats',key,null):null;
     return (loc && loc.lines) ? loc.lines : fallbackLines;
   }
@@ -303,7 +303,7 @@ function EveningChat2(p){
     var baseLines=resolveChatLines((ec&&ec.lines)||[]);
     var adjustedLines=resolveChatLines(fallbackLines);
     if(!linesSame(baseLines,adjustedLines))return adjustedLines;
-    var loc=locale==='en'&&typeof tc==='function'&&tc('eveningChats',getChatI18nKey(ec),null);
+    var loc=locale==='en'&&typeof tc==='function'&&tc('eveningChats',ec.lineKey||getChatI18nKey(ec),null);
     return resolveChatLines((loc && loc.lines) ? loc.lines : adjustedLines);
   }
   function eveningContext(){

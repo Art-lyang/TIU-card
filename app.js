@@ -57,8 +57,8 @@ function computeMapEvent(stats, logs){
   if (stats.c >= 85) return 'lockdown';
   return 'idle';
 }
-function App(){
-  var _p=useState('boot'),phase=_p[0],setPhase=_p[1];
+function App(launch){
+  var _p=useState(launch&&launch.rejoin?'rejoining':'boot'),phase=_p[0],setPhase=_p[1];
   var _s=useState({c:50,r:65,t:50,o:40,day:1}),stats=_s[0],setStats=_s[1];
   var _g=useState(0),gi=_g[0],setGi=_g[1];
   var _ct=useState(0),ct=_ct[0],setCt=_ct[1];
@@ -101,8 +101,46 @@ function App(){
   var _toast=useState(''),toast=_toast[0],setToast=_toast[1];
   var _tt2=useState(''),toastType=_tt2[0],setToastType=_tt2[1];
   var toastDuration=function(ms){return Math.round((ms||2400)*1.35)};
+  // 슬롯 전환 이전의 지연된 결과·연출이 새 회차의 화면을 바꾸지 않도록 한다.
+  var playEpoch=useRef(0);
+  function runLater(fn,ms){
+    var epoch=playEpoch.current;
+    return setTimeout(function(){if(epoch===playEpoch.current)fn()},ms);
+  }
   var _toastTimer=useRef(null);
-  var clearToastAfter=function(ms){if(_toastTimer.current)clearTimeout(_toastTimer.current);var dur=toastDuration(ms);_toastTimer.current=setTimeout(function(){try{var el=document.querySelector('[data-toast-bar]');if(el){el.style.transition='opacity 0.3s ease';el.style.opacity='0'}}catch(e){}setTimeout(function(){setToast('');_toastTimer.current=null},320)},dur);return _toastTimer.current};
+  var toastFade=useState(false);
+  // The next choice invalidates delayed feedback, without cancelling gameplay timers.
+  var decisionNo=useRef(0),noticeUntil=useRef(0);
+  function forDecision(fn,ms){
+    var serial=decisionNo.current;
+    return runLater(function(){if(serial===decisionNo.current)fn()},ms);
+  }
+  function resetFeedback(){
+    decisionNo.current++;noticeUntil.current=0;
+    clearTimeout(_toastTimer.current);_toastTimer.current=null;
+    setToast('');setToastType('');toastFade[1](false);
+  }
+  function clearToastAfter(ms){
+    clearTimeout(_toastTimer.current);
+    toastFade[1](false);
+    _toastTimer.current=runLater(function(){
+      toastFade[1](true);
+      _toastTimer.current=runLater(function(){setToast('');_toastTimer.current=null},180);
+    },toastDuration(ms));
+  }
+  // Keep a bonus, a new record and an achievement from replacing each other mid-sentence.
+  function queueNotice(kind,text,ms,delay){
+    var now=Date.now(),start=Math.max(now+delay,noticeUntil.current);
+    noticeUntil.current=start+toastDuration(ms)+200;
+    forDecision(function(){
+      setToastType(kind);setToast(text);clearToastAfter(ms);
+      if(kind==='achievement')SFX.play('check');
+    },start-now);
+  }
+  function showDecision(text){
+    if(!text)return;
+    setToastType('decision');setToast(text);clearToastAfter(2400);
+  }
   // 첫 회차 모멘트 가이드 힌트 — sessions==0 한정, 키당 1회, 어디에도 저장하지 않는다
   var _guideHints=useRef({});
   var fireGuideHint=function(key,msg){
@@ -125,7 +163,18 @@ function App(){
   var _a2r=useState(Save.get('ts_act2_reached',false)),act2Reached=_a2r[0],setAct2Reached=_a2r[1];
   // 신뢰도 변화는 플레이어에게 표시하지 않음 (GI처럼 숨김)
   var _ps=useState(null),prevStats=_ps[0],setPrevStats=_ps[1];
-  var cpd=act===1?4:act===2?5:act===3?6:7;
+  function cardsPerDay(a){return a===1?4:a===2?5:a===3?6:7}
+  var cpd=cardsPerDay(act);
+  function finishedCardDay(game,pos){
+    return !!(game&&game.ct>=cardsPerDay(game.act||1)&&!pos.card&&!pos.queue.length);
+  }
+  function restoreProposalDay(game,card){
+    var day=game&&game.stats&&game.stats.day;
+    var seen=day&&((card&&card.isFacilityProposal)||arrOr(Save.get('ts_journal',[]),[]).some(function(entry){
+      return entry&&entry.t==='card'&&entry.day===day&&/^FP-FE-/.test(entry.id);
+    }));
+    window.__ts_facPropDay=seen?day:null;
+  }
   var SESSION_SCOPED_LOGS={'LOG-EV-UNLOCK':true,'LOG-ACT1-SKIP':true,'LOG-ACT2':true,'LOG-ACT3':true,'LOG-ACT4':true};
   var isPersistentSessionLog=function(id){
     return id==='LOG-001'||id.indexOf('LOG-ARCHIVE-')===0||id.indexOf('LOG-ENDING-')===0||id.indexOf('META-')===0;
@@ -283,9 +332,20 @@ function App(){
     else if(activeMission)Save.del('ts_activeMission');
     var suspended=holdSceneQueue(sg,Save.get('ts_resumePhase',''),activeMission);
     var pos=restoreCardPosition(sg,sl,null,suspended);
-    var first=pos.card||(!suspended&&drawCard(initStats,initGi,sl||['LOG-001'],initCd,initRecent,initAct,initRoute,sf||{approved:[],pending:[],completed:[],proposed:[]}))||null;
+    restoreProposalDay(sg,pos.card);
+    var first=pos.card||(!suspended&&!finishedCardDay(sg,pos)&&drawCard(initStats,initGi,sl||['LOG-001'],initCd,initRecent,initAct,initRoute,sf||{approved:[],pending:[],completed:[],proposed:[]}))||null;
     setChainQueue(pos.queue);setCurCard(first);
+    if(phase==='rejoining')setPhase(sg&&sg.stats?'resumeLatest':'menu');
   },[]);
+  useEffect(function(){
+    if(debugBriefing||debugMissionRef.current)return;
+    // 새 게임/이어하기 확정 후에만. 대화 뒤에 이미 뽑힌 카드 또는 다음 체인 한 장을 우선한다.
+    var next=phase==='game'?(chainQueue||[])[0]:
+      phase!=='briefing'&&freshCardRef.current?curCard:null;
+    return warmCardImages({phase:phase,act:act,day:stats.day,logs:logs,trust:trust,route:transRoute,
+      decidingSkip:phase==='game'&&curCard&&curCard.id==='CA-001B',
+      next:next,recent:recentCards,completed:facility.completed});
+  },[phase,act,stats.day,curCard,chainQueue,logs,trust,transRoute,recentCards,facility,debugBriefing,playEpoch.current]);
   useEffect(function(){ if(typeof window!=='undefined')window.__ts_liveLogs=(logs||['LOG-001']).slice(); },[logs]);
   // 현재 표시 중인 카드 id를 저장 — 리로드/재개 시 동일 카드 복원용(once 카드 재등장 중복 방지). SYS-FALLBACK 등 비정형 카드는 제외.
   React.useLayoutEffect(function(){
@@ -297,14 +357,14 @@ function App(){
   useEffect(function(){if(typeof BGM==='undefined')return;if(phase==='news'||phase==='reward'){if(BGM.started&&BGM.fadeVol)BGM.fadeVol(0.04,1400);}else if(phase==='evening'){if(BGM.started&&BGM.fadeVol)BGM.fadeVol(0.065,1400);}else if(phase==='game'){if(!BGM.started){BGM.currentAct=act;BGM.start();}else if(BGM.fadeVol&&BGM.current&&BGM.tracks[BGM.current]&&BGM.tracks[BGM.current].volume<BGM.vol-0.005){BGM.fadeVol(BGM.vol,1400);}}},[phase]);
   // 가이드 힌트 — phase 진입형 (첫 카드 / 첫 야간통신 / 첫 현장임무)
   useEffect(function(){
-    if(phase==='game')fireGuideHint('h1',tt('guide.h1',null,'[ORACLE: 카드를 기울이면 판단 결과 예측치가 표시됩니다]'));
-    else if(phase==='evening')fireGuideHint('h3',tt('guide.h3',null,'[야간 통신 개방: 하루 한 명과의 대화가 신뢰를 만듭니다]'));
-    else if(phase==='mission'&&typeof getSeenMinigames==='function'&&getSeenMinigames().length>0)fireGuideHint('h4',tt('guide.h4',null,'[현장 모듈은 메인메뉴 ▸ 미니게임 가이드에서 무보상 연습이 가능합니다]'));
+    if(phase==='game')fireGuideHint('h1',tt('guide.h1',null,'카드를 좌우로 살짝 끌면 어느 지표가 달라질지 보입니다.'));
+    else if(phase==='evening')fireGuideHint('h3',tt('guide.h3',null,'야간 통신이 열렸습니다. 오늘은 한 명과 이야기할 수 있습니다.'));
+    else if(phase==='mission'&&typeof getSeenMinigames==='function'&&getSeenMinigames().length>0)fireGuideHint('h4',tt('guide.h4',null,'주 메뉴의 미니게임 가이드에서 현장 임무를 연습할 수 있습니다.'));
   },[phase]);
   // 가이드 힌트 — 지표형 (과잉 봉쇄 접근). 저지표 회복 안내(h2)는 기존 경고와 중복이라 제거
   useEffect(function(){
     if(!stats)return;
-    if(stats.c>=85)fireGuideHint('h5',tt('guide.h5',null,'[경고: 봉쇄 100 도달 시 임무 종료 — 과잉 통제 역시 실패로 기록됩니다]'));
+    if(stats.c>=85)fireGuideHint('h5',tt('guide.h5',null,'경고. 봉쇄가 100에 도달하면 임무가 종료됩니다.'));
   },[stats]);
   var _bgmMuted=useState(false),bgmMuted=_bgmMuted[0],setBgmMuted=_bgmMuted[1];
   var _showSettings=useState(false),showSettings=_showSettings[0],setShowSettings=_showSettings[1];
@@ -361,6 +421,7 @@ function App(){
   var flashPrevEl=function(){return h('div',{className:'card-flash card-flash--dev'+(fxMode==='reduced'?' card-flash--reduced':''),onClick:function(){if(flashPrevTimer.current)clearTimeout(flashPrevTimer.current);setFlashPrev(null)}},h('div',{className:'card-flash-img',style:{backgroundImage:'url('+flashPrev.src+')'}}),h('div',{className:'card-flash-devid'},'[DEV] '+flashPrev.id))};
   var _achievements=useState(function(){return Save.getAchievements()}),achievements=_achievements[0],setAchievements=_achievements[1];
   var _glitch=useState(0),glitchLevel=_glitch[0],setGlitchLevel=_glitch[1];
+  var displayRecord=useState(null);
   var _fxMode=useState(function(){return Save.get('ts_fxMode','full')}),fxMode=_fxMode[0],setFxMode=_fxMode[1];
   useEffect(function(){var sv=Save.get('ts_volume',null);if(sv!==null&&typeof BGM!=='undefined')BGM.vol=sv/100;var sm=Save.get('ts_muted',null);if(sm===true&&typeof BGM!=='undefined'){BGM.muted=true;setBgmMuted(true)};if(sm===true&&typeof SFX!=='undefined')SFX.muted=true;var sfv=Save.get('ts_sfxVol',null);if(sfv!==null&&typeof SFX!=='undefined')SFX.vol=sfv/100;var fs=Save.get('ts_fontSize','normal');if(fs!=='normal'){var r=document.getElementById('root');if(r)r.classList.add('fs-'+fs)}},[]);
   useEffect(function(){var h2=function(e){if(e.key!=='Escape')return;
@@ -388,7 +449,7 @@ function App(){
     if(id.indexOf('LOG-')===0&&id.indexOf('LOG-INTRO-')!==0&&!SESSION_SCOPED_LOGS[id]&&!window.__ts_muteLogSfx){
       if(typeof SFX!=='undefined')SFX.play('alarm');
       // [ 기록 갱신 ] 토스트 — 알람음만으로는 기록 축적이 안 보임(스토리 표면화). 히든 로그는 은닉 유지,
-      // 결과 토스트(+400ms·2400ms)와 겹치지 않게 3600ms 후행 표시.
+      // 같은 결정이 유효할 때만 결과가 사라진 후에 표시한다.
       try{
         var _ld=(typeof ORACLE_LOGS!=='undefined')?ORACLE_LOGS.filter(function(l){return l.id===id})[0]:null;
         if(_ld&&!_ld.hidden&&_ld.title){
@@ -396,7 +457,7 @@ function App(){
           try{if(typeof Journal!=='undefined')Journal.push({t:'log',id:id,day:(stats&&stats.day)||0})}catch(_j2){}
           var _ov=(typeof getLocale==='function'&&getLocale()==='en'&&typeof tc==='function')?tc('oracleLogs',id,null):null;
           var _lt=(_ov&&_ov.title)||_ld.title;
-          setTimeout(function(){setToastType('result');setToast(tt('app.logUnlocked',{title:_lt},'[ 기록 갱신 ] '+_lt));clearToastAfter(2200)},3600);
+          queueNotice('result',tt('app.logUnlocked',{title:_lt},'[ 기록 갱신 ] '+_lt),2200,3500);
         }
       }catch(e){}
     }
@@ -450,7 +511,7 @@ function App(){
     var goDelay=500;
     if((eid==='F'||eid==='B')&&fxMode!=='off'){triggerGlitch(3);goDelay=3800}
     else if(fxMode!=='off'){goDelay=1200;var fo=document.createElement('div');fo.style.cssText='position:fixed;inset:0;background:#000;opacity:0;z-index:999;transition:opacity 1s ease;pointer-events:none';document.body.appendChild(fo);requestAnimationFrame(function(){fo.style.opacity='1'});setTimeout(function(){if(fo.parentNode)fo.parentNode.removeChild(fo)},goDelay+500)}
-    setTimeout(function(){
+    runLater(function(){
       setPhase('go');
       if(missionResult)setCurMission(null);
     },goDelay);
@@ -640,17 +701,17 @@ function App(){
     SFX.play('news');
     var headlines=genNewsHeadlines(s,g,lg);
     setNh(headlines);Save.set('ts_resumePhase','news');Save.set('ts_resumeHeadlines',headlines);
-    if(delay)setTimeout(function(){setPhase('news')},delay);else setPhase('news');
+    if(delay)runLater(function(){setPhase('news')},delay);else setPhase('news');
   };
   var swipe=function(dir){
     if(cardInputLockedRef.current||phase!=='game'||!curCard)return;
     // 선택과 그 결과로 확정된 카드·대화·임무를 하나의 복구 단위로 남긴다.
-    commitScene(function(){resolveSwipe(dir)});
+    playTab.decide(function(){resolveSwipe(dir)});
   };
   var resolveSwipe=function(dir){
     lockCardInput();
     freshCardRef.current=false; // 현재 카드 소비 시작 — 다음 카드는 새로 결정된다
-    SFX.play('swipe');setToast('');
+    SFX.play('swipe');resetFeedback();
     if(typeof Haptics!=='undefined')Haptics.swipe();
     try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:undefined)})}catch(_j1){} // 지휘관 일지 수집
     var pendingBonusForSave=pendingBonus||null;
@@ -663,8 +724,7 @@ function App(){
       setStats(fpStats);setGi(fpGi);
       var fpFacility=registerFacilityExpansion(facility,feId,dir==='right'?'approved':'pending');
       setFacility(fpFacility);Save.saveFacility(fpFacility);
-      if(dir==='right'){setToastType('');setToast(tt('app.facilityAdded',null,'시설 확장이 보상 풀에 추가되었습니다'));clearToastAfter(2200)}
-      else{setToastType('');setToast(tt('app.facilityPending',null,'확장 제안이 대기 목록에 추가되었습니다'));clearToastAfter(2200)}
+      showDecision(getResultText(curCard.id,dir,{card:curCard}));
       var nct=ct+1;setCt(nct);
       persistGame(fpStats,fpGi,act,actFlags,transRoute,cooldowns,recentCards,nct,chainQueue,fpFacility);
       if(chainQueue&&chainQueue.length>0){nextCard(fpStats,fpGi,logs,chainQueue,act,cooldowns,recentCards,transRoute,fpFacility)}
@@ -676,13 +736,13 @@ function App(){
     var fx=ch.fx||{};
     var ns=applyFx(stats,fx),ng=gi+(ch.g||0);
     if(ch.floor){['c','r','t','o'].forEach(function(k){if(ch.floor[k]!==undefined&&ns[k]<ch.floor[k]&&(!ch.floorCriticalOnly||ns[k]<=20))ns[k]=ch.floor[k]})}
-    try{var _net=(ns.c+ns.r+ns.t+ns.o)-(stats.c+stats.r+stats.t+stats.o);if(Math.abs(_net)>=3){var _stx=_net>0?'stat_up':'stat_down';setTimeout(function(){SFX.play(_stx)},170)}}catch(e){}
-    if(pendingBonus){var pb=pendingBonus;ns.c=clamp(ns.c+(pb.c||0)*5);ns.r=clamp(ns.r+(pb.r||0)*5);ns.t=clamp(ns.t+(pb.t||0)*5);ns.o=clamp(ns.o+(pb.o||0)*5);var pbMsg=(getLocale()==='en'&&pb.msgEn)?pb.msgEn:pb.msg;pendingBonusForSave=null;setPendingBonus(null);setTimeout(function(){setToastType('');setToast(pbMsg);clearToastAfter(2400)},600)}
+    try{var _net=(ns.c+ns.r+ns.t+ns.o)-(stats.c+stats.r+stats.t+stats.o);if(Math.abs(_net)>=3){var _stx=_net>0?'stat_up':'stat_down';runLater(function(){SFX.play(_stx)},170)}}catch(e){}
+    if(pendingBonus){var pb=pendingBonus;ns.c=clamp(ns.c+(pb.c||0)*5);ns.r=clamp(ns.r+(pb.r||0)*5);ns.t=clamp(ns.t+(pb.t||0)*5);ns.o=clamp(ns.o+(pb.o||0)*5);var pbMsg=(getLocale()==='en'&&pb.msgEn)?pb.msgEn:pb.msg;pendingBonusForSave=null;setPendingBonus(null);queueNotice('',pbMsg,2400,3500)}
     var tuned=(typeof applyChoiceBalanceTuning==='function')?applyChoiceBalanceTuning(stats,gi,ns,ng,curCard,ch,logs,act):null;
     if(tuned&&tuned.stats){ns=tuned.stats;if(typeof tuned.gi==='number')ng=tuned.gi}
     var _prevStats={c:stats.c,r:stats.r,t:stats.t,o:stats.o};
     setStats(ns);setGi(ng);
-    setTimeout(function(){showDeltaFloats(_prevStats,ns)},80);
+    runLater(function(){showDeltaFloats(_prevStats,ns)},80);
     var ncd={};for(var k in cooldowns)ncd[k]=cooldowns[k];if(curCard.id)ncd[curCard.id]=stats.day;if(curCard.tag)ncd[curCard.tag]=stats.day;setCooldowns(ncd)
     checkLogs(ns,ng,curCard.id,null,null,dir);
     if(ch.log){if(Array.isArray(ch.log))ch.log.forEach(function(l){tryUnlock(l)});else tryUnlock(ch.log)}
@@ -691,13 +751,14 @@ function App(){
     if(curCard.once)tryUnlock('ONCE-'+curCard.id);
     var nextLogs=getLiveLogs(logs);
     // CA-OBS-PROTO has ordinary visible fx, plus this one-time hidden approval log/glitch branch.
-    if(curCard.id==='CA-OBS-PROTO'){try{localStorage.setItem('ts_observer_proto','seen')}catch(e){}if(dir==='left'){tryUnlock('LOG-OBSERVER-APPROVED')}SFX.play('glitch');setTimeout(function(){setToastType('alert');setToast(tt('app.observerError',null,'[ORACLE: 시스템 에러 — ERR:0x8F2A UNHANDLED EXCEPTION]'));clearToastAfter(3200)},500)}
+    if(curCard.id==='CA-OBS-PROTO'){try{localStorage.setItem('ts_observer_proto','seen')}catch(e){}if(dir==='left'){tryUnlock('LOG-OBSERVER-APPROVED')}SFX.play('glitch');forDecision(function(){setToastType('alert');setToast(tt('app.observerError',null,'[ORACLE: 시스템 에러 — ERR:0x8F2A UNHANDLED EXCEPTION]'));clearToastAfter(3200)},500)}
     var rwdKey=curCard.id+'-'+dir;if(typeof RECON_TRIGGERS!=='undefined'&&RECON_TRIGGERS[rwdKey])tryUnlock(RECON_TRIGGERS[rwdKey]);if(typeof REFUSAL_BONUSES!=='undefined'&&REFUSAL_BONUSES[rwdKey]){pendingBonusForSave=REFUSAL_BONUSES[rwdKey];setPendingBonus(pendingBonusForSave)}
     var isChainDone=curCard.id.indexOf('CH-')===0&&chainQueue.length===0;
     var nextActFlags=updateActFlags(curCard.id,ch.mission?ch.mission:null,isChainDone,dir);
 
     var facilityForNext=facility;
-    if(ch.fePropose){var fpId=ch.fePropose;if(!facilityHasExpansion(facility,fpId)){facilityForNext=registerFacilityExpansion(facility,fpId,'approved');setFacility(facilityForNext);Save.saveFacility(facilityForNext);setToastType('');setToast(tt('app.facilityRegistered',null,'시설 확장이 보상 풀에 등록되었습니다'));clearToastAfter(2200)}}
+    var expansionNotice=null;
+    if(ch.fePropose){var fpId=ch.fePropose;if(!facilityHasExpansion(facility,fpId)){facilityForNext=registerFacilityExpansion(facility,fpId,'approved');setFacility(facilityForNext);Save.saveFacility(facilityForNext);expansionNotice=tt('app.facilityRegistered',null,'보상으로 시설 공사를 선택할 수 있습니다.')}}
     var isDanger=ns.c<=25||ns.r<=25||ns.t<=25||ns.o<=25;BGM.setDanger(isDanger);
     var nct=ct+1;setCt(nct);
     var bond=actFlags.relationshipV2&&cardTrustEffect(curCard.id,dir,nextLogs,cooldowns);
@@ -710,7 +771,7 @@ function App(){
     var et=ch.endTrigger||curCard.endTrigger;
     if(et&&ENDING_DEFS&&ENDING_DEFS[et]){SFX.play('gameover');doGO(ENDING_DEFS[et].name,ns,ng,et,null,{direct:true,cardId:curCard.id,dir:dir});return}
     // CH-007-3: 낙오 판정 (trust 기반 roll → ACCOMP-* 로그 부여, 체인 흐름은 계속)
-    if(curCard.id==='CH-007-3'&&typeof window.resolveAccomp==='function'){var _acc=window.resolveAccomp(trust);_acc.accomp.forEach(function(a){tryUnlock(a.log)});if(_acc.loss.length>0){setTimeout(function(){setToastType('');setToast(tt('app.companionsLost',{names:_acc.loss.map(function(l){return l.name}).join(', ')},'[이번 작전에 함께하지 못한 동료: '+_acc.loss.map(function(l){return l.name}).join(', ')+']'));clearToastAfter(3800)},800)}else{setTimeout(function(){setToastType('');setToast(tt('app.companionsAll',null,'[간부진 전원 동행 확정]'));clearToastAfter(2800)},800)}}
+    if(curCard.id==='CH-007-3'&&typeof window.resolveAccomp==='function'){var _acc=window.resolveAccomp(trust);_acc.accomp.forEach(function(a){tryUnlock(a.log)});if(_acc.loss.length>0){forDecision(function(){setToastType('');setToast(tt('app.companionsLost',{names:_acc.loss.map(function(l){return l.name}).join(', ')},'[이번 작전에 함께하지 못한 동료: '+_acc.loss.map(function(l){return l.name}).join(', ')+']'));clearToastAfter(3800)},800)}else{forDecision(function(){setToastType('');setToast(tt('app.companionsAll',null,'[간부진 전원 동행 확정]'));clearToastAfter(2800)},800)}}
     // CH-007-5: 탈출 미니게임 진입 (iframe 연동) — 결과는 postMessage로 수신
     if(curCard.id==='CH-007-5'){Save.del('ts_escapeCheckpoint');Save.set('ts_resumePhase','escape_game');persistGame(ns,ng,act,nextActFlags,transRoute,ncd,recentCards,nct,chainQueue,facilityForNext,pendingBonusForSave);setPhase('escape_game');return}
     // CA-001B right: 2회차+ ORACLE 적응기간 생략 — Act 2 직행
@@ -772,26 +833,32 @@ function App(){
         Save.writeScene('mission',stats.day,act,{id:mission,node:'start',order:FieldReports.orderFor(mission,orderCard.id,orderDir)});
         Save.set('ts_activeMission',mission);
       }
-      setCurMission(mission);var _ck=(typeof MISSION_CCTV!=='undefined')&&MISSION_CCTV[mission];if(_ck){setCctvSting(_ck)}else{setTimeout(function(){setPhase('mission')},400)}return}
+      setCurMission(mission);var _ck=(typeof MISSION_CCTV!=='undefined')&&MISSION_CCTV[mission];if(_ck){setCctvSting(_ck)}else{runLater(function(){setPhase('mission')},400)}return}
     var cq=chainQueue;if(chain){SFX.play('glitch');cq=chain.cards;setChainQueue(cq);persistGame(ns,ng,act,nextActFlags,transRoute,ncd,recentCards,nct,cq,facilityForNext,pendingBonusForSave)}
     if(_mdec&&typeof CARD_BY_ID!=='undefined'&&CARD_BY_ID[_mdec]&&nextLogs.indexOf('ONCE-'+_mdec)<0){cq=(cq||[]).concat([CARD_BY_ID[_mdec]]);setChainQueue(cq);persistGame(ns,ng,act,nextActFlags,transRoute,ncd,recentCards,nct,cq,facilityForNext,pendingBonusForSave)}
+    var inInterview=false;
     // 체인 큐에 카드가 남아 있으면 DAY 종료보다 우선 처리 (서사 연속성 보장)
     if(cq&&cq.length>0){nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext)}
     else if(nct>=cpd){closeCardDay(ns,ng,nextLogs,400)}
     else if(!isIntrosDone(nextLogs)){
       // 같은 결정에서 대기 카드와 첫 면담 ID까지 저장한다. 300ms 지연은 표시만 담당한다.
       nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext);
-      tryDlg(nextLogs,actFlags.duty?(curCard.id==='CA-001'?dir:curCard.id==='CA-001B'&&dir==='left'?'revisit':null):null,
-        dutyEdition?{edition:dutyEdition,side:dir}:null);
+      var prelude=actFlags.duty?(curCard.id==='CA-001'?dir:curCard.id==='CA-001B'&&dir==='left'?'revisit':null):null;
+      var receipt=actFlags.duty&&!prelude?{edition:dutyEdition||sample||null,card:curCard.id,side:dir}:null;
+      inInterview=tryDlg(nextLogs,prelude,receipt)&&!!actFlags.duty;
     }
     else{
       nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext);
       if(nct===2||nct===3)tryDlg(nextLogs);
     }
-    // 결과 서사 텍스트 or 자원 리스크 토스트
-    if(typeof getResultText==='function'){var rt=FirstDuty.result(dutyEdition,dir)||SDAC.result(sample,dir)||endingOrderReply(curCard.id,dir,nextLogs,getLocale()==='en')||getResultText(curCard.id,dir);if(rt){setTimeout(function(){setToastType('result');setToast(rt);clearToastAfter(2400)},400)}}
+    // The interview opens on the decision itself. Other screens get one immediate reply.
+    if(!inInterview&&curCard.id!=='CA-OBS-PROTO'&&!(curCard.id==='CH-007-3'&&typeof window.resolveAccomp==='function')){
+      showDecision(expansionNotice||FirstDuty.result(dutyEdition,dir)||SDAC.result(sample,dir)||
+        endingOrderReply(curCard.id,dir,nextLogs,getLocale()==='en')||
+        getResultText(curCard.id,dir,{card:curCard,before:stats,after:ns}));
+    }
   };
-  var hMission=function(o){if(o.gOnly){setGi(function(g){var ng0=g+(o.g||0);persistGame(stats,ng0,act,actFlags,transRoute,cooldowns,recentCards,ct,chainQueue);return ng0});return}Save.del('ts_activeMission');clearResumeCheckpoint();SFX.play('reward');var ns=applyFx(stats,o.result||{}),ng=gi+(o.g||0);ns.c=act>=2?Math.max(0,Math.min(100,ns.c)):Math.max(0,Math.min(95,ns.c));ns.r=Math.max(0,Math.min(95,ns.r));ns.t=Math.max(0,Math.min(95,ns.t));ns.o=Math.max(0,Math.min(95,ns.o));setStats(ns);setGi(ng);if(o.log){window.__ts_muteLogSfx=true;try{if(Array.isArray(o.log)){o.log.forEach(function(l){tryUnlock(l)})}else{tryUnlock(o.log)}}finally{window.__ts_muteLogSfx=false}}try{if(typeof Journal!=='undefined')Journal.push({t:'mission',id:curMission,day:stats.day,act:act,node:o.returnNode,returnChoice:o.returnChoice,handoff:o.handoff,field:o.field})}catch(_j3){}var missionLogs=getLiveLogs(logs);var nextQueue=chainQueue;var followCard=(o.miniGame&&typeof createFieldMiniGameFollowupCard==='function')?createFieldMiniGameFollowupCard(o.miniGame,o.field):null;if(followCard){nextQueue=[followCard].concat(chainQueue||[]);setToastType('');setTimeout(function(){setToast(followCard.field?(getLocale()==='en'?'Field report received · Awaiting orders':'현장 보고 수신 · 후속 지시 대기'):tt('app.followupCardAdded',{id:followCard.id},'[후속 카드 추가] '+followCard.id));clearToastAfter(2200)},280)}var nextActFlags=updateActFlags(null,curMission,false);persistGame(ns,ng,act,nextActFlags,transRoute,cooldowns,recentCards,ct,nextQueue,undefined,undefined,null,'game');
+  var hMission=function(o){if(o.gOnly){setGi(function(g){var ng0=g+(o.g||0);persistGame(stats,ng0,act,actFlags,transRoute,cooldowns,recentCards,ct,chainQueue);return ng0});return}Save.del('ts_activeMission');clearResumeCheckpoint();SFX.play('reward');var ns=applyFx(stats,o.result||{}),ng=gi+(o.g||0);ns.c=act>=2?Math.max(0,Math.min(100,ns.c)):Math.max(0,Math.min(95,ns.c));ns.r=Math.max(0,Math.min(95,ns.r));ns.t=Math.max(0,Math.min(95,ns.t));ns.o=Math.max(0,Math.min(95,ns.o));setStats(ns);setGi(ng);if(o.log){window.__ts_muteLogSfx=true;try{if(Array.isArray(o.log)){o.log.forEach(function(l){tryUnlock(l)})}else{tryUnlock(o.log)}}finally{window.__ts_muteLogSfx=false}}try{if(typeof Journal!=='undefined')Journal.push({t:'mission',id:curMission,day:stats.day,act:act,node:o.returnNode,returnChoice:o.returnChoice,handoff:o.handoff,field:o.field})}catch(_j3){}var missionLogs=getLiveLogs(logs);var nextQueue=chainQueue;var followCard=(o.miniGame&&typeof createFieldMiniGameFollowupCard==='function')?createFieldMiniGameFollowupCard(o.miniGame,o.field):null;if(followCard){nextQueue=[followCard].concat(chainQueue||[]);setToastType('');forDecision(function(){setToast(followCard.field?(getLocale()==='en'?'Field report received · Awaiting orders':'현장 보고 수신 · 후속 지시 대기'):tt('app.followupCardAdded',{id:followCard.id},'임무 보고가 도착했습니다. 후속 지시를 내려 주십시오.'));clearToastAfter(2200)},280)}var nextActFlags=updateActFlags(null,curMission,false);persistGame(ns,ng,act,nextActFlags,transRoute,cooldowns,recentCards,ct,nextQueue,undefined,undefined,null,'game');
     // A resumed mission may have no current card. Hold its completed screen through the fade.
     var goM=chkGameOver(ns);
     if(goM){
@@ -883,7 +950,7 @@ function App(){
           if(ef.log)tryUnlock(ef.log);
         });
         var rToast=radv.effects.map(function(ef){var pj=(typeof researchGetProject==='function')?researchGetProject(ef.id):null;var nm=pj?pj.name:ef.id;if(ef.outcome==='complete')return '[연구 완료] '+nm+(ef.toast?' — '+ef.toast:'');if(ef.outcome==='stage')return '[연구 진척] '+nm+(ef.stageLabel?' · '+ef.stageLabel:'');return '[연구 차질] '+nm+(ef.toast?' — '+ef.toast:'');}).join('\n');
-        setToastType('');setTimeout(function(){setToast(rToast);clearToastAfter(3200)},700);
+        setToastType('');runLater(function(){setToast(rToast);clearToastAfter(3200)},700);
       }
       setResearch(radv.state);Save.saveResearch(radv.state);
     }
@@ -904,7 +971,7 @@ function App(){
           :(en?' · Lim Jae-hyeok “I can read the report without opening the HQ copy.”':' · 임재혁 “이 보고서, 본부 사본을 열지 않고도 읽힙니다.”');
       var rewardView=typeof tc==='function'?tc('rewards',r.id,null):null;
       var title=(rewardView&&rewardView.title)||r.title||tt('app.facilityDefault',null,'시설');
-      setToastType('');setTimeout(function(){setToast(tt('app.facilityComplete',{title:title,suffix:suffix},'['+title+'] 확장 공사 완료'+suffix));clearToastAfter(suffix.length>18?4400:2400)},300)}
+      setToastType('');runLater(function(){setToast(tt('app.facilityComplete',{title:title,suffix:suffix},'['+title+'] 확장 공사 완료'+suffix));clearToastAfter(suffix.length>18?4400:2400)},300)}
     // 보상 적용 후 즉시 게임오버 체크 (봉쇄 100 / 자원 0 등)
     var rewardLogs=getLiveLogs(logs);
     var goR=chkGameOver(next);
@@ -956,7 +1023,7 @@ function App(){
       var recovery=!!(visit&&visit.finished&&String(visit.chatKey||'').indexOf('서하은_4_29-99_')===0);
       doGO(def?def.name:(getLocale()==='en'?'Session terminated':'세션 종료'),stats,gi,se,null,{recovery:recovery});return;
     }
-    if(stats.c>=85&&stats.day!==cAlertDay){setCAlertDay(stats.day);setTimeout(function(){setToastType('alert');setToast(tt('app.cStabilityAlert',{value:stats.c},'[ORACLE: KR-INIT-001 봉쇄 완전성 '+stats.c+'% — 한국지부 안정화 임박]'));clearToastAfter(3800)},700)}
+    if(stats.c>=85&&stats.day!==cAlertDay){setCAlertDay(stats.day);runLater(function(){setToastType('alert');setToast(tt('app.cStabilityAlert',{value:stats.c},'[ORACLE: KR-INIT-001 봉쇄 완전성 '+stats.c+'% — 한국지부 안정화 임박]'));clearToastAfter(3800)},700)}
   nextCard(stats,gi,liveLogs,chainQueue);setPhase('game')};
   var hDlg=function(c,position){SFX.play('dialogue');clearResumeCheckpoint();var ns=applyFx(stats,c.fx||{}),ng=gi+(c.g||0);ns.c=act>=2?Math.max(0,Math.min(100,ns.c)):Math.max(0,Math.min(95,ns.c));ns.r=Math.max(0,Math.min(95,ns.r));ns.t=Math.max(0,Math.min(95,ns.t));ns.o=Math.max(0,Math.min(95,ns.o));setStats(ns);setGi(ng);var goD=chkGameOver(ns);if(goD){SFX.play('gameover');doGO(goD,ns,ng);return}
     // Preserve dialog identity for introduction LOGs and resume checkpoints.
@@ -988,7 +1055,19 @@ function App(){
     }
     setPhase('game')};
   var fullReset=function(){Save.del(SCENE_WRITES_KEY);Save.del('ts_sceneCheckpoint');Save.del('ts_escapeCheckpoint');BGM.stop();BGM.started=false;['ts_vnReadV1','ts_game','ts_logs','ts_endings','ts_sessions','ts_trust','ts_usedDlg','ts_usedEvening','ts_seenArchive','ts_facility','ts_muted','ts_volume','ts_fontSize','ts_act2_reached','ts_observer_proto','ts_minigamesSeen','ts_lastEnding','ts_activeSpecs','ts_sessionDeck','ts_recentNews','ts_recentRewards','ts_combos','ts_evidence_used','ts_resourceReserveUsed','ts_activeMission','ts_lastLog','ts_journal','ts_onboardBriefDone','ts_resumePhase','ts_pendingBriefing','ts_resumeHeadlines','ts_resumeRewards','ts_resumeDialogueIndex','ts_eveningLineState','ts_research','ts_snap_1','ts_snap_2','ts_snap_3'].forEach(function(k){Save.del(k)});if(typeof clearLocalStoragePrefix==='function')clearLocalStoragePrefix('ts_observer_proto_roll_');if(typeof clearSessionDeck==='function')clearSessionDeck();window.location.reload()};
-  var startNewCampaign=function(showTutorial){goingRef.current=false;
+  function resetPlayView(day){
+    playEpoch.current++;
+    prevDayRef.current=day;
+    [daycutTimerRef,orovTimerRef,flashPrevTimer,_glitchTimer].forEach(function(ref){
+      clearTimeout(ref.current);ref.current=null;
+    });
+    setDaycut(null);setOrov(null);setFlashPrev(null);setGlitchLevel(0);setCctvSting(null);
+    setPreview(null);displayRecord[1](null);setPrevStats(null);setCAlertDay(-1);
+    setShowSettings(false);setShowFacility(false);setShowResearch(false);setShowEvidence(false);
+    resetFeedback();unlockCardInput();goingRef.current=false;
+  }
+  var startNewCampaign=function(showTutorial){
+    resetPlayView(1);
     if(typeof BGM!=='undefined'){BGM.stop();BGM.started=false;BGM.currentAct=1;}
     var ns={c:50,r:65,t:50,o:40,day:1};
     setStats(ns);setGi(0);setCt(0);setUsedDlg([]);setUsedEvening([]);
@@ -996,16 +1075,16 @@ function App(){
     setCooldowns({});setRecentCards([]);setAct(1);setTransRoute('');
     var initialFlags={prom_met:false,mission_done:false,chain_done:false,prom_mission:false,relationshipV2:true,duty:{}};
     setActFlags(initialFlags);
-    setChainQueue([]);setPendingBonus(null);setCurMission(null);setCurDlg(null);setPreview(null);setNh([]);
-    setGor('');setGoDay(null);setEndNarr(null);setEndId(null);setCAlertDay(-1);setAct2Reached(false);
-    setFacility({approved:[],pending:[],completed:[],proposed:[],rewardOff:[]});if(typeof window!=='undefined')window.__ts_facPropDay=null;setPrevStats(null);
+    setChainQueue([]);setPendingBonus(null);setCurMission(null);setCurDlg(null);setNh([]);
+    setGor('');setGoDay(null);setEndNarr(null);setEndId(null);setAct2Reached(false);
+    setFacility({approved:[],pending:[],completed:[],proposed:[],rewardOff:[]});if(typeof window!=='undefined')window.__ts_facPropDay=null;
     setResearch({});Save.del('ts_research');
     // Reset archive read markers for a clean campaign.
     setSeenArchive([]);Save.del('ts_seenArchive');
     Save.clearGame();Save.del('ts_trust');Save.del('ts_usedDlg');Save.del('ts_usedEvening');Save.del('ts_facility');Save.del('ts_combos');Save.del('ts_evidence_used');Save.del('ts_act2_reached');
     // 회차 오염 방지: 이전 회차 잔존 시 새 회차에서 옛 미션 강제 진입/부당 보상(activeMission), 중복 회피 편향(recent*), 휴면 게이트(reserve)
     Save.del('ts_activeMission');Save.del('ts_recentRewards');Save.del('ts_recentNews');Save.del('ts_resourceReserveUsed');Save.del('ts_lastLog');Save.del('ts_journal');Save.del('ts_onboardBriefDone');
-    clearResumeCheckpoint();initActiveSpecs();if(typeof initSessionDeck==='function')initSessionDeck(Save.getSessions());setShowEvidence(false);
+    clearResumeCheckpoint();initActiveSpecs();if(typeof initSessionDeck==='function')initSessionDeck(Save.getSessions());
     var rl=resetSessionLogs(logs);
     if(Save.getSessions()>0&&rl.indexOf('META-SESSION-RESET')<0)rl.push('META-SESSION-RESET');
     setLogs(rl);Save.saveLogs(rl);if(typeof window!=='undefined')window.__ts_liveLogs=rl.slice();
@@ -1090,6 +1169,10 @@ function App(){
     if(!curCard)nextCard(stats,gi,logs,chainQueue);
     setPhase('game');
   };
+  // 최초 설정과 저장 복원이 끝난 다음 기존 이어하기 경로를 그대로 사용한다.
+  useEffect(function(){
+    if(phase==='resumeLatest'&&playTab.current())continueSavedCampaign();
+  },[phase]);
   var returnToMainMenu=function(){
     setShowSettings(false);
     setRet('menu');
@@ -1106,12 +1189,17 @@ function App(){
     setToastType('');setToast(tt('app.snapshotSaved',{slot:slot,day:stats.day},'슬롯 '+slot+' 저장 완료 (DAY '+stats.day+')'));clearToastAfter(2400);
   };
   var loadSnapshot=function(slot){
+    // 슬롯 한 개의 진행 위치·기록·덱을 함께 복구한다.
+    playTab.decide(function(){restoreSnapshot(slot)});
+  };
+  function restoreSnapshot(slot){
     var pack=Save.loadSnapshot(slot);
     if(!pack){setToastType('');setToast(tt('app.snapshotEmpty',{slot:slot},'슬롯 '+slot+' 비어있음'));clearToastAfter(1800);return}
     BGM.stop();BGM.started=false;
     // pack 내용으로 React state 직접 복원 (reload 없이)
     var pg=pack.game||{};
     var ps=pg.stats||{c:50,r:65,t:50,o:40,day:1};
+    resetPlayView(ps.day);
     var pgi=pg.gi||0;
     var pact=pg.act||1;
     var paf=pg.actFlags||{prom_met:false,mission_done:false,chain_done:false,prom_mission:false};
@@ -1119,7 +1207,7 @@ function App(){
     var pcd=pg.cooldowns||{};
     var prc=pg.recentCards||[];
     var plogs=pack.logs||['LOG-001'];
-    var ptrust=pack.trust||{haeun:50,doyun:50,sejin:50,jaehyuk:50,weber:20,foster:15,soyoung:40};
+    var ptrust=Object.assign({haeun:50,doyun:50,sejin:50,jaehyuk:50,weber:20,foster:15,soyoung:40},pack.trust||{});
     var pud=pack.usedDlg||[];
     var pue=pack.usedEvening||[];
     var psa=pack.seenArchive||[];
@@ -1129,27 +1217,31 @@ function App(){
     var savedMission=Save.get('ts_activeMission',null),resume=Save.get('ts_resumePhase','game');
     var suspended=holdSceneQueue(pg,resume,savedMission);
     var position=restoreCardPosition(pg,plogs,pack,suspended);
+    restoreProposalDay(pg,position.card);
+    var dayDone=finishedCardDay(pg,position);
     setCooldowns(pcd);setRecentCards(prc);setChainQueue(position.queue);
     setLogs(plogs);if(typeof window!=='undefined')window.__ts_liveLogs=plogs.slice();setTrust(ptrust);setUsedDlg(pud);setUsedEvening(pue);setSeenArchive(psa);setFacility(pfac);
-    setCt(typeof pg.ct==='number'?pg.ct:0);setCurDlg(null);setCurMission(pg.curMission||null);setPendingBonus(pg.pendingBonus||null);
-    setFp(false);setShowSettings(false);
-    // 저장된 현재 카드가 있으면 그대로 복원하고, 없을 때만 새로 뽑는다.
-    var nc=position.card||(!suspended&&drawCard(ps,pgi,plogs,pcd,prc,pact,ptr,pfac))||null;
+    setCt(typeof pg.ct==='number'?pg.ct:0);setCurDlg(null);setCurMission(null);setPendingBonus(pg.pendingBonus||null);
+    setFp(false);
+    // 일과를 마친 저장에서는 새 일반 카드를 뽑지 않는다. 확정된 후속 카드는 유지한다.
+    var nc=position.card||(!suspended&&!dayDone&&drawCard(ps,pgi,plogs,pcd,prc,pact,ptr,pfac))||null;
     setCurCard(nc);Save.setCardPosition(nc,position.queue,prc);
+    if(nc&&nc.id!=='SYS-FALLBACK')Save.set('ts_curCard',nc.id);else Save.del('ts_curCard');
     if(typeof BGM!=='undefined'){BGM.started=true;if(BGM.playAct)BGM.playAct(pact);else if(BGM.start)BGM.start();}
     if(savedMission&&MISSIONS[savedMission]){setCurMission(savedMission);setPhase('mission')}
-    else if(resume==='arrival'&&pg.actFlags.duty&&Save.readScene('arrival',ps.day,pact))setPhase('arrival');
+    else if(resume==='arrival'&&paf.duty&&Save.readScene('arrival',ps.day,pact))setPhase('arrival');
     else if(resume==='onboard'&&canResumeOnboard(ps.day,pact,plogs))setPhase('onboard');
     else if(resume==='dialogue'&&resumeDialogue(ps.day,pact)){setCurDlg(resumeDialogue(ps.day,pact));setPhase('dialogue')}
     else if(resume==='evening'||resume==='escape_game'||resume==='reward'||resume==='briefing')setPhase(resume);
     else if(resume==='news'){setNh(Save.get('ts_resumeHeadlines',[])||[]);setPhase('news')}
+    else if(dayDone)closeCardDay(ps,pgi,plogs);
     else{
       if(!nc)nextCard(ps,pgi,plogs,position.queue,pact,pcd,prc,ptr,pfac);
       setPhase('game');
     }
     setToastType('');setToast(tt('app.snapshotLoaded',{slot:slot,day:ps.day},'슬롯 '+slot+' 로드 완료 (DAY '+ps.day+')'));
     clearToastAfter(2200);
-  };
+  }
   // ═══ 업적 체크 — 주요 상태 변경 시 자동 트리거 ═══
   useEffect(function(){
     if(typeof checkAchievements!=='function')return;
@@ -1158,8 +1250,9 @@ function App(){
     if(newly.length>0){
       var newIds=achievements.concat(newly.map(function(a){return a.id}));
       setAchievements(newIds);Save.saveAchievements(newIds);
-      newly.forEach(function(a,idx){
-        setTimeout(function(){var av=(typeof getAchievementView==='function')?getAchievementView(a):a;setToastType('achievement');setToast(tt('app.achievement',{name:av.name},'[ 업적 ] '+av.name));SFX.play('check');clearToastAfter(3200)},idx*1400);
+      newly.forEach(function(a){
+        var av=(typeof getAchievementView==='function')?getAchievementView(a):a;
+        queueNotice('achievement',tt('app.achievement',{name:av.name},'[ 업적 ] '+av.name),3200,phase==='game'?3500:0);
         if(typeof window.__SteamUnlock==='function')window.__SteamUnlock(a.steamId);
       });
     }
@@ -1169,7 +1262,7 @@ function App(){
     var base=normalizeFacilityState(prev);
     if(!feId||base.approved.indexOf(feId)>=0||base.completed.indexOf(feId)>=0){Save.saveFacility(base);return base}
     var next=normalizeFacilityState({approved:base.approved.concat([feId]),pending:base.pending.filter(function(id){return id!==feId}),completed:base.completed,proposed:base.proposed.concat([feId]),rewardOff:base.rewardOff});
-    Save.saveFacility(next);return next});setToastType('');setToast(tt('app.facilityAdded',null,'시설 확장이 보상 풀에 추가되었습니다'));clearToastAfter(2200)};
+    Save.saveFacility(next);return next});setToastType('');setToast(tt('app.facilityAdded',null,'확장을 승인했습니다. 보상으로 공사를 선택할 수 있습니다.'));clearToastAfter(2200)};
   // 완료 시설의 보상카드 보상 풀 포함/제외 토글 (시설 탭에서 호출). rewardOff에 들어 있으면 buildRewardPool이 건너뛴다.
   var toggleFacilityReward=function(feId){
     if(!feId)return;
@@ -1179,7 +1272,7 @@ function App(){
     if(idx>=0){off.splice(idx,1);nowOff=false}else{off.push(feId);nowOff=true}
     var next=normalizeFacilityState({approved:base.approved,pending:base.pending,completed:base.completed,proposed:base.proposed,rewardOff:off});
     setFacility(next);Save.saveFacility(next);
-    setToastType('');setToast(nowOff?tt('app.facilityRewardOff',null,'보상카드를 보상 풀에서 제외했습니다'):tt('app.facilityRewardOn',null,'보상카드를 보상 풀에 포함했습니다'));clearToastAfter(1800);
+    setToastType('');setToast(nowOff?tt('app.facilityRewardOff',null,'이 공사는 당분간 보상으로 나오지 않습니다.'):tt('app.facilityRewardOn',null,'이 공사를 다시 보상으로 받을 수 있습니다.'));clearToastAfter(1800);
   };
   // 연구 단계 착수: 자원 차감 + active. 자원은 즉시 반영(setStats).
   var startResearch=function(id){
@@ -1224,7 +1317,14 @@ function App(){
     if(!toast)return null;
     // 첫 근무 기록이 없는 저장에서도 출동 알림이 작전 선택을 가리지 않게 한다.
     var fieldNote=phase==='mission'&&(toastType==='oracle'||(toastType==='result'&&FieldReports.target(curMission)));
-    return h('div',{'data-toast-bar':true,'data-command-note':(phase==='game'||phase==='evening')&&toastType!=='alert'?'true':undefined,'data-duty-note':(actFlags.duty||fieldNote)&&toastType!=='alert'&&(phase==='game'||phase==='evening'||phase==='news'||phase==='mission')?'true':undefined,key:'toastbar',style:(function(){var isCenter=toastType==='alert';var isRed=toastType==='risk';var isAch=toastType==='achievement';return{position:'fixed',top:isCenter?'50%':'auto',bottom:isCenter?'auto':'calc(var(--oracle-link-h) + 34px)',left:'50%',transform:isCenter?'translate(-50%,-50%)':'translateX(-50%)',background:isAch?'rgba(3,7,8,.94)':isRed?'rgba(255,68,68,0.15)':'rgba(3,7,8,.9)',border:'1px solid '+(isAch?'rgba(var(--ui-rgb),.5)':isRed?'rgba(255,68,68,0.4)':'rgba(var(--ui-rgb),.3)'),borderRadius:4,padding:isAch?'10px 20px':'8px 16px',fontFamily:"'Share Tech Mono',monospace",fontSize:isAch?12:11,color:isAch?'rgba(var(--ui-rgb),.95)':isRed?'#ff6644':'rgba(var(--ui-rgb),.8)',letterSpacing:1,zIndex:140,animation:'fadeIn 0.3s ease',textAlign:'center',maxWidth:320,whiteSpace:'pre-line',boxShadow:isAch?'0 0 20px rgba(var(--ui-rgb),.15)':'none'}})()},toast.replace(/\. /g,'.\n'));
+    var alert=toastType==='alert',order=toastType==='decision';
+    var command=phase==='game'||phase==='evening';
+    return h('div',{key:'toastbar',className:'card-feedback','data-toast-bar':true,
+      'data-kind':toastType||'notice','data-leaving':toastFade[0]?'true':undefined,
+      'data-command-note':command&&!alert?'true':undefined,
+      'data-duty-note':(actFlags.duty||fieldNote)&&!alert&&(command||phase==='news'||phase==='mission')?'true':undefined,
+      role:alert?'alert':'status','aria-live':alert?'assertive':'polite','aria-atomic':'true'},
+      order&&h('span',{className:'feedback-source'},getLocale()==='en'?'Last order':'직전 결정'),order?' ':null,toast);
   };
   var devPreview=function(){
     if(!DEV||!devPanel)return null;
@@ -1243,11 +1343,18 @@ function App(){
   var withOracleLink=function(node){
     // DAY 전환 컷은 day 증가 시점 화면(news/reward/브리핑 등)에서 떠야 한다 — menu/game return에만 두면 실전에서 안 보인다 (프리뷰만 되는 버그의 원인)
     var dcNode=daycut&&typeof DayCutOverlay!=='undefined'?h(DayCutOverlay,{day:daycut,stats:stats,act:act,logs:getLiveLogs(logs),onSkip:function(){if(daycutTimerRef.current)clearTimeout(daycutTimerRef.current);setDaycut(null)}}):null;
+    if(phase==='game'){
+      var connected=typeof OracleLinkBar==='function'&&shouldUseOracleLink(phase)&&!showSettings&&!showFacility&&!showEvidence;
+      return h('div',{className:'command-frame'},node,
+        h('div',{className:'command-bottom'+(toast&&toastType!=='alert'?' has-note':'')},
+          connected&&h(OracleLinkBar,{day:stats.day,phase:phase}),renderToastBar()),dcNode);
+    }
     if(typeof OracleLinkBar!=='function'||!shouldUseOracleLink(phase)||showSettings||showFacility||showEvidence)return h(React.Fragment,null,node,dcNode,renderToastBar());
     return h(React.Fragment,null,node,h(OracleLinkBar,{day:stats.day,phase:phase}),dcNode,renderToastBar());
   };
   var hasSave=!!Save.get('ts_game',null);
   var hasSessionHistory=sessions>0||endings.length>0;
+  if(phase==='rejoining'||phase==='resumeLatest')return null;
   if(cctvSting)return h(CctvSting,{clipKey:cctvSting,onDone:function(){var _rp=stingPreviewRef.current;stingPreviewRef.current=false;setCctvSting(null);setPhase(_rp||'mission')}});
   if(phase==='demoend'){var _den=(typeof getLocale==='function'&&getLocale()==='en');return h('div',{className:'screen',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'100vh',padding:'34px 22px',gap:15}},h('div',{style:{font:'12px monospace',letterSpacing:'2px',color:'#39d98a',opacity:.85}},_den?'DEMO COMPLETE':'데모 체험 완료'),h('div',{style:{font:'700 22px/1.45 sans-serif',color:'#eaf4ee',maxWidth:360}},_den?'You’ve reached the end of Act 2.':'Act 2까지 체험하셨습니다.'),h('div',{style:{font:'14px/1.7 sans-serif',color:'#9fb3aa',maxWidth:346}},_den?'The full version continues through Acts 3–4 — the crisis, the escape, and every ending path.':'풀버전에서는 Act 3–4의 위기와 탈출, 모든 엔딩 분기가 이어집니다.'),h('button',{onClick:function(){var _href=(window.TIU_DEMO&&TIU_DEMO.fullVersionHref)||'../index.html';try{window.location.href=_href}catch(e){}},style:{marginTop:10,padding:'13px 26px',font:'700 15px sans-serif',color:'#04140d',background:'#39d98a',border:'none',borderRadius:8,cursor:'pointer'}},_den?'Get the Full Version':'풀버전으로 계속하기'),h('button',{onClick:function(){try{setPhase('menu')}catch(e){}},style:{padding:'9px 18px',font:'13px sans-serif',color:'#7f938a',background:'transparent',border:'1px solid rgba(127,147,138,.4)',borderRadius:6,cursor:'pointer'}},_den?'Back to menu':'메인 메뉴로'));}  if(phase==='boot')return h(Boot,{sessions:sessions,onBoot:function(){BGM.startBootLoop()},onDone:function(){BGM.stopBootLoop();BGM.start();setPhase('menu')}});
   if(phase==='menu')return h(React.Fragment,null,h(MainMenu,{sessions:sessions,hasSave:hasSave,hasSessionHistory:hasSessionHistory,onPlay:function(){startNewCampaign(!hasSessionHistory)},onContinue:continueSavedCampaign,onMainMenu:returnToMainMenu,onReset:restart,onFullReset:fullReset,onLogs:function(){setRet('menu');setPhase('logs')},onArchive:function(){setRet('menu');setPhase('archive')},onEndings:function(){setRet('menu');setPhase('endings')},onAchievements:function(){setRet('menu');setPhase('achievements')},onMiniGuide:function(){setRet('menu');setPhase('miniguide')},onSaveSnap:saveSnapshot,onLoadSnap:loadSnapshot,onFxModeChange:function(mode){setFxMode(mode);Save.set('ts_fxMode',mode)}}),DEV&&h(DevMissionLauncher,{open:showDevPanel,onToggle:function(){setShowDevPanel(function(v){return !v})},onLaunch:launchDebugMission,onLaunchBriefing:launchDebugBriefing,onLaunchEnding:launchDebugEnding,onLaunchSting:launchDebugSting,onLaunchTriggerCard:launchDebugTriggerCard,onLaunchTimerCard:launchDebugTimerCard,onPreviewPanel:function(which){setDevPanel(which)},onPreviewMini:function(){try{var _mids=Object.keys((typeof FIELD_MINIGAME_LIBRARY!=='undefined'&&FIELD_MINIGAME_LIBRARY)||{});localStorage.setItem('ts_minigamesSeen',JSON.stringify(_mids));}catch(e){}setRet(phase);setPhase('miniguide');},onPreviewCctv:previewCctv,onPreviewOracleOv:previewOracleOv,onPreviewDayCut:previewDayCut,onPreviewCardFlash:previewCardFlash}),orov&&orovEl(),flashPrev&&flashPrevEl(),daycut&&typeof DayCutOverlay!=='undefined'&&h(DayCutOverlay,{day:daycut,stats:stats,act:act,logs:[],onSkip:function(){if(daycutTimerRef.current)clearTimeout(daycutTimerRef.current);setDaycut(null)}}),DEV&&devPreview());
@@ -1277,7 +1384,7 @@ function App(){
     return withOracleLink(h(GameOver,{stats:stats,reason:gor,gi:gi,sessions:sessions,endNarr:endNarr,endId:endId,endImg:endImg,resultDay:goDay,runSummary:goSummary,endings:endings,logs:logs,onRestart:goBack||restart,onMainMenu:goBack||returnToMainMenu,onLogs:function(){setRet('go');setPhase('logs')},onArchive:function(){setRet('go');setPhase('archive')},onEndings:function(){setRet('go');setPhase('endings')},onAchievements:function(){setRet('go');setPhase('achievements')}}));
   }
   if(phase==='news')return withOracleLink(h('div',{className:'screen'},h(NewsReport3,{headlines:nh,day:stats.day,stats:stats,prevStats:prevStats,gi:gi,act:act,facility:facility,onContinue:function(){Save.set('ts_resumePhase','reward');setPhase('reward')}})));
-  if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){commitScene(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
+  if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){playTab.decide(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
   if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
       Save.writeScene('evening',stats.day,act,state);
     },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:function(key){var list=Save.getUsedEvening();if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}},onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainQueue);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
@@ -1302,7 +1409,10 @@ function App(){
   if(phase==='endings')return h(EndingScreen,{endings:endings,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='achievements')return h(AchievementsScreen,{unlockedIds:achievements,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='miniguide')return h(MiniGameGuide,{onClose:function(){setPhase(ret)}});
-  return withOracleLink(h('div',{className:'screen command-screen'},
+  var photo=commandCardImage(curCard,logs,recentCards);
+  var wideRecord=!!(photo&&!curCard.cctv&&displayRecord[0]===curCard.id);
+  return withOracleLink(h('div',{key:playEpoch.current,className:'screen command-screen'},
+    h('div',{className:'command-hud'},
     h('div',{className:'cmd-strip'},
       h('span',{className:'cmd-site'},'KR-INIT-001'),
       h('span',{className:'cmd-act'},'ACT '+['','I','II','III','IV'][act]),
@@ -1310,7 +1420,7 @@ function App(){
       h('span',{className:'cmd-step','aria-label':ct>=cpd?SDAC.l('후속 지시','Follow-up order'):tt('scenario.mission',{current:ct+1,total:cpd},'MIS '+(ct+1)+'/'+cpd)},
         Array.from({length:cpd},function(_,i){return h('i',{key:i,className:i<ct?'done':i===ct?'here':''})}),
         ct>=cpd?SDAC.l('후속','EXTRA'):(ct+1)+'/'+cpd)),
-    h(Stats,{stats:stats,preview:preview,gi:gi,sessions:sessions,mutantAlert:!!(curCard&&curCard.alert),mapEvent:computeMapEvent(stats,logs),cctvFeed:(curCard&&curCard.cctv&&typeof IMG!=='undefined')?IMG[curCard.cctv]:null}),
+    h(Stats,{stats:stats,preview:preview,gi:gi,sessions:sessions,card:curCard,photo:wideRecord?null:photo,fxMode:fxMode,mutantAlert:!!(curCard&&curCard.alert),mapEvent:computeMapEvent(stats,logs),cctvFeed:(curCard&&curCard.cctv&&typeof IMG!=='undefined')?IMG[curCard.cctv]:null}),
     h(DayObjective,{duty:actFlags.duty,stats:stats,act:act,logs:logs,gi:gi}),
     h('div',{className:'info-bar'},
       h('button',{type:'button','aria-label':SDAC.l('기록','Records'),className:'info-tag',style:{cursor:'pointer'},onClick:function(){setRet('game');setPhase('logs')}},'LOG'),
@@ -1318,15 +1428,37 @@ function App(){
       (function(){var fc=(facility.completed||[]).length,fa=(facility.approved||[]).length,fp=(facility.pending||[]).length;var total=fc+fa+fp;if(total===0)return null;return h('button',{type:'button','aria-label':SDAC.l('시설','Facilities'),className:'info-tag',style:{cursor:'pointer',color:'var(--ui)',borderColor:'rgba(var(--ui-rgb),.4)'},onClick:function(){try{SFX.play('table_open')}catch(e){}setShowFacility(true)}},tt('scenario.facility',{done:fc,total:total},getLocale()==='en'?('FAC '+fc+'/'+total):('시설 '+fc+'/'+total)))})(),
       (function(){if(typeof RESEARCH_PROJECTS==='undefined'||typeof researchVisible!=='function')return null;var llogs=getLiveLogs(logs);if(llogs.indexOf('LOG-RES-OPEN')<0)return null;var vis=RESEARCH_PROJECTS.filter(function(pj){return researchVisible(pj,stats.day,act,llogs)});if(vis.length===0)return null;var done=(typeof researchDoneCount==='function')?researchDoneCount(research):0;var actn=(typeof researchActiveCount==='function')?researchActiveCount(research):0;var lbl=(getLocale()==='en'?('RES '+done+'/'+vis.length):('연구 '+done+'/'+vis.length))+(actn>0?' ▸':'');return h('button',{type:'button','aria-label':SDAC.l('연구','Research'),className:'info-tag',style:{cursor:'pointer',color:'var(--ui)',borderColor:'rgba(var(--ui-rgb),.4)'},onClick:function(){try{SFX.play('table_open')}catch(e){}setShowResearch(true)}},lbl)})(),
       logs.indexOf('LOG-EV-UNLOCK')>=0&&(function(){var act_=typeof getActiveEvidence==='function'?getActiveEvidence(logs).length:0;var tot_=typeof getCollectedEvidence==='function'?getCollectedEvidence(logs).length:act_;var lbl=act_===tot_?String(act_):(act_+'/'+tot_);/* 활성/누적 — 조합 소비로 줄어드는 게 오류처럼 보이지 않게 */return h('button',{type:'button','aria-label':SDAC.l('증거','Evidence'),className:'info-tag',style:{cursor:'pointer',color:'var(--ui)',borderColor:'rgba(var(--ui-rgb),.4)'},onClick:function(){try{SFX.play('table_open')}catch(e){}setShowEvidence(true)}},getLocale()==='en'?('EVD '+lbl):('증거 '+lbl))})(),
-      h('button',{type:'button','aria-label':SDAC.l('설정','Settings'),className:'info-tag',style:{cursor:'pointer',marginLeft:'auto'},onClick:function(){setShowSettings(true)}},'☰')),
-    h(CardC,{key:curCard.id+'_'+stats.day+'_'+ct,card:curCard,sessions:sessions,notes:actFlags.fieldNotes,sdac:actFlags.sdac,onReview:reviewReport,dutyEdition:dutyEdition,duty:actFlags.duty,cooldowns:cooldowns,act:act,trust:trust,logs:logs,onSwipe:swipe,autoComply:(function(){var lg=getLiveLogs(logs);return lg.indexOf('LOG-AUTO-ON')>=0&&lg.indexOf('LOG-AUTO-OFF')<0})(),onPreview:setPreview,getPreviewDelta:getChoicePreviewDelta,gi:gi,day:stats.day,modalActive:!!(showSettings||showFacility||showEvidence||showResearch),disabled:cardInputLocked,onOracleBlock:function(msg){setToastType('oracle');setToast(msg);clearToastAfter(2600);try{SFX.play('warn')}catch(e){}if(fxMode!=='off'){if(orovTimerRef.current)clearTimeout(orovTimerRef.current);setOrov(msg);orovTimerRef.current=setTimeout(function(){setOrov(null)},1200)}},onReply:function(msg){setToastType('');setToast(msg);clearToastAfter(1500)}}),
+      h('button',{type:'button','aria-label':SDAC.l('설정','Settings'),className:'info-tag',style:{cursor:'pointer',marginLeft:'auto'},onClick:function(){setShowSettings(true)}},'☰'))),
+    h(CardC,{key:curCard.id+'_'+stats.day+'_'+ct,card:curCard,photo:photo,wideRecord:wideRecord,onWideRecord:displayRecord[1],sessions:sessions,notes:actFlags.fieldNotes,sdac:actFlags.sdac,onReview:reviewReport,dutyEdition:dutyEdition,duty:actFlags.duty,cooldowns:cooldowns,act:act,trust:trust,logs:logs,onSwipe:swipe,autoComply:(function(){var lg=getLiveLogs(logs);return lg.indexOf('LOG-AUTO-ON')>=0&&lg.indexOf('LOG-AUTO-OFF')<0})(),onPreview:setPreview,getPreviewDelta:getChoicePreviewDelta,gi:gi,day:stats.day,modalActive:!!(daycut||showSettings||showFacility||showEvidence||showResearch),disabled:cardInputLocked,onOracleBlock:function(msg){setToastType('oracle');setToast(msg);clearToastAfter(2600);try{SFX.play('warn')}catch(e){}if(fxMode!=='off'){if(orovTimerRef.current)clearTimeout(orovTimerRef.current);setOrov(msg);orovTimerRef.current=setTimeout(function(){setOrov(null)},1200)}},onReply:function(msg){resetFeedback();setToast(msg);clearToastAfter(1500)}}),
     orov&&orovEl(),
     flashPrev&&flashPrevEl(),
-    daycut&&typeof DayCutOverlay!=='undefined'&&h(DayCutOverlay,{day:daycut,stats:stats,act:act,logs:getLiveLogs(logs),onSkip:function(){if(daycutTimerRef.current)clearTimeout(daycutTimerRef.current);setDaycut(null)}}),
     showSettings&&h(SettingsPanel,{onClose:function(){setShowSettings(false)},onMainMenu:returnToMainMenu,onReset:restart,onFullReset:fullReset,onLogs:function(){setShowSettings(false);setRet('game');setPhase('logs')},onArchive:function(){setShowSettings(false);setRet('game');setPhase('archive')},onSaveSnap:saveSnapshot,onLoadSnap:loadSnapshot,onFxModeChange:function(mode){setFxMode(mode);Save.set('ts_fxMode',mode)}}),
     showFacility&&h(FacilityPanel,{facility:facility,onClose:function(){setShowFacility(false)},onApprove:approvePending,onToggleReward:toggleFacilityReward}),
     showResearch&&typeof ResearchPanel!=='undefined'&&h(ResearchPanel,{research:research,stats:stats,day:stats.day,act:act,logs:getLiveLogs(logs),onStart:startResearch,onClose:function(){setShowResearch(false)}}),
     showEvidence&&h(EvidencePanel,{logs:logs,onClose:function(){setShowEvidence(false)}}),
     glitchLevel===3&&fxMode!=='off'&&h(GlitchOverlay,{level:3,fxMode:fxMode,onComplete:function(){setGlitchLevel(0)}}),DEV&&h(DevMissionLauncher,{open:showDevPanel,onToggle:function(){setShowDevPanel(function(v){return !v})},onLaunch:launchDebugMission,onLaunchBriefing:launchDebugBriefing,onLaunchEnding:launchDebugEnding,onLaunchSting:launchDebugSting,onLaunchTriggerCard:launchDebugTriggerCard,onLaunchTimerCard:launchDebugTimerCard,onPreviewPanel:function(which){setDevPanel(which)},onPreviewMini:function(){try{var _mids=Object.keys((typeof FIELD_MINIGAME_LIBRARY!=='undefined'&&FIELD_MINIGAME_LIBRARY)||{});localStorage.setItem('ts_minigamesSeen',JSON.stringify(_mids));}catch(e){}setRet(phase);setPhase('miniguide');},onPreviewCctv:previewCctv,onPreviewOracleOv:previewOracleOv,onPreviewDayCut:previewDayCut,onPreviewCardFlash:previewCardFlash}),DEV&&devPreview()));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+function PausedTab(){
+  var en=getLocale()==='en';
+  var game=Save.get('ts_game',null),canResume=!!(game&&game.stats);
+  var heading=useRef(null);
+  React.useLayoutEffect(function(){if(heading.current)heading.current.focus()},[]);
+  return h('main',{id:'ts-stale-tab',className:'screen bf-screen',role:'alertdialog','aria-labelledby':'ts-tab-title','aria-describedby':'ts-tab-note',
+      style:{minHeight:'100%',justifyContent:'center',alignItems:'center',padding:'24px 20px',overflowY:'auto'}},
+    h('div',{className:'bf-wrap',style:{maxWidth:396,width:'100%'}},
+      h('div',{className:'bf-panel',style:{padding:'24px 20px'}},
+        h('div',{className:'bf-panel-h'},'ORACLE // SESSION'),
+        h('h1',{id:'ts-tab-title',tabIndex:-1,ref:heading,style:{margin:'18px 0 10px',fontSize:19,lineHeight:1.45,color:'#e6f4f5',outline:'none',wordBreak:'keep-all'}},
+          en?'This tab is paused':'이 탭의 진행을 멈췄습니다'),
+        h('p',{id:'ts-tab-note',style:{margin:'0 0 20px',fontSize:14,lineHeight:1.75,color:'#bdd2dc',wordBreak:'keep-all'}},
+          en?'Another tab changed your save. Actions here have been paused to protect your progress.':'다른 탭에서 저장 내용이 바뀌었습니다. 최신 기록을 보호하기 위해 이 탭의 입력과 저장을 중지했습니다.'),
+        h('button',{type:'button',className:'btn bf-enter',onClick:playTab.rejoin,style:{width:'100%',minHeight:48,whiteSpace:'normal',fontSize:14,letterSpacing:0}},
+          canResume?(en?'Continue from latest save':'최신 저장에서 이어하기'):(en?'Return to main menu':'메인 메뉴로 돌아가기')))));
+}
+var sessionRoot=ReactDOM.createRoot(document.getElementById('root'));
+playTab.onPause=function(){
+  // 이전 카드·임무를 내리면 해당 화면의 타이머와 이미지 준비도 정리된다.
+  try{BGM.stopBootLoop();BGM.stop()}catch(e){}
+  sessionRoot.render(h(PausedTab));
+};
+sessionRoot.render(h(App,{rejoin:playTab.takeRejoin()}));

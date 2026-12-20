@@ -63,10 +63,10 @@
       ko:"[국내] 대가 인더스트리, 방벽 장비와 Phase 0 제제 묶음 입찰 확대 — 심의 과정 비공개",
       en:"[DOMESTIC] Daega Industries expands bundled bids for barrier hardware and Phase 0 compounds - review process remains closed" },
     { pack:"DG_MERIDIAN", minAct:3,
-      ko:"[국내] DG·메리디안 보급 라인 경쟁 격화 — 강원지부 관련 심의 문서 열람 제한",
+      ko:"[국내] DG·메리디언 보급 라인 경쟁 격화 — 강원지부 관련 심의 문서 열람 제한",
       en:"[DOMESTIC] DG and Meridian supply-line competition intensifies - review documents tied to the Gangwon branch are access-limited" },
     { pack:"DG_MERIDIAN", minAct:3,
-      ko:"[해외] 메리디안, 한국 방벽 데이터 접근 심의 재신청 — 정부는 민감 정보 포함 여부 검토",
+      ko:"[해외] 메리디언, 한국 방벽 데이터 접근 심의 재신청 — 정부는 민감 정보 포함 여부 검토",
       en:"[OVERSEAS] Meridian reapplies for Korean barrier-data access review as officials examine sensitive-data exposure" },
     { pack:"DG_MERIDIAN", minAct:4,
       ko:"[분류 보류] DG 감사 자료와 한국지부 운영 로그 대조 요청 증가 — 본부 승인 여부 미확인",
@@ -195,9 +195,9 @@
   BASE_REACTION_NEWS_EN["[국내] 감염 이력 비공개 플래그 접근권 축소 — 복귀 지원 단체 환영"] = "[DOMESTIC] Access to private infection-history flags reduced, welcomed by reintegration support groups";
   BASE_REACTION_NEWS_EN["[국내] 위험 사업장 감염 이력 공유 유지 — 채용 차별 제보 동반 증가"] = "[DOMESTIC] Infection-history sharing remains at high-risk worksites as hiring-discrimination reports rise";
   BASE_REACTION_NEWS_EN["[국내] DG 봉쇄 장비 무상 교체 확대 — 시민단체, 데이터 제공 조건 공개 요구"] = "[DOMESTIC] DG expands free replacement of containment equipment; civic groups demand disclosure of data-sharing terms";
-  BASE_REACTION_NEWS_EN["[해외] 메리디안, 한국 봉쇄 데이터 불투명성 지적 — 정부는 '검토 중' 답변"] = "[OVERSEAS] Meridian criticizes opacity in Korean containment data; government says review is ongoing";
+  BASE_REACTION_NEWS_EN["[해외] 메리디언, 한국 봉쇄 데이터 불투명성 지적 — 정부는 '검토 중' 답변"] = "[OVERSEAS] Meridian criticizes opacity in Korean containment data; government says review is ongoing";
   BASE_REACTION_NEWS_EN["[국내] 외국계 바이오자산 진입 심의 장기 보류 — DG 협력사 물량은 정상 통관"] = "[DOMESTIC] Foreign bioasset entry review remains stalled while DG partner shipments clear customs normally";
-  BASE_REACTION_NEWS_EN["[해외] 메리디안 계열 보급품 한국 지부 반입 정황 — 외교부, 민간 연구물자라 설명"] = "[OVERSEAS] Signs of Meridian-affiliated supplies entering the Korea Branch; foreign ministry calls them civilian research materials";
+  BASE_REACTION_NEWS_EN["[해외] 메리디언 계열 보급품 한국 지부 반입 정황 — 외교부, 민간 연구물자라 설명"] = "[OVERSEAS] Signs of Meridian-affiliated supplies entering the Korea Branch; foreign ministry calls them civilian research materials";
   BASE_REACTION_NEWS_EN["[국내] DG 자체 감사 협조 범위 확대 — 강원 지부 운영 자료 일부 열람"] = "[DOMESTIC] DG self-audit cooperation expands to partial review of Gangwon Branch operational material";
   BASE_REACTION_NEWS_EN["[국내] 감사독립위, 방벽 시설 운영 점검 착수 — DG 자체 감사 요구 제동"] = "[DOMESTIC] Independent Audit Committee begins inspecting barrier-facility operations, checking DG self-audit demands";
   BASE_REACTION_NEWS_EN["[국내] 증거 분석 절차 강화 이후 비공개 사건번호 재분류 사례 증가"] = "[DOMESTIC] Nonpublic case-number reclassifications increase after evidence-analysis procedures are strengthened";
@@ -219,6 +219,47 @@
   BASE_REACTION_NEWS_EN["[국내] 방벽 내부 주민 신뢰 지수 하락 — 신고보다 침묵을 택하는 사례 증가"] = "[DOMESTIC] Resident trust index inside the barrier falls as more cases choose silence over reporting";
   BASE_REACTION_NEWS_EN["[국내] 중앙 분류망과 현장 판단 불일치 사례, 비공개 감사 대상으로 전환"] = "[DOMESTIC] Cases where central classification and field judgment diverge move into nonpublic audit review";
   BASE_REACTION_NEWS_EN["[국내] 방벽 주변 검역 도장 식품 가격 상승 — 군납품 암시장 거래 단속"] = "[DOMESTIC] Quarantine-stamped food prices rise near the barrier as black-market military-supply trades are targeted";
+
+  // 이미 뽑은 기사는 저장된 언어와 무관하게 표시한다. 추첨·최근 기사·원문은 그대로 둔다.
+  var reactionByText = Object.create(null);
+  function indexReaction(ko, en) {
+    if (typeof registerNewsAliases === "function") registerNewsAliases(ko);
+    var pair = { ko:ko, en:en };
+    reactionByText[ko] = reactionByText[en] = pair;
+  }
+  Object.keys(BASE_REACTION_NEWS_EN).forEach(function(ko) {
+    indexReaction(ko, BASE_REACTION_NEWS_EN[ko]);
+  });
+  SESSION_DECK_NEWS.concat(ORACLE_DELETION_NEWS, LOG_REACTION_NEWS).forEach(function(entry) {
+    indexReaction(entry.ko, entry.en);
+  });
+  indexReaction("[분류 보류] 지속 운영 실적 기지에 본부 추가 보급 승인 — 정규 배정 외 물자 투입으로 자원 압박 완화",
+    "[CLASSIFICATION HOLD] HQ approves supplies above quota for bases that have kept operating, easing shortages");
+  indexReaction("[내부] 정기 시설 점검 자동 보정 + 노후 설비 본부 예산 교체 — 현장 개입 감소로 요원 피로 하락",
+    "[INTERNAL] Automated adjustments during routine inspections and HQ-funded equipment replacements ease staff workload and fatigue");
+  indexReaction("[국내] 요원 처우·시설 불만 개선안 본부 승인 — 교대 인력 배정 및 급식·휴게·의무 지원 확충",
+    "[DOMESTIC] HQ responds to staff complaints with extra shift coverage, better meals, improved rest areas and more medical support");
+  function currentHeadline(text) {
+    return (typeof NEWS_TEXT_ALIASES !== "undefined" && NEWS_TEXT_ALIASES[text]) || text;
+  }
+
+  // 일부 후속 기사는 영문으로도 저장된다. 추첨의 중복 검사에만 두 언어의 키를 쓴다.
+  window.recentNewsForDraw = function(recent) {
+    var keys = [];
+    recent.forEach(function(saved) {
+      var text = currentHeadline(saved);
+      var pair = reactionByText[text];
+      if (pair && pair.ko.indexOf("메리디언") >= 0) keys.push(pair.ko, pair.en);
+      else keys.push(text);
+    });
+    return keys;
+  };
+
+  window.localizeReactionHeadline = function(text, locale) {
+    text = currentHeadline(text);
+    var pair = reactionByText[text];
+    return pair ? (locale === 'en' ? pair.en : pair.ko) : text;
+  };
 
   function localizeBaseReactionNews(item) {
     if (!isEn()) return item;

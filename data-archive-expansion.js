@@ -121,7 +121,7 @@
     { id:"ARC-PER-WEBER-RESOLVE", cat:"인물심화", title:"베버 결의 기록",
       any:["LOG-080"],
       content:"마르쿠스 베버의 주장은 계산보다 상실에서 시작된다.\n\n그가 ORACLE을 반대하는 이유는 추상적 자유론이 아니라 라인 강변 사건과 가족의 죽음에 묶여 있다.\n\n정치적 언어 뒤의 개인적 동기를 보관한다.",
-      en:{title:"Weber Resolve Record",cat:"Personnel Dossiers",content:"Markus Weber's claim begins with loss more than calculation.\n\nHis opposition to ORACLE is tied to the Rhine incident and a family death, not only abstract freedom.\n\nThe personal motive behind the political language is preserved here."}},
+      en:{title:"Weber Resolve Record",cat:"Personnel Dossiers",content:"Marcus Weber's claim begins with loss more than calculation.\n\nHis opposition to ORACLE is tied to the Rhine incident and a family death, not only abstract freedom.\n\nThe personal motive behind the political language is preserved here."}},
     { id:"ARC-PER-FOSTER-FIELD", cat:"인물심화", title:"포스터 현장 판단선",
       any:["LOG-081","LOG-016"],
       content:"닉 포스터는 프로메테우스의 현장 접촉면이다.\n\n그의 발언은 조직의 구호보다 상황 판단에 가깝다. 신뢰할 근거 없이 접촉하면 선전으로만 기록되지만, 충분한 증거 뒤에는 ORACLE 체계의 균열로 남는다.",
@@ -286,10 +286,31 @@
       any:["LOG-RES-JOINT"],
       content:"윤세진의 표본 데이터와 임재혁의 ORACLE 쿼리 역분석을 합친 합동 연구 기록이다.\n\n예측 모델의 오차는 무작위가 아니라 한 방향으로 누적되었다. 같은 상황에서 ORACLE은 일관되게 봉쇄 성공률을 낮게, 외부 위협을 높게 보정했다.\n\n결론 보류: 편향의 출처가 학습 데이터인지 의도된 가중치인지 현재 권한으로는 분리할 수 없다.",
       en:{title:"ORACLE Prediction-Model Bias",cat:"Science",content:"A joint study merging Yoon Se-jin's specimen data with Lim Jae-hyeok's reverse-analysis of ORACLE queries.\n\nThe prediction model's error was not random; it accumulated in one direction. In identical situations, ORACLE consistently adjusted containment success rates downward and external threats upward.\n\nConclusion deferred: current clearance cannot separate whether the bias originates in the training data or in deliberate weighting."}},
-    { id:"ARC-PER-SOYOUNG-TRUTH", cat:"인물심화", title:"박소영 — 잠복 경위",
+    { id:"ARC-PER-SOYOUNG-TRUTH", cat:"인물심화", title:"박소영 — 추천서",
       any:["LOG-083-PURSUE","LOG-083-WATCH","LOG-SY-CUT"],
-      content:"박소영의 합류 경위에서 공식 추천 기록이 존재하지 않는다는 사실이 확인되었다.\n\n그녀는 프로메테우스가 봉쇄선 내부를 관측하기 위해 보낸 인원이었다. 다만 현장에서 작성한 비공식 기록은, 보고서에 올리지 않은 관찰이 더 많았음을 보여준다.\n\n이후 처리는 지휘관의 판단에 따라 자산 복귀, 감시 하 업무 제한, 또는 손절로 갈렸다.",
-      en:{title:"Park So-young — Cover Background",cat:"Personnel Dossiers",content:"It was confirmed that no official referral record exists for Park So-young's recruitment.\n\nShe was sent by Prometheus to observe inside the containment line. Yet her unofficial field notes show there was far more she observed than she ever filed in her reports.\n\nWhat followed split by the commander's judgment: return as an asset, restricted work under surveillance, or cutting her loose."}}
+      content:"서하은은 전출 전에 박소영을 추천하는 글을 남겼다. 추천을 요청한 날짜는 서하은의 전출이 결정되기 전이다.",
+      en:{title:"Park So-young — The Recommendation",cat:"Personnel Dossiers",content:"Seo Hae-eun left a letter recommending Park So-young. The request for the letter predates the decision to transfer Seo."},
+      // Use the evidence actually obtained on this run. A later Foster contact alone proves nothing.
+      followup:function(logs,en){
+        var notes=[];
+        if(hasAny(logs,["LOG-083"])){
+          notes.push(en?"Foster called Park “one of ours.” He said Park had asked Seo for the letter herself.":"포스터는 박소영을 두고 “우리 쪽 사람”이라고 했다. 서하은에게 추천을 부탁한 건 박소영 본인이었다고 한다.");
+        }else if(hasAny(logs,["ONCE-CS-018"])){
+          notes.push(en?"Lim Jae-hyeok found no record of the letter being sent over the base network. How it reached its destination is still unclear.":"임재혁은 기지 통신망에서 추천서를 보낸 기록을 찾지 못했다. 어떤 경로로 전달됐는지는 아직 알 수 없다.");
+        }
+        if(hasAny(logs,["LOG-SY-CUT"])){
+          notes.push(en?"After the transmission to Prometheus, I ordered preparations to cut ties with Park without alerting her.":"프로메테우스에 보낸 교신을 확인했다. 박소영이 눈치채지 못하게 관계를 끊을 준비를 지시했다.");
+        }else if(hasAny(logs,["ONCE-CS-016"])){
+          notes.push(en?"Park admitted that Prometheus had sent her to observe ORACLE. “There’s far more I left out of my reports.”":"박소영은 프로메테우스가 ORACLE을 감시하라고 자신을 보냈다고 인정했다. “보고서에 안 적은 게 더 많습니다.”");
+        }else if(hasAny(logs,["ONCE-CS-017"])){
+          notes.push(en?"On the third day of surveillance, Lim intercepted Park’s 03:20 shortwave transmission to Prometheus.":"감시 사흘째 03:20, 임재혁이 박소영의 단파 송신을 포착했다. 수신처는 프로메테우스였다.");
+        }else if(hasAny(logs,["LOG-083-PURSUE"])){
+          notes.push(en?"I will ask Park directly who knew the post was about to open up.":"그 자리가 빌 걸 누가 미리 알았는지 박소영에게 직접 묻기로 했다.");
+        }else if(hasAny(logs,["LOG-083-WATCH"])){
+          notes.push(en?"I left Park on duty and ordered surveillance of her communications.":"박소영의 근무는 그대로 두고 교신 상대를 확인하라고 지시했다.");
+        }
+        return notes.join("\n\n");
+      }}
   ];
 
   var existing = {};
@@ -307,7 +328,8 @@
         if(all.length && !hasAll(logs, all)) return false;
         return any.length ? hasAny(logs, any) : hasAll(logs, all);
       },
-      content: entry.content
+      content: entry.content,
+      followup: entry.followup
     });
     overlays[entry.id] = entry.en;
   });

@@ -83,9 +83,9 @@ function genChoiceReactionNews(s,g,logs){
   if(has('LOG-KR-REGISTRY-SEAL'))pool.push("[국내] 감염 이력 비공개 플래그 접근권 축소 — 복귀 지원 단체 환영");
   if(has('LOG-KR-REGISTRY-SHARE'))pool.push("[국내] 위험 사업장 감염 이력 공유 유지 — 채용 차별 제보 동반 증가");
   if(has('LOG-DG-DEAL'))pool.push("[국내] DG 봉쇄 장비 무상 교체 확대 — 시민단체, 데이터 제공 조건 공개 요구");
-  if(has('LOG-MD-CONTACT'))pool.push("[해외] 메리디안, 한국 봉쇄 데이터 불투명성 지적 — 정부는 '검토 중' 답변");
+  if(has('LOG-MD-CONTACT'))pool.push("[해외] 메리디언, 한국 봉쇄 데이터 불투명성 지적 — 정부는 '검토 중' 답변");
   if(has('LOG-DG-VS-MD'))pool.push("[국내] 외국계 바이오자산 진입 심의 장기 보류 — DG 협력사 물량은 정상 통관");
-  if(has('LOG-SUPPLY-MD'))pool.push("[해외] 메리디안 계열 보급품 한국 지부 반입 정황 — 외교부, 민간 연구물자라 설명");
+  if(has('LOG-SUPPLY-MD'))pool.push("[해외] 메리디언 계열 보급품 한국 지부 반입 정황 — 외교부, 민간 연구물자라 설명");
   if(has('LOG-AUDIT-COMPLY'))pool.push("[국내] DG 자체 감사 협조 범위 확대 — 강원 지부 운영 자료 일부 열람");
   if(has('LOG-AUDIT-ALLY'))pool.push("[국내] 감사독립위, 방벽 시설 운영 점검 착수 — DG 자체 감사 요구 제동");
   if(has('LOG-EV-UNLOCK'))pool.push("[국내] 증거 분석 절차 강화 이후 비공개 사건번호 재분류 사례 증가");
@@ -178,7 +178,9 @@ function getFactionRelations(logs,gi){
   return out;
 }
 
-function genNews(s,g,logs){var l=[],recent=getRecentNewsItems(),lg=logs||[];if(s.c>60)pushNewsPick(l,NP.gc,recent);else if(s.c<40)pushNewsPick(l,NP.bc,recent);if(s.r<30)pushNewsPick(l,NP.br,recent);pushNewsPick(l,NP.w,recent);if(Math.random()<0.5)pushNewsPick(l,NP.w,recent);if(s.day>3&&Math.random()<0.5)pushNewsPick(l,NP.p,recent);
+function genNews(s,g,logs){var l=[],recent=getRecentNewsItems(),lg=logs||[];
+  if(typeof recentNewsForDraw==='function')recent=recentNewsForDraw(recent);
+  if(s.c>60)pushNewsPick(l,NP.gc,recent);else if(s.c<40)pushNewsPick(l,NP.bc,recent);if(s.r<30)pushNewsPick(l,NP.br,recent);pushNewsPick(l,NP.w,recent);if(Math.random()<0.5)pushNewsPick(l,NP.w,recent);if(s.day>3&&Math.random()<0.5)pushNewsPick(l,NP.p,recent);
   var glReady=g<=-10&&s.day>5&&(lg.indexOf('LOG-012')>=0||lg.indexOf('LOG-016')>=0||lg.indexOf('LOG-018')>=0||lg.indexOf('LOG-019')>=0||lg.indexOf('LOG-050')>=0||lg.indexOf('LOG-051')>=0||lg.indexOf('LOG-OBSERVER-INTRO')>=0);
   if(glReady&&Math.random()<0.5){var glPool=NP.gl;if(lg.indexOf('LOG-016')<0&&Array.isArray(glPool)){glPool=glPool.filter(function(item){return String(item).indexOf('31%')<0})}pushNewsPick(l,glPool,recent)}
   // v1.2: DG/Meridian 뉴스 — 관련 LOG 획득 후 또는 특정 day 이후 30% 확률로 추가 노출

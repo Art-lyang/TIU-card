@@ -30,7 +30,7 @@ function ResearchPanel(p) {
 
   var help = useRlabHelp('ts_researchHelpSeen', p.devPreview);
   var helpRows = [
-    [L('착수', 'BEGIN'), L('윤세진 연구관의 이변체·바이러스 연구입니다. 단계마다 자원을 들여 ‘단계 착수’로 시작합니다.', "Yoon Se-jin's aberrant/virus research. Each stage costs resources — start it with 'Begin Stage'.")],
+    [L('착수', 'BEGIN'), L('윤세진 연구원이 이변체와 바이러스를 연구합니다. 단계마다 자원을 들여 ‘단계 착수’로 시작합니다.', "Yoon Se-jin's aberrant/virus research. Each stage costs resources — start it with 'Begin Stage'.")],
     [L('진행', 'PROGRESS'), L('착수한 단계는 매일 진행되고, 하루 마감 시 성공·실패가 판정됩니다. 성공률은 카드에 표시됩니다.', 'An active stage advances every day and resolves (success/fail) at day end. The success rate is shown on each card.')],
     [L('완료', 'COMPLETE'), L('모든 단계를 마치면 완료 보상이 적용됩니다. 자원이 부족하면 착수 버튼이 비활성화됩니다.', 'Finishing all stages applies the completion reward. If resources run short, the begin button is disabled.')]
   ];
@@ -101,7 +101,7 @@ function ResearchPanel(p) {
             h('button', { type: 'button', className: 'rlab-close', 'aria-label': L('닫기', 'Close'), onClick: function () { if (p.onClose) p.onClose(); } }, '×'))),
         h('div', { className: 'rlab-hero-id' },
           h('div', { className: 'rlab-hero-name' }, L('이변체 연구실', 'Aberrant Research Lab')),
-          h('div', { className: 'rlab-hero-role' }, L('담당 연구관 · ', 'Lead researcher · '), h('b', null, L('윤세진', 'Yoon Se-jin'))))),
+          h('div', { className: 'rlab-hero-role' }, L('담당 연구원 · ', 'Lead researcher · '), h('b', null, L('윤세진', 'Yoon Se-jin'))))),
       h('div', { className: 'rlab-res' }, resItem(L('자원', 'RES'), stats.r), resItem(L('봉쇄', 'CON'), stats.c), resItem(L('신뢰', 'TRU'), stats.t)),
       h('div', { className: 'rlab-body' },
         visible.length === 0

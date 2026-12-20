@@ -1,5 +1,5 @@
 // data-cards-dg-meridian.js — DG / Meridian 콘텐츠 팩 v1.2
-// 한국 토착 재벌 '대가 인더스트리(DG)'와 외국계 글로벌 PMC/바이오자산 '메리디안(MD)' 양대 축.
+// 한국 토착 재벌 '대가 인더스트리(DG)'와 외국계 글로벌 PMC/바이오자산 '메리디언(MD)' 양대 축.
 // 트리거 코드(app-logic.js)와 정확히 매칭된 ID 사용. 카드 ID 변경 금지.
 // QA policy: DG/MD/SUP-DM/CH-* IDs are accepted nonstandard families in tools/validator.js.
 
@@ -45,7 +45,7 @@ var CARDS_DG_MERIDIAN = [
   // MD-01 — 첫 접촉
   { id: "MD-01", act: [3], priority: "상", bg: "comms",
     cond: function(s,g,logs){ return (s.day>=16 && logs.indexOf('LOG-MD-CONTACT')<0) && logs.indexOf('LOG-050')<0 },
-    msg: "외교부 비공식 라인을 통해 들어온 메시지.\n\n\"메리디안 BioAsset Division. 한국 시장 진입 심의에서 거부된 기관입니다.\"\n\n발신 내용: \"귀 기관의 봉쇄 관련 데이터에 접근할 방법이 없습니다. 그래서 봉쇄선 근처 인디펜던트 관측소를 운영해왔습니다. 당신과 데이터 교환을 제안합니다.\"\n\n서하은: \"...외부 독립 관측 데이터는 사실 우리한테도 가치가 큽니다.\"",
+    msg: "외교부 비공식 라인을 통해 들어온 메시지.\n\n\"발신처는 메리디언 BioAsset 부문입니다. 이 부문의 국내 진출 신청은 정부 심의에서 반려됐습니다.\"\n\n발신 내용: \"귀 기관의 봉쇄 관련 데이터에 접근할 방법이 없습니다. 그래서 봉쇄선 근처에 독립 관측소를 운영해왔습니다. 당신과 데이터 교환을 제안합니다.\"\n\n서하은: \"...외부 독립 관측 데이터는 사실 우리한테도 가치가 큽니다.\"",
     left: { label: "교환 채널을 연다", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 },
     right: { label: "발신지를 차단한다", fx: { c: 1, r: 0, t: -1, o: 2 }, g: 2 } },
 
@@ -53,22 +53,22 @@ var CARDS_DG_MERIDIAN = [
   // req consumes LOG-MD-CONTACT, produced by app-logic when MD-01 opens the Meridian line.
   { id: "MD-02", act: [3], priority: "중", bg: "comms",
     cond: function(s,g,logs){ return logs.indexOf('LOG-MD-CONTACT')>=0 && logs.indexOf('LOG-MD-INTEL')<0 },
-    msg: "메리디안에서 첫 번째 인텔 패키지가 도착.\n\n동해안 봉쇄선 외측에서 자체 위성으로 잡은 야간 열원 12건. ORACLE 보고에는 없는 좌표가 셋 섞여 있습니다.\n\n\"ORACLE이 빼놓은 것일 수도, 보지 못한 것일 수도 있습니다. 어느 쪽이든 알 가치가 있죠.\"\n\n... 받으면 빚을 진 셈이 됩니다.",
+    msg: "메리디언에서 첫 번째 인텔 패키지가 도착.\n\n동해안 봉쇄선 외측에서 자체 위성으로 잡은 야간 열원 12건. ORACLE 보고에는 없는 좌표가 셋 섞여 있습니다.\n\n\"ORACLE이 빼놓은 것일 수도, 보지 못한 것일 수도 있습니다. 어느 쪽이든 알 가치가 있죠.\"\n\n... 받으면 빚을 진 셈이 됩니다.",
     left: { label: "받아 분석한다", fx: { c: 1, r: 0, t: 1, o: -2 }, g: -3 },
     right: { label: "되돌려보낸다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
 
   // MD-03 — 한국 진입 요청 (좌선택 시 직접 거절 LOG, 우선택 시 더 정중한 거절)
   { id: "MD-03", act: [3], priority: "중", bg: "base",
     cond: function(s,g,logs){ return logs.indexOf('LOG-MD-INTEL')>=0 && logs.indexOf('LOG-MD-REJECT')<0 },
-    msg: "메리디안 측이 본격적인 요청을 올렸습니다.\n\n\"한국지부 관할 봉쇄 구역 내 임시 관측 인력 4명 파견을 허가해주십시오. 비무장. 데이터 공유 의무 부과.\"\n\n강도윤: \"외국 PMC 인력을 봉쇄 구역에 들이는 겁니다. 정부 심의 이미 거부된 곳이에요.\"\n\n임재혁: \"하지만 그쪽이 가진 위성 자산이 우리한테 없는 건 사실입니다.\"",
+    msg: "메리디언 측이 본격적인 요청을 올렸습니다.\n\n\"한국지부 관할 봉쇄 구역 내 임시 관측 인력 4명 파견을 허가해주십시오. 비무장. 데이터 공유 의무 부과.\"\n\n강도윤: \"지휘관님, 정부가 이미 저쪽 BioAsset 부문의 국내 진출을 불허했습니다. 이번엔 외국 PMC 인력을 봉쇄 구역 안에 들이는 겁니다.\"\n\n임재혁: \"하지만 그쪽이 가진 위성 자산이 우리한테 없는 건 사실입니다.\"",
     left: { label: "직접 거절한다", fx: { c: 1, r: 0, t: 0, o: 1 }, g: 2 },
     right: { label: "조건부로 보류한다", fx: { c: 0, r: 0, t: 1, o: 0 }, g: 0 } },
 
   // MD-04 — DG vs MD (좌선택 시 DG 편 들기 — LOG-DG-VS-MD)
   { id: "MD-04", act: [3,4], priority: "상", bg: "restricted",
     cond: function(s,g,logs){ return (logs.indexOf('LOG-MD-INTEL')>=0||logs.indexOf('LOG-DG-DEAL')>=0) && logs.indexOf('LOG-DG-VS-MD')<0 && logs.indexOf('LOG-MD-BACKCHANNEL')<0 },
-    msg: "DG와 메리디안이 같은 시간대 다른 채널로 동시 접촉했습니다.\n\nDG: \"메리디안이 한국 봉쇄 데이터에 접근하려 한다는 정보가 있습니다. 그쪽을 차단해주십시오. 우리 정보망에 도움이 될 겁니다.\"\n\n메리디안: \"DG가 ORACLE 라인 외부에서 한국 안보를 사유화하고 있습니다. 견제할 수 있는 건 외부 시선뿐입니다.\"\n\n양쪽 다 진실의 일부입니다.",
-    left: { label: "DG 편에 선다 — 메리디안 차단 협조", fx: { c: 1, r: 1, t: 0, o: -2 }, g: -4 },
+    msg: "DG와 메리디언이 같은 시간대 다른 채널로 동시 접촉했습니다.\n\nDG: \"메리디언이 한국 봉쇄 데이터에 접근하려 한다는 정보가 있습니다. 그쪽을 차단해주십시오. 우리 정보망에 도움이 될 겁니다.\"\n\n메리디언: \"DG가 ORACLE 라인 외부에서 한국 안보를 사유화하고 있습니다. 견제할 수 있는 건 외부 시선뿐입니다.\"\n\n양쪽 다 진실의 일부입니다.",
+    left: { label: "DG 편에 선다 — 메리디언 차단 협조", fx: { c: 1, r: 1, t: 0, o: -2 }, g: -4 },
     right: { label: "둘 다 거리를 둔다", fx: { c: 0, r: -1, t: 1, o: 1 }, g: 1 } },
 
   // ═══════════════════════════════════════════════════════════
@@ -86,15 +86,15 @@ var CARDS_DG_MERIDIAN = [
   // SUP-DM-02 — 통신 장비 보급
   { id: "SUP-DM-02", act: [3,4], priority: "중", bg: "comms",
     cond: function(s,g,logs){ return s.day>=22 && (logs.indexOf('LOG-DG-CONTACT')>=0||logs.indexOf('LOG-MD-CONTACT')>=0) && logs.indexOf('LOG-SUPPLY-MD')<0 && logs.indexOf('LOG-SUPPLY-DG')<0 },
-    msg: "임재혁 보고. 봉쇄선 통신 중계기 두 기가 한계 수명입니다.\n\n\"DG는 자기네 백본망 호환 모듈을 보내겠다고 합니다. 설치되면 우리 통신이 DG 라우터를 한 번 거치게 됩니다.\"\n\n\"메리디안은 자체 위성 단말기를 임대하겠답니다. ORACLE 외 별도 채널이 생기는 거예요. 둘 다 공짜는 아닙니다.\"",
-    left: { label: "메리디안 위성 단말기 도입", fx: { c: 0, r: 0, t: 0, o: -2 }, g: -3 },
+    msg: "임재혁 보고. 봉쇄선 통신 중계기 두 기가 한계 수명입니다.\n\n\"DG는 자기네 백본망 호환 모듈을 보내겠다고 합니다. 설치되면 우리 통신이 DG 라우터를 한 번 거치게 됩니다.\"\n\n\"메리디언은 자체 위성 단말기를 임대하겠답니다. ORACLE 외 별도 채널이 생기는 거예요. 둘 다 공짜는 아닙니다.\"",
+    left: { label: "메리디언 위성 단말기 도입", fx: { c: 0, r: 0, t: 0, o: -2 }, g: -3 },
     right: { label: "DG 백본 호환 모듈 도입", fx: { c: 1, r: 1, t: 0, o: -1 }, g: -2 } },
 
   // SUP-DM-03 — 인력 보강
   { id: "SUP-DM-03", act: [3,4], priority: "중", bg: "base",
     cond: function(s,g,logs){ return s.day>=25 && (logs.indexOf('LOG-DG-CONTACT')>=0||logs.indexOf('LOG-MD-CONTACT')>=0) && logs.indexOf('LOG-SUPPLY-MD')<0 && logs.indexOf('LOG-SUPPLY-DG')<0 },
-    msg: "현장 요원 누적 피로. 강도윤이 외부 인력 보강을 건의합니다.\n\n\"DG 측은 한국 정부 보안 검증을 통과한 자회사 경비 인력 6명을 보내겠다고 합니다. 단, 우리 작전 지휘권은 일부 공유.\"\n\n\"메리디안 쪽은 자체 PMC 4명. 무장 좋고 경험 많은데... 외국인이고, 한국 법적 지위가 회색입니다.\"",
-    left: { label: "메리디안 PMC 4명 수용", fx: { c: 2, r: -1, t: -1, o: -2 }, g: -3 },
+    msg: "현장 요원 누적 피로. 강도윤이 외부 인력 보강을 건의합니다.\n\n\"DG 측은 한국 정부 보안 검증을 통과한 자회사 경비 인력 6명을 보내겠다고 합니다. 단, 우리 작전 지휘권은 일부 공유.\"\n\n\"메리디언 쪽은 자체 PMC 4명. 무장 좋고 경험 많은데... 외국인이고, 한국 법적 지위가 회색입니다.\"",
+    left: { label: "메리디언 PMC 4명 수용", fx: { c: 2, r: -1, t: -1, o: -2 }, g: -3 },
     right: { label: "DG 자회사 경비 6명 수용", fx: { c: 1, r: 0, t: 0, o: 0 }, g: -1 } },
 
   // ═══════════════════════════════════════════════════════════
@@ -109,10 +109,10 @@ var CARDS_DG_MERIDIAN = [
     left: { label: "둘 다 부르고 절충안을 만든다", fx: { c: 0, r: -1, t: 2, o: 0 }, g: -1 },
     right: { label: "임재혁 손을 들어준다 — 패치 수용", fx: { c: 1, r: 0, t: -1, o: 0 }, g: -1 } },
 
-  // CA23-DV-02 — 강도윤 vs 윤세진 (메리디안 의약품 건)
+  // CA23-DV-02 — 강도윤 vs 윤세진 (메리디언 의약품 건)
   { id: "CA23-DV-02", act: [3], priority: "중", bg: "base",
     cond: function(s,g,logs){ return logs.indexOf('LOG-MD-CONTACT')>=0 && logs.indexOf('LOG-DV-02-MED')<0 && s.day>=18 },
-    msg: "윤세진이 강도윤을 가로막고 있습니다.\n\n윤세진: \"메리디안 임상 데이터까지 받으면 억제제 효율을 더 빨리 올립니다. Phase 0 환자가 Phase 1로 넘어가는 사례를 줄일 수 있어요.\"\n\n강도윤: \"외국 PMC가 우리 환자 데이터를 가져갑니다. 그 데이터가 다음에 어디서 무기로 돌아올지 모릅니다.\"\n\n둘 다 누군가의 생명을 들어 말하고 있습니다.",
+    msg: "윤세진이 강도윤을 가로막고 있습니다.\n\n윤세진: \"메리디언 임상 데이터까지 받으면 억제제 효율을 더 빨리 올립니다. Phase 0 환자가 Phase 1로 넘어가는 사례를 줄일 수 있어요.\"\n\n강도윤: \"외국 PMC가 우리 환자 데이터를 가져갑니다. 그 데이터가 다음에 어디서 무기로 돌아올지 모릅니다.\"\n\n둘 다 누군가의 생명을 들어 말하고 있습니다.",
     left: { label: "직접 자리에 앉혀 합의를 끌어낸다", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -2 },
     right: { label: "윤세진 의견 채택 — 데이터 교환", fx: { c: 0, r: 1, t: 0, o: -2 }, g: -3 } },
 
@@ -120,7 +120,7 @@ var CARDS_DG_MERIDIAN = [
   { id: "CA23-DV-03", act: [3,4], priority: "중", bg: "base",
     cond: function(s,g,logs){ return logs.indexOf('LOG-SUPPLY-MD')>=0 || (logs.indexOf('LOG-MD-INTEL')>=0 && s.day>=24 && logs.indexOf('LOG-DV-03-MED')<0) },
     req: function(s,g,logs){ return logs.indexOf('LOG-DV-03-MED')<0 },
-    msg: "강도윤이 격앙된 채 들어왔습니다.\n\n\"메리디안 PMC 둘이 어제 저희 야간 순찰 동선을 사진으로 남겼습니다. 임재혁은 '데이터 가치가 더 크다'고 합니다.\"\n\n임재혁: \"순찰 동선은 이미 메리디안이 위성으로 보던 겁니다. 새로운 노출이 아닙니다.\"\n\n강도윤: \"제 부하들 안전 문제입니다. 데이터 가치로 환산할 일이 아닙니다.\"",
+    msg: "강도윤이 격앙된 채 들어왔습니다.\n\n\"메리디언 PMC 둘이 어제 저희 야간 순찰 동선을 사진으로 남겼습니다. 임재혁은 '데이터 가치가 더 크다'고 합니다.\"\n\n임재혁: \"순찰 동선은 이미 메리디언이 위성으로 보던 겁니다. 새로운 노출이 아닙니다.\"\n\n강도윤: \"제 부하들 안전 문제입니다. 데이터 가치로 환산할 일이 아닙니다.\"",
     left: { label: "현장 안전 우선 — PMC 행동 제한 합의", fx: { c: 1, r: 0, t: 2, o: -1 }, g: -2 },
     right: { label: "임재혁 의견 채택 — 현행 유지", fx: { c: 0, r: 0, t: -2, o: 0 }, g: -1 } },
 
@@ -146,9 +146,9 @@ var CARDS_DG_MERIDIAN = [
   // CH-MD-03-L-2 — Meridian이 DG 보복 정보를 제공
   { id: "CH-MD-03-L-2", act: [3,4], priority: "상", bg: "comms",
     cond: function(s,g,logs){ return logs.indexOf('LOG-MD-REJECT')>=0 && logs.indexOf('LOG-DG-RETALIATE')<0 && s.day>=24 },
-    msg: "메리디안 측이 후속 메시지를 보냈습니다.\n\n\"진입은 거절하셨지만, 호의로 알려드립니다. DG가 당신 부대 평가서를 정부 라인에 손보고 있다는 정황이 있습니다.\"\n\n첨부 파일 — 통화 녹취 일부. DG 임원이 누군가에게 \"강원지부 지휘관은 협력적이지 않다\"고 말하고 있습니다.\n\n임재혁: \"...진위 확인 어렵습니다. 하지만 패턴은 그럴듯합니다.\"",
+    msg: "메리디언 측이 후속 메시지를 보냈습니다.\n\n\"진입은 거절하셨지만, 호의로 알려드립니다. DG가 당신 부대 평가서를 정부 라인에 손보고 있다는 정황이 있습니다.\"\n\n첨부 파일 — 통화 녹취 일부. DG 임원이 누군가에게 \"강원지부 지휘관은 협력적이지 않다\"고 말하고 있습니다.\n\n임재혁: \"...진위 확인 어렵습니다. 하지만 패턴은 그럴듯합니다.\"",
     left: { label: "녹취를 받아 보관 — 향후 카드", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 },
-    right: { label: "메리디안 농간으로 간주, 폐기", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
+    right: { label: "메리디언 농간으로 간주, 폐기", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
 
   // CH-SUP-DG-1-R-2 — DG 거래 장부의 일부가 흘러나옴
   { id: "CH-SUP-DG-1-R-2", act: [3,4], priority: "상", bg: "restricted",
@@ -157,10 +157,10 @@ var CARDS_DG_MERIDIAN = [
     left: { label: "장부를 본격 분석한다", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 },
     right: { label: "단순 실수로 처리, 폐기", fx: { c: 0, r: 0, t: 0, o: 0 }, g: 0 } },
 
-  // CH-MD-04-R-2 — DG 측 암호 통신을 메리디안이 해독
+  // CH-MD-04-R-2 — DG 측 암호 통신을 메리디언이 해독
   { id: "CH-MD-04-R-2", act: [4], priority: "상", bg: "comms",
     cond: function(s,g,logs){ return logs.indexOf('LOG-DG-VS-MD')<0 && (logs.indexOf('LOG-MD-INTEL')>=0||logs.indexOf('LOG-MD-BACKCHANNEL')>=0) && logs.indexOf('LOG-DG-DECRYPT')<0 && s.day>=28 },
-    msg: "메리디안이 보낸 마지막 카드.\n\n\"DG가 한국 정부 모르게 운영하는 사설 통신망이 있습니다. 우리는 6개월간 일부를 해독했습니다. 당신만이라면 공유합니다.\"\n\n해독본 발췌 — DG 내부 코드네임 'KEEPER'. 한국 봉쇄 작전 외부 노출을 통제하는 부서로 추정.\n\n받으면 다음 카드는 없습니다.",
+    msg: "메리디언이 보낸 마지막 카드.\n\n\"DG가 한국 정부 모르게 운영하는 사설 통신망이 있습니다. 우리는 6개월간 일부를 해독했습니다. 당신만이라면 공유합니다.\"\n\n해독본 발췌 — DG 내부 코드네임 'KEEPER'. 한국 봉쇄 작전 외부 노출을 통제하는 부서로 추정.\n\n받으면 다음 카드는 없습니다.",
     left: { label: "해독본을 받는다", fx: { c: 0, r: 0, t: 1, o: -3 }, g: -5 },
     right: { label: "거절하고 채널을 닫는다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 2 } },
 
@@ -171,10 +171,10 @@ var CARDS_DG_MERIDIAN = [
     left: { label: "감사에 협조한다 — 자료 일부 제공", fx: { c: 0, r: 1, t: -1, o: -2 }, g: -3 },
     right: { label: "감사를 거부한다", fx: { c: 0, r: -2, t: 1, o: 1 }, g: 2 } },
 
-  // CH-MD-04-R-1 — 메리디안의 비공식 무상 보류 제안 (MD-04 우 선택 후)
+  // CH-MD-04-R-1 — 메리디언의 비공식 무상 보류 제안 (MD-04 우 선택 후)
   { id: "CH-MD-04-R-1", act: [3,4], priority: "상", bg: "comms",
     cond: function(s,g,logs){ return (logs.indexOf('LOG-MD-INTEL')>=0 && logs.indexOf('LOG-MD-BACKCHANNEL')<0 && logs.indexOf('LOG-DG-VS-MD')<0 && s.day>=24 && s.day<=27) && logs.indexOf('LOG-050')<0 },
-    msg: "메리디안 측에서 비공식 채널로 짧은 메시지가 왔습니다.\n\n\"DG가 본부에 자체 감사 명목으로 압박을 시작했다는 정보를 받았습니다. 강요받지 마십시오.\n\n저희는 지금 거래를 요구하지 않습니다. 다만 — 필요할 때 우리 위성 자산을 한 차례 무상으로 사용하실 수 있도록 비축해두겠습니다. 회신은 자유입니다.\"\n\n임재혁: \"무상이라니요. 그럴 리가 없을 텐데요.\"\n\n서하은: \"...정말 무상은 아닐 겁니다. 채권을 빌려두는 거예요. 받는 순간부터.\"",
+    msg: "메리디언 측에서 비공식 채널로 짧은 메시지가 왔습니다.\n\n\"DG가 본부에 자체 감사 명목으로 압박을 시작했다는 정보를 받았습니다. 강요받지 마십시오.\n\n저희는 지금 거래를 요구하지 않습니다. 다만 — 필요할 때 우리 위성 자산을 한 차례 무상으로 사용하실 수 있도록 비축해두겠습니다. 회신은 자유입니다.\"\n\n임재혁: \"무상이라니요. 그럴 리가 없을 텐데요.\"\n\n서하은: \"...정말 무상은 아닐 겁니다. 채권을 빌려두는 거예요. 받는 순간부터.\"",
     left: { label: "보류 라인을 받아둔다", fx: { c: 0, r: 0, t: 1, o: -1 }, g: -2 },
     right: { label: "응답하지 않는다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
 

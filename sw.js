@@ -4,7 +4,7 @@
 // 전략:
 //  - navigation(HTML): network-first, 실패 시 캐시된 index.html (오프라인 부팅)
 //  - ?v= 붙은 정적 자산: cache-first (버전이 바뀌면 URL 이 바뀌므로 불변 취급)
-//  - 그 외 same-origin GET(이미지/오디오 등 비버전 자산): stale-while-revalidate
+//  - 그 외 same-origin GET(오디오 등 비버전 자산): stale-while-revalidate
 var VER = (function () { try { return new URL(self.location.href).searchParams.get('v') || '0'; } catch (e) { return '0'; } })();
 var CACHE = 'tiu-' + VER;
 
@@ -44,6 +44,26 @@ self.addEventListener('fetch', function (e) {
         });
       })
     );
+    return;
+  }
+
+  // 같은 빌드에서 이미 받은 정적 그림을 매번 다시 전송하지 않는다.
+  // 개인화 URL, 재시도 쿼리, 오디오와 동영상은 기존 경로를 유지한다.
+  if (req.destination === 'image' && !url.search && url.href.indexOf(self.registration.scope) === 0 &&
+      /\.(?:webp|jpe?g|png|svg|gif|avif)$/i.test(url.pathname)) {
+    var store = caches.open(CACHE).catch(function () { return null; });
+    var result = store.then(function (cache) {
+      return cache && cache.match(req).catch(function () { return null; });
+    }).then(function (hit) {
+      if (hit) return { response: hit };
+      return fetch(req).then(function (res) {
+        return { response: res, copy: res.ok ? res.clone() : null };
+      });
+    });
+    e.respondWith(result.then(function (r) { return r.response; }));
+    e.waitUntil(result.then(function (r) {
+      if (r.copy) return store.then(function (cache) { if (cache) return cache.put(req, r.copy); });
+    }).catch(function () {}));
     return;
   }
 

@@ -22,7 +22,7 @@
       },
       "ARC-SPEC-012": {
         title: "SPEC-012 - Blood Pit",
-        content: "Environmental contamination variant.\n\nA red viscous pool containing digestive enzymes that dissolve and absorb organic matter.\n\nExpansion through underground waterways confirmed. Soil and water mutation checks are required.\n\nContact corrodes the outer layer of protective suits. Incineration is possible, but biological samples have high research value."
+        content: "Environmental contamination variant.\n\nA red viscous pool containing digestive enzymes that dissolve and absorb organic matter.\n\nTissue from the affected hosts collects in low spots such as underground drains. EV-Sigma neither contaminates the water itself nor spreads through it.\n\nContact corrodes the outer layer of protective suits. Incineration is possible, but biological samples have high research value."
       },
       "ARC-EVS": {
         title: "EV-Sigma (Evolution Acceleration Medium)",
@@ -38,7 +38,7 @@
       },
       "ARC-SPEC-002": {
         title: "SPEC-002 - Hardened Variant",
-        content: "M-TYPE / EV-Sigma Phase 2 variant.\n\nThe entire body hardens into a gray-brown keratin layer. Body mass increases to three or four times the original weight.\n\nStandard firearms are ineffective. Wall and vehicle breach cases have been reported.\n\nIt moves slowly, but it has never been recorded coming to a halt. Slow doesn't mean it can be stopped.\n\nResponse protocol: avoid physical engagement. High-temperature incineration or acidic solvent is required."
+        content: "M-TYPE / EV-Sigma Phase 2 variant.\n\nThe entire body hardens into a gray-brown keratin layer. Body mass increases to three or four times the original weight.\n\nStandard firearms are ineffective. Wall and vehicle breach cases have been reported.\n\nIt moves slowly, but it has never been recorded coming to a halt. Slow doesn't mean it can be stopped.\n\nResponse protocol: avoid physical engagement. High-temperature incineration or acidic solvent is required.\n\nNote: Phase 0 usually lasts 24 to 72 hours. Elapsed time alone cannot determine the SPEC designation."
       },
       "ARC-SPEC-004": {
         title: "SPEC-004 - Seed Spreader",
@@ -46,11 +46,11 @@
       },
       "ARC-SPEC-005": {
         title: "SPEC-005 - Shell Walker",
-        content: "H-TYPE / mobile lower unit of the TS-Omega cluster.\n\nResembles a turtle enlarged to human scale. Luminous markings on the shell appear to function as a cluster-communication receiver.\n\nCannot operate alone. Usually moves in formations of two to five.\n\nLuring it outside cluster communication range causes functional degradation. No direct Korea Branch encounter has been recorded."
+        content: "H-TYPE / mobile lower unit of the TS-Omega cluster.\n\nResembles a turtle enlarged to human scale. Luminous markings on the shell appear to function as a cluster-communication receiver.\n\nCannot operate alone. Always moves in groups of two to five.\n\nIt begins to lose function outside the cluster’s communication range. All activity stops within 24 hours of separation.\n\nMost sightings come from the coastal outskirts of the Philadelphia Zone.\n\nThe Korea Branch has recorded no direct encounters. This entry draws on the ORACLE database."
       },
       "ARC-SPEC-007": {
         title: "SPEC-007 - Phase 3 Terminal",
-        content: "M-TYPE / final EV-Sigma Phase 3 mutation.\n\nAll traces of the original species are lost.\n\nCell behavior resembles an immortalized HeLa-like model. The condition is irreversible.\n\nBody structure changes in real time according to environment. Gunshot wounds through the torso have regenerated within three seconds.\n\nDo not approach within 300 meters. Live capture is absolutely prohibited."
+        content: "M-TYPE / final EV-Sigma Phase 3 mutation.\n\nAll traces of the original species are lost.\n\nCell behavior resembles an immortalized HeLa-like model. The condition is irreversible.\n\nBody structure changes in real time according to environment. Gunshot wounds through the torso have regenerated within three seconds.\n\nDo not approach within 300 meters. Live capture is absolutely prohibited.\n\nRecorded sightings inside Korea’s containment perimeter: 0.\nORACLE alert level: CRITICAL."
       },
       "ARC-SPEC-009": {
         title: "TS-Omega Core",
@@ -58,7 +58,7 @@
       },
       "ARC-SPEC-010": {
         title: "SPEC-010 - Infiltrator Scale",
-        content: "M-TYPE / infiltration variant.\n\nPerfectly disguises itself as human and can operate while socially embedded.\n\nIdentification markers: body temperature two to three degrees Celsius below baseline; vertical pupil contraction under specific light.\n\nDetected by White Shield on the outskirts of Seoul after living as a civilian for six months while gathering military-facility intelligence.\n\nOn arrest attempt, it shifts into combat morphology: scale protrusion and approximately triple strength."
+        content: "M-TYPE / infiltration variant.\n\nPerfectly disguises itself as human and can operate while socially embedded.\n\nIdentification: Body temperature is 2–3°C below the human norm. Precise temperature measurement is the only confirmed method of identification.\n\nDetected by White Shield on the outskirts of Seoul after living as a civilian for six months while gathering military-facility intelligence.\n\nOn arrest attempt, it shifts into combat morphology: scale protrusion and approximately triple strength."
       },
       "ARC-CHAR-JUNGCHEOL": {
         title: "Lee Jung-cheol - PILEHEAD / Commander",
@@ -85,7 +85,7 @@
         content: "Affiliation: Prometheus\n\nIdentified on branch surveillance cameras. Database comparison confirmed Prometheus affiliation.\n\nObserved wearing tactical equipment near the branch perimeter. Objective unknown.\n\nWarning: contact requires caution."
       },
       "ARC-CHAR-WEBER": {
-        title: "Markus Weber - Prometheus Commander",
+        title: "Marcus Weber - Prometheus Commander",
         content: "Affiliation: Prometheus\n\nExternal contact connected to Korea Branch events.\n\nPresented separate claims regarding ORACLE and Korean containment data.\n\nThe authenticity and background of the supplied material require further verification."
       },
       "ARC-CHAR-SOYOUNG": {
@@ -110,7 +110,7 @@
       },
       "ARC-ORG-WHITESHIELD": {
         title: "White Shield (Korean Military Response)",
-        content: "Republic of Korea military EV-Sigma response system.\n\nCurrent public records identify it as the primary field-response body for the Korean containment line.\n\nContainment efficiency is reported as very high, but comparative rates and detailed success factors are unavailable at current access level.\n\nFurther assessment requires related logs."
+        content: "White Shield is the public name of Korea’s Special Disaster & Aberrant Command (SDAC), the military command responsible for the country’s EV-Sigma response.\n\nCurrent public records identify it as the primary field-response body for the Korean containment line.\n\nContainment efficiency is reported as very high, but comparative rates and detailed success factors are unavailable at current access level.\n\nFurther assessment requires related logs."
       },
       "ARC-FAC-SEAL": {
         title: "Containment Line",

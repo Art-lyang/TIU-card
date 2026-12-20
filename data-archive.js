@@ -22,7 +22,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-SPEC-012", cat: "이변체", title: "SPEC-012 — Blood Pit",
     unlock: function(logs){ return logs.indexOf("LOG-005")>=0 },
-    content: "환경 오염형 이변체.\n\n붉은 점액질 웅덩이. 소화 효소를 포함하여 유기물을 용해 흡수.\n\n지하 수로를 통해 확장. 토양/수질 변이 확인.\n\n접촉 시 방호복 외층 부식. 소각으로 제거 가능하나, 생체 표본은 연구 가치가 높음." },
+    content: "환경 오염형 이변체.\n\n붉은 점액질 웅덩이. 소화 효소를 포함하여 유기물을 용해 흡수.\n\n지하 수로 등 낮은 곳에 변이 개체의 조직이 흘러들어 고인다. 물 자체는 EV-Σ에 오염되지 않으며 전파 매개도 아니다.\n\n접촉 시 방호복 외층 부식. 소각으로 제거 가능하나, 생체 표본은 연구 가치가 높음." },
 
   { id: "ARC-EVS", cat: "이변체", title: "EV-Σ (진화 가속 매개체)",
     unlock: function(logs){ return logs.indexOf("LOG-013")>=0 },
@@ -30,7 +30,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-SPEC-002", cat: "이변체", title: "SPEC-002 — 경질화 개체",
     unlock: function(logs){ return logs.indexOf("LOG-013")>=0 && logs.indexOf("LOG-017")>=0 },
-    content: "M-TYPE / EV-Σ Phase 2 이변체.\n\n전신이 회색~갈색 각질층으로 경질화. 체중이 원래의 3~4배로 증가.\n\n통상 화기 무효. 벽과 차량을 관통하는 사례 보고.\n\n이동 속도 저하. 단, 정지 기록 없음 — 느리지만 절대 멈추지 않는다.\n\n대응: 물리 공격 무효. 도주 우선. 고온 소각 또는 산성 용제로만 제거 가능.\n\n참고: Phase 0에서 Phase 1 완료까지 약 6~12시간 소요." },
+    content: "M-TYPE / EV-Σ Phase 2 이변체.\n\n전신이 회색~갈색 각질층으로 경질화. 체중이 원래의 3~4배로 증가.\n\n통상 화기 무효. 벽과 차량을 관통하는 사례 보고.\n\n이동 속도 저하. 단, 정지 기록 없음 — 느리지만 절대 멈추지 않는다.\n\n대응: 물리 공격 무효. 도주 우선. 고온 소각 또는 산성 용제로만 제거 가능.\n\n참고: Phase 0의 일반적인 잠복기는 24~72시간이다. 경과 시간만으로 개체 유형을 판정할 수 없다." },
 
   { id: "ARC-SPEC-004", cat: "이변체", title: "SPEC-004 — Seed Spreader",
     unlock: function(logs){ return logs.indexOf("LOG-015")>=0 },
@@ -50,7 +50,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-SPEC-010", cat: "이변체", title: "SPEC-010 — Infiltrator Scale",
     unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
-    content: "M-TYPE / 침투형 이변체.\n\n인간 외형 완벽 위장. 사회에 동화된 상태로 활동.\n\n식별: 체온 2~3℃ 저하, 특정 광원하 동공 수직 수축.\n\n서울 외곽에서 White Shield가 식별. 6개월간 민간인으로 생활하며 군사 시설 정보를 수집.\n\n체포 시도 시 전투 형태로 전환 — 비늘 돌출, 근력 3배 상승.\n\n열 감지 및 DNA 검사로만 확인 가능." },
+    content: "M-TYPE / 침투형 이변체.\n\n인간 외형 완벽 위장. 사회에 동화된 상태로 활동.\n\n식별: 체온이 일반인보다 2~3℃ 낮다. 정밀 체온 측정 외에 확인된 식별법은 없다.\n\n서울 외곽에서 White Shield가 식별. 6개월간 민간인으로 생활하며 군사 시설 정보를 수집.\n\n체포 시도 시 전투 형태로 전환 — 비늘 돌출, 근력 3배 상승." },
 
   { id: "ARC-BIO-CLASSIFY", cat: "과학", title: "이변체 분류 체계 — EV-Σ / SPEC / 아베란트",
     unlock: function(logs){ return (logs.indexOf("LOG-INTRO-SH")>=0||logs.indexOf("LOG-050")>=0)&&logs.indexOf("LOG-INTRO-KD")>=0&&logs.indexOf("LOG-INTRO-YS")>=0&&logs.indexOf("LOG-INTRO-IJ")>=0 },
@@ -112,7 +112,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-ORG-WHITESHIELD", cat: "조직", title: "White Shield (한국 군사대응)",
     unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
-    content: "대한민국 군 EV-Σ 대응 체계.\n\n현재 공개 기록상 한국 봉쇄선의 주요 현장 대응 주체입니다.\n\n봉쇄 효율이 매우 높은 것으로 보고되지만, 비교 수치와 세부 성공 요인은 현재 접근 권한에서 열람할 수 없습니다.\n\n추가 평가는 상위 작전 기록 승인 이후 갱신됩니다." },
+    content: "백색방패(White Shield)는 대한민국 군의 EV-Σ 대응을 맡는 국가특수재난변이사령부(특재사, SDAC)의 대외 명칭입니다.\n\n현재 공개 기록상 한국 봉쇄선의 주요 현장 대응 주체입니다.\n\n봉쇄 효율이 매우 높은 것으로 보고되지만, 비교 수치와 세부 성공 요인은 현재 접근 권한에서 열람할 수 없습니다.\n\n추가 평가는 상위 작전 기록 승인 이후 갱신됩니다." },
 
   // ═══ 카테고리: 시설/장비 ═══
   { id: "ARC-FAC-SEAL", cat: "시설", title: "봉쇄선",

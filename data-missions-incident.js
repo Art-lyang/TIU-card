@@ -9,7 +9,7 @@ var MISSIONS_INCIDENT = {
   "MI-01": {
     id: "MI-01", title: "격리실 이상 반응 — 대응 결정",
     codename: "QUARANTINE SEAL", threat: "HIGH",
-    intel: { grid: "37.7510 N, 128.8760 E", depth: "-21.0 m (B2)", env: "EM ANOMALY" },
+    intel: { site: "KR-INIT-001", depth: "-21.0 m (B2)", env: "EM ANOMALY" },
     report: [
       { label: "이상 반응원", value: "B2 하부 — 전자기 간섭", level: "danger" },
       { label: "ORACLE 펄스 연관성", value: "SUSPECTED — 정기 데이터 펄스 동기", level: "warn" },
@@ -48,7 +48,7 @@ var MISSIONS_INCIDENT = {
   "MI-02": {
     id: "MI-02", title: "CCTV 사각지대 — 대응 결정",
     codename: "CCTV GAP", threat: "HIGH",
-    intel: { grid: "37.5125 N, 127.1025 E", depth: "B2 / -7.8 m", env: "BLIND CORRIDOR" },
+    intel: { site: "KR-INIT-001", depth: "B2 / -7.8 m", env: "BLIND CORRIDOR" },
     report: [
       { label: "은폐 프로토콜", value: "CONFIRMED — 자동 스크립트", level: "danger" },
       { label: "미등록 열원", value: "DETECTED — 02:47 정기 이동", level: "warn" },
@@ -87,7 +87,7 @@ var MISSIONS_INCIDENT = {
   "MI-03": {
     id: "MI-03", title: "연구동 샘플 오염 — 대응 결정",
     codename: "SAMPLE CONTAMINATION", spec: "SPEC-012", threat: "HIGH",
-    intel: { grid: "37.5512 N, 126.9882 E", depth: "-6.8 m", env: "LAB CONTAINMENT" },
+    intel: { site: "KR-INIT-001", depth: "-6.8 m", env: "LAB CONTAINMENT" },
     report: [
       { label: "변이 진행", value: "SELF-RESTRUCTURING", level: "danger" },
       { label: "SPEC-012 유사도", value: "CONFIRMED", level: "warn" },
@@ -126,7 +126,7 @@ var MISSIONS_INCIDENT = {
   "MI-04": {
     id: "MI-04", title: "보안구역 인증 오류 — 대응 결정",
     codename: "AUTH TRACE", threat: "HIGH",
-    intel: { grid: "37.5326 N, 126.9905 E", depth: "B2 / SERVER RM", env: "SECURE BREACH" },
+    intel: { site: "KR-INIT-001", depth: "B2 / SERVER RM", env: "SECURE BREACH" },
     report: [
       { label: "하드웨어 백도어", value: "CONFIRMED — 기지보다 먼저 매립", level: "danger" },
       { label: "출입 기록 무결성", value: "TAMPERED — ORACLE 재분류 흔적", level: "danger" },
@@ -165,7 +165,7 @@ var MISSIONS_INCIDENT = {
   "MI-05": {
     id: "MI-05", title: "직원 실종 — 대응 결정",
     codename: "GHOST WALL", threat: "HIGH",
-    intel: { grid: "37.4682 N, 126.9450 E", depth: "B2 / -8.6 m", env: "STRUCTURAL MIMIC" },
+    intel: { site: "KR-INIT-001", depth: "B2 / -8.6 m", env: "STRUCTURAL MIMIC" },
     report: [
       { label: "미등록 통로", value: "3곳 DETECTED — B2 방향", level: "danger" },
       { label: "벽면 의태", value: "SUSPECTED — 호흡음 증언", level: "warn" },

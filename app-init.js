@@ -22,13 +22,13 @@ var _introMsgText=function(c,stats,gi,logs){
   }catch(e){return ''}
 };
 var introOk=function(c,logs,stats,gi){var txt=_introMsgText(c,stats,gi,logs);for(var fi=0;fi<INTRO_FILTER.length;fi++){var f=INTRO_FILTER[fi];if(logs.indexOf(f.log)<0&&txt.indexOf(f.name)>=0)return false}return true};
-// ═══ 세션별 이변체 체인 제한 (2종 고정) ═══
+// ═══ 세션별 이변체 체인 제한 (신규 3종, 기존 2종 저장 호환) ═══
 var ALL_SPEC_TAGS=['spec-001','spec-003','spec-004','spec-008','spec-011','spec-012','spec-015'];
 var ACTIVE_SPECS=[];
 var ACTIVE_SPEC_COUNT=3;
 var normalizeActiveSpecs=function(list){var seen={},out=[];if(!Array.isArray(list))return out;for(var i=0;i<list.length;i++){var id=String(list[i]||'');if(ALL_SPEC_TAGS.indexOf(id)>=0&&!seen[id]){out.push(id);seen[id]=true}if(out.length>=ACTIVE_SPEC_COUNT)break}return out};
 var initActiveSpecs=function(){ACTIVE_SPECS=normalizeActiveSpecs(pickN(ALL_SPEC_TAGS,ACTIVE_SPEC_COUNT));try{localStorage.setItem('ts_activeSpecs',JSON.stringify(ACTIVE_SPECS))}catch(e){}};
-var loadActiveSpecs=function(){try{var d=localStorage.getItem('ts_activeSpecs');if(d){var parsed=JSON.parse(d);var normalized=normalizeActiveSpecs(parsed);if(normalized.length===ACTIVE_SPEC_COUNT){ACTIVE_SPECS=normalized;localStorage.setItem('ts_activeSpecs',JSON.stringify(ACTIVE_SPECS))}else{initActiveSpecs()}}else{initActiveSpecs()}}catch(e){initActiveSpecs()}};
+var loadActiveSpecs=function(){try{var d=localStorage.getItem('ts_activeSpecs');if(d){var parsed=JSON.parse(d);var normalized=normalizeActiveSpecs(parsed);if(normalized.length===ACTIVE_SPEC_COUNT||normalized.length===2){ACTIVE_SPECS=normalized;localStorage.setItem('ts_activeSpecs',JSON.stringify(ACTIVE_SPECS))}else{initActiveSpecs()}}else{initActiveSpecs()}}catch(e){initActiveSpecs()}};
 var specOk=function(c){if(!c.tag||c.tag.indexOf('spec-')!==0)return true;if(ACTIVE_SPECS.length===0)return true;return ACTIVE_SPECS.indexOf(c.tag)>=0};
 // 돌발 긴급 기습(CT-30x/M-E0x) 공용 게이트 — 트리거 카드 req와 미니맵 사전경보가 동일 로직 공유
 // [다회차 의도] CT-30x의 once 플래그와 done LOG(LOG-041/014/013)는 resetSessionLogs에서 회차마다 리셋된다.
@@ -60,7 +60,7 @@ var cardFlowType=function(c,stats,gi,logs){
   if(/최종|최후|전면\s*붕괴|카운트다운|셧다운|지휘관 교체|한국 전역 통합|엔딩/.test(txt))return 'climax';
   if(/보급|휴식|점검|수리|생일|수면|의무실|분배|훈련|정기|식량|근무/.test(txt))return 'daily';
   if(/SPEC|이변체|감염|포자|봉쇄선|개체|부상|공격|돌파|경보|대규모/.test(txt))return 'threat';
-  if(/ORACLE|프로메테우스|메리디안|White Shield|DG|감청|삭제|비인가|외부 노드|B-3|B3|접근 불가|충성도/.test(txt))return 'conspiracy';
+  if(/ORACLE|프로메테우스|메리디[언안]|White Shield|DG|감청|삭제|비인가|외부 노드|B-3|B3|접근 불가|충성도/.test(txt))return 'conspiracy';
   if(c.priority==='상'||/긴급|대규모|붕괴|공격|감염|격리|위협|돌파|경보|부상|폐쇄|확산|파손|포자/.test(txt))return 'threat';
   return 'ops';
 };
@@ -517,12 +517,94 @@ function restoreCardPosition(game,logs,slot,holdQueue){
   var value=explicit?game.currentCard:slot?(slot.currentCard||slot.currentCardId):!holdQueue&&!queue.length?legacyId:null;
   var card=unpackCard(value);
   if(card&&((card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0))||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)))card=null;
+  // 구형 슬롯은 표시 중인 카드까지 큐에 넣기도 했다. 명시된 후속 큐의 반복은 보존한다.
+  if(!explicit&&slot&&card&&queue.length&&JSON.stringify(packCard(card))===JSON.stringify(packCard(queue[0])))queue.shift();
   if(!card&&!holdQueue&&queue.length)card=queue.shift();
   return {card:card,queue:queue};
 }
 
 // Browser storage only commits one key at a time. Journal the final values of a
 // scene transition before installing them so recovery never re-rolls or re-awards.
+// 다른 탭에서 진행 위치가 바뀐 뒤에는 이 화면의 입력과 지연 저장을 받지 않는다.
+// 같은 날짜·카드·리비전의 슬롯도 있어 실제 저장값을 비교한다. 별도 잠금 키는 쓰지 않는다.
+var playTab=(function(){
+  var paused=false,known=Object.create(null);
+  var keys=['ts_game','ts_sceneCheckpoint','ts_escapeCheckpoint','ts_activeMission','ts_resumePhase'];
+  var prefix=typeof TIU_DEMO!=='undefined'&&TIU_DEMO.storagePrefix||'';
+  var intent=prefix+'ts_rejoinLatest';
+  function pause(){
+    if(!paused){
+      paused=true;
+      Promise.resolve().then(function(){if(api.onPause)api.onPause()});
+    }
+    return false;
+  }
+  function current(){
+    if(paused)return false;
+    try{
+      for(var i=0;i<keys.length;i++){
+        var k=keys[i];
+        if(known[k]!==undefined&&localStorage.getItem(k)!==known[k])return pause();
+      }
+    }catch(e){} // 저장소가 차단된 환경은 기존 메모리 플레이와 경고를 유지한다.
+    return true;
+  }
+  function observe(e){
+    if(paused||e.storageArea!==localStorage)return;
+    if(e.key===null){current();return}
+    if(e.key.indexOf(prefix+'ts_')!==0)return;
+    var k=e.key.slice(prefix.length);
+    if(keys.indexOf(k)>=0)current();
+    else if(/^ts_(snap_[123]|journal|logs|trust|facility|research|combos|evidence_used|usedDlg|usedEvening|sessionDeck|activeSpecs)$/.test(k))pause();
+  }
+  var api={
+    current:current,
+    // 두 탭이 동시에 선택하면 storage 알림을 받기 전 양쪽이 같은 위치를 읽을 수 있다.
+    // 잠금을 얻은 뒤 commitScene에서 위치를 다시 확인한다. 본편과 데모의 범위는 분리한다.
+    decide:function(action){
+      if(!current())return;
+      var locks;
+      try{locks=navigator.locks}catch(e){}
+      if(!locks||!locks.request)return commitScene(action);
+      var entered=false;
+      return locks.request(prefix+'ts_game',function(){
+        entered=true;
+        return commitScene(action);
+      }).catch(function(error){
+        if(entered)throw error; // 이미 실행한 선택은 재시도하지 않는다.
+        return commitScene(action);
+      });
+    },
+    saved:function(k,raw){if(keys.indexOf(k)>=0)known[k]=raw},
+    rejoin:function(){
+      try{sessionStorage.setItem(intent,'1')}catch(e){}
+      window.location.reload();
+    },
+    takeRejoin:function(){
+      try{
+        if(sessionStorage.getItem(intent)!=='1')return false;
+        sessionStorage.removeItem(intent);return true;
+      }catch(e){return false}
+    }
+  };
+  try{keys.forEach(function(k){known[k]=localStorage.getItem(k)})}catch(e){}
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('storage',observe);
+    window.addEventListener('focus',current);
+    window.addEventListener('pageshow',current);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)current()});
+    // 탭 복귀 직후 storage 이벤트보다 먼저 도착하는 입력도 차단한다.
+    function blockOldInput(e){
+      if(paused&&e.target&&e.target.closest&&e.target.closest('#ts-stale-tab'))return;
+      if(!current()){e.preventDefault();e.stopImmediatePropagation()}
+    }
+    ['pointerdown','touchstart','click','keydown'].forEach(function(type){
+      window.addEventListener(type,blockOldInput,{capture:true,passive:false});
+    });
+  }
+  return api;
+})();
+
 var sceneWrites=null;
 var SCENE_WRITES_KEY='ts_pendingSceneWrites';
 function installSceneWrites(writes){
@@ -530,6 +612,7 @@ function installSceneWrites(writes){
     var raw=writes[k];
     if(k.indexOf('ts_')!==0||k===SCENE_WRITES_KEY||(raw!==null&&typeof raw!=='string'))return;
     if(raw===null)localStorage.removeItem(k);else localStorage.setItem(k,raw);
+    playTab.saved(k,raw);
     if(typeof CloudSave!=='undefined'&&CloudSave.markDirty)CloudSave.markDirty(k);
   });
   localStorage.removeItem(SCENE_WRITES_KEY);
@@ -544,6 +627,7 @@ function recoverSceneWrites(){
 }
 function commitScene(action){
   if(sceneWrites)return action();
+  if(!playTab.current())return;
   try{recoverSceneWrites()}catch(e){
     notifySaveFailure();
     // With storage disabled the session remains playable in memory. When a
@@ -554,7 +638,7 @@ function commitScene(action){
   var writes=Object.create(null),result;
   sceneWrites=writes;
   try{result=action()}finally{sceneWrites=null}
-  if(Object.keys(writes).length){
+  if(Object.keys(writes).length&&playTab.current()){
     try{
       localStorage.setItem(SCENE_WRITES_KEY,JSON.stringify(writes));
       installSceneWrites(writes);
@@ -564,9 +648,9 @@ function commitScene(action){
 }
 var RESUME_KEYS=['ts_onboardBriefDone','ts_activeMission','ts_resumePhase','ts_pendingBriefing','ts_resumeHeadlines','ts_resumeRewards','ts_resumeDialogueIndex','ts_eveningLineState','ts_sceneCheckpoint','ts_escapeCheckpoint'];
 var Save={
-  set:function(k,v){try{var raw=JSON.stringify(v);if(sceneWrites){sceneWrites[k]=raw;return true}localStorage.setItem(k,raw);if(typeof CloudSave!=='undefined'&&CloudSave&&typeof CloudSave.markDirty==='function')CloudSave.markDirty(k);return true}catch(e){notifySaveFailure();return false}},
+  set:function(k,v){try{var raw=JSON.stringify(v);if(sceneWrites){sceneWrites[k]=raw;return true}if(!playTab.current())return false;localStorage.setItem(k,raw);playTab.saved(k,raw);if(typeof CloudSave!=='undefined'&&CloudSave&&typeof CloudSave.markDirty==='function')CloudSave.markDirty(k);return true}catch(e){notifySaveFailure();return false}},
   get:function(k,def){try{var d=sceneWrites&&Object.prototype.hasOwnProperty.call(sceneWrites,k)?sceneWrites[k]:localStorage.getItem(k);if(!d)return def;var parsed=JSON.parse(d);if(k==='ts_game'){var fixed=normalizeGameSave(parsed);if(fixed&&fixed.__normalized){var hardNormalized=fixed.__normalized===true;fixed=cleanGameSaveMeta(fixed);Save.set(k,fixed);try{var fixedLogs=sanitizeSnapshotLogsForGame(Save.get('ts_logs',['LOG-001']),fixed,hardNormalized);Save.saveLogs(ensureProgressLogsForGame(fixedLogs,fixed))}catch(e){}}return fixed}return parsed}catch(e){return def}},
-  del:function(k){try{if(sceneWrites){sceneWrites[k]=null;return}localStorage.removeItem(k);if(typeof CloudSave!=='undefined'&&CloudSave&&typeof CloudSave.markDirty==='function')CloudSave.markDirty(k)}catch(e){}},
+  del:function(k){try{if(sceneWrites){sceneWrites[k]=null;return}if(!playTab.current())return;localStorage.removeItem(k);playTab.saved(k,null);if(typeof CloudSave!=='undefined'&&CloudSave&&typeof CloudSave.markDirty==='function')CloudSave.markDirty(k)}catch(e){}},
   readScene:function(kind,day,act){
     var scene=Save.get('ts_sceneCheckpoint',null);
     return scene&&scene.version===1&&scene.kind===kind&&scene.day===day&&scene.act===act?scene:null;
@@ -596,7 +680,7 @@ var Save={
     payload.saveRevision=((prev&&parseInt(prev.saveRevision,10))||0)+1;
     Save.set('ts_game',cleanGameSaveMeta(payload))
   },
-  clearGame:function(){Save.del(SCENE_WRITES_KEY);Save.del('ts_sceneCheckpoint');Save.del('ts_escapeCheckpoint');preserveSnapshotSlots(function(){Save.del('ts_onboardBriefDone');Save.del('ts_game');Save.del('ts_curCard');Save.del('ts_onceShown');Save.del('ts_recentNews');Save.del('ts_recentRewards');Save.del('ts_combos');Save.del('ts_evidence_used');Save.del('ts_sessionDeck');Save.del('ts_resourceReserveUsed');Save.del('ts_activeMission');Save.del('ts_resumePhase');Save.del('ts_pendingBriefing');Save.del('ts_resumeHeadlines');Save.del('ts_resumeRewards');Save.del('ts_resumeDialogueIndex');Save.del('ts_eveningLineState');Save.del('ts_trust');Save.del('ts_usedDlg');Save.del('ts_usedEvening');Save.del('ts_facility');clearLocalStoragePrefix('ts_observer_proto_roll_');if(typeof clearSessionDeck==='function')clearSessionDeck()})},
+  clearGame:function(){if(!playTab.current())return;Save.del(SCENE_WRITES_KEY);Save.del('ts_sceneCheckpoint');Save.del('ts_escapeCheckpoint');preserveSnapshotSlots(function(){Save.del('ts_onboardBriefDone');Save.del('ts_game');Save.del('ts_curCard');Save.del('ts_onceShown');Save.del('ts_recentNews');Save.del('ts_recentRewards');Save.del('ts_combos');Save.del('ts_evidence_used');Save.del('ts_sessionDeck');Save.del('ts_resourceReserveUsed');Save.del('ts_activeMission');Save.del('ts_resumePhase');Save.del('ts_pendingBriefing');Save.del('ts_resumeHeadlines');Save.del('ts_resumeRewards');Save.del('ts_resumeDialogueIndex');Save.del('ts_eveningLineState');Save.del('ts_trust');Save.del('ts_usedDlg');Save.del('ts_usedEvening');Save.del('ts_facility');clearLocalStoragePrefix('ts_observer_proto_roll_');if(typeof clearSessionDeck==='function')clearSessionDeck()})},
   saveLogs:function(ids){Save.set('ts_logs',ids)},
   getLogs:function(){return arrOr(Save.get('ts_logs',['LOG-001']),['LOG-001'])},
   saveEnding:function(id){var e=arrOr(Save.get('ts_endings',[]),[]);if(e.indexOf(id)<0){e.push(id);Save.set('ts_endings',e)}},
@@ -648,8 +732,8 @@ var Save={
   deleteSnapshot:function(slot){Save.del('ts_snap_'+slot)},
   listSnapshots:function(){return[1,2,3].map(function(n){return{slot:n,data:Save.get('ts_snap_'+n,null)}})},
   loadSnapshot:function(slot){
+    if(!playTab.current())return null;
     var pack=Save.get('ts_snap_'+slot,null);if(!pack)return null;
-    Save.del(SCENE_WRITES_KEY);
     RESUME_KEYS.forEach(function(k){
       if(pack.resume&&pack.resume[k]!=null)Save.set(k,pack.resume[k]);
       else Save.del(k);
@@ -667,8 +751,8 @@ var Save={
       }else if(pack.currentCard&&pack.currentCard.act&&(!Array.isArray(pack.currentCard.act)||pack.currentCard.act.indexOf(packAct)<0)){
         pack.currentCard=null;
       }
-      Save.set('ts_game',pack.game)
-    }else Save.del('ts_game');
+    }
+    if(!pack.logs)pack.logs=['LOG-001'];
     if(pack.logs){
       var pending=pack.game&&Object.prototype.hasOwnProperty.call(pack.game,'currentCard')?pack.game.currentCard:pack.currentCard||pack.currentCardId;
       pack.logs=sanitizeSnapshotLogsForGame(pack.logs,pack.game,normalized);
@@ -690,10 +774,18 @@ var Save={
     Save.set('ts_onceShown',pack.onceShown||[]);
     Save.set('ts_recentNews',pack.recentNews||[]);
     Save.set('ts_recentRewards',pack.recentRewards||[]);
-    if(pack.activeSpecs){ACTIVE_SPECS=typeof normalizeActiveSpecs==='function'?normalizeActiveSpecs(pack.activeSpecs):pack.activeSpecs;if(ACTIVE_SPECS.length>=2)Save.set('ts_activeSpecs',ACTIVE_SPECS);else{Save.del('ts_activeSpecs');if(typeof initActiveSpecs==='function')initActiveSpecs()}}else{Save.del('ts_activeSpecs');if(typeof initActiveSpecs==='function')initActiveSpecs();else ACTIVE_SPECS=[]}
+    ACTIVE_SPECS=normalizeActiveSpecs(pack.activeSpecs);
+    if(ACTIVE_SPECS.length<2)ACTIVE_SPECS=normalizeActiveSpecs(pickN(ALL_SPEC_TAGS,ACTIVE_SPEC_COUNT));
+    Save.set('ts_activeSpecs',ACTIVE_SPECS);
+    // 슬롯의 실제 활성 덱을 자동 저장에도 반영한다. 새로고침으로 다른 팩이 켜지지 않게 한다.
     var restoredDeck=pack.sessionDeck||(pack.game&&pack.game.sessionDeck)||null;
-    if(restoredDeck){Save.set('ts_sessionDeck',restoredDeck);if(typeof setActiveSessionDeck==='function')setActiveSessionDeck(restoredDeck)}
-    else{Save.del('ts_sessionDeck');if(typeof clearSessionDeck==='function')clearSessionDeck()}
+    if(typeof setActiveSessionDeck==='function')restoredDeck=setActiveSessionDeck(restoredDeck);
+    else if(restoredDeck)Save.set('ts_sessionDeck',restoredDeck);
+    else Save.del('ts_sessionDeck');
+    if(pack.game){
+      pack.game.sessionDeck=restoredDeck;
+      Save.set('ts_game',pack.game);
+    }else Save.del('ts_game');
     return pack;
   },
   // ═══ 업적 ═══

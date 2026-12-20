@@ -92,7 +92,12 @@ var FirstDuty = (function(){
   function interview(d,progress,duty){
     var a=[],k=keys[introIds.indexOf(d.id)],pre=progress.prelude,route=duty.route;
     var receipt=progress.receipt;
-    if(!pre&&receipt&&result(receipt.edition,receipt.side))a.push(line(receipt.edition,receipt.side+'Result'));
+    if(!pre&&receipt&&(receipt.side==='left'||receipt.side==='right')){
+      // Old saves only have edition + side. Resolve in the current language on every resume.
+      var outcome=result(receipt.edition,receipt.side)||SDAC.result(receipt.edition,receipt.side)||
+        (receipt.card&&getResultText(receipt.card,receipt.side));
+      if(outcome)a.push({scene:receipt.edition||receipt.card,id:receipt.side+'Result',who:'lee',bg:'command',text:outcome});
+    }
     if(pre==='revisit'){
       route=progress.route;
       a.push({scene:'VN07.REVISIT',id:'path',who:'lee',bg:'command',

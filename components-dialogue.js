@@ -11,7 +11,7 @@ var getDialogueOverlay=function(d){
 var getDialogueName=function(d,overlay){
   if(overlay&&overlay.name)return overlay.name;
   if(window.TS_I18N&&window.TS_I18N.getLocale()==='en'){
-    var nameMap={'서하은':'Seo Hae-eun','강도윤':'Kang Do-yun','윤세진':'Yoon Se-jin','임재혁':'Lim Jae-hyeok','박소영':'Park So-young','마르쿠스 베버':'Markus Weber','닉 포스터':'Nick Foster'};
+    var nameMap={'서하은':'Seo Hae-eun','강도윤':'Kang Do-yun','윤세진':'Yoon Se-jin','임재혁':'Lim Jae-hyeok','박소영':'Park So-young','마르쿠스 베버':'Marcus Weber','닉 포스터':'Nick Foster'};
     return nameMap[d.char]||d.char;
   }
   return d.char;
@@ -44,34 +44,32 @@ function ConnectingGate(p){
   // ms가 명시된 게이트(미션 등 의도적 연출)는 기존 고정 시간 유지.
   // ms 미지정 게이트(대화)는 프리로드 이미지가 전부 캐시 상태면 즉시 통과하고,
   // 아니면 로드 완료 시점에 해제한다(상한 850ms, 떴을 때 최소 260ms로 플래시 방지).
-  var preload=(p.preload||[]).filter(Boolean);
   var fixed=!!p.ms;
-  var _on=useState(function(){
-    if(fixed)return true;
-    var cached=preload.every(function(u){try{var im=new Image();im.src=u;return im.complete&&im.naturalWidth>0}catch(e){return true}});
-    return !cached;
-  }),on=_on[0],setOn=_on[1];
+  // 캐시 확인에 쓴 요청을 그대로 기다린다. 같은 이미지에 두 번째 src를 설정하지 않는다.
+  var images=useState(function(){
+    return (p.preload||[]).filter(function(src,i,list){return src&&list.indexOf(src)===i}).map(function(src){
+      try{var img=new Image();img.src=src;return img}catch(e){return null}
+    }).filter(Boolean);
+  })[0];
+  var _on=useState(function(){return fixed||images.some(function(img){return !img.complete})}),on=_on[0],setOn=_on[1];
   useEffect(function(){
     if(!on)return;
-    var timers=[];
-    if(fixed){
-      preload.forEach(function(u){try{var im=new Image();im.src=u}catch(e){}});
-      timers.push(setTimeout(function(){setOn(false)},p.ms));
-      return function(){timers.forEach(clearTimeout)};
+    var waitTimer,finished=false,shownAt=Date.now();
+    function finish(){if(!finished){finished=true;setOn(false)}}
+    var limit=setTimeout(finish,fixed?p.ms:850);
+    if(!fixed){
+      var pending=images.filter(function(img){return !img.complete});
+      var left=pending.length;
+      function ready(){waitTimer=setTimeout(finish,Math.max(0,260-(Date.now()-shownAt)))}
+      if(!left)ready();
+      pending.forEach(function(img){
+        img.onload=img.onerror=function(){left--;if(!left&&!finished)ready()};
+      });
     }
-    var done=false,shownAt=Date.now();
-    var finish=function(){if(done)return;done=true;setOn(false)};
-    timers.push(setTimeout(finish,850));
-    var left=preload.length;
-    if(!left){finish();return function(){timers.forEach(clearTimeout)}}
-    preload.forEach(function(u){
-      try{
-        var im=new Image();
-        var onDone=function(){left--;if(left<=0){var wait=Math.max(0,260-(Date.now()-shownAt));timers.push(setTimeout(finish,wait))}};
-        im.onload=onDone;im.onerror=onDone;im.src=u;
-      }catch(e){left--;}
-    });
-    return function(){timers.forEach(clearTimeout)};
+    return function(){
+      finished=true;clearTimeout(limit);clearTimeout(waitTimer);
+      images.forEach(function(img){img.onload=img.onerror=null});
+    };
   },[]);
   if(!on)return p.children||null;
   return h('div',{className:'screen'},

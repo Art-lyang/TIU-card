@@ -369,6 +369,159 @@ function CctvSting(p){
     h('div',{className:'cctv-sting-warn'},'⚠ '+(isKo?clip.warn.ko:clip.warn.en)),
     h('div',{className:'cctv-sting-skip'},isKo?'탭하여 건너뛰기':'TAP TO SKIP'));
 }
+// Only information visible on this card belongs in the tactical window.
+// Films use the original CCTV. Stills are reference images, never labelled LIVE.
+var CARD_SPEC_IMAGES={'spec-001':'spec_001_mannequin','spec-003':'spec_003_brood','spec-004':'spec_004_seedspreader','spec-008':'spec_008_spore','spec-011':'spec_011_shelltalker','spec-012':'spec_012_bloodpit','spec-015':'spec_015_brainseeker'};
+var CARD_LOCATION_IMAGES={
+  'CA-001B':'bg_base','CA-002':'bg_command',
+  'CA-003':'bg_comms','CA-004':'bg_forest','CA-005':'bg_lab'
+};
+var CARD_AREA_IMAGES={lab:'bg_lab',research:'bg_lab',forest:'bg_forest',forest2:'bg_forest2',
+  supply:'bg_supply',restricted:'bg_restricted',oracle:'bg_oracle'};
+// Keep the evidence in frame in the tactical window and the letterbox crop.
+var CARD_STILL_FOCUS={card_scene_case:'50% 60%',card_scene_biometric:'18% 46%',card_scene_convoy:'50% 56%',
+  card_scene_antenna:'50% 39%',card_scene_journal:'36% 54%',card_scene_lightning:'62% 42%',
+  card_scene_facility_standby_switch:'32% 69%',card_scene_facility_generator_test:'55% 70%',
+  card_scene_facility_locker_empty:'32% 46%',card_scene_facility_locker_stocked:'50% 41%'};
+function commandStillSource(card,logs){
+  if(!card||typeof IMG==='undefined'||card.flashImg||card.glitch)return null;
+  var key=card.img||'',kind='record';
+  var person=/^char_|^card_(?:core_)?(haeun|jaehyuk|kang|kd|ys|sejin|doyun)_/.exec(key);
+  if(person){
+    var who={kang:'doyun',kd:'doyun',ys:'sejin'}[person[1]]||person[1];
+    if(!who||isOfficerAbsent(who,logs||[]))return null;
+  }
+  var mission=(card.left&&card.left.mission)||(card.right&&card.right.mission);
+  if(!key&&typeof mission==='string'&&/^M-\d{3}$/.test(mission))key='mission_m'+mission.slice(2);
+  if(!key&&CARD_SPEC_IMAGES[card.tag])key=CARD_SPEC_IMAGES[card.tag];
+  if(!key){
+    key=CARD_LOCATION_IMAGES[card.id]||CARD_AREA_IMAGES[card.bg];
+    kind='area';
+  }else if(card.isFacilityProposal||/^(?:card_scene_)?facility_/.test(key))kind='facility';
+  else if(/^(mission_|incident_)/.test(key))kind='mission';
+  else if(/^spec_/.test(key))kind='spec';
+  if(!key||!IMG[key])return null;
+  return {src:IMG[key],kind:kind,position:CARD_STILL_FOCUS[key]};
+}
+function commandCardImage(card,logs,recent){
+  var still=commandStillSource(card,logs);
+  if(!still||card.cctv||!Array.isArray(recent)||typeof getDefinedCard!=='function')return still;
+  // Draw history includes the current card. Reading it also works on slot restore.
+  var end=recent.length;
+  if(end&&recent[end-1]===card.id)end--;
+  for(var i=end-1;i>=Math.max(0,end-12);i--){
+    var prev=getDefinedCard(recent[i]);
+    if(!prev||prev.cctv)continue;
+    var earlier=commandStillSource(prev,logs);
+    if(earlier&&earlier.src===still.src)return null;
+  }
+  return still;
+}
+
+// 예측으로 덱 전체를 내려받지 않는다. 공통 자료 뒤에는 이미 결정된 한 장만 준비한다.
+// 부팅·메뉴에서는 저장을 읽더라도 어떤 회차를 플레이할지 아직 알 수 없다.
+function cardImagePlan(p){
+  var urls=[],opening=p.phase==='arrival'||p.phase==='tutorial';
+  if(!opening&&['game','dialogue','onboard','briefing'].indexOf(p.phase)<0)return urls;
+  if(window.TS_DEMO&&p.act>=3)return urls;
+  function add(src){if(src&&urls.indexOf(src)<0)urls.push(src)}
+  var card=p.next,logs=p.logs||[],act=p.act;
+  if(opening){
+    if(card&&card.id==='CA-001'){add(IMG.char_jungchul);add(IMG.bg_control_room)}
+    add('assets/images/maps/korea-sk.webp');add(IMG.logo_oracle_mark);
+  }else{
+    // 여러 일반 카드가 공유하는 작은 배경과 현재 회차에 남아 있는 간부만.
+    add(IMG.bg_base);add(IMG.bg_comms);add(IMG.bg_forest);add(IMG.bg_supply);
+    if(act===2||act===3)add(IMG.bg_lab);
+    // 재회차의 첫 카드에서는 적응 기간을 생략할 수 있다.
+    if(p.decidingSkip)return urls;
+    FirstDuty.keys.forEach(function(key){
+      if(isOfficerAbsent(key,logs))return;
+      var person=FirstDuty.officers[key];
+      if(logs.indexOf(person.log)<0){
+        if(act===1&&p.day===1)add(CHAR_IMG[person.name]);
+        return;
+      }
+      // 화자 패널과 같은 ACT·개인 신뢰도별 표정을 사용한다.
+      var sp=resolveCardSpeaker({speaker:key},{act:act,trust:p.trust,logs:logs});
+      if(sp&&sp.key===key)add(sp.img);
+    });
+  }
+  if(!card||card.cctv||card.glitch||card.flashImg)return urls;
+  if(card.act&&(!Array.isArray(card.act)||card.act.indexOf(act)<0))return urls;
+  if(card.transReq&&card.transReq!==p.route)return urls;
+  if(card.feReq&&(p.completed||[]).indexOf(card.feReq)<0)return urls;
+  // 기록으로 예외 허용된 카드와 구형 저장은 실제 표시 시 정상적으로 읽는다.
+  // 준비 과정에서는 추첨·덱 생성·LOG 변경이나 추가 조건식 실행을 하지 않는다.
+  var pack=getCardSessionDeckPack(card);
+  if(pack&&(!ACTIVE_SESSION_DECK||!Array.isArray(ACTIVE_SESSION_DECK.packs)||ACTIVE_SESSION_DECK.packs.indexOf(pack)<0||
+      !sessionDeckOk(card,{day:p.day},0,logs,act)))return urls;
+  if(/^spec-/.test(card.tag||'')&&(!ACTIVE_SPECS.length||!specOk(card)))return urls;
+  var photo=commandCardImage(card,logs,p.recent);
+  // 배경 한 장과 확정된 다음 삽화를 먼저 병렬로 받는다.
+  if(photo&&urls.indexOf(photo.src)<0)urls.splice(1,0,photo.src);
+  return urls;
+}
+
+// 성공한 URL만 기억한다. Image 객체는 요청 중에만 보유하고, 이전 화면의 대기는 취소한다.
+var warmCardImages=(function(){
+  var ready=new Set(),leaving=null;
+  return function(p){
+    var net=navigator.connection;
+    if(typeof Image==='undefined'||(net&&(net.saveData||/^(slow-)?2g$/.test(net.effectiveType))))return;
+    var pending=cardImagePlan(p).filter(function(url){return !ready.has(url)});
+    if(!pending.length)return;
+    var active=new Map(),timer=null,stopped=false;
+    function schedule(){
+      if(!stopped&&!document.hidden&&pending.length&&timer===null&&active.size<2)
+        timer=setTimeout(pump,90);
+    }
+    function pump(){
+      timer=null;
+      if(stopped||document.hidden)return;
+      while(pending.length&&active.size<2)start(pending.shift());
+    }
+    function start(src){
+      var img=new Image();
+      img.fetchPriority='low';
+      track(src,img);
+      img.src=src;
+    }
+    function track(src,img){
+      active.set(src,img);
+      img.onload=img.onerror=function(){
+        if(img.naturalWidth>0)ready.add(src);
+        img.onload=img.onerror=null;
+        active.delete(src);
+        schedule();
+      };
+    }
+    // 같은 화면 전환에서 다음 슬롯도 필요한 URL은 기존 요청을 이어받는다.
+    if(leaving)pending=pending.filter(function(src){
+      var img=leaving.get(src);
+      if(!img)return true;
+      leaving.delete(src);
+      track(src,img);
+      return false;
+    });
+    document.addEventListener('visibilitychange',schedule);
+    schedule();
+    return function(){
+      stopped=true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange',schedule);
+      active.forEach(function(img){img.onload=img.onerror=null});
+      // React가 이전 effect를 정리한 뒤 새 effect를 실행한다. 남은 요청만 취소한다.
+      leaving=active;
+      Promise.resolve().then(function(){
+        if(leaving===active)leaving=null;
+        active.forEach(function(img){img.removeAttribute('src')});
+        active.clear();
+      });
+    };
+  };
+})();
+
 function Stats(p){
   var sm=[{k:'c',l:tt('stats.c',null,'봉쇄')},{k:'r',l:tt('stats.r',null,'자원')},{k:'t',l:tt('stats.t',null,'신뢰')},{k:'o',l:tt('stats.o',null,'평가')}];
   var pv=p.preview||{};
@@ -397,20 +550,32 @@ function Stats(p){
   var statLabel=(cur?cur.t:mapStatLabel);
   var statRight=(mapEv==='idle')?syncPool[tick%syncPool.length]:'97.1%';
   // 현재 카드가 cctv 이미지를 지정하면 미니맵을 해당 CCTV 피드로 전환 (지도/핀/순찰 숨김)
-  var cctv=p.cctvFeed||null;
+  var failed=useState({}),badSrc=failed[0];
+  function markFailed(src){failed[1](function(prev){var next=Object.assign({},prev);next[src]=true;return next})}
+  var quiet=p.fxMode==='off'||p.fxMode==='reduced'||
+    (typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var still=p.photo;
+  var cctv=p.cctvFeed&&!badSrc[p.cctvFeed]?p.cctvFeed:null;
+  if(cctv&&quiet&&/\.mp4($|\?)/.test(cctv))cctv=null;
+  var photo=!cctv&&still&&!badSrc[still.src]?still:null;
+  var hasFeed=!!(cctv||photo);
+  var feedLabel=photo&&({area:isKo?'지역 영상':'AREA',facility:isKo?'시설 자료':'FACILITY',
+    mission:isKo?'작전 자료':'MISSION',record:isKo?'참고 영상':'ARCHIVE',spec:isKo?'관측 자료':'SPEC'})[photo.kind];
   return h('div',{className:'hud-top'},
-    h('div',{className:'hud-map'+(lowCount>=2?' is-glitch':'')+(cctv?' has-cctv':''),'data-ev':mapEv},
+    h('div',{className:'hud-map'+(lowCount>=2?' is-glitch':'')+(cctv?' has-cctv':'')+(photo?' has-record':'')+(quiet?' km-quiet':''),'data-ev':mapEv},
       h('div',{className:'km-wrap'},h('div',{className:'km-img'}),h('div',{className:'km-tint'})),
-      cctv?(/\.mp4($|\?)/.test(cctv)?h('div',{className:'km-cctv'},h('video',{src:cctv,muted:true,loop:true,autoPlay:true,playsInline:true,ref:function(v){if(!v)return;v.muted=true;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});v.oncanplay=function(){if(v.paused){try{var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}}}}})):h('div',{className:'km-cctv',style:{backgroundImage:'url('+cctv+')'}})):null,
+      cctv?(/\.mp4($|\?)/.test(cctv)?h('div',{className:'km-cctv'},h('video',{key:cctv,src:cctv,onError:function(){markFailed(cctv)},muted:true,loop:true,autoPlay:true,playsInline:true,ref:function(v){if(!v)return;v.muted=true;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});v.oncanplay=function(){if(v.paused){try{var p2=v.play();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}}}}})):h('div',{className:'km-cctv',style:{backgroundImage:'url('+cctv+')'}})):null,
+      photo&&h('div',{className:'km-record',key:p.card.id+photo.src,'aria-hidden':true},
+        h('img',{src:photo.src,alt:'',style:photo.position?{objectPosition:photo.position}:null,draggable:false,onError:function(){markFailed(photo.src)}})),
       h('div',{className:'km-grid'}),h('div',{className:'km-scan'}),
       h('div',{className:'km-lines'}),h('div',{className:'km-noise'}),
       h('div',{className:'km-ov km-ov-attack'}),h('div',{className:'km-ov km-ov-research'}),h('div',{className:'km-ov km-ov-lockdown'}),
-      h('div',{className:'km-lbl'},cctv?(isKo?'CCTV // 외곽':'CCTV // PERIMETER'):(isKo?'강원 // GRID':'GANGWON // GRID')),
+      h('div',{className:'km-lbl'},cctv?(isKo?'CCTV // 외곽':'CCTV // PERIMETER'):feedLabel||(isKo?'강원 // GRID':'GANGWON // GRID')),
       (p.mutantAlert||mapEv==='attack')?h('div',{className:'km-warn'},isKo?'⚠ 경고':'⚠ WARNING'):null,
-      (!cctv)?h('div',{className:'km-pin'},h('i',null),h('span',{className:'ring'})):null,
-      (!cctv&&mapEv==='idle')?h('div',{className:'km-patrol km-patrol-1'}):null,
-      (!cctv&&mapEv==='idle')?h('div',{className:'km-patrol km-patrol-2'}):null,
-      (!cctv&&idleSighting)?h('div',{className:'km-sight',key:'s'+tick},h('i',null)):null,
+      (!hasFeed)?h('div',{className:'km-pin'},h('i',null),h('span',{className:'ring'})):null,
+      (!hasFeed&&mapEv==='idle')?h('div',{className:'km-patrol km-patrol-1'}):null,
+      (!hasFeed&&mapEv==='idle')?h('div',{className:'km-patrol km-patrol-2'}):null,
+      (!hasFeed&&idleSighting)?h('div',{className:'km-sight',key:'s'+tick},h('i',null)):null,
       cctv?h('div',{className:'km-stat km-stat-rec'},h('span',null,'● REC'),h('span',null,'LIVE')):h('div',{className:'km-stat'},h('span',{key:tick,className:'km-stat-l'},statLabel),h('span',null,statRight))),
   h('div',{className:'stats-console'+(isKo?' stats-console-ko':'')},
     h('div',{className:'stats-console-h'},
@@ -832,11 +997,12 @@ function CardC(p){
   try{if(glitchOn&&((typeof Save!=='undefined'&&Save.getSessions)?Save.getSessions():0)<1)glitchOn=false}catch(e){} // 글리치 연출은 2회차부터
   if(glitchOn)pcClass+=' card-glitch';
   var plbl=card.priority==='상'?tt('card.priorityShort.high',null,'상 ■'):card.priority==='중'?tt('card.priorityShort.mid',null,'중 ■'):tt('card.priorityShort.low',null,'하');
-  var specImgMap={'spec-001':IMG.spec_001_mannequin,'spec-003':IMG.spec_003_brood,'spec-004':IMG.spec_004_seedspreader,'spec-008':IMG.spec_008_spore,'spec-011':IMG.spec_011_shelltalker,'spec-012':IMG.spec_012_bloodpit,'spec-015':IMG.spec_015_brainseeker};
   var bgImgMap={base:IMG.bg_base,default:IMG.bg_base,forest:IMG.bg_forest,forest2:IMG.bg_forest2,lab:IMG.bg_lab,research:IMG.bg_lab,oracle:IMG.bg_oracle,comms:IMG.bg_comms,restricted:IMG.bg_restricted,shield_off:IMG.bg_shield_off,shield_on:IMG.bg_shield_on,supply:IMG.bg_supply,weather:IMG.bg_weather,command:IMG.bg_command,corridor:IMG.bg_corridor,seoul:IMG.bg_seoul_a,seoul_a:IMG.bg_seoul_a,seoul_b:IMG.bg_seoul_b,coast:IMG.bg_base_coast,base_coast:IMG.bg_base_coast,control:IMG.bg_control_room,control_room:IMG.bg_control_room,corridor_b1:IMG.bg_corridor_b1,bg_command:IMG.bg_command,bg_seoul_a:IMG.bg_seoul_a,bg_seoul_b:IMG.bg_seoul_b};
-  var specBg=card.img?IMG[card.img]:card.tag&&specImgMap[card.tag]?specImgMap[card.tag]:null;
+  var specBg=card.img?IMG[card.img]:CARD_SPEC_IMAGES[card.tag]?IMG[CARD_SPEC_IMAGES[card.tag]]:null;
   var bgFeature=!!specBg; // 전용 아트(card.img/tag)면 더 뚜렷하게, 일반 bg 앰비언트는 은은하게
   if(!specBg&&card.bg&&bgImgMap[card.bg])specBg=bgImgMap[card.bg];
+  // Do not echo a new scene under the copy or reveal a suppressed still there.
+  if(/^card_scene_/.test(card.img||'')||(p.photo===null&&commandStillSource(card,p.logs)))specBg=null;
   var SN={c:tt('stats.c',null,'봉쇄'),r:tt('stats.r',null,'자원'),t:tt('stats.t',null,'신뢰'),o:tt('stats.o',null,'평가')};
   var fxHint=function(fx){if(!fx)return null;var tags=[];['c','r','t','o'].forEach(function(k){var v=(fx[k]||0);var abs=Math.abs(v);if(v>0)tags.push(h('span',{key:k,style:{color:'var(--ui)',display:'inline-flex',alignItems:'center',gap:2,whiteSpace:'nowrap'}},SN[k]+(abs>=2?'↑↑':'↑')));if(v<0)tags.push(h('span',{key:k,style:{color:'rgba(255,141,97,.9)',display:'inline-flex',alignItems:'center',gap:2,whiteSpace:'nowrap'}},SN[k]+(abs>=2?'↓↓':'↓')))});return tags.length?tags:null};
   var choiceTrace=function(dir){
@@ -869,10 +1035,33 @@ function CardC(p){
   var msgDense=_mLen.length>=210||_mLen.split('\n\n').length>=6;
   // 본문 오버플로 스크롤 큐: 저높이 화면에서 문단이 스크롤 밑으로 내려가면 "사라진 것"처럼 보임 — ▼ 표시로 안내
   var msgRef=useRef(null);var _mMore=useState(false),msgMore=_mMore[0],setMsgMore=_mMore[1];
-  var updateMsgMore=function(){var el=msgRef.current;if(!el)return;setMsgMore(el.scrollHeight-el.clientHeight>8&&el.scrollTop+el.clientHeight<el.scrollHeight-8)};
-  useEffect(function(){updateMsgMore();var t=setTimeout(updateMsgMore,420);window.addEventListener('resize',updateMsgMore);return function(){clearTimeout(t);window.removeEventListener('resize',updateMsgMore)}},[card.id]);
-  // Keep the reading area usable on short phones; the outer screen can scroll.
-  return h('div',{className:'card-stage',style:{flex:1,width:'100%',maxWidth:440,position:'relative',display:'flex',flexDirection:'column',minHeight:380,marginBottom:12}},
+  var artFailed=useRef(false);
+  var updateMsgMore=function(){
+    var el=msgRef.current;if(!el)return;
+    setMsgMore(el.scrollHeight-el.clientHeight>2&&el.scrollTop+el.clientHeight<el.scrollHeight-2);
+  };
+  // The panorama only occupies surplus space after the entire copy and hints.
+  // On smaller cards the same still goes in the tactical window instead.
+  var measureCard=function(){
+    var el=msgRef.current;
+    updateMsgMore();
+    if(el&&el.firstElementChild&&p.onWideRecord&&p.photo&&!card.cctv){
+      var spare=el.clientHeight-el.firstElementChild.offsetHeight;
+      p.onWideRecord(!artFailed.current&&spare>=118?card.id:null);
+    }
+  };
+  React.useLayoutEffect(function(){
+    var el=msgRef.current,observer;
+    measureCard();
+    if(el&&typeof ResizeObserver!=='undefined'){
+      observer=new ResizeObserver(measureCard);
+      observer.observe(el);
+      if(el.firstElementChild)observer.observe(el.firstElementChild);
+    }
+    window.addEventListener('resize',measureCard);
+    return function(){if(observer)observer.disconnect();window.removeEventListener('resize',measureCard)};
+  },[card.id,p.photo&&p.photo.src]);
+  return h('div',{className:'card-stage'},
     h('div',{className:'card-stack-dummy','aria-hidden':true}),
     (flashOn&&flashSrc)?h('div',{className:'card-flash'+(_fxMode==='reduced'?' card-flash--reduced':''),onClick:dismissFlash},h('div',{className:'card-flash-img',style:{backgroundImage:'url('+flashSrc+')'}})):null,
     h('div',{ref:leftDragRef,style:{position:'absolute',top:'50%',left:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',pointerEvents:'none',zIndex:2}},'← '+leftLabel),
@@ -887,8 +1076,9 @@ function CardC(p){
       specBg?h('div',{className:'card-img-bg'+(bgFeature?' is-feature':''),style:{backgroundImage:'url('+specBg+')'}}):h('div',{className:'card-default-wm','aria-hidden':true}),
       glitchOn&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid rgba(255,60,60,.25)',padding:'3px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:'#ff4444',letterSpacing:2,textAlign:'center',marginBottom:4,textTransform:'uppercase',animation:'glitchText 0.15s ease 3'}},'SYSTEM ERROR — UNREGISTERED PROTOCOL'),
       h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
-      effTimer>0&&!chosen&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
+      effTimer>0&&!chosen&&h('div',{className:'card-timer',style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
         h('span',{style:{flexShrink:0}},autoInjected?((window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en'?'⚙ AUTO-COMPLY':'⚙ 자동 순응'):'⚠ AUTO-OVERRIDE'),
+        h('span',{className:'card-timer-side'},complyDir==='left'?(enCard?'← LEFT':'← 왼쪽'):(enCard?'RIGHT →':'오른쪽 →')),
         h('div',{style:{flex:1,height:6,background:'rgba(0,0,0,.4)',borderRadius:2,overflow:'hidden'}},
           h('div',{style:{height:'100%',width:Math.max(0,Math.min(100,(remaining/(effTimer||1))*100))+'%',background:remaining<=2?'#ff4444':'#f0a030',transition:'width 0.1s linear, background 0.2s'}})),
         h('span',{style:{flexShrink:0,fontVariantNumeric:'tabular-nums'}},Math.ceil(remaining)+'s')
@@ -896,10 +1086,12 @@ function CardC(p){
       effTimer>0&&!chosen&&(function(){
         var isEnT=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en';
         var clbl=(complyDir==='right'?rightLabel:leftLabel)||'';
-        return h('div',{style:{color:'#ff4444',fontFamily:"'Share Tech Mono',monospace",fontSize:9.5,letterSpacing:0.5,textAlign:'center',marginBottom:6,lineHeight:1.4,textShadow:'0 0 6px rgba(255,68,68,.4)'}},
+        return h('div',{className:'card-timer-hint',style:{color:'#ff4444',fontFamily:"'Share Tech Mono',monospace",fontSize:9.5,letterSpacing:0.5,textAlign:'center',marginBottom:6,lineHeight:1.4,textShadow:'0 0 6px rgba(255,68,68,.4)'}},
           '\u26a0 '+(isEnT?('No response \u2192 ORACLE auto-approves: "'+clbl+'"'):('\ubbf8\uc120\ud0dd \uc2dc ORACLE\uc774 \uc790\ub3d9 \uc2b9\uc778\ud569\ub2c8\ub2e4 \u2192 "'+clbl+'"')));
       })(),
-      h('div',{className:'card-msg'+(msgDense?' card-msg--dense':'')+(msgMore?' card-msg--more':''),ref:msgRef,onScroll:updateMsgMore},
+      h('div',{className:'card-msg'+(msgDense?' card-msg--dense':''),ref:msgRef,onScroll:updateMsgMore,
+        tabIndex:0,role:'region','aria-label':enCard?'Card text':'카드 본문'},
+      h('div',{className:'card-copy'},
       card.id==='GOV-ORC-02'&&p.onReview&&h(SDACReview,p),
       (function(){
         var rawMsg=(cardLoc&&cardLoc.msg!=null?resolveVal(cardLoc.msg):(typeof card.msg==='function'?card.msg():(card.msg||'')));var paras=String(rawMsg||'').split('\n\n');
@@ -952,22 +1144,25 @@ function CardC(p){
               h('div',{className:'card-speaker-rcvd'},metaTxt))),
           paras.map(function(para,pi){return renderPara(para,pi,pi===paras.length-1)})
         ];
-      })()),
+      })(),
       inlineCardHint&&h('div',{style:{marginTop:8,padding:'6px 10px',background:'rgba(var(--ui-rgb),.06)',fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:'var(--ui)',letterSpacing:0.5}},inlineCardHint),
       card.isFacilityProposal&&h('div',{style:{marginTop:'auto',padding:'7px 10px',background:'rgba(var(--ui-rgb),.055)',border:'1px solid rgba(var(--ui-rgb),.28)',fontFamily:"'Share Tech Mono',monospace",color:'var(--ui)',letterSpacing:1.2,textTransform:'uppercase'}},
         h('div',{style:{fontSize:9,letterSpacing:2,textAlign:'center'}},'FACILITY PROPOSAL'),
-        facilityCardHint&&h('div',{style:{fontSize:10,lineHeight:1.5,letterSpacing:.3,color:'rgba(var(--ui-rgb),.72)',textAlign:'center',marginTop:4,textTransform:'none'}},facilityCardHint)),
-      (leftFx||rightFx)&&h('div',{style:{marginTop:card.isFacilityProposal?8:'auto',padding:'10px 0 6px',borderTop:'1px solid rgba(var(--ui-rgb),.08)'}},
+        facilityCardHint&&h('div',{style:{fontSize:10,lineHeight:1.5,letterSpacing:.3,color:'rgba(var(--ui-rgb),.72)',textAlign:'center',marginTop:4,textTransform:'none'}},facilityCardHint))),
+      p.wideRecord&&p.photo&&h('div',{className:'card-record'+(_fxMode==='full'?' can-fade':''),'aria-hidden':true},
+        h('img',{src:p.photo.src,alt:'',style:p.photo.position?{objectPosition:p.photo.position}:null,draggable:false,onError:function(){artFailed.current=true;p.onWideRecord(null)}}))),
+      h('div',{className:'card-decisions'+(msgMore?' has-more':'')},
+      (leftFx||rightFx)&&h('div',{className:'card-deltas'},
         h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',fontFamily:"'Share Tech Mono',monospace",fontSize:'var(--fs-fx)',columnGap:10,rowGap:3,alignItems:'center'}},
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-start',textAlign:'left',opacity:0.86}},h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'←'),leftFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—')),
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-end',textAlign:'right',opacity:0.86}},rightFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—'),h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'→')))),
-      h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',paddingTop:14,paddingBottom:8,borderTop:'1px solid rgba(var(--ui-rgb),.1)',fontFamily:"'Share Tech Mono',monospace",fontSize:'var(--fs-choice)',lineHeight:1.55,pointerEvents:'none',columnGap:16,alignItems:'start'}},
+      h('div',{className:'card-choices'},
         h('div',{style:{minWidth:0,textAlign:'left'}},
-          h('span',{style:{color:choiceCue==='left'?'var(--ui)':'rgba(var(--ui-rgb),.5)',textShadow:choiceCue==='left'?'0 0 8px var(--ui-glow)':'none',display:'block',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},'← '+leftLabel),
+          h('span',{style:{color:choiceCue==='left'?'var(--ui)':'var(--ink)',textShadow:choiceCue==='left'?'0 0 8px var(--ui-glow)':'none',display:'block',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},'← '+leftLabel),
           leftTrace&&h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginTop:7,opacity:.72}},leftTrace)),
         h('div',{style:{minWidth:0,textAlign:'right'}},
-          h('span',{style:{color:choiceCue==='right'?'var(--ui)':'rgba(var(--ui-rgb),.5)',textShadow:choiceCue==='right'?'0 0 8px var(--ui-glow)':'none',display:'block',width:'100%',justifySelf:'end',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},rightLabel+' →'),
-          rightTrace&&h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginTop:7,justifyContent:'flex-end',opacity:.72}},rightTrace)))
+          h('span',{style:{color:choiceCue==='right'?'var(--ui)':'var(--ink)',textShadow:choiceCue==='right'?'0 0 8px var(--ui-glow)':'none',display:'block',width:'100%',justifySelf:'end',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},rightLabel+' →'),
+          rightTrace&&h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginTop:7,justifyContent:'flex-end',opacity:.72}},rightTrace))))
     ));
 }
 function NewsReport3(p){
@@ -1000,6 +1195,7 @@ function NewsReport3(p){
   var parseHL=function(raw){
     var s=String(raw||'');
     var fu=s.indexOf('[후속]')===0;if(fu)s=s.replace('[후속]',''); // 선택 반응형 표식 — resolveNewsView 키·프리픽스 판정 전에 스트립
+    if(typeof window.localizeReactionHeadline==='function')s=window.localizeReactionHeadline(s,locale);
     var view=resolveNewsView(s);
     var body=view&&view.text?view.text:s;
     var type=view&&view.type?view.type:null;
@@ -1249,6 +1445,13 @@ function Tutorial(p){
       bv&&h('div',{className:'tut-actions'},st.choices.map(function(c,i){return h('button',{key:i,className:'btn bf-enter',onClick:function(){if(c.next===-1)p.onDone();else setStep(c.next)}},c.label)}),p.canSkip&&step===0&&h('button',{className:'btn tut-skip',onClick:p.onSkip},tt('tutorial.skip',null,'[ 튜토리얼 건너뛰기 ]')))));
 }
 function RewardScreen(p){
+  // 같은 프레임에 버튼과 확인 키가 들어와도 보상은 한 번만 확정한다.
+  var claimed=useRef(false);
+  function confirmReward(reward){
+    if(claimed.current)return;
+    claimed.current=true;
+    p.onPick(reward);
+  }
   var SN={c:tt('reward.c',null,'봉쇄'),r:tt('reward.r',null,'자원'),t:tt('reward.t',null,'신뢰'),o:tt('reward.o',null,'평가')};
   var count=4;if(p.stats.c<30||p.stats.r<30||p.stats.t<30||p.stats.o<30)count=3;if(p.stats.c<20||p.stats.r<20||p.stats.t<20||p.stats.o<20)count=2;if(p.stats.c<10||p.stats.r<10||p.stats.t<10||p.stats.o<10)count=1;
   var _scrollRef=useRef(null);
@@ -1311,7 +1514,7 @@ function RewardScreen(p){
     else if(e.key==='ArrowDown'){e.preventDefault();setSel(function(v){var nv=v<av.length-1?v+1:0;setTimeout(function(){var el=document.querySelector('.oracle-card.is-selected');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})},50);return nv});return}
     else if(e.key==='ArrowUp'){e.preventDefault();setSel(function(v){var nv=v>0?v-1:av.length-1;setTimeout(function(){var el=document.querySelector('.oracle-card.is-selected');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})},50);return nv});return}
     if(idx>=0&&idx<av.length){e.preventDefault();setSel(idx);return}
-    if((e.key==='Enter'||e.key===' ')&&sel>=0&&av[sel]){e.preventDefault();p.onPick(av[sel])}
+    if((e.key==='Enter'||e.key===' ')&&sel>=0&&av[sel]){e.preventDefault();confirmReward(av[sel])}
   };window.addEventListener('keydown',onKey);return function(){window.removeEventListener('keydown',onKey)}},[av,sel]);
   var previewDelta=function(r){return p.getRewardPreviewDelta?p.getRewardPreviewDelta(r):(r.fx||{})};
   var previewValue=function(fx,k){return fx&&fx.__delta?(fx[k]||0):((fx&&fx[k]||0)*5)};
@@ -1356,7 +1559,7 @@ function RewardScreen(p){
         miniBar(pd),
         isSel&&emptySupply&&h('div',{role:'status',className:'reward-supply-notice',style:{color:'#ffc36b',fontSize:12,marginTop:8,lineHeight:1.5}},
           getLocale()==='en'?'Projected supplies after daily settlement are zero.':'일일 정산 후 예상 잔량 0. 다음 교대 물자가 부족합니다.'),
-        isSel&&h('button',{className:'oracle-card__execute',onClick:function(e){e.stopPropagation();p.onPick(r)}},tt('reward.execute',null,'— EXECUTE —'))
+        isSel&&h('button',{className:'oracle-card__execute',onClick:function(e){e.stopPropagation();confirmReward(r)}},tt('reward.execute',null,'— EXECUTE —'))
       )}))
     ),
     h('div',{className:'footer-frame'},h('span',null,'ORACLE REMOTE TERMINAL — BRANCH KR-INIT-001'))

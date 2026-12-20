@@ -138,6 +138,18 @@ html,body{height:100%;overflow:hidden;background:#050808;color:var(--ui);font-fa
 /* 저높이 화면: 통신 헤더 축소(포트레잇 80px·바코드 숨김)로 본문 가시 영역 확보 */
 .card-speaker-visual{position:relative;width:118px;flex:none;padding:4px;border:1px solid rgba(var(--ui-card-rgb),.3);border-radius:3px;background:rgba(0,0,0,.24);overflow:hidden}
 .card-speaker-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px;filter:grayscale(1);display:block;animation:spkGlitch 7.4s steps(1,end) infinite}
+/* 배지의 금속 테두리 밖만 가린다. spkGlitch는 별도로 clip-path를 바꾼다. */
+.card-speaker-img[src$="/spk_civilian_v1.webp"]{
+  --badge-mask:radial-gradient(circle closest-side,#000 97.8%,transparent 98.9%);
+}
+.card-speaker-img[src$="/spk_haejin_v1.webp"]{
+  --badge-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpolygon points='168,45 343,45 465,168 465,344 344,465 168,465 47,344 47,168'/%3E%3C/svg%3E");
+}
+.card-speaker-img[src$="/spk_civilian_v1.webp"],
+.card-speaker-img[src$="/spk_haejin_v1.webp"]{
+  -webkit-mask:var(--badge-mask) center / 100% 100% no-repeat;
+  mask:var(--badge-mask) center / 100% 100% no-repeat;
+}
 /* 그린 스캔 스윕 — CRT 주사선이 위→아래로 흐르는 느낌 */
 .card-speaker-visual::before{content:'';position:absolute;left:4px;right:4px;top:4px;height:44%;background:linear-gradient(180deg,transparent,rgba(96,255,176,.26),transparent);mix-blend-mode:screen;pointer-events:none;z-index:2;animation:spkScan 3.6s linear infinite}
 /* 정적 스캔라인 + 포스포 그린 틴트 */

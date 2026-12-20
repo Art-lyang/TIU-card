@@ -31,6 +31,12 @@ function _sessionDeckStoreGet() {
 
 function _sessionDeckStoreSet(deck) {
   try {
+    // 슬롯 복원 중에는 카드와 덱을 같은 복구 단위로 기록한다.
+    if (typeof sceneWrites !== "undefined" && sceneWrites) {
+      if (deck) Save.set("ts_sessionDeck", deck);
+      else Save.del("ts_sessionDeck");
+      return;
+    }
     if (deck) localStorage.setItem("ts_sessionDeck", JSON.stringify(deck));
     else localStorage.removeItem("ts_sessionDeck");
   } catch (e) {}

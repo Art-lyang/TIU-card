@@ -67,7 +67,7 @@ var CARDS_ACT23_PRESSURE = [
     forceFlow: true,
     req: function(s,g,logs){ return (s.c <= 35 || s.r <= 35) && logs.indexOf("LOG-MD-CONTACT") >= 0 && logs.indexOf("LOG-A4-MD-SUPPORT") < 0; },
     bg: "comms",
-    msg: "메리디안이 짧은 패킷을 보냈습니다.\n\n\"봉쇄선 북동측 사각이 커지고 있습니다. 우리 관측값을 쓰면 즉시 보정할 수 있습니다. 대가로 현장 반응 로그 일부를 요청합니다.\"\n\n정보는 정확합니다. 하지만 밖에서 안을 너무 잘 보고 있다는 사실도 드러납니다.",
+    msg: "메리디언이 짧은 패킷을 보냈습니다.\n\n\"봉쇄선 북동측 사각이 커지고 있습니다. 우리 관측값을 쓰면 즉시 보정할 수 있습니다. 대가로 현장 반응 로그 일부를 요청합니다.\"\n\n정보는 정확합니다. 하지만 밖에서 안을 너무 잘 보고 있다는 사실도 드러납니다.",
     left: { label: "관측값을 받아 봉쇄선을 보정한다", fx: { c:3,r:1,t:0,o:-2 }, g:-3, log:"LOG-A4-MD-SUPPORT" },
     right: { label: "좌표만 참고하고 원자료는 거절한다", fx: { c:2,r:0,t:1,o:-1 }, g:-1, log:"LOG-A4-MD-SUPPORT" }
   },
@@ -371,7 +371,7 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A2-FORESHADOW-02", title:"조사테이블 분류 기준", content:"조사테이블이 외부 경유, 내부 기록, 현장 이상을 분리해 보관하기 시작했다. 결론은 후속 교차 검증에 맡겨졌다." },
     { id:"LOG-A2-TRIAGE-01", title:"미해결 단서 검토", content:"외부를 거친 자료, 지부 내부 기록, 현장 보고가 서로 다른 방향을 가리킨다. 현재 자료만으로는 어느 쪽이 맞는지 판단하기 어렵다." },
     { id:"LOG-A4-DG-SUPPORT", title:"DG 긴급 물류 지원", content:"최종 위기 중 DG가 비공식 물류 지원을 제공했다. 즉각적인 자원 압박은 줄었지만 향후 영향력 비용이 남았다." },
-    { id:"LOG-A4-MD-SUPPORT", title:"메리디안 관측값 지원", content:"메리디안이 봉쇄선 관측값을 제공했다. 정확한 정보가 위기를 완화했지만 외부 감시의 깊이도 확인됐다." },
+    { id:"LOG-A4-MD-SUPPORT", title:"메리디언 관측값 지원", content:"메리디언이 봉쇄선 관측값을 제공했다. 정확한 정보가 위기를 완화했지만 외부 감시의 깊이도 확인됐다." },
     { id:"LOG-A4-PROM-SUPPORT", title:"프로메테우스 현장 좌표", content:"프로메테우스가 ORACLE이 지우는 현장 좌표를 제공했다. 협력인지 조작 방지인지 판단은 유보됐다." },
     { id:"LOG-A4-EVIDENCE-RELIEF", title:"조사테이블 위기 재배치", content:"조사테이블의 교차 결론으로 최종 배치 순서를 조정했다. 단서가 자원 압박을 줄이는 실질적 근거가 됐다." },
     { id:"LOG-A4-STAFF-REVIEW", title:"인물별 최종 배치", content:"최종 자원 압박표와 조사테이블 단서를 함께 검토해 인물별 최종 역할을 재배치했다. 압박을 단순 손실이 아니라 선택 가능한 운영 문제로 다뤘다." },

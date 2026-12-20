@@ -14,7 +14,11 @@ var SDAC=(function(){
     return p.duty&&p.act===1&&!p.dutyEdition&&p.card&&available(p.card.id,p.logs)?p.card.id:null;
   }
   function copy(id){return ACT08_COPY[id][en()?'en':'ko']}
-  function result(id,dir){return id&&copy(id)[dir==='left'?3:4]}
+  function result(id,dir){
+    // Journal editions also contain first-duty IDs and legacy entries.
+    if(!id||!Object.prototype.hasOwnProperty.call(ACT08_COPY,id)||(dir!=='left'&&dir!=='right'))return null;
+    return copy(id)[dir==='left'?3:4];
+  }
   function note(p,id){
     var n=p.notes&&p.notes[id];
     return n&&n.day>0&&n.day<=p.day&&(n.dir==='left'||n.dir==='right')&&available(id,p.logs)?n:null;
@@ -27,8 +31,8 @@ var SDAC=(function(){
       loc={msg:c[0],leftLabel:c[1],rightLabel:c[2]};
       if(id==='CA-002'&&p.day===1&&p.sessions===0&&p.logs.indexOf('ONCE-CA-001')>=0&&
         FirstDuty.introIds.some(function(k){return Number.isInteger(p.duty[k])})){
-        if(p.duty.route==='left')lines.push(l('교대표가 맨 위에 있다. 인계가 끝난 시각 하나가 방금 연필로 채워졌다.','The rota is on top. Someone has just pencilled in a handover time.'));
-        if(p.duty.route==='right')lines.push(l('인계 전실에서 돌아와 인계철을 편다. 기다리는 동안 명찰을 다시 달던 손이 생각난다.','Back from the handover room, I open the file. I can still see those hands pinning the badge back on.'));
+        if(p.duty.route==='left')lines.push(l('보고서 첫 장은 지시한 대로 교대표다. 아까 비어 있던 인계 시각도 적혀 있다.','The roster is on top, as ordered. The missing handover time is filled in.'));
+        if(p.duty.route==='right')lines.push(l('1층에서 기다리던 대원의 이름 옆에 인계가 끝난 시각이 적혀 있다.','A handover time now stands beside the name of the guard I waited with on 1F.'));
       }
     }
     if(p.notes)Object.keys(ACT08_COPY).forEach(function(key){

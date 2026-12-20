@@ -48,7 +48,8 @@ function getEveningLines(chat, trust, logs) {
   if (tier === 'mid') return chat.lines || [];
 
   var actNum = chat.act[0];
-  var key = charKey + '_' + actNum + '_' + chat.dayMin + '-' + chat.dayMax;
+  // 같은 날짜에 다른 대화가 있으면 그 대화의 대사만 조회한다. 저장·응답 키는 유지한다.
+  var key = chat.lineKey || (charKey + '_' + actNum + '_' + chat.dayMin + '-' + chat.dayMax);
   var localizedVariant = localizedTrustLines(key, tier);
   if (localizedVariant) return localizedVariant;
   try {

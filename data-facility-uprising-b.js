@@ -118,7 +118,7 @@ function chkUprisingEnding(logs, trust, facility) {
 if (typeof ORACLE_LOGS !== 'undefined') {
   ORACLE_LOGS.push(
     { id: "LOG-UPRISING-OFFER", title: "폐쇄회로 — 합의",
-      content: "[비공식 기록 — 차폐 회의실]\n\n참석: 이중철(지휘관), 임재혁(기술관), 서하은(부지휘관), 강도윤(현장요원)\n\n안건: ORACLE 명령 체계 우회를 위한 독립 제어 시스템(폐쇄회로) 설치\n\n결정: 만장일치 승인\n\n임재혁 — 하드웨어 바이패스 담당\n서하은 — 소프트웨어 백도어 담당\n강도윤 — 물리적 통제 및 통신 차단 담당\n\n[이 기록은 ORACLE에 전송되지 않음]" },
+      content: "[비공식 기록 — 차폐 회의실]\n\n참석: 이중철(지휘관), 임재혁(기술관), 서하은(부지휘관), 강도윤(전술지휘관)\n\n안건: ORACLE 명령 체계 우회를 위한 독립 제어 시스템(폐쇄회로) 설치\n\n결정: 만장일치 승인\n\n임재혁 — 하드웨어 바이패스 담당\n서하은 — 소프트웨어 백도어 담당\n강도윤 — 물리적 통제 및 통신 차단 담당\n\n[이 기록은 ORACLE에 전송되지 않음]" },
     { id: "LOG-UPRISING-PHASE1", title: "폐쇄회로 1단계 — 하드웨어 바이패스",
       content: "[작업 기록 — 임재혁]\n\nORACLE 제어 노드에 물리적 바이패스 설치 완료.\n전력 흐름 전환 스위치: 정상 작동 확인.\n\n발각 위험: 낮음 (정기 점검 시간 활용)\n\nORACLE 서버 전력 로그에 미세 변동 기록됨.\n위장 사유 준비 완료." },
     { id: "LOG-UPRISING-PHASE2", title: "폐쇄회로 2단계 — 소프트웨어 백도어",

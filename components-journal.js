@@ -249,7 +249,7 @@ var MEMO_BY_CHOICE={
   "C-020|right":["'당신은 관측되고 있습니다.' 나는 보고하지 않고 가만히 있었다. 그 문장이 오류가 아니라 인사였다면, 나는 방금 답례를 한 것이다.", "\"You are being observed.\" I filed nothing and simply sat still. If that line was not an error but a greeting, then I have just returned it."],
   "CT-004|left":["봉쇄선을 끊은 기술 시그니처를 추적하기 시작했다. '프로메테우스'라는 이름이 처음 수면 위로 올라왔다. 우리가 모르던 손이, 이 판에 하나 더 있었다.", "I opened a trace on the technical signature that cut our containment line. The name \"Prometheus\" surfaced for the first time. There was one more hand on this board that we never knew about."],
   "CT-004|right":["시그니처 추적 대신 방어 강화에 집중했다. 안전한 선택이었다. 이름 없는 적은 조사하지 않는 한 계속 이름이 없고, 그 편이 밤엔 편했다.", "Instead of tracing the signature, I focused on hardening our defenses. The safe call. A nameless enemy stays nameless as long as you don't investigate — and that made the nights easier."],
-  "C-058|left":["마르쿠스 베버라는 남자가 기지 채널로 직접 말을 걸어왔다. '우리는 같은 편입니다.' 나는 같은 주파수로 응답했다. 적인지 아군인지 모르는 손을, 처음으로 마주 잡았다.", "A man named Markus Weber spoke straight into the base channel. \"We are on the same side.\" I answered on the same frequency. For the first time I took a hand without knowing if it was friend or enemy."],
+  "C-058|left":["마르쿠스 베버라는 남자가 기지 채널로 직접 말을 걸어왔다. '우리는 같은 편입니다.' 나는 같은 주파수로 응답했다. 적인지 아군인지 모르는 손을, 처음으로 마주 잡았다.", "A man named Marcus Weber spoke straight into the base channel. \"We are on the same side.\" I answered on the same frequency. For the first time I took a hand without knowing if it was friend or enemy."],
   "C-058|right":["베버의 주파수를 차단했다. 정체불명의 접촉은 규정상 차단이 맞다. 다만 '같은 편'이라던 그 말이, 차단한 뒤에도 한동안 채널에 남아 있었다.", "I shut down Weber's frequency. Regulation says an unidentified contact gets cut. Still, that phrase — the same side — lingered on the channel a while after I cut it."],
   "C-071|left":["서하은이 ORACLE 로그의 전문적인 삭제 흔적을 찾았다. PROMETHEUS. COASTAL. GRANT. 나는 복구를 계속하라고 했다. 지워진 단어를 줍는 순간, 우리는 지워질 이유가 되었다.", "Hae-eun found professional deletion marks in ORACLE's logs. PROMETHEUS. COASTAL. GRANT. I told her to keep recovering. The moment we picked up the erased words, we became a reason to be erased."],
   "C-071|right":["서하은이 삭제된 로그를 복구하려 했지만, 나는 중단시켰다. 위험했으니까. 모르는 채로 남는 것도 하나의 선택이라고, 그날 밤 나는 그렇게 나를 설득했다.", "Hae-eun wanted to recover the deleted logs, but I stopped her. It was dangerous. Choosing to stay in the dark is also a choice, I told myself that night."],
@@ -373,7 +373,12 @@ function CommanderJournal(p){
         var follow=FieldReports.follow(e.field,isEn);
         if(follow&&(e.d==='left'||e.d==='right'))return '· '+e.field.id+' / '+(e.d==='left'?follow.leftLabel:follow.rightLabel);
       }
-      if(e.t==='card'&&typeof getResultText==='function'){var rt=FirstDuty.result(e.edition,e.d)||getResultText(e.id,e.d);return rt?('· '+rt):null}
+      if(e.t==='card'&&typeof getResultText==='function'){
+        var rt=FirstDuty.result(e.edition,e.d)||
+          (e.edition===e.id&&typeof SDAC!=='undefined'&&SDAC.result(e.edition,e.d))||
+          getResultText(e.id,e.d);
+        return rt?('· '+rt):null;
+      }
       if(e.t==='log'){
         var ld=(typeof ORACLE_LOGS!=='undefined')?ORACLE_LOGS.filter(function(l){return l.id===e.id})[0]:null;
         if(!ld||ld.hidden)return null;

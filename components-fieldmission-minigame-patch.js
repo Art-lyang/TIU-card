@@ -397,7 +397,7 @@ function FieldMission(p){
       h('div',{className:'fm-hero-grad'}),
       h('div',{className:'fm-hero-radar'},h('span',{className:'fm-hero-sweep'})),
       h('div',{className:'fm-hero-gauge'},bars(0,0)),
-      intel&&h('div',{className:'fm-hero-meta'},metaRow('GRID',intel.grid),metaRow('DEPTH',intel.depth),metaRow('ENVIRONMENT',intel.env)),
+      intel&&h('div',{className:'fm-hero-meta'},intel.site?metaRow('SITE',intel.site):metaRow('GRID',intel.grid),metaRow('DEPTH',intel.depth),metaRow('ENVIRONMENT',intel.env)),
       h('div',{className:'fm-hero-rec'},h('span',{className:'fm-hero-recdot'}),'REC')
     );
   }

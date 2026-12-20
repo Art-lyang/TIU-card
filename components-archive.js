@@ -59,13 +59,14 @@ function ArchiveViewer(p) {
   var entry = selEntry && unlocked.find(function(e) { return e.id === selEntry });
   if (entry) {
     var eView = entryView(entry);
+    var note = entry.followup ? entry.followup(p.logs, !isKo) : '';
     return h('div', { className: 'screen vw-screen' },
       h('div', { className: 'vw-wrap' },
         h('div', { className: 'vw-panel' },
           h('div', { className: 'vw-panel-h' }, '// ORACLE ARCHIVE', h('span', null, isKo ? '항목 열람' : 'ENTRY VIEW')),
           h('div', { style: { marginBottom: 10 } }, h('span', { className: 'vw-cat-badge' }, catLabel(entry.cat))),
           h('div', { className: 'vw-detail-title' }, eView.title),
-          h('div', { className: 'vw-detail-body' }, eView.content)
+          h('div', { className: 'vw-detail-body' }, eView.content, note ? '\n\n' + note : null)
         ),
         h('div', { className: 'vw-buttons' },
           h('button', { className: 'btn', onClick: function() { setSelEntry(null) } }, isKo ? '← 목록' : '← List'),

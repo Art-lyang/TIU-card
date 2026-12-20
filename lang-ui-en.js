@@ -135,10 +135,10 @@ window.TS_I18N.mergeUI('en', {
     highlights:['PILEHEAD','ORACLE','EV-Σ','PROMETHEUS','[REDACTED]','Containment','Resources','Trust','Evaluation']
   },
   guide:{
-    h1:'[ORACLE: Tilt the card to preview the projected outcome]',
-    h3:'[Night comms open: one conversation a day builds trust]',
-    h4:'[Field modules can be practiced risk-free in Main Menu ▸ Minigame Guide]',
-    h5:'[Warning: Containment 100 terminates the operation — overcontrol is also failure]'
+    h1:'Drag the card a little to either side to preview the changes.',
+    h3:'Night comms are open. Choose one person to talk to tonight.',
+    h4:'Practice field minigames in the Minigame Guide on the main menu.',
+    h5:'Warning. The operation ends when Containment reaches 100.'
   },
   guideProtocol:{
     s1:'[ CORE METRICS ]',
@@ -357,8 +357,8 @@ window.TS_I18N.mergeUI('en', {
     fallbackCardMsg:'[ORACLE: Data stream temporarily suspended]\n\nWaiting for communication recovery...',
     fallbackCardLeft:'Wait',
     fallbackCardRight:'Retry connection',
-    facilityAdded:'Facility expansion added to the reward pool', facilityPending:'Facility proposal moved to the pending list', facilityRegistered:'Facility expansion registered to the reward pool', facilityRewardOff:'Reward card removed from the reward pool', facilityRewardOn:'Reward card added back to the reward pool', facilityComplete:'[{title}] construction complete{suffix}', facilityDefault:'Facility', uprisingSuffix:' | internal record updated',
-    observerError:'[ORACLE: System error — ERR:0x8F2A UNHANDLED EXCEPTION]', followupCardAdded:'[Follow-up card added] {id}',
+    facilityAdded:'Expansion approved. Construction can now appear as a reward.', facilityPending:'Expansion deferred. Revisit the proposal in Facilities.', facilityRegistered:'Construction can now appear as a reward.', facilityRewardOff:'This project is off the reward list for now.', facilityRewardOn:'This project can appear as a reward again.', facilityComplete:'[{title}] construction complete{suffix}', facilityDefault:'Facility', uprisingSuffix:' | internal record updated',
+    observerError:'[ORACLE: System error — ERR:0x8F2A UNHANDLED EXCEPTION]', followupCardAdded:'Mission report received. Awaiting further orders.',
     cStabilityAlert:'[ORACLE: KR-INIT-001 containment integrity {value}% — Korean branch stabilization is near]', snapshotSaved:'Slot {slot} saved (DAY {day})', snapshotEmpty:'Slot {slot} is empty', snapshotLoaded:'Slot {slot} loaded (DAY {day})', achievement:'[ Achievement ] {name}', logUnlocked:'[ Record updated ] {title}', companionsLost:'[Officers unable to join this operation: {names}]', companionsAll:'[All senior officers confirmed for deployment]', resourceReserveUsed:'[Emergency supplies found] Unregistered emergency stock was pulled from the rear storage bay. The job is done — and resource depletion has been offset, this once, for the session.'
   }
 });
