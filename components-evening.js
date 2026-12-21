@@ -2,19 +2,20 @@
 // EveningChat (i18n-ready)
 var tt=function(path,params,fallback){if(typeof t==='function'){var v=t(path,params);return(v&&v!==path)?v:(fallback||path)}return fallback||path};
 function localizeFactionRelation(r){
-  if(!r||!window.TS_I18N||window.TS_I18N.getLocale()!=='en')return r;
+  if(!r)return r;
+  if(!window.TS_I18N||window.TS_I18N.getLocale()!=='en')return r.id==='meridian'?Object.assign({},r,{name:'메리디언'}):r;
   var v=r.value||0;
   var statusMap={
     oracle:v>=75?'Surveillance aligned':v>=55?'Command link stable':v>=35?'Suspicion rising':'Defection risk',
     prometheus:v>=70?'Cooperation possible':v>=50?'Contact maintained':v>=35?'Mutual distrust':'Hostile memory',
-    dg:v>=75?'Influence saturated':v>=55?'Deal advantage':v>=40?'Contact / probe':'Cautious',
-    meridian:v>=70?'Debt-bound cooperation':v>=50?'Intel exchange':v>=35?'Reserved line':'Blocked channel'
+    dg:v>=75?'High dependency':v>=55?'Active dealings':r.status==='지원 계약'?'Support accepted':v>=40?'In talks':'Contact opened',
+    meridian:r.status==='자료 접근 제한'?'Access restricted':v>=70?'High dependency':v>=50?'Data exchange':r.status==='지원 계약'?'Support accepted':v>=35?'Contact maintained':'Strained relations'
   };
   var hintMap={
     oracle:v>=75?'Control-friendly':'Independent judgment margin',
     prometheus:'Truth / escape route',
-    dg:'Supply / dependency risk',
-    meridian:'Intel / intervention pressure'
+    dg:'Supply terms and operational influence',
+    meridian:'Data and access requests'
   };
   return Object.assign({},r,{status:statusMap[r.id]||r.status,hint:hintMap[r.id]||r.hint});
 }
@@ -86,7 +87,7 @@ function EveningChat(p){
   var usedEv=p.usedEvening||[];
   var ecBaseKey=function(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax};
   var _ecKeyCounts={};EVENING_CHATS.forEach(function(ec){var k=ecBaseKey(ec);_ecKeyCounts[k]=(_ecKeyCounts[k]||0)+1});
-  var ecKey=function(ec){var base=ecBaseKey(ec);return ec.responseKey||base+'_'+String((ec.lines&&ec.lines[0])||'').slice(0,28)};
+  var ecKey=function(ec){var base=ecBaseKey(ec);return ec.responseKey||base+'_'+(ec.historyPrefix||String((ec.lines&&ec.lines[0])||'').slice(0,28))};
   var ecUsed=function(ec){if(ec&&ec.responseKey==='jaehyuk_2_5-99'&&p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')<0)return false;var base=ecBaseKey(ec);return usedEv.indexOf(ecKey(ec))>=0||((_ecKeyCounts[base]||0)<=1&&usedEv.indexOf(base)>=0)};
   var charKeyMap2={'서하은':'haeun','강도윤':'doyun','윤세진':'sejin','임재혁':'jaehyuk','마르쿠스 베버':'weber','닉 포스터':'foster','박소영':'soyoung'};
   var INTRO_LOG_MAP={'서하은':'LOG-INTRO-SH','강도윤':'LOG-INTRO-KD','윤세진':'LOG-INTRO-YS','임재혁':'LOG-INTRO-IJ'};
@@ -284,7 +285,7 @@ function EveningChat2(p){
   var usedEv=p.usedEvening||[];
   var ecBaseKey=function(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax};
   var _ecKeyCounts={};EVENING_CHATS.forEach(function(ec){var k=ecBaseKey(ec);_ecKeyCounts[k]=(_ecKeyCounts[k]||0)+1});
-  var ecKey=function(ec){var base=ecBaseKey(ec);return ec.responseKey||base+'_'+String((ec.lines&&ec.lines[0])||'').slice(0,28)};
+  var ecKey=function(ec){var base=ecBaseKey(ec);return ec.responseKey||base+'_'+(ec.historyPrefix||String((ec.lines&&ec.lines[0])||'').slice(0,28))};
   var ecUsed=function(ec){if(ec&&ec.responseKey==='jaehyuk_2_5-99'&&p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')<0)return false;var base=ecBaseKey(ec);return usedEv.indexOf(ecKey(ec))>=0||((_ecKeyCounts[base]||0)<=1&&usedEv.indexOf(base)>=0)};
   var charKeyMap2={'서하은':'haeun','강도윤':'doyun','윤세진':'sejin','임재혁':'jaehyuk','마르쿠스 베버':'weber','닉 포스터':'foster','박소영':'soyoung'};
   var INTRO_LOG_MAP={'서하은':'LOG-INTRO-SH','강도윤':'LOG-INTRO-KD','윤세진':'LOG-INTRO-YS','임재혁':'LOG-INTRO-IJ'};
@@ -338,8 +339,9 @@ function EveningChat2(p){
     var response=typeof getEveningResponse==='function'?getEveningResponse(chat,atContact):null;
     var body=localizeChatLines(chat,adjusted);
     var update=eveningWoundUpdate(chat,atContact,p.logs);
-    return {lines:update.concat(body),resp:localizeEveningResponse(chat,response)};
-  },[chat,locale]);
+    var follow=B3Briefing.evening(chat.responseKey,p.cooldowns,locale==='en',response);
+    return {lines:update.concat(follow?follow.lines:body),resp:follow?follow.resp:localizeEveningResponse(chat,response)};
+  },[chat,locale,p.cooldowns]);
   var chatLines=chatState.lines,resp=chatState.resp;
   if(visit.report&&!visit.duty)chatLines=[FirstDuty.summary(visit.report)].concat(chatLines);
   var noChat=selChar&&(!chat||chatLines.length===0);

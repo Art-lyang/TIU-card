@@ -47,20 +47,20 @@ function checkUprisingReady(facility, trust) {
 // 조건: checkUprisingReady + LOG-UPRISING-OFFER 미보유 + Act 2~3
 if (typeof EVENING_CHATS !== 'undefined') {
   EVENING_CHATS.push(
-    { char: '임재혁', act: [2, 3], dayMin: 18, dayMax: 30,
+    { historyPrefix: "지휘관님. 잠깐 시간 되십니까.", char: '임재혁', act: [2, 3], dayMin: 18, dayMax: 30,
       condFn: function(p) {
         return checkUprisingReady(p.facility, p.trust) &&
           p.logs.indexOf('LOG-UPRISING-OFFER') < 0;
       },
       lines: [
-        "지휘관님. 잠깐 시간 되십니까.",
-        "본부에서 지시가 끊기면 기지를 얼마나 오래 운영할 수 있는지 확인했습니다.",
-        "결론부터 말씀드리겠습니다.",
-        "지휘관님이 승인하신 독립 서버와 통신망, 전원이 다 갖춰졌습니다.",
-        "전기와 통신은 본부 연결이 끊겨도 유지됩니다.",
-        "문제는 명령을 내리는 쪽입니다.",
+        "지휘관님, 잠시 통화 괜찮으십니까?",
+        "본부와 연락이 끊겨도 기지를 운영할 수 있을지 확인해 봤습니다.",
+        "전력과 통신에는 문제가 없습니다.",
+        "승인해 주신 독립 서버와 통신망에 전원까지 갖춰 놨습니다.",
+        "본부와 연결이 끊겨도 이쪽 설비는 그대로 쓸 수 있습니다.",
+        "한 가지 걸리는 건 지휘 계통입니다.",
         "지금은 ORACLE을 거쳐야 각 부서로 지시가 갑니다.",
-        "그 사이에 폐쇄회로를 하나 두자는 겁니다.",
+        "그래서 기지 안에서만 쓰는 폐쇄회로를 따로 설치하려고 합니다.",
         "그러면 지휘관실에서 각 부서로 직접 명령을 보낼 수 있습니다.",
         "서하은 부지휘관에게 프로그램을 부탁하고, 장비는 제가 연결하겠습니다.",
         "현장 통제는 강도윤 전술지휘관과 협의하겠습니다.",

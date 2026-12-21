@@ -11,9 +11,9 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "ops", minAct: 2, maxAct: 2, minDay: 7 },
     cond: function(s,g,logs){ return logs.indexOf("LOG-A2-FORESHADOW-01") < 0; },
     bg: "comms",
-    msg: "임재혁이 새벽 통신 로그를 정리하다가 짧은 공백을 발견했습니다.\n\n\"누군가 들어온 건 아닙니다. 그런데 ORACLE 기록에도 없는 외부 경유 흔적이 있어요. 지금은 조직 이름을 붙이기보다 패턴만 남기는 게 맞겠습니다.\"\n\n지금은 아직 답보다 의심이 먼저입니다.",
-    left: { label: "패턴만 기록하고 추적은 보류", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-01" },
-    right: { label: "임재혁에게 비공식 재분석을 맡긴다", fx: { c:0,r:-1,t:1,o:-1 }, g:-1, log:"LOG-A2-FORESHADOW-01" }
+    msg: "임재혁이 새벽에 들어온 통신의 수신 기록을 보여 줍니다.\n\n“이 신호가 들어올 때 외부 중계기를 한 번 거쳤습니다. 그런데 ORACLE 기록에는 그 중계기가 없습니다. 누가 보낸 건지는 아직 모릅니다.”",
+    left: { label: "경로만 기록해 두게.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-01" },
+    right: { label: "자네가 따로 추적해 봐.", fx: { c:0,r:-1,t:1,o:-1 }, g:-1, log:"LOG-A2-FORESHADOW-01" }
   },
   {
     id: "A2-FORESHADOW-02",
@@ -24,9 +24,9 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "ops", minAct: 2, maxAct: 2, minDay: 9 },
     cond: function(s,g,logs){ return logs.indexOf("LOG-EV-UNLOCK") >= 0 && logs.indexOf("LOG-A2-FORESHADOW-02") < 0; },
     bg: "restricted",
-    msg: "조사테이블에 새 분류 칸이 생성됐습니다.\n\n[외부 경유 / 내부 기록 / 현장 이상]\n\n서하은: \"지금 당장 결론을 내리면 오판합니다. 오늘은 단서를 쌓는 단계로 두겠습니다.\"\n\n조사테이블은 답안지가 아니라, 나중에 돌아볼 수 있는 흔적입니다.",
-    left: { label: "분류 기준만 확정한다", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-02" },
-    right: { label: "ORACLE 보고 양식에 맞춰 축약한다", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-FORESHADOW-02" }
+    msg: "서하은이 보고서 초안 옆에 원본 세 부를 펼칩니다.\n\n“요약만 보시면 어느 대목이 현장 보고인지 구분하기 어렵습니다. 외부에서 받은 자료와 지부 기록, 현장 보고를 나눠서 올릴까요?”",
+    left: { label: "그래. 출처별로 나눠 줘.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-02" },
+    right: { label: "ORACLE 양식대로 요약하게.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-FORESHADOW-02" }
   },
   {
     id: "A2-TRIAGE-01",
@@ -41,12 +41,12 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-A2-TRIAGE-01") < 0;
     },
     bg: "restricted",
-    msg: "조사테이블에 쌓인 단서가 서로 다른 방향을 가리킵니다.\n\n서하은: \"지금 결론을 붙이면 ORACLE 요약에 삼켜집니다. 외부 경유, 내부 기록, 현장 이상을 나눠서 후속 교차검증 목록으로 넘기겠습니다.\"\n\n답을 미루는 것도 운영 판단입니다.",
-    left: { label: "후속 교차검증 목록으로 넘긴다", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-A2-TRIAGE-01" },
-    right: { label: "ORACLE 요약본만 남긴다", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-TRIAGE-01" }
+    msg: "서하은이 순찰조 복귀 대장과 초소 교신 기록을 펼칩니다.\n\n“대장대로라면 이때 이미 순찰조가 복귀했어야 합니다. 그런데 그 뒤에도 같은 조가 초소에서 무전을 보냈습니다. 원본을 찾아서 시간을 다시 맞춰 볼까요?”",
+    left: { label: "그래. 실제 복귀 시각을 확인해.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-A2-TRIAGE-01" },
+    right: { label: "이번엔 요약본만 남겨 두게.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-TRIAGE-01" }
   },
   {
-    id: "A4-SUPPORT-DG-01",
+    id: "A4-SUPPORT-DG-01", flow: "daily",
     act: [4],
     tag: "endgame-support",
     priority: "상",
@@ -54,9 +54,9 @@ var CARDS_ACT23_PRESSURE = [
     forceFlow: true,
     req: function(s,g,logs){ return s.r <= 35 && logs.indexOf("LOG-DG-CONTACT") >= 0 && logs.indexOf("LOG-A4-DG-SUPPORT") < 0; },
     bg: "base",
-    msg: "자원 고갈 경보 직후, DG 라인에서 비공식 물류 창구를 열겠다는 연락이 들어왔습니다.\n\n\"정식 계약은 아닙니다. 다만 강원지부가 오늘 밤을 넘기지 못하면 우리 쪽도 곤란합니다. 기록에는 긴급 민간 보급 협조로 남기십시오.\"\n\n받으면 숨통은 트입니다. 대신 빚의 이름이 남습니다.",
-    left: { label: "DG 긴급 물류를 받는다", fx: { c:1,r:3,t:0,o:-2 }, g:-3, log:"LOG-A4-DG-SUPPORT" },
-    right: { label: "최소분만 받고 공적 기록을 남긴다", fx: { c:0,r:2,t:1,o:-1 }, g:-1, log:"LOG-A4-DG-SUPPORT" }
+    msg: "DG 대외협력실에서 긴급 물자 지원 제안이 들어옵니다.\n\n“지금 출고할 수 있는 물자가 있습니다. 전량을 받으시면 별도로 인수 서류를 처리하겠습니다. 필요한 수량만 받으시고 정식 인수 기록에 남기는 것도 가능합니다.”",
+    left: { label: "긴급 물자를 전량 받는다", fx: { c:1,r:3,t:0,o:-2 }, g:-3, log:"LOG-A4-DG-SUPPORT" },
+    right: { label: "필요한 수량만 받고 기록한다", fx: { c:0,r:2,t:1,o:-1 }, g:-1, log:"LOG-A4-DG-SUPPORT" }
   },
   {
     id: "A4-SUPPORT-MD-01",
@@ -67,9 +67,9 @@ var CARDS_ACT23_PRESSURE = [
     forceFlow: true,
     req: function(s,g,logs){ return (s.c <= 35 || s.r <= 35) && logs.indexOf("LOG-MD-CONTACT") >= 0 && logs.indexOf("LOG-A4-MD-SUPPORT") < 0; },
     bg: "comms",
-    msg: "메리디언이 짧은 패킷을 보냈습니다.\n\n\"봉쇄선 북동측 사각이 커지고 있습니다. 우리 관측값을 쓰면 즉시 보정할 수 있습니다. 대가로 현장 반응 로그 일부를 요청합니다.\"\n\n정보는 정확합니다. 하지만 밖에서 안을 너무 잘 보고 있다는 사실도 드러납니다.",
-    left: { label: "관측값을 받아 봉쇄선을 보정한다", fx: { c:3,r:1,t:0,o:-2 }, g:-3, log:"LOG-A4-MD-SUPPORT" },
-    right: { label: "좌표만 참고하고 원자료는 거절한다", fx: { c:2,r:0,t:1,o:-1 }, g:-1, log:"LOG-A4-MD-SUPPORT" }
+    msg: "메리디언이 봉쇄선 북동쪽 관측 자료의 목록을 보내옵니다.\n\n“현재 관측망의 사각이 넓어지고 있습니다. 위치와 관측 시각을 보내 드리겠습니다. 원자료까지 제공하는 경우 현장 반응 기록의 회신을 요청합니다.”",
+    left: { label: "원자료를 받고 현장 기록을 제공한다", fx: { c:3,r:1,t:0,o:-2 }, g:-3, log:"LOG-A4-MD-SUPPORT" },
+    right: { label: "좌표만 받아 확인한다", fx: { c:2,r:0,t:1,o:-1 }, g:-1, log:"LOG-A4-MD-SUPPORT" }
   },
   {
     id: "A4-SUPPORT-PROM-01",
@@ -140,12 +140,13 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-B3-LINEAGE-01") < 0;
     },
     bg: "restricted",
-    msg: "임재혁이 새벽 통신 공백의 경로를 B3 하층 전력 로그와 겹쳐 봅니다.\n\n\"이상합니다. 외부 릴레이처럼 보였던 흔적이 B3 하층을 한 번 지나갑니다. 전임 지휘관 기록에 있던 02:47 펄스와 방향이 같습니다.\"\n\n아직 결론은 없습니다. 하지만 Act 2에서 남긴 의심은 하층으로 내려갈 길을 얻었습니다.",
-    left: { label: "B3 하층 로그와 대조한다", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-B3-LINEAGE-01" },
-    right: { label: "ORACLE 요약에 묶어 보류한다", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-01" }
+    msg: "임재혁이 새벽에 수신한 통신의 경로를 화면에 띄웁니다.\n\n“외부에서 들어온 신호가 여기서 한 번 더 중계됐습니다. B3 하부입니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”",
+    left: { label: "B3 전력 기록과 대조해 봐.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-B3-LINEAGE-01" },
+    right: { label: "요약만 올리고 일단 멈춰.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-01" }
   },
   {
     id: "A3-B3-LINE-02",
+    introLogs: [],
     act: [3,4],
     tag: "b3-lineage",
     sessionPack: "B3_PREDECESSOR",
@@ -158,9 +159,9 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-B3-LINEAGE-02") < 0;
     },
     bg: "base",
-    msg: "하은이 오래된 정비표를 들고 옵니다.\n\n\"B3 하층 격벽은 폐쇄 시설이 아니라 유지보수 대상이었습니다. 전임 지휘관이 사라진 뒤, 그 항목만 정비 목록에서 빠졌어요.\"\n\n목록에서 사라진 공간은 사라진 것이 아닙니다. 누군가 보지 않기로 결정했을 뿐입니다.",
-    left: { label: "정비표 원본을 보존한다", fx: { c:0,r:-1,t:2,o:-1 }, g:-2, log:"LOG-B3-LINEAGE-02" },
-    right: { label: "위험 구역으로만 재분류한다", fx: { c:1,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-02" }
+    msg: "서하은이 정비표 두 장을 펼쳐 같은 줄을 짚습니다.\n\n“여기까지는 B3 하부 격벽도 정기적으로 점검했습니다. 그런데 다음 정비표부터는 격벽만 빠져 있습니다. 이유가 적혀 있지 않아서 좀 더 찾아보려 합니다.”",
+    left: { label: "정비표 원본을 따로 보관해.", fx: { c:0,r:-1,t:2,o:-1 }, g:-2, log:"LOG-B3-LINEAGE-02" },
+    right: { label: "일단 위험 구역으로 지정해.", fx: { c:1,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-02" }
   },
   {
     id: "A4-B3-LINE-01",
@@ -181,9 +182,9 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-A4-B3-LINEAGE") < 0;
     },
     bg: "restricted",
-    msg: "Act 4의 압박이 시작되자 B3 하층에서 오래된 백업 회선이 응답합니다.\n\n임재혁: \"정식 회선은 아닙니다. 그런데 전임 지휘관이 마지막으로 남긴 우회 경로와 같은 방식입니다. 이걸 쓰면 오늘 밤 배치표를 조금 덜 잃을 수 있습니다.\"\n\nORACLE은 해당 회선을 등록하지 않습니다. 하지만 남아 있는 사람들은 그 회선을 따라 움직일 수 있습니다.",
-    left: { label: "B3 백업 회선을 현장 배치에 쓴다", fx: { c:1,r:1,t:2,o:-2 }, g:-2, log:"LOG-A4-B3-LINEAGE" },
-    right: { label: "회선 위치만 기록하고 폐쇄한다", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-B3-LINEAGE" }
+    msg: "교대 시간이 다 됐는데 현장에서 아직 새 배치표를 받지 못했습니다. 임재혁이 예비 회선을 점검합니다.\n\n“지휘관님, B3 하부 회선이 살아 있습니다. 이쪽으로 보내면 아직 늦지 않습니다. 다만 ORACLE에 등록된 회선은 아닙니다.”",
+    left: { label: "그 회선으로 배치표를 보내.", fx: { c:1,r:1,t:2,o:-2 }, g:-2, log:"LOG-A4-B3-LINEAGE" },
+    right: { label: "위치만 기록하고 차단해.", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-B3-LINEAGE" }
   },
   // ═══ ORACLE 순응 연계 덱 (COMPLY) ═══
   // Act2 랜덤 등장 → 순응 로그 2개 이상 → Act3 덱 해금 → 다시 2개 이상 → Act4 덱 해금(forceFlow).
@@ -367,17 +368,17 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A4-COMPLY-01", title:"전원 심층 스캔", content:"강원지부 전 인원에 대한 심층 스캔이 집행되었다. 이탈 징후 선별 결과는 중앙에만 보고되었다." },
     { id:"LOG-A4-COMPLY-02", title:"공동 서명 체계", content:"봉쇄 명령권이 ORACLE 공동 서명 체계로 전환되었다. 단독 명령은 승인 대기열을 거친다." },
     { id:"LOG-A4-COMPLY-03", title:"시스템의 연장", content:"지휘관이 최종 기록에 서명했다. 강원지부의 결정은 지휘관과 ORACLE의 구분 없이 집행된다." },
-    { id:"LOG-A2-FORESHADOW-01", title:"외부 경유 흔적", content:"임재혁이 ORACLE 기록에도 없는 외부 경유 흔적을 분리 기록했다. 아직 특정 세력으로 단정하지 않고 패턴만 남겼다." },
-    { id:"LOG-A2-FORESHADOW-02", title:"조사테이블 분류 기준", content:"조사테이블이 외부 경유, 내부 기록, 현장 이상을 분리해 보관하기 시작했다. 결론은 후속 교차 검증에 맡겨졌다." },
-    { id:"LOG-A2-TRIAGE-01", title:"미해결 단서 검토", content:"외부를 거친 자료, 지부 내부 기록, 현장 보고가 서로 다른 방향을 가리킨다. 현재 자료만으로는 어느 쪽이 맞는지 판단하기 어렵다." },
-    { id:"LOG-A4-DG-SUPPORT", title:"DG 긴급 물류 지원", content:"최종 위기 중 DG가 비공식 물류 지원을 제공했다. 즉각적인 자원 압박은 줄었지만 향후 영향력 비용이 남았다." },
-    { id:"LOG-A4-MD-SUPPORT", title:"메리디언 관측값 지원", content:"메리디언이 봉쇄선 관측값을 제공했다. 정확한 정보가 위기를 완화했지만 외부 감시의 깊이도 확인됐다." },
+    { id:"LOG-A2-FORESHADOW-01", title:"새벽 통신 기록", content:"수신 장비에는 외부 중계기 주소가 남아 있다. 같은 시각의 ORACLE 기록에는 이 중계기를 거쳤다는 내용이 없다. 발신지는 확인되지 않았다." },
+    { id:"LOG-A2-FORESHADOW-02", title:"보고서 초안과 원본", content:"서하은이 외부에서 받은 자료, 지부 기록, 현장 보고를 구분해 놓았다. 요약본에서는 세 자료의 출처를 구별하기 어렵다." },
+    { id:"LOG-A2-TRIAGE-01", title:"순찰조 복귀 시각", content:"복귀 대장에 적힌 시각이 지난 뒤에도 같은 순찰조가 초소에서 무전을 보냈다. 두 기록만으로는 실제 복귀 시각을 알 수 없다." },
+    { id:"LOG-A4-DG-SUPPORT", title:"DG 긴급 물자 인수", content:"DG가 운영 위기 중 긴급 지원 물자를 제공했다. 인수 범위와 처리 방식은 당시 결정 기록을 확인한다." },
+    { id:"LOG-A4-MD-SUPPORT", title:"메리디언 관측 지원", content:"메리디언이 봉쇄선 북동쪽 관측 자료의 이용을 제안했다. 해당 좌표를 현장 배치에 참고했다. 원자료 교환 여부와 회신 조건은 당시 결정 기록을 확인한다." },
     { id:"LOG-A4-PROM-SUPPORT", title:"프로메테우스 현장 좌표", content:"프로메테우스가 ORACLE이 지우는 현장 좌표를 제공했다. 협력인지 조작 방지인지 판단은 유보됐다." },
     { id:"LOG-A4-EVIDENCE-RELIEF", title:"조사테이블 위기 재배치", content:"조사테이블의 교차 결론으로 최종 배치 순서를 조정했다. 단서가 자원 압박을 줄이는 실질적 근거가 됐다." },
     { id:"LOG-A4-STAFF-REVIEW", title:"인물별 최종 배치", content:"최종 자원 압박표와 조사테이블 단서를 함께 검토해 인물별 최종 역할을 재배치했다. 압박을 단순 손실이 아니라 선택 가능한 운영 문제로 다뤘다." },
-    { id:"LOG-B3-LINEAGE-01", title:"B3 하층 경로 대조", content:"Act 2에서 남긴 외부 릴레이 의심이 B3 하층 전력 로그와 대조되었다. 전임 지휘관 기록의 02:47 펄스와 같은 방향성이 확인되었다." },
-    { id:"LOG-B3-LINEAGE-02", title:"B3 격벽 정비표", content:"B3 하층 격벽이 폐쇄 시설이 아니라 정비 대상이었다는 원본 정비표가 보존되었다. 전임 지휘관 실종 이후 해당 항목만 목록에서 누락되었다." },
-    { id:"LOG-A4-B3-LINEAGE", title:"B3 백업 회선", content:"Act 4 위기 중 B3 하층의 비등록 백업 회선이 현장 배치에 사용되었다. ORACLE은 등록하지 않았지만 현장 인원은 그 회선을 따라 이동할 수 있었다." }
+    { id:"LOG-B3-LINEAGE-01", title:"B3 하부 중계 지점", content:"새벽에 수신한 외부 신호가 B3 하부를 한 번 더 거쳤다. 전력 사용 기록과 대조하면 중계 장비가 작동한 시각을 좁힐 수 있다." },
+    { id:"LOG-B3-LINEAGE-02", title:"B3 격벽 정비표", content:"예전 정비표에는 B3 하부 격벽을 정기적으로 점검한 기록이 있다. 다음 정비표부터는 격벽 항목만 빠져 있다. 점검을 중단한 이유는 적혀 있지 않다." },
+    { id:"LOG-A4-B3-LINEAGE", title:"B3 예비 회선", content:"야간 배치 변경을 전달할 회선을 찾던 중 B3 하부 예비 회선에서 응답이 왔다. ORACLE의 등록 목록에는 없는 회선이다." }
   ].forEach(function(log){
     if(!ORACLE_LOGS.some(function(x){return x.id===log.id})) ORACLE_LOGS.push(log);
   });

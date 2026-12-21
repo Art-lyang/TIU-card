@@ -163,7 +163,7 @@ function Dialogue(p){
       h('div',{className:'bf-panel-h'},'// INCOMING TRANSMISSION',!sc&&!chosen?h('span',{className:'dlg-rcue'},'▶'):null),
       h('div',{className:'dialogue-scroll',ref:textRef},
         lines.slice(0,li).map(function(l,i){return h('div',{key:i,className:'dialogue-line'},String(l))}),
-        chosen&&h(CommanderLine,{text:chosen.label}),
+        chosen&&h(CommanderLine,{text:chosen.label,scene:d.id}),
         chosen&&chosen.reply&&h('div',{className:'dialogue-reply'},h('strong',{className:'reply-speaker'},charName),rTxt,!rDone&&h('span',{style:{animation:'blink 1s infinite',marginLeft:2}},'▐')))),
     sc&&!chosen&&h('div',{className:'dialogue-choices'},
       choices.map(function(c,i){var isMe=picked===i;var isOther=picked>=0&&picked!==i;return h('button',{key:i,className:'dialogue-choice-btn'+(isMe?' is-picked':'')+(isOther?' is-dimmed':''),onClick:function(){handlePick(c,i)}},
@@ -171,7 +171,7 @@ function Dialogue(p){
   );
 }
 function CommanderLine(p){
-  return h('div',{className:'commander-line'},h('strong',null,FirstDuty.name('lee')),p.text);
+  return h('div',{className:'commander-line'},h('strong',null,FirstDuty.choiceSpeaker(p.scene)),p.text);
 }
 function LogViewer(p){
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())||'ko';

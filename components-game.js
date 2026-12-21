@@ -617,43 +617,37 @@ function DayObjectiveLegacy(p){
   if(critical.length){
     sub=(isEn?'Critical metric: ':'위험 자원: ')+critical.map(function(k){return statNames[k]}).join(', ');
   }else if(act===2&&logs.indexOf('LOG-EV-UNLOCK')<0){
-    sub=isEn?'Unlock the investigation table through Jae-hyeok evening chat.':'임재혁 이브닝 챗에서 조사테이블을 해금하세요.';
+    sub=isEn?'Ask Lim about the investigation table during night comms.':'야간 통신에서 임재혁에게 조사테이블에 관해 물어보세요.';
   }else if(act===2&&logs.indexOf('LOG-EV-UNLOCK')>=0&&logs.indexOf('LOG-A2-FORESHADOW-02')<0){
-    sub=isEn?'Investigation table active. Preserve collected records for later review.':'조사테이블 활성화: 수집 기록을 보존하세요.';
+    sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')<0&&(logs.indexOf('LOG-A2-FORESHADOW-02')>=0||day>=11)){
-    sub=isEn?'Prepare an Act 3 cross-check list from external, internal, and field anomalies.':'외부 경유·내부 기록·현장 이상을 Act3 교차검증 목록으로 정리하세요.';
+    sub=isEn?'Check branch records against the field reports.':'지부 기록과 현장 보고가 일치하는지 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')>=0){
-    sub=isEn?'Act 2 triage complete. Keep the branch stable until Act 3 verification.':'Act2 단서 정리가 완료되었습니다. Act3 검증 전까지 지부 안정화를 유지하세요.';
+    sub=isEn?'Review complete. Continue base operations.':'자료 검토를 마쳤습니다. 기지 운영을 계속하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')<0){
-    sub=isEn?'Investigation table missing: Jae-hyeok will force-open it before play continues.':'조사테이블 미해금: 임재혁 대화로 즉시 해금해야 합니다.';
+    sub=isEn?'Speak with Lim about the investigation table.':'임재혁과 대화해 조사테이블을 확인하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0&&typeof getCollectedEvidence==='function'){
     var evCount=getCollectedEvidence(logs).length;
-    if(evCount<2)sub=isEn?'Investigation table active. Preserve incident records as they arrive.':'조사테이블 활성화: 사건 기록을 보존하세요.';
+    if(evCount<2)sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
     else if(typeof getUnlockedCombos==='function'){
       var comboCount=getUnlockedCombos(logs).length;
-      if(comboCount<=0)sub=isEn?'Investigation table active. Review records when needed.':'조사테이블 활성화: 필요 시 기록을 확인하세요.';
+      if(comboCount<=0)sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
       else sub=(isEn?'Investigation notes recorded: ':'조사테이블 통찰 기록: ')+comboCount+'건';
     }
   }
-  if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0){
-    var axisIds=['LOG-CHAR-HAEUN-PARALLAX','LOG-CHAR-DOYUN-ANCHOR','LOG-CHAR-SEJIN-KINDLE','LOG-CHAR-JAEHYUK-VOIDWALK'];
-    var axisCount=axisIds.filter(function(id){return logs.indexOf(id)>=0}).length;
-    if(logs.indexOf('LOG-CHAR-B3-BRIDGE')>=0)sub=isEn?'B3 investigation line reinforced. Prepare for lower-sector decisions.':'B3 하부 조사선이 보강되었습니다. 하층 결정을 대비하세요.';
-    else if(logs.indexOf('LOG-CHAR-FOUR-AXIS')>=0)sub=isEn?'Cross-check the four officer reports with B3 predecessor records.':'4인 의심 축을 전임 지휘관/B3 기록과 대조하세요.';
-    else if(axisCount>=2)sub=(isEn?'Officer suspicion reports collected: ':'간부 의심 보고 수집: ')+axisCount+'/4';
-  }
+  if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0)sub=B3Briefing.status(logs,isEn)||sub;
   if(!sub&&act>=4&&logs.indexOf('LOG-LJC-PROM-03')>=0&&logs.indexOf('LOG-LJC-PROM-04')<0){
     sub=isEn?'Resolve Lee Jung-cheol Prometheus distrust before accepting cooperation.':'프로메테우스 협력 전 이중철의 불신을 확인하세요.';
   }
   if(!sub&&act>=4&&logs.indexOf('LOG-A2-TRIAGE-01')>=0&&logs.indexOf('LOG-A4-STAFF-REVIEW')<0){
-    sub=isEn?'Use the Act 2 triage list to turn Act 4 pressure into staff assignments.':'Act2 교차검증 목록을 활용해 Act4 압박을 인물별 배치 문제로 전환하세요.';
+    sub=isEn?'Review the investigation records before assigning staff.':'간부들의 임무를 정하기 전에 조사 기록을 확인하세요.';
   }
   if(!sub&&weakSub)sub=weakSub;
   if(!sub&&typeof getFactionRelations==='function'){
     var rels=getFactionRelations(logs,p.gi||0);
     var hot=rels.filter(function(r){return r.id!=='oracle'&&r.value>=70})[0];
     var weak=rels.filter(function(r){return r.id==='oracle'&&r.value<=35})[0];
-    if(hot)sub=isEn?(hot.name+' influence is becoming a strategic dependency.'):hot.name+' 관계가 전략적 의존 단계에 접근 중입니다.';
+    if(hot)sub=hot.id==='dg'?(isEn?'Review the terms of DG’s supply agreements.':'DG 보급 계약의 조건을 확인하세요.'):hot.id==='meridian'?(isEn?'Review Meridian’s requests for access and records.':'메리디언의 자료·출입 요구를 확인하세요.'):(isEn?(hot.name+' influence is becoming a strategic dependency.'):hot.name+' 관계가 전략적 의존 단계에 접근 중입니다.');
     else if(weak)sub=isEn?'ORACLE suspicion is high. Expect harsher oversight.':'ORACLE 의심이 높습니다. 감시성 카드가 강화될 수 있습니다.';
   }
   var text=tt('objective.'+key,{act:act,day:day},null)||tt('objective.act1',null,'한국지부 초기 안정화 절차를 유지하십시오.');
@@ -702,42 +696,36 @@ function DayObjective(p){
   }else if(introPending){
     sub=(isEn?'Officer interviews: ':'간부 면담: ')+introN+'/4';
   }else if(act===2&&logs.indexOf('LOG-EV-UNLOCK')<0){
-    sub=isEn?'Unlock the investigation table through Jae-hyeok evening chat.':'임재혁 이브닝 챗에서 조사테이블을 해금하세요.';
+    sub=isEn?'Ask Lim about the investigation table during night comms.':'야간 통신에서 임재혁에게 조사테이블에 관해 물어보세요.';
   }else if(act===2&&logs.indexOf('LOG-EV-UNLOCK')>=0&&logs.indexOf('LOG-A2-FORESHADOW-02')<0){
-    sub=isEn?'Investigation table active. Preserve collected records.':'조사테이블 활성화: 수집 기록을 보존하세요.';
+    sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')<0&&(logs.indexOf('LOG-A2-FORESHADOW-02')>=0||day>=11)){
-    sub=isEn?'Investigation table categories updated. Maintain branch stability.':'조사테이블 분류가 갱신되었습니다. 지부 안정성을 유지하세요.';
+    sub=isEn?'Check branch records against the field reports.':'지부 기록과 현장 보고가 일치하는지 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')>=0){
-    sub=isEn?'Investigation record triage complete. Keep the branch stable.':'조사 기록 정리가 완료되었습니다. 지부 안정성을 유지하세요.';
+    sub=isEn?'Review complete. Continue base operations.':'자료 검토를 마쳤습니다. 기지 운영을 계속하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')<0){
-    sub=isEn?'Investigation table missing: Jae-hyeok will force-open it before play continues.':'조사테이블 미해금: 임재혁 대화로 즉시 해금해야 합니다.';
+    sub=isEn?'Speak with Lim about the investigation table.':'임재혁과 대화해 조사테이블을 확인하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0){
     var comboCount=(typeof getUnlockedCombos==='function')?getUnlockedCombos(logs).length:0;
-    sub=comboCount>0?(isEn?'Investigation notes recorded: '+comboCount:'조사테이블 통찰 기록: '+comboCount+'건'):(isEn?'Investigation table active. Review records when needed.':'조사테이블 활성화: 필요 시 기록을 확인하세요.');
+    sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
   }
   // 연구 콘솔 미개방 안내 — 조사테이블 개방 후 day 12+, 윤세진 소개 완료, 연구탭 아직 미개방 (임재혁 조사테이블 안내와 동일 방식)
   if(!critical.length&&day>=12&&logs.indexOf('LOG-EV-UNLOCK')>=0&&logs.indexOf('LOG-INTRO-YS')>=0&&logs.indexOf('LOG-RES-OPEN')<0){
     sub=isEn?'Open the research console through Yoon Se-jin\'s evening chat.':'윤세진 이브닝 챗에서 연구 콘솔을 여세요.';
   }
-  if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0){
-    var axisIds=['LOG-CHAR-HAEUN-PARALLAX','LOG-CHAR-DOYUN-ANCHOR','LOG-CHAR-SEJIN-KINDLE','LOG-CHAR-JAEHYUK-VOIDWALK'];
-    var axisCount=axisIds.filter(function(id){return logs.indexOf(id)>=0}).length;
-    if(logs.indexOf('LOG-CHAR-B3-BRIDGE')>=0)sub=isEn?'B3 investigation line reinforced. Prepare for lower-sector decisions.':'B3 조사선이 보강되었습니다. 하층 결정을 대비하세요.';
-    else if(logs.indexOf('LOG-CHAR-FOUR-AXIS')>=0)sub=isEn?'Four officer reports are archived with the B3 predecessor record.':'4인 보고와 B3 전임 기록이 보관되었습니다.';
-    else if(axisCount>=2)sub=(isEn?'Officer suspicion reports collected: ':'간부 의심 보고 수집: ')+axisCount+'/4';
-  }
+  if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0)sub=B3Briefing.status(logs,isEn)||sub;
   if(!sub&&act>=4&&logs.indexOf('LOG-LJC-PROM-03')>=0&&logs.indexOf('LOG-LJC-PROM-04')<0){
     sub=isEn?'Resolve Lee Jung-cheol Prometheus distrust before accepting cooperation.':'프로메테우스 협력 전 이중철의 불신을 확인하세요.';
   }
   if(!sub&&act>=4&&logs.indexOf('LOG-A2-TRIAGE-01')>=0&&logs.indexOf('LOG-A4-STAFF-REVIEW')<0){
-    sub=isEn?'Use prior investigation records to adjust final staff assignments.':'이전 조사 기록을 참고해 인물별 배치를 조정하세요.';
+    sub=isEn?'Review the investigation records before assigning staff.':'간부들의 임무를 정하기 전에 조사 기록을 확인하세요.';
   }
   if(!sub&&weakSub)sub=weakSub;
   if(!sub&&typeof getFactionRelations==='function'){
     var rels=getFactionRelations(logs,p.gi||0);
     var hot=rels.filter(function(r){return r.id!=='oracle'&&r.value>=70})[0];
     var weak=rels.filter(function(r){return r.id==='oracle'&&r.value<=35})[0];
-    if(hot)sub=isEn?(hot.name+' influence is becoming a strategic dependency.'):hot.name+' 관계가 전략적 의존 단계에 접근 중입니다.';
+    if(hot)sub=hot.id==='dg'?(isEn?'Review the terms of DG’s supply agreements.':'DG 보급 계약의 조건을 확인하세요.'):hot.id==='meridian'?(isEn?'Review Meridian’s requests for access and records.':'메리디언의 자료·출입 요구를 확인하세요.'):(isEn?(hot.name+' influence is becoming a strategic dependency.'):hot.name+' 관계가 전략적 의존 단계에 접근 중입니다.');
     else if(weak)sub=isEn?'ORACLE suspicion is high. Expect harsher oversight.':'ORACLE 의심이 높습니다. 감시형 카드가 강화될 수 있습니다.';
   }
   var text=tt('objective.'+key,{act:act,day:day},null)||tt('objective.act1',null,'한국지부 초기 안정화 절차를 유지하십시오.');
@@ -825,6 +813,10 @@ function CardC(p){
   var enCard=getLocale()==='en';
   var fieldCopy=FieldReports.cardCopy(card,p.logs||[],enCard);
   if(fieldCopy)cardLoc=Object.assign({},cardLoc,fieldCopy);
+  var briefing=B3Briefing.card(card.id,p.logs||[],enCard);
+  if(briefing)cardLoc=Object.assign({},cardLoc,briefing);
+  var factionBrief=FactionBriefing.card(card.id,p.logs||[],enCard,p.cooldowns,function(){return Journal.read()},(cardLoc&&cardLoc.msg)||card.msg);
+  if(factionBrief)cardLoc=Object.assign({},cardLoc,factionBrief);
   var orderScene=React.useMemo(function(){
     return FinalOrders.card(card.id,p.logs||[],p.day,enCard);
   },[card.id,p.logs,p.day,enCard]);
@@ -1014,18 +1006,18 @@ function CardC(p){
     var id=card.id,tags=[];
     var add=function(label,color){tags.push(h('span',{key:label,style:{color:color,border:'1px solid '+color,background:'rgba(0,0,0,.18)',borderRadius:3,padding:'1px 4px',whiteSpace:'nowrap'}},label))};
     if(dir==='left'){
-      if(id==='DG-01')add('DG CONTACT','#d8b45a');
-      if(id==='DG-02'||id==='DG-03')add('DG DEAL','#d8b45a');
-      if(id==='DG-04')add('DG HISTORY','#d8b45a');
-      if(id==='MD-01')add('MERIDIAN CONTACT','#55c8d8');
-      if(id==='MD-02')add('MERIDIAN INTEL','#55c8d8');
-      if(id==='MD-04')add('DG SIDE','#d8b45a');
-      if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add('MERIDIAN +','#55c8d8');
+      if(id==='DG-01')add(enCard?'DG CONTACT':'DG 연락','#d8b45a');
+      if(id==='DG-02'||id==='DG-03')add(enCard?'DG AGREEMENT':'DG 협력','#d8b45a');
+      if(id==='DG-04')add(enCard?'CONTRACT FILE':'계약 자료','#d8b45a');
+      if(id==='MD-01')add(enCard?'MERIDIAN CONTACT':'메리디언 연락','#55c8d8');
+      if(id==='MD-02')add(enCard?'OBSERVATION DATA':'관측 자료','#55c8d8');
+      if(id==='MD-04')add(enCard?'RESTRICT ACCESS':'자료 접근 제한','#d8b45a');
+      if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add(enCard?'MERIDIAN SUPPORT':'메리디언 지원','#55c8d8');
       if(id==='C-058')add('PROMETHEUS OPEN','#f0a030');
       if(id.indexOf('LJC-PROM-')===0)add('PROMETHEUS RECORD','#f0a030');
     }else{
-      if(id==='MD-03')add('MERIDIAN REJECT','#ff8d61');
-      if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add('DG +','#d8b45a');
+      if(id==='MD-03')add(enCard?'ENTRY DEFERRED':'파견 보류','#ff8d61');
+      if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add(enCard?'DG SUPPORT':'DG 지원','#d8b45a');
       if(id==='C-058')add('ORACLE +','#66aaff');
       if(id.indexOf('LJC-PROM-')===0)add('PROMETHEUS RECORD','#f0a030');
     }
@@ -1118,7 +1110,7 @@ function CardC(p){
             }));
         };
         var sp=null;
-        var voice=fieldCopy?'jungchul':null;
+        var voice=fieldCopy?'jungchul':(briefing&&briefing.voice)||(factionBrief&&factionBrief.voice);
         if(alternateText){
           if(orderScene)voice=orderScene.voice;
           else if(card.id==='CA4-ESCAPE-OFFER')voice='weber';

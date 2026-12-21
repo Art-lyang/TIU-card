@@ -603,7 +603,7 @@ var FieldVoices=(function(){
         ['무전기 배터리 덮개','Radio battery cover',1,'무전기 부품','Radio component']
       ]),
       bank('최근에 사람이 오간 방향을 보여 주는 자국만 남긴다.','Keep marks that show which way people recently travelled.',[
-        ['바깥을 향한 젖은 군화 자국','Wet boot prints leading out',1,'이탈 방향','Exit direction'],
+        ['바깥을 향한 젖은 군화자국','Wet boot prints leading out',1,'이탈 방향','Exit direction'],
         ['바랜 벽지','Faded wallpaper',0,'오래된 흔적','Old wear'],
         ['안쪽으로 끌린 흙','Mud dragged indoors',1,'집 안으로 이동','Inbound trail'],
         ['먼지 덮인 의자','Dusty chair',0,'오래된 집기','Old furniture'],

@@ -23,6 +23,7 @@ var FirstDuty = (function(){
   function edition(card,stats,act,flags,logs,cd){
     if(!card||act!==1||!flags.duty)return null;
     var id=card.id,prev=stats.day-1;
+    if(id==='CA-004'&&stats.day===1&&flags.duty.welcome&&flags.duty.dlg_doyun_01===0&&allowed('doyun',logs))return 'CA-004-PATROL';
     if(id==='C-329'&&(decision('C-196',prev,cd)||decision('CA-031',prev,cd)))return 'DRAFT-LIFE-01';
     if(id==='C-332'&&(decision('CA-032',prev,cd)||decision('C-198',prev,cd)))return 'DRAFT-LIFE-02';
     var k=keys.find(function(k){return officers[k].card===id});
@@ -139,6 +140,9 @@ var FirstDuty = (function(){
     if(pick==='a'||pick==='b')a.push(line(s,base?(pick==='a'?'baseRA':'baseRB'):'r'+pick,k,'comms'));
     return a;
   }
+  function choiceSpeaker(scene){
+    return scene==='dlg_jaehyuk_01'?label('행동','Action'):name('lee');
+  }
   function name(k){
     if(k==='record')return label('상황 기록','Situation log');
     if(k==='crew')return label('당직 대원','Duty officer');
@@ -149,7 +153,7 @@ var FirstDuty = (function(){
   }
   return {officers:officers,keys:keys,introIds:introIds,edition:edition,cardCopy:cardCopy,result:result,
     contact:contact,text:text,label:label,welcome:welcome,opening:opening,handover:handover,interview:interview,evening:evening,
-    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,summary:summary,followup:followup,name:name,allowed:allowed,decision:decision};
+    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,choiceSpeaker:choiceSpeaker,summary:summary,followup:followup,name:name,allowed:allowed,decision:decision};
 })();
 
 
@@ -241,7 +245,7 @@ function DutyReader(p){
     var rows=[];
     steps.slice(0,at+1).forEach(function(x,i){
       rows.push(h('p',{key:i},h('b',null,FirstDuty.name(x.who)),x.text));
-      if(x.options&&i<at&&x.picked!=null)rows.push(h('p',{key:'a'+i},h('b',null,FirstDuty.name('lee')),x.options[x.picked]));
+      if(x.options&&i<at&&x.picked!=null)rows.push(h('p',{key:'a'+i},h('b',null,FirstDuty.choiceSpeaker(x.scene)),x.options[x.picked]));
     });
     return h('div',{className:'duty-history',role:'dialog','aria-modal':true,'aria-label':L('대화 기록','Backlog')},
       h('div',{className:'duty-log'},rows),
@@ -254,7 +258,7 @@ function DutyReader(p){
       h('div',{className:'duty-stage','aria-hidden':true},panel&&h('img',{key:cur.who,src:panel,alt:'',className:'duty-portrait'})),
       h('div',{className:'duty-place'},h('span',null,room),h('span',null,('0'+(at+1)).slice(-2))),
       h('section',{className:'duty-message',ref:bar},
-        command&&h(CommanderLine,{text:command}),
+        command&&h(CommanderLine,{text:command,scene:previous.scene}),
         h('div',{className:'duty-person'},pic&&h('img',{className:'duty-face',src:pic,alt:'',onError:function(e){e.currentTarget.hidden=true}}),
           h('strong',null,FirstDuty.name(cur.who)),
           h('span',{className:'duty-meter','aria-hidden':true},'▏▎▏▍▎▏▌▏▎▏')),

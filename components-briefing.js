@@ -45,24 +45,23 @@ function BriefingImage(p){
 //    ORACLE의 '기밀성'은 미노출(운영 시스템으로만 소개), 옵저버 등 후반 미스터리는 건드리지 않는다.
 var COMMAND_BRIEF=[
   {char:'서하은', name:['서하은','Seo Hae-eun'], role:['부지휘관 · 데이터분석','Deputy Commander · Data'], lines:[
-    ['부임 전 3개월간, 지부는 ORACLE 지시만으로 운영됐습니다.','For three months before your posting, the branch ran on ORACLE directives alone.'],
-    ['기지 현황은 봉쇄, 자원, 신뢰, 평가 네 가지 지표로 확인하실 수 있습니다.','The base is tracked by four gauges — Containment, Resources, Trust, Evaluation.'],
+    ["지난 석 달간 지부는 ORACLE의 지시에 따라 운영됐습니다.", "For the past three months, this branch has operated under ORACLE’s directives."],
+    ["기지 현황은 봉쇄, 자원, 신뢰, 평가 네 가지 지표로 보고드립니다.", "We report four indicators for the base — Containment, Resources, Trust and Evaluation."],
     ['하나라도 0이 되거나 봉쇄가 100에 도달하면 임무가 종료됩니다.','If any of them hits zero — or Containment climbs to 100 — the assignment ends.']
   ]},
   {char:'윤세진', name:['윤세진','Yoon Se-jin'], role:['연구 · 의료','Research · Medical'], lines:[
-    ['EV-Σ에 감염된 개체는 이변체로 변이합니다.','Anything infected by EV-Σ mutates into an aberrant.'],
-    ['ORACLE은 이들을 SPEC-### 코드로 분류·관리합니다. 대외 기관엔 \'아베란트\'로 통합니다.','ORACLE classifies them under SPEC-### codes; outside agencies only ever hear \'Aberrant.\''],
-    ['지휘관님은 인가를 받으셨으니 관찰 일지에서 SPEC 코드를 보실 수 있어요.','Your clearance lets you see the SPEC codes in our field notes.']
+    ["EV-Σ에 감염돼 변이한 개체를 이변체라고 부릅니다.", "An aberrant is an organism that has mutated after infection with EV-Σ."],
+    ["ORACLE은 이변체마다 SPEC-### 형식의 식별 코드를 부여합니다.", "ORACLE assigns each aberrant an identifier in the form SPEC-###."],
+    ["관찰 일지에는 이 코드를 쓰고, 외부 기관에는 ‘아베란트’라는 명칭을 씁니다.", "Our field notes use these codes. We use the term “Aberrant” with outside agencies."]
   ]},
   {char:'임재혁', name:['임재혁','Lim Jae-hyeok'], role:['정보 · 기술','Intel · Systems'], lines:[
-    ['기지의 모든 정보는 ORACLE 단말기를 통해 들어옵니다.','Every piece of intel reaches this base through the ORACLE terminal.'],
-    ['판단 근거도, 권고도, 경보도 전부 이 체계를 거칩니다.','Rationale, recommendations, alerts — all of it passes through that system.'],
-    ['초소에서 보낸 복귀 보고도 여기서 확인하실 수 있습니다.','You can check patrol returns from each post here too.']
+    ["각 초소의 교신 기록과 복귀 보고는 지휘관 단말기로 전송됩니다.", "Radio logs and return reports from each post go to your terminal."],
+    ["ORACLE의 권고와 경보에는 판단 근거가 함께 표시됩니다.", "ORACLE includes its assessment with each recommendation and alert."]
   ]},
   {char:'강도윤', name:['강도윤','Kang Do-yun'], role:['전술 · 현장','Tactical · Field'], lines:[
-    ['봉쇄선은 감염 확산을 막는 최전선입니다. 현장 대응은 제 담당입니다.','The containment line is the front that holds the spread. Field response is mine to run.'],
+    ["봉쇄선 경계의 최우선 임무는 감염 확산 방지입니다.", "Our first priority on the perimeter is to contain the infection."],
     ['ORACLE은 프로메테우스를 적대 세력으로 분류합니다.','ORACLE classifies Prometheus as a hostile faction.'],
-    ['접촉 정황이 잡히면, 교전보다 보고가 먼저입니다.','If contact surfaces, report before you engage.']
+    ["접촉 징후가 확인되면 교전에 앞서 지휘관님께 보고드립니다.", "If we detect signs of contact, we report to you before engaging."]
   ]}
 ];
 function CommandBrief(p){
@@ -71,7 +70,7 @@ function CommandBrief(p){
     h('div',{className:'cbrief-wrap'},
       h('div',{className:'cbrief-head'},
         h('div',{className:'cbrief-head-t'},isEn?'[ FIRST SHIFT BRIEFING ]':'[ 첫 근무 안내 ]'),
-        h('div',{className:'cbrief-head-s'},isEn?'We’ve put the essentials for your first shift on one page.':'첫 근무에 필요한 내용을 한 장에 모았습니다.')),
+        h('div',{className:'cbrief-head-s'},isEn?'Korea Branch operations and field protocols':'한국지부 운영 및 현장 대응 지침')),
       COMMAND_BRIEF.map(function(sec,i){
         var portrait=(typeof CHAR_IMG!=='undefined')?CHAR_IMG[sec.char]:null;
         return h('div',{className:'cbrief-sec',key:i},
@@ -80,7 +79,7 @@ function CommandBrief(p){
             h('div',{className:'cbrief-name'},(isEn?sec.name[1]:sec.name[0])+' — '+(isEn?sec.role[1]:sec.role[0])),
             sec.lines.map(function(l,j){return h('div',{className:'cbrief-line',key:j},isEn?l[1]:l[0])})));
       }),
-      h('div',{className:'cbrief-foot'},isEn?'Full references have been filed to the Archive.':'자세한 내용은 아카이브에 정리해 뒀습니다.'),
+      h('div',{className:'cbrief-foot'},isEn?'See the Archive for details.':'자세한 내용은 아카이브에서 확인 가능합니다.'),
       h('button',{className:'btn bf-enter',style:{margin:'8px auto 0'},onClick:p.onDone},isEn?'[ Acknowledged ]':'[ 확인 ]')));
 }
 

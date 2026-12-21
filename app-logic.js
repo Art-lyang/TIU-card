@@ -82,12 +82,12 @@ function genChoiceReactionNews(s,g,logs){
   if(has('LOG-KR-HUB-OPEN'))pool.push("[국내] 환승 허브 동선 유지 권고 후 삭제된 사건번호 수집 커뮤니티 활동 증가");
   if(has('LOG-KR-REGISTRY-SEAL'))pool.push("[국내] 감염 이력 비공개 플래그 접근권 축소 — 복귀 지원 단체 환영");
   if(has('LOG-KR-REGISTRY-SHARE'))pool.push("[국내] 위험 사업장 감염 이력 공유 유지 — 채용 차별 제보 동반 증가");
-  if(has('LOG-DG-DEAL'))pool.push("[국내] DG 봉쇄 장비 무상 교체 확대 — 시민단체, 데이터 제공 조건 공개 요구");
+  if(has('LOG-DG-DEAL'))pool.push("[국내] DG 봉쇄 지원 협의 확대 — 시민단체, 계약 조건 공개 요구");
   if(has('LOG-MD-CONTACT'))pool.push("[해외] 메리디언, 한국 봉쇄 데이터 불투명성 지적 — 정부는 '검토 중' 답변");
   if(has('LOG-DG-VS-MD'))pool.push("[국내] 외국계 바이오자산 진입 심의 장기 보류 — DG 협력사 물량은 정상 통관");
-  if(has('LOG-SUPPLY-MD'))pool.push("[해외] 메리디언 계열 보급품 한국 지부 반입 정황 — 외교부, 민간 연구물자라 설명");
+  if(has('LOG-SUPPLY-MD'))pool.push("[해외] 메리디언의 한국지부 지원 협의 확인 — 관계 당국, 지원 조건 검토");
   if(has('LOG-AUDIT-COMPLY'))pool.push("[국내] DG 자체 감사 협조 범위 확대 — 강원 지부 운영 자료 일부 열람");
-  if(has('LOG-AUDIT-ALLY'))pool.push("[국내] 감사독립위, 방벽 시설 운영 점검 착수 — DG 자체 감사 요구 제동");
+  if(has('LOG-AUDIT-ALLY'))pool.push("[국내] 감사독립위, 방벽 시설 운영 점검 예고 — DG 감사 요구·보급 지연 검토");
   if(has('LOG-EV-UNLOCK'))pool.push("[국내] 증거 분석 절차 강화 이후 비공개 사건번호 재분류 사례 증가");
   if(has('LOG-RH-SUMMARY'))pool.push("[분류 보류] 강원지부 일일 보고서, 본문과 첨부 우선순위가 반복적으로 어긋난다는 내부 점검 기록");
   if(has('LOG-RH-BLINDSPOT'))pool.push("[국내] 방벽 외곽 순찰로 일부 구간, 중앙 감시망 음영지역으로 재분류 — 현장 재측량 예정");
@@ -152,7 +152,7 @@ function getFactionRelations(logs,gi){
     if(has('LOG-LJC-PROM-07'))prom+=10;
     out.push({id:'prometheus',name:'PROMETHEUS',value:clampRel(prom),status:prom>=70?'협력 가능':prom>=50?'접촉 유지':prom>=35?'불신 속 대화':'적대 기억',tone:'#f0a030',hint:'진실/탈출 루트'});
   }
-  if(has('LOG-DG-CONTACT')){
+  if(has('LOG-DG-CONTACT')||has('LOG-SUPPLY-DG')||has('LOG-DG-VS-MD')){
     var dg=35;
     if(has('LOG-DG-DEAL'))dg+=18;
     if(has('LOG-DG-HISTORY'))dg+=10;
@@ -163,9 +163,9 @@ function getFactionRelations(logs,gi){
     if(has('LOG-AUDIT-COMPLY'))dg+=8;
     if(has('LOG-DG-RETALIATE'))dg-=12;
     if(has('LOG-AUDIT-ALLY'))dg-=10;
-    out.push({id:'dg',name:'DG',value:clampRel(dg),status:dg>=75?'영향력 과밀':dg>=55?'거래 우위':dg>=40?'접촉/탐색':'경계',tone:'#d8b45a',hint:'보급/종속 위험'});
+    out.push({id:'dg',name:'DG',value:clampRel(dg),status:dg>=75?'의존도 높음':dg>=55?'거래 진행':has('LOG-SUPPLY-DG')?'지원 계약':dg>=40?'협의 중':'접촉 개시',tone:'#d8b45a',hint:'보급 조건 및 운용 간섭'});
   }
-  if(has('LOG-MD-CONTACT')){
+  if(has('LOG-MD-CONTACT')||has('LOG-SUPPLY-MD')||has('LOG-DG-VS-MD')){
     var md=35;
     if(has('LOG-MD-INTEL'))md+=18;
     if(has('LOG-MD-BACKCHANNEL'))md+=16;
@@ -173,7 +173,7 @@ function getFactionRelations(logs,gi){
     if(has('LOG-DG-DECRYPT'))md+=15;
     if(has('LOG-MD-REJECT'))md-=8;
     if(has('LOG-DG-VS-MD'))md-=25;
-    out.push({id:'meridian',name:'MERIDIAN',value:clampRel(md),status:md>=70?'채무성 협력':md>=50?'정보 교환':md>=35?'보류 라인':'차단 위기',tone:'#55c8d8',hint:'정보/개입 부담'});
+    out.push({id:'meridian',name:'MERIDIAN',value:clampRel(md),status:has('LOG-DG-VS-MD')?'자료 접근 제한':md>=70?'의존도 높음':md>=50?'정보 교류':has('LOG-SUPPLY-MD')?'지원 계약':md>=35?'연락 유지':'관계 악화',tone:'#55c8d8',hint:'자료 제공 및 접근 요구'});
   }
   return out;
 }

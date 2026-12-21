@@ -26,111 +26,111 @@ function tiuMetaSessionCount(){
   }
   function addCombo(combo){ if (!hasCombo(combo.id)) EVIDENCE_COMBOS.push(combo); }
 
-  addLog({ id:'LOG-CHAR-HAEUN-PARALLAX', title:"서하은 비공식 분석 · 시차",
-    content:"같은 수치를 놓고 해외 노드와 한국지부가 서로 다른 지시를 받았습니다. 차이가 난 시각을 종이에 옮겼습니다.\n\nUSB에도 사본을 남깁니다. 다음에 값이 바뀌면 어느 쪽이 먼저였는지 확인할 수 있게요.\n서하은" });
-  addLog({ id:'LOG-CHAR-DOYUN-ANCHOR', title:"강도윤 정찰 기록 · 빈 구역",
-    content:"지휘관님, 순찰 경로가 바뀔 때마다 빠지는 구역이 있습니다. 사유는 매번 다릅니다. 비는 자리는 같습니다.\n\n다음 순찰 때 제가 그쪽으로 가 보겠습니다.\n강도윤" });
-  addLog({ id:'LOG-CHAR-SEJIN-KINDLE', title:"윤세진 비공식 일지 · 매개변수",
-    content:"B-204 비공식 관찰 일지\n분석값 옆에 공식 매개변수를 나란히 적었다. 처음엔 내가 잘못 쓴 줄 알았다. 한 줄씩 내려가 봐도 차이가 나는 쪽은 같다.\n\n“둘 다 맞을 수가 없어요.”\n윤세진" });
-  addLog({ id:'LOG-CHAR-JAEHYUK-VOIDWALK', title:"임재혁 출력물 · 비공개 레이어",
-    content:"관리자 계정으로도 열리지 않는 계층이 적어도 다섯 개다. 출력물에는 계층 번호만 남았다. 내용을 읽지 못했으니 용도도 적지 않는다.\n\n“거짓말을 안 하는 시스템도 진실을 다 보여주진 않습니다.”\n임재혁" });
-  addLog({ id:'LOG-CHAR-FOUR-AXIS', title:'4인 의심 축 통합',
-    content:'[통합 조사 메모]\n\n서하은의 시차, 강도윤의 빈 자리, 윤세진의 매개변수 오차, 임재혁의 비공개 레이어가 같은 방향을 가리킨다.\n\nORACLE의 오류가 아니라, ORACLE이 보여주지 않는 구조가 있다.' });
-  addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B3 하부 조사선 보강',
-    content:'[조사선 보강]\n\n4인의 의심 축을 기존 B3 하부 기록과 대조했다.\n\n전임 지휘관이 향했던 곳, 02:47 펄스가 향한 곳, ORACLE이 폐쇄하려던 곳이 같은 아래층으로 수렴한다.\n\nB3는 단순 격리층이 아니다.' });
+  addLog({ id:'LOG-CHAR-HAEUN-PARALLAX', title:"서하은의 지시서 대조표",
+    content:"해외 지부가 받은 지시서와 우리 지부가 받은 지시서를 대조했습니다. 두 지부가 보고한 수치는 같은데 ORACLE의 지시가 서로 다릅니다.\n\n나중에 다시 확인하실 수 있도록 각 지시가 내려온 시각을 표시했습니다.\n서하은" });
+  addLog({ id:'LOG-CHAR-DOYUN-ANCHOR', title:"강도윤의 순찰 지도",
+    content:"외곽 순찰 동선을 날짜별로 표시했습니다. ORACLE이 경로를 바꾼 사유는 매번 다릅니다. 그런데 지도를 겹쳐 보면 늘 같은 구역이 빠집니다.\n강도윤" });
+  addLog({ id:'LOG-CHAR-SEJIN-KINDLE', title:"윤세진의 관찰 일지",
+    content:"B-204 연구실 · EV-Σ 측정 기록\n\n처음엔 숫자를 잘못 옮긴 줄 알았다. 실험할 때마다 적어 둔 값을 다시 찍어 봤다. 이번에도 점들이 전부 ORACLE 기준선 한쪽에만 모였다.\n윤세진" });
+  addLog({ id:'LOG-CHAR-JAEHYUK-VOIDWALK', title:"임재혁의 출력물",
+    content:"ORACLE의 계층 구조를 출력하면 단말기 목록에는 없는 번호가 찍힌다. 관리자 계정으로 그 번호를 조회해도 내용을 열람할 수 없다. 용도는 확인하지 못했다.\n임재혁" });
+  addLog({ id:'LOG-CHAR-FOUR-AXIS', title:'간부 보고 대조 기록',
+    content:'보고서마다 원본과 ORACLE 기록을 대조해 보았다. 원본을 따로 남겨 두지 않았다면 그냥 지나쳤을 부분들이다.\n\n비슷한 일이 다른 곳에서도 있었는지 확인할 필요가 있다.' });
+  addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B3 하부 격벽 조사 기록',
+    content:'간부들의 보고와 B3 하부 격벽에 관한 기록을 함께 검토했다. 도면에 없는 공간이 있다는 단서가 나왔다. 격벽 너머에 무엇이 있는지는 아직 확인하지 못했다.' });
 
-  addEvidence({ id:'EV-24', name:'서하은 시차 메모', desc:'한국지부 ORACLE과 해외 노드 기준선의 차이', src:'LOG-CHAR-HAEUN-PARALLAX', cat:'internal' });
-  addEvidence({ id:'EV-25', name:'강도윤 정찰 루트 지도', desc:'ORACLE이 반복적으로 비워둔 외곽 구역', src:'LOG-CHAR-DOYUN-ANCHOR', cat:'field' });
-  addEvidence({ id:'EV-26', name:'윤세진 매개변수 비교표', desc:'EV-Σ 공식값과 실제 분석값의 반복 오차', src:'LOG-CHAR-SEJIN-KINDLE', cat:'field' });
-  addEvidence({ id:'EV-27', name:'임재혁 비공개 레이어 출력물', desc:'ORACLE 아키텍처 5계층 이상 접근 불가 구조', src:'LOG-CHAR-JAEHYUK-VOIDWALK', cat:'oracle' });
-  addEvidence({ id:'EV-28', name:'4인 의심 축 통합 메모', desc:'분석·현장·분자·시스템 라인이 같은 결론으로 수렴', src:'LOG-CHAR-FOUR-AXIS', cat:'internal' });
-  addEvidence({ id:'EV-29', name:'B3 조사선 보강 메모', desc:'4인 의심 축과 전임 지휘관/B3 하부 기록의 연결', src:'LOG-CHAR-B3-BRIDGE', cat:'incident' });
+  addEvidence({ id:'EV-24', name:'서하은의 지시서 대조표', desc:'같은 수치를 보고한 두 지부에 내려온 서로 다른 지시', src:'LOG-CHAR-HAEUN-PARALLAX', cat:'internal' });
+  addEvidence({ id:'EV-25', name:'강도윤의 순찰 지도', desc:'순찰 동선이 바뀔 때마다 빠지는 외곽 구역', src:'LOG-CHAR-DOYUN-ANCHOR', cat:'field' });
+  addEvidence({ id:'EV-26', name:'윤세진의 관찰 일지', desc:'ORACLE 기준선 한쪽에 몰린 EV-Σ 측정값', src:'LOG-CHAR-SEJIN-KINDLE', cat:'field' });
+  addEvidence({ id:'EV-27', name:'임재혁의 출력물', desc:'관리자도 열람할 수 없는 계층의 번호', src:'LOG-CHAR-JAEHYUK-VOIDWALK', cat:'oracle' });
+  addEvidence({ id:'EV-28', name:'간부 보고 대조 기록', desc:'간부들의 원본 자료와 ORACLE 기록이 일치하지 않는 부분', src:'LOG-CHAR-FOUR-AXIS', cat:'internal' });
+  addEvidence({ id:'EV-29', name:'B3 하부 격벽 조사 기록', desc:'간부들의 보고와 B3 하부 격벽에 관한 단서를 함께 검토한 기록', src:'LOG-CHAR-B3-BRIDGE', cat:'incident' });
 
-  addCombo({ id:'CMB-12', name:'4인 의심 축',
+  addCombo({ id:'CMB-12', name:'간부 네 명의 보고',
     combo:['EV-24','EV-25','EV-26','EV-27'],
-    result:'서하은의 시차, 강도윤의 빈 자리, 윤세진의 매개변수 오차, 임재혁의 비공개 레이어가 서로 다른 출발점에서 같은 구조를 가리킵니다.\n\nORACLE은 한 번에 거짓말하지 않았습니다. 각자의 시야에서 진실을 조금씩 가렸습니다.',
+    result:'서하은의 지시서와 윤세진의 일지에는 ORACLE이 제시한 수치만으로는 설명하기 어려운 차이가 있습니다.\n\n강도윤은 지도에서 빠진 순찰 구역을, 임재혁은 단말기 목록에 없는 번호를 찾아냈습니다. 네 사람이 각자 남긴 자료가 있어야 드러나는 차이입니다.',
     reward:{ g:-6, trust:{haeun:8,doyun:8,sejin:8,jaehyuk:8}, log:'LOG-CHAR-FOUR-AXIS' } });
-  addCombo({ id:'CMB-13', name:'B3로 모이는 선',
+  addCombo({ id:'CMB-13', name:'격벽에서 끊긴 기록',
     combo:['EV-28','EV-HS-01','EV-HS-03'],
-    result:'4인의 의심 축은 전임 지휘관의 삭제 기록과 B3 하부 격벽 이상으로 이어집니다.\n\n전임 지휘관도 같은 순서로 의심했고, 같은 아래층으로 향했습니다. 이번에는 기록이 남아 있습니다.',
+    result:'전임 지휘관은 마지막 보고에 B3 하부 격벽을 직접 확인하겠다고 적었습니다.\n\n임재혁이 케이블을 따라간 끝에 진동을 느낀 곳도 그 격벽입니다. 두 기록에 표시된 위치가 일치합니다.',
     reward:{ g:-7, trust:{haeun:8,jaehyuk:8,doyun:4}, log:'LOG-CHAR-B3-BRIDGE' } });
 
   EVENING_CHATS.push(
     { char:'서하은', act:[2,3], dayMin:8, dayMax:18, priority:'event', responseKey:'haeun_axis_parallax',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-HAEUN-PARALLAX')<0;},
-      lines:['지휘관님. 공식 보고로 올리기 전에 한 번만 봐주십시오.','같은 상황인데, 다른 지시가 내려올 때가 있습니다.','해외 노드 기준선과 한국지부 지시가 어긋납니다.','이건 보고서로 올릴 자료가 아닙니다. 적어도 아직은요.'] },
+      lines:['지휘관님, 내일 올라갈 보고서에 지시서 두 장을 첨부했습니다.','한 장은 해외 지부가 받은 겁니다. 저희와 같은 수치를 보고했는데 지시는 달랐습니다.','처음엔 시간 차이 때문인 줄 알고 지시가 내려온 시각을 따로 표시해 뒀습니다.','정식으로 보고하기 전에 먼저 보시겠습니까?'] },
     { char:'강도윤', act:[2,3], dayMin:9, dayMax:19, priority:'event', responseKey:'doyun_axis_anchor',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-DOYUN-ANCHOR')<0;},
-      lines:['보고서대로면 문제 없습니다.','그런데 보고서 말고요. 뭔가 이상합니다.','ORACLE이 순찰 루트를 조금씩 바꿉니다. 늘 같은 자리가 비어요.','제 감입니다. 하지만 그 자리는 비워둔 자리입니다.'] },
+      lines:['지휘관님, 외곽 순찰 지도 좀 봐 주십시오.','날짜별로 동선을 겹쳐 봤습니다. 가운데 빈 곳이 보이십니까?','ORACLE이 경로를 바꿀 때마다 그 구역을 비켜 갔습니다.','변경 사유는 매번 달랐습니다. 그래서 저도 지도를 겹쳐 보기 전까진 몰랐습니다.'] },
     { char:'윤세진', act:[2,3], dayMin:10, dayMax:20, priority:'event', responseKey:'sejin_axis_kindle',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-SEJIN-KINDLE')<0;},
-      lines:['지휘관님, 이거 이상해요. 진짜로요.','ORACLE 공식 데이터랑 제가 분석한 게 달라요.','처음엔 제 오차인 줄 알았는데, 방향이 항상 같아요.','둘 다 맞을 수는 없어요.'] },
+      lines:['지휘관님, 제가 보낸 그래프 보이세요?','EV-Σ 측정값을 실험할 때마다 일지에 적어 놨거든요. 그걸 하나씩 찍어 봤어요.','가운데 선이 ORACLE에서 제시한 기준값이에요. 그런데 점들이 다 한쪽에만 있죠?','옮겨 적다가 틀렸나 싶어서 처음부터 다시 그렸는데도 똑같아요.'] },
     { char:'임재혁', act:[2,3], dayMin:12, dayMax:24, priority:'event', responseKey:'jaehyuk_axis_voidwalk',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-JAEHYUK-VOIDWALK')<0;},
-      lines:['확실해질 때까지 안 가져오려고 했는데, 더 늦으면 안 될 것 같습니다.','ORACLE은 거짓말 안 합니다. 거짓말 못 하게 설계됐어요.','그런데 거짓말을 안 하는 시스템도 진실을 다 보여주진 않습니다.','관리자가 접근할 수 없는 레이어가 있습니다. 제 권한으로도 보이지 않습니다.'] }
+      lines:['지휘관님, 인쇄한 자료와 단말기 화면이 달라서 연락드렸습니다.','ORACLE의 계층 구조를 출력했는데, 화면에는 없는 번호가 하나 찍혔습니다.','처음엔 인쇄가 잘못된 줄 알았습니다. 그런데 번호를 직접 입력하니까 권한이 없다고 뜹니다.','제 관리자 계정으로도 열어 볼 수가 없습니다.'] }
   );
 
   EVENING_RESPONSES['haeun_axis_parallax'] = {
-    a:{ label:'비공식 자료를 받는다.', trust:2, reply:'감사합니다. 종이 사본과 USB 둘 다 준비했습니다.', log:'LOG-CHAR-HAEUN-PARALLAX' },
-    b:{ label:'공식 보고 전까지 보류한다.', trust:0, reply:'알겠습니다. 그래도 사본은 남겨두겠습니다.', log:'LOG-CHAR-HAEUN-PARALLAX' }
+    a:{ label:'그래. 지금 사본을 볼 수 있나?', trust:2, reply:'네. 한 부 뽑아 뒀습니다. 두 번째 장에 제가 표시한 곳을 봐 주십시오.', log:'LOG-CHAR-HAEUN-PARALLAX' },
+    b:{ label:'내일 보고서와 함께 보지.', trust:0, reply:'알겠습니다. 두 지시서를 바로 대조하실 수 있게 나란히 붙여 두겠습니다.', log:'LOG-CHAR-HAEUN-PARALLAX' }
   };
   EVENING_RESPONSES['doyun_axis_anchor'] = {
-    a:{ label:'직감을 믿고 지도에 표시한다.', trust:2, reply:'지도 가져오겠습니다. 빈 자리부터 보셔야 합니다.', log:'LOG-CHAR-DOYUN-ANCHOR' },
-    b:{ label:'다음 정찰까지 관찰한다.', trust:1, reply:'알겠습니다. 다음에도 같은 자리가 비면 바로 보고드리겠습니다.', log:'LOG-CHAR-DOYUN-ANCHOR' }
+    a:{ label:'그 구역을 표시해서 내게 보내 줘.', trust:2, reply:'예. 어디서부터 경로가 바뀌었는지도 표시하겠습니다.', log:'LOG-CHAR-DOYUN-ANCHOR' },
+    b:{ label:'다음 순찰 때도 빠지는지 보게.', trust:1, reply:'예. 다음 동선이 내려오면 그 구역부터 확인하겠습니다.', log:'LOG-CHAR-DOYUN-ANCHOR' }
   };
   EVENING_RESPONSES['sejin_axis_kindle'] = {
-    a:{ label:'비공식 일지를 보호한다.', trust:2, reply:'고맙습니다. 보고서엔 못 적어도 일지엔 다 남겨둘게요.', log:'LOG-CHAR-SEJIN-KINDLE' },
-    b:{ label:'공식 데이터와 한 번 더 비교한다.', trust:1, reply:'좋아요. 한 번 더 돌려볼게요. 그래도 같은 방향이면... 그땐 확실해요.', log:'LOG-CHAR-SEJIN-KINDLE' }
+    a:{ label:'그 일지, 자네가 잘 보관하게.', trust:2, reply:'네. 다음에 실험할 때도 같은 그래프에 이어서 표시해 볼게요.', log:'LOG-CHAR-SEJIN-KINDLE' },
+    b:{ label:'기준값은 어디서 가져왔나?', trust:1, reply:'ORACLE에서 받은 자료에 있던 값이에요. 제가 보고 있는 게 최신 자료인지 확인해 볼게요.', log:'LOG-CHAR-SEJIN-KINDLE' }
   };
   EVENING_RESPONSES['jaehyuk_axis_voidwalk'] = {
-    a:{ label:'종이 출력물을 받는다.', trust:2, reply:'디지털 기록은 남기지 않았습니다. 그래서 종이로 가져왔습니다.', log:'LOG-CHAR-JAEHYUK-VOIDWALK' },
-    b:{ label:'위험 범위를 먼저 묻는다.', trust:1, reply:'위험합니다. 하지만 모르는 채로 운용하는 쪽이 더 위험합니다.', log:'LOG-CHAR-JAEHYUK-VOIDWALK' }
+    a:{ label:'출력물을 가져오게. 직접 보지.', trust:2, reply:'예. 화면에 표시된 목록도 같이 뽑아 가겠습니다.', log:'LOG-CHAR-JAEHYUK-VOIDWALK' },
+    b:{ label:'다시 조회하면 기록이 남나?', trust:1, reply:'예. 어느 계정으로 뭘 조회했는지 남습니다. 제 이름도 이미 올라가 있을 겁니다.', log:'LOG-CHAR-JAEHYUK-VOIDWALK' }
   };
   EVENING_CHATS.push(
     { char:'윤세진', act:[2,3], dayMin:9, dayMax:22, responseKey:'sejin_session_echo_02',
       condFn:function(ctx){return (ctx.sessions||0)>=1 && ctx.logs.indexOf('LOG-EV-UNLOCK')>=0 && ctx.logs.indexOf('ONCE-META-SEJIN-ECHO-02')<0;},
-      lines:['지휘관님, 검체 보정표에 이상한 칸이 하나 있습니다.','제가 아직 입력하지 않은 비교값인데, 수식만 먼저 맞춰져 있어요.','단순 자동완성일 수도 있습니다. 그런데 기준값이 너무 정확합니다.','마치 누군가가 제가 나중에 적을 값을 먼저 비워둔 것 같습니다.'] }
+      lines:['지휘관님, 검체 보정표에 이상한 칸이 하나 있어요.','아직 비교할 값을 넣지도 않았는데 계산식이 벌써 들어가 있어요.','자동으로 채워진 건가 싶었는데 기준값이 너무 정확해요.','마치 제가 나중에 무슨 값을 쓸지 알고 누가 미리 식을 만들어 둔 것 같아요.'] }
   );
   EVENING_RESPONSES['sejin_session_echo_02'] = {
-    a:{ label:'비공식으로 보관한다', trust:2, reply:'네. 공식 보고서에는 넣지 않겠습니다. 그래도 값은 남겨두겠습니다.', log:'ONCE-META-SEJIN-ECHO-02' },
-    b:{ label:'ORACLE 자동 보정을 확인한다', trust:1, reply:'알겠습니다. 원인을 먼저 확인하겠습니다. 틀렸으면 틀렸다는 기록도 남기겠습니다.', log:'ONCE-META-SEJIN-ECHO-02' }
+    a:{ label:'공식 보고엔 넣지 말고 따로 보관해 둬.', trust:2, reply:'네. 식하고 기준값은 그대로 남겨 둘게요.', log:'ONCE-META-SEJIN-ECHO-02' },
+    b:{ label:'ORACLE이 자동으로 보정한 건지 확인해 봐.', trust:1, reply:'네. 자동 보정이 언제 적용됐는지 기록부터 찾아볼게요.', log:'ONCE-META-SEJIN-ECHO-02' }
   };
 })();
 
 var CARDS_CHARACTER_ARCS = [
   { id:'C-320', act:[3], priority:'상', bg:'base', img:'char_haeun_tense', once:true, flow:{type:'conspiracy',minAct:3,minDay:15},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-HAEUN-PARALLAX')<0;},
-    msg:'서하은이 야간에 집무실을 찾아옵니다.\n\n"공식 보고로 올리기 전에 한 번 보셔야 합니다."\n\n해외 ORACLE 노드 기준선과 한국지부 지시 패턴이 어긋난다는 비교표입니다. 공식망에 올리면 ORACLE이 먼저 읽습니다.',
-    left:{label:'종이/USB 백업을 허가한다',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-HAEUN-PARALLAX'},
-    right:{label:'공식 보고 절차를 따른다',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    msg:'서하은이 지시서 두 장을 책상에 내려놓습니다.\n\n“한 장은 해외 지부에서 받은 겁니다. 보고한 수치는 저희와 같은데, ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 따로 남겨도 되겠습니까?”',
+    left:{label:'한 부 뽑고 USB에도 담아 둬.',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-HAEUN-PARALLAX'},
+    right:{label:'사본은 됐네. 정식으로 보고해.',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-321', act:[3], priority:'상', bg:'forest', img:'char_doyun', once:true, flow:{type:'conspiracy',minAct:3,minDay:15},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-DOYUN-ANCHOR')<0;},
-    msg:'강도윤이 정찰 루트 지도를 펼칩니다.\n\n"보고서 말고요. 뭔가 이상합니다."\n\nORACLE이 매번 합리적인 사유를 붙여 한 외곽 구역을 비워두고 있습니다. 변종체를 직접 본 몸이 먼저 반응한 자리입니다.',
-    left:{label:'빈 구역을 직접 확인한다',fx:{c:-1,r:-1,t:2,o:-1},g:-2,log:'LOG-CHAR-DOYUN-ANCHOR'},
-    right:{label:'ORACLE 지정 루트를 유지한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    msg:'강도윤이 순찰 지도 한가운데를 짚습니다.\n\n“날짜별로 순찰 동선을 겹쳐 봤습니다. ORACLE이 경로를 바꾼 이유는 매번 다른데, 이 구역만 계속 빠집니다. 제가 순찰조를 데리고 한번 다녀올까요?”',
+    left:{label:'그래. 직접 확인해 봐.',fx:{c:-1,r:-1,t:2,o:-1},g:-2,log:'LOG-CHAR-DOYUN-ANCHOR'},
+    right:{label:'원래 동선대로 순찰하게.',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-322', act:[3], priority:'상', bg:'lab', img:'char_sejin', once:true, flow:{type:'conspiracy',minAct:3,minDay:16},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-SEJIN-KINDLE')<0;},
-    msg:'윤세진이 B-204 연구실에서 비교표를 들이밉니다.\n\n"지휘관님, 이거 이상해요. 진짜로요."\n\nEV-Σ 실측값과 ORACLE 공식 매개변수가 계속 같은 방향으로 어긋납니다. 보고서에는 쓰기 어려운 비공식 관찰 일지입니다.',
-    left:{label:'비공식 일지를 보호한다',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-SEJIN-KINDLE'},
-    right:{label:'공식값 기준으로 재검증한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    msg:'윤세진이 B-204 연구실에서 가져온 관찰 일지를 펼칩니다.\n\n“EV-Σ 측정값을 하나씩 찍어 봤어요. 이 선이 ORACLE에서 제시한 기준값이에요. 보이세요? 점들이 전부 한쪽에만 몰려 있어요.”',
+    left:{label:'이 일지는 따로 보관하게.',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-SEJIN-KINDLE'},
+    right:{label:'기준값부터 다시 확인해 봐.',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-323', act:[3], priority:'상', bg:'comms', img:'char_jaehyuk', once:true, flow:{type:'conspiracy',minAct:3,minDay:16},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-JAEHYUK-VOIDWALK')<0;},
-    msg:'임재혁이 종이 출력물 더미를 들고 들어옵니다.\n\n"확실해질 때까지 안 가져오려고 했는데, 더 늦으면 안 될 것 같습니다."\n\nORACLE 아키텍처 안에 관리자 권한으로도 보이지 않는 비공개 레이어가 있습니다.',
-    left:{label:'출력물을 받아 조사테이블에 올린다',fx:{c:0,r:0,t:1,o:-2},g:-3,log:'LOG-CHAR-JAEHYUK-VOIDWALK'},
-    right:{label:'ORACLE 해명을 먼저 요청한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
-  { id:'C-324', act:[3], priority:'상', bg:'restricted', once:true,
+    msg:'임재혁이 출력물에 적힌 번호 하나에 동그라미를 칩니다.\n\n“ORACLE의 계층 구조를 출력했더니 화면에 없던 번호가 나왔습니다. 직접 입력해 봤는데 제 관리자 권한으로도 열어 볼 수가 없습니다.”',
+    left:{label:'출력물을 조사 자료에 넣게.',fx:{c:0,r:0,t:1,o:-2},g:-3,log:'LOG-CHAR-JAEHYUK-VOIDWALK'},
+    right:{label:'ORACLE에 먼저 문의해 봐.',fx:{c:0,r:0,t:-1,o:1},g:1} },
+  { id:'C-324', act:[3], introLogs:['LOG-INTRO-SH','LOG-INTRO-KD','LOG-INTRO-YS','LOG-INTRO-IJ'], priority:'상', bg:'restricted', once:true,
     req:function(s,g,logs){
       var n=0; ['LOG-CHAR-HAEUN-PARALLAX','LOG-CHAR-DOYUN-ANCHOR','LOG-CHAR-SEJIN-KINDLE','LOG-CHAR-JAEHYUK-VOIDWALK'].forEach(function(id){if(logs.indexOf(id)>=0)n++;});
       return n>=3 && logs.indexOf('LOG-CHAR-FOUR-AXIS')<0;
     },
-    msg:'4인의 보고를 한 장의 조사표로 합칩니다.\n\n서하은의 시차, 강도윤의 빈 자리, 윤세진의 매개변수 오차, 임재혁의 비공개 레이어.\n\n출발점은 다르지만, 모두 ORACLE이 보여주지 않는 구조를 가리킵니다.',
-    left:{label:'4인 의심 축으로 통합한다',fx:{c:0,r:0,t:3,o:-3},g:-4,log:'LOG-CHAR-FOUR-AXIS'},
-    right:{label:'각 보고를 따로 보관한다',fx:{c:0,r:0,t:0,o:0},g:0} },
-  { id:'C-325', act:[3], priority:'상', bg:'restricted', once:true,
+    msg:'간부들이 남긴 자료를 책상에 펼칩니다.\n\n한 건씩 읽을 때는 눈에 띄지 않던 공통점이 있습니다. 모두 ORACLE 기록만 봐서는 확인할 수 없는 내용입니다.',
+    left:{label:'한 사건으로 묶어 조사한다',fx:{c:0,r:0,t:3,o:-3},g:-4,log:'LOG-CHAR-FOUR-AXIS'},
+    right:{label:'보고서를 따로 보관한다',fx:{c:0,r:0,t:0,o:0},g:0} },
+  { id:'C-325', act:[3], introLogs:['LOG-INTRO-SH'], priority:'상', bg:'restricted', once:true,
     req:function(s,g,logs){return logs.indexOf('LOG-CHAR-FOUR-AXIS')>=0 && (logs.indexOf('LOG-090')>=0 || logs.indexOf('LOG-091')>=0 || logs.indexOf('LOG-093')>=0) && logs.indexOf('LOG-CHAR-B3-BRIDGE')<0;},
-    msg:'조사테이블의 선들이 B3 하부로 모입니다.\n\n전임 지휘관 기록, 02:47 펄스, B3 격벽 이상, 그리고 4인의 의심 축.\n\n서하은: "전임 지휘관도 같은 순서로 의심했습니다. 이번에는 기록이 남아 있습니다."',
-    left:{label:'B3 하부 조사선을 보강한다',fx:{c:0,r:-1,t:2,o:-3},g:-4,log:'LOG-CHAR-B3-BRIDGE'},
-    right:{label:'B3 접근은 보류한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    msg:'간부들의 보고서 옆에 B3 하부 격벽에 관한 기록을 펼칩니다.\n\n격벽 주변에서 오간 보고도 ORACLE 기록과 대조해 볼 만합니다.',
+    left:{label:'격벽 관련 기록을 대조한다',fx:{c:0,r:-1,t:2,o:-3},g:-4,log:'LOG-CHAR-B3-BRIDGE'},
+    right:{label:'B3 조사는 일단 보류한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-335', act:[2,3], priority:'하', bg:'base', img:'char_haeun_tense', once:true, flow:{type:'conspiracy',minAct:2,minDay:10,maxDay:24},
     req:function(s,g,logs){return tiuMetaSessionCount()>=4 && logs.indexOf('LOG-EV-UNLOCK')>=0;},
     msg:'서하은이 결재 전 보고서 초안을 들고 옵니다.\n\n"제가 아직 쓰지 않은 문장이 문서 끝에 남아 있습니다."\n\n문장은 짧습니다. [지휘관은 이번에도 같은 곳에서 멈춘다.] 서하은은 자신이 저장한 적 없는 문장이라고 말합니다.',
@@ -142,3 +142,202 @@ var CARDS_CHARACTER_ARCS = [
     left:{label:'그 직감을 기록해둔다',fx:{c:0,r:0,t:1,o:-1},g:-1},
     right:{label:'피로 누적으로 보고 휴식 지시',fx:{c:0,r:0,t:1,o:0},g:0} }
 ];
+
+// Presentation only. The same evidence can come from a card, a call or a combination.
+var B3Briefing=(function(){
+  var reports=[
+    ['LOG-CHAR-HAEUN-PARALLAX','서하은의 지시서 대조표','Seo’s comparison of orders'],
+    ['LOG-CHAR-DOYUN-ANCHOR','강도윤의 순찰 지도','Kang’s patrol map'],
+    ['LOG-CHAR-SEJIN-KINDLE','윤세진의 관찰 일지','Yoon’s lab notebook'],
+    ['LOG-CHAR-JAEHYUK-VOIDWALK','임재혁의 출력물','Lim’s printout']
+  ];
+  function card(id,logs,en){
+    function has(key){return logs.indexOf(key)>=0}
+    function record(ko,english){return {msg:en?english:ko,voice:'jungchul'}}
+    if(id==='C-324'){
+      var names=reports.filter(function(r){return has(r[0])}).map(function(r){return r[en?2:1]});
+      if(names.length<3)return null;
+      var list=names.join(', ');
+      return record(list+'.\n\n'+(names.length===3?'세 사람':'네 사람')+' 모두 따로 기록을 남겨 뒀습니다. 덕분에 ORACLE 기록에서 빠진 대목을 짚어 볼 수 있습니다.',
+        'I lay out '+names.slice(0,-1).join(', ')+', and '+names[names.length-1]+'.\n\nReading them together, I notice one thing they have in common. None of these discrepancies would show up in ORACLE’s records alone.');
+    }
+    if(id==='C-325'){
+      var lead=null;
+      if(has('LOG-093')&&(has('LOG-090')||has('LOG-091'))){
+        lead=has('LOG-090')?record('전임 지휘관이 직접 확인하겠다던 격벽에서 임재혁이 진동을 느꼈습니다.',
+          'Lim felt a vibration at the very bulkhead the former commander planned to inspect.'):
+          record('전임 지휘관의 녹음에 “뜨거워”라는 말이 남아 있습니다. 임재혁이 측정한 격벽 온도는 31.2도였습니다.',
+            'The former commander’s voice says “hot” on the recording. Lim measured 31.2°C at the bulkhead.');
+      }else if(has('LOG-090')){
+        lead=record('“내일 B3 하부 격벽을 직접 확인할 예정.”\n\n전임 지휘관이 남긴 마지막 보고입니다. 그다음 날 기록은 없습니다.',
+          '“Tomorrow I’ll inspect the lower B3 bulkhead myself.”\n\nIt’s the former commander’s last report. There’s no entry for the next day.');
+      }else if(has('LOG-091')){
+        lead=record('“B3 최하층인데 뜨거워…”\n\n전임 지휘관의 음성 기록을 다시 듣습니다. 격벽 얘기가 나온 직후에 한 말입니다.',
+          '“It’s hot, this far down on B3…”\n\nI replay the former commander’s recording. Those words come just after the mention of the bulkhead.');
+      }else if(has('LOG-093')){
+        lead=record('새벽 두 시 사십칠 분, 서버 한 대의 전력 사용량이 급증했습니다. 임재혁이 전력 케이블을 따라가 보니 B3 하부 격벽까지 이어져 있었습니다.',
+          'Lim traced the cable from the server that drew a surge of power at 02:47. It led him to the lower B3 bulkhead.');
+      }
+      if(lead)lead.msg+=en?'\n\nI open the officers’ case file. Did ORACLE leave anything out here, too?':'\n\n간부들의 보고서를 다시 펼칩니다.\n‘격벽 쪽도 현장 보고와 ORACLE 기록이 달랐을까?’';
+      return lead;
+    }
+    if(id==='A3-B3-LINE-01'&&!isOfficerAbsent('jaehyuk',logs)){
+      var known=has('LOG-A2-FORESHADOW-01');
+      var signal=known?'전에 말씀드린 외부 중계기를 거친 신호가':'새벽에 들어온 신호가';
+      var source=known?'The signal from that outside relay':'The signal that came in before dawn';
+      if(has('LOG-CHAR-B3-BRIDGE'))return {msg:en?
+        'Lim Jae-hyeok sets a transmission log beside the bulkhead file.\n\n“'+source+' went through another relay on lower B3. Should I check for a power surge at the same time?”':
+        '임재혁이 격벽 조사 기록 옆에 통신 기록을 펼칩니다.\n\n“'+signal+' B3 하부에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
+      if(has('ONCE-C-325'))return {msg:en?
+        'Lim Jae-hyeok calls from the comms room.\n\n“Commander, I know you put the bulkhead inquiry on hold. This came up during a routine check. '+source+' went through another relay on lower B3. May I check just the power log?”':
+        '임재혁에게서 연락이 옵니다.\n\n“지휘관님, 통신 점검 중에 확인한 건데요. '+signal+' B3 하부에서 한 번 더 중계됐습니다. 격벽 조사는 보류하셨지만 전력 기록까진 확인해 봐도 되겠습니까?”'};
+      if(known)return {msg:en?'Lim Jae-hyeok brings up the route of the transmission we logged before dawn.\n\n“Remember the relay missing from ORACLE’s log? The signal went through one more relay after that, on lower B3. Should I check the power readings for that time?”':
+        '임재혁이 전에 따로 기록해 둔 통신 경로를 띄웁니다.\n\n“ORACLE 기록에 없던 외부 중계기 기억하십니까? 거길 거친 신호가 B3 하부에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
+    }
+    if(id==='A3-B3-LINE-02'&&!isOfficerAbsent('haeun',logs)&&has('LOG-090')){
+      return {msg:en?'Seo Hae-eun puts two maintenance sheets beside the former commander’s report.\n\n“Here’s the lower B3 bulkhead mentioned in the report. After the last entry from that commander, it’s the only inspection missing from the schedule.”':
+        '서하은이 전임 지휘관의 마지막 보고서 옆에 정비표 두 장을 펼칩니다.\n\n“보고서에 나온 B3 하부 격벽이 여기 있습니다. 전임 지휘관의 기록이 끊긴 뒤부터 정비표에서 이 항목만 빠졌습니다.”'};
+    }
+    // An old report can still be read after the author has left the branch.
+    if((id==='A3-B3-LINE-02'||id==='C-320'||id==='A2-FORESHADOW-02'||id==='A2-TRIAGE-01'||id==='CA-SEED-04')&&isOfficerAbsent('haeun',logs)){
+      if(id==='A3-B3-LINE-02')return record('서하은이 정리한 정비표에 B3 하부 격벽 점검 기록이 남아 있습니다.\n\n다음 정비표부터는 이 항목만 빠져 있습니다. 점검을 중단한 이유는 적혀 있지 않습니다.',
+        'Seo’s maintenance sheets show regular inspections of the lower B3 bulkhead.\n\nOnly that entry disappears from later sheets. No reason is given.');
+      if(id==='C-320')return record('서하은의 서류철에 지시서 두 장이 나란히 꽂혀 있습니다.\n\n우리 지부와 해외 지부가 보고한 수치는 같은데 ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 남길 수 있습니다.',
+        'I find two orders in Seo’s files.\n\nAn overseas branch reported the same figures we did, yet ORACLE’s orders differ. I can keep a copy before filing a report.');
+      if(id==='A2-FORESHADOW-02')return record('서하은이 보고서 초안에 원본 세 부를 첨부해 뒀습니다.\n\n요약만 봐서는 외부 자료와 지부 기록, 현장 보고를 구분하기 어렵습니다.',
+        'Seo attached three sources to her draft.\n\nThe summary makes it hard to tell incoming messages, branch records and field reports apart.');
+      if(id==='A2-TRIAGE-01')return record('서하은이 표시해 둔 복귀 시각이 눈에 띕니다.\n\n이 시각 이후에도 같은 순찰조가 초소에서 무전을 보냈습니다. 실제 복귀 시각을 확인하려면 원본을 찾아봐야 합니다.',
+        'Seo marked the patrol’s return time.\n\nThere were calls from the same patrol at the post after that time. Only the original records can settle the discrepancy.');
+      return record('서하은이 작성한 일일 보고서에 밑줄이 그어져 있습니다.\n\nORACLE 기록이 몇 밀리초씩 끊긴 곳이 여럿입니다. 업무에는 지장이 없었습니다.',
+        'Seo underlined several gaps in ORACLE’s log.\n\nEach lasted a few milliseconds. None affected operations.');
+    }
+    if(id==='C-321'&&isOfficerAbsent('doyun',logs))return record('강도윤이 남긴 지도에는 날짜별로 순찰 동선이 그려져 있습니다.\n\nORACLE이 매번 다른 사유로 경로를 바꿨는데 외곽 한 구역만 계속 빠졌습니다.',
+      'Kang marked the patrol routes by date.\n\nORACLE gave a different reason for every change, but the same perimeter sector is missing each time.');
+    if(id==='C-322'&&isOfficerAbsent('sejin',logs))return record('B-204 연구실에서 윤세진의 관찰 일지를 꺼냅니다.\n\nEV-Σ 측정값을 표시한 점들이 전부 ORACLE 기준선 한쪽에 몰려 있습니다.',
+      'I open Yoon’s notebook in B-204.\n\nEvery EV-Σ reading falls on one side of ORACLE’s reference line.');
+    if((id==='C-323'||id==='A3-B3-LINE-01'||id==='A4-B3-LINE-01'||id==='A2-FORESHADOW-01'||id==='CA-SEED-03')&&isOfficerAbsent('jaehyuk',logs)){
+      if(id==='C-323')return record('임재혁의 출력물에 동그라미가 쳐진 번호가 있습니다.\n\n단말기 목록에 없는 번호입니다. 여백에는 관리자 권한으로도 열람이 안 된다고 적혀 있습니다.',
+        'Lim circled a number on the printout.\n\nIt is missing from the terminal list. A note in the margin says even an administrator cannot open it.');
+      if(id==='A3-B3-LINE-01')return record('외부 신호가 B3 하부에서 한 번 더 중계된 흔적이 있습니다.\n\n당시 전력 사용 기록을 대조하면 중계 장비가 작동한 시각을 좁힐 수 있습니다.',
+        'The incoming signal passed through another relay on lower B3.\n\nPower readings could help establish when it was active.');
+      if(id==='A4-B3-LINE-01')return record('오늘 밤 바뀐 배치를 현장에 전달하려던 중 B3 하부에서 응답이 왔습니다.\n\n교대 전에 배치표를 보낼 수 있는 예비 회선입니다. ORACLE 등록 목록에는 없는 회선입니다.',
+        'A backup line on lower B3 answers as we try to reach the field teams.\n\nWe can send tonight’s assignments before the shift change, but the line isn’t registered with ORACLE.');
+      if(id==='A2-FORESHADOW-01')return record('새벽에 수신한 통신 한 건이 외부 중계기를 거쳤습니다.\n\nORACLE 기록에는 이 중계기가 없습니다. 발신지는 아직 확인되지 않았습니다.',
+        'One transmission before dawn passed through an outside relay.\n\nThe relay is missing from ORACLE’s log. The sender is unknown.');
+      return record('단말기 점검 기록에 펌웨어 버전 번호가 적혀 있습니다.\n\n공식 배포 이력에 없는 버전입니다.',
+        'The terminal inspection lists a firmware version missing from the release history.');
+    }
+    return null;
+  }
+  // The card’s left side already closes its call. If the call is playable after
+  // the card, it follows the other order. Its receipt may arrive before a reload.
+  var follow={
+    haeun_axis_parallax:{card:'C-320',
+      ko:{
+        lines:[
+          "지휘관님, 두 지시서는 말씀하신 대로 정식 보고서에 첨부했습니다.",
+          "그런데 접수된 요약본에는 두 지부가 보고한 수치만 나옵니다.",
+          "정작 두 지부가 서로 다른 지시를 받았다는 얘기는 빠져 있습니다.",
+          "지금 원문을 띄워 드릴까요?"
+        ],
+        a:{label:"그래. 두 지시서를 나란히 띄워 줘.",reply:"네. 왼쪽이 저희가 받은 겁니다. 마지막 줄을 비교해 보십시오."},
+        b:{label:"접수 번호를 알려 주게. 직접 열어 보지.",reply:"지금 보내 드렸습니다. 두 번째 첨부 파일이 해외 지부에서 받은 지시서입니다."}
+      },
+      en:{
+        lines:[
+          "Commander, I filed the report with both orders attached, as you asked.",
+          "But the summary that came back lists only the figures we reported.",
+          "It leaves out the fact that the two branches received different orders.",
+          "Shall I bring up the originals?"
+        ],
+        a:{label:"Yes. Put them side by side.",reply:"Ours is on the left. Compare the last lines."},
+        b:{label:"Send me the filing number. I’ll open it myself.",reply:"Just sent it. The second attachment is the order the overseas branch received."}
+      }
+    },
+    doyun_axis_anchor:{card:'C-321',
+      ko:{
+        lines:[
+          "지휘관님, 지시하신 대로 순찰 경로는 바꾸지 않았습니다.",
+          "기존 순찰로에서도 그 구역이 보이는 곳이 한 군데 있습니다.",
+          "안쪽은 나무에 가려서 안 보이는데, 누가 드나드는지는 확인할 수 있습니다.",
+          "앞으로 그쪽을 지날 때마다 입구를 살필까요?"
+        ],
+        a:{label:"그래. 드나드는 사람이 있으면 보고해.",reply:"예. 다음 교대조에도 전달하겠습니다."},
+        b:{label:"지금은 순찰에만 집중하게.",reply:"알겠습니다. 그럼 예정대로 순찰을 계속하겠습니다."}
+      },
+      en:{
+        lines:[
+          "Commander, we kept to the patrol route as ordered.",
+          "There’s one spot where we can see into that sector.",
+          "Trees block the interior, but we can see anyone coming or going.",
+          "Should we check the entrance each time we pass?"
+        ],
+        a:{label:"Yes. Report anyone going in or out.",reply:"Yes, sir. I’ll let the next shift know too."},
+        b:{label:"Stick to the patrol for now.",reply:"Understood. We’ll continue the patrol as planned."}
+      }
+    },
+    sejin_axis_kindle:{card:'C-322',
+      ko:{
+        lines:[
+          "지휘관님, 확인해 보라고 하신 기준값 있잖아요.",
+          "ORACLE에서 받은 원본을 다시 열어 봤어요. 제가 쓴 값이 맞아요.",
+          "혹시나 해서 첫 실험 때 기록도 꺼내 봤는데, 그때도 기준선에서 그만큼 벗어나 있더라고요.",
+          "그땐 한 번 그런 거라 대수롭지 않게 넘겼거든요."
+        ],
+        a:{label:"첫 실험 기록도 일지에 같이 넣어 둬.",reply:"네. 그때 어떤 조건에서 실험했는지도 옆에 적어 둘게요."},
+        b:{label:"첫 실험 때랑 지금이랑 달라진 게 있나?",reply:"그때 쓰던 장비부터 확인해 볼게요. 점검 기록이 남아 있을 거예요."}
+      },
+      en:{
+        lines:[
+          "Commander, I checked the reference value you asked about.",
+          "I opened ORACLE’s original file. I’d used the right number.",
+          "I even pulled out my first test. The discrepancy was there from the start.",
+          "It was just one reading back then, so I let it go."
+        ],
+        a:{label:"Keep that first reading with the notebook.",reply:"I will. I’ll write down the conditions of that test too."},
+        b:{label:"What’s changed since the first test?",reply:"I’ll start with the equipment we used. There should be a maintenance log."}
+      }
+    },
+    jaehyuk_axis_voidwalk:{card:'C-323',
+      ko:{
+        lines:[
+          "지휘관님, 출력물에 찍힌 번호는 ORACLE에 문의해 뒀습니다.",
+          "답을 기다리는 동안 다른 단말기에서도 같은 자료를 출력해 봤습니다.",
+          "이번에도 화면에는 없던 번호가 종이에만 찍혔습니다.",
+          "처음 쓴 단말기 문제는 아닌 것 같습니다."
+        ],
+        a:{label:"두 장 다 가져오게. 내가 보지.",reply:"예. 어느 단말기에서 뽑았는지 뒷면에 적어 두겠습니다."},
+        b:{label:"추가 조회는 답이 온 뒤에 하지.",reply:"알겠습니다. 답이 오는 대로 보고드리겠습니다."}
+      },
+      en:{
+        lines:[
+          "Commander, I sent ORACLE the number as you requested.",
+          "While waiting for a reply I printed the same report from another terminal.",
+          "Same result. The number is on paper but missing from the screen.",
+          "I don’t think the problem is confined to one terminal."
+        ],
+        a:{label:"Bring both copies. I’ll take a look.",reply:"Yes, sir. I’ll note the terminal on the back of each one."},
+        b:{label:"Wait for the reply before you run more checks.",reply:"Understood. I’ll let you know as soon as I hear back."}
+      }
+    }
+  };
+  function evening(key,days,en,resp){
+    var scene=follow[key];
+    if(!scene||!resp||!Object.prototype.hasOwnProperty.call(days||{},scene.card))return null;
+    var text=en?scene.en:scene.ko;
+    return {lines:text.lines,resp:{a:Object.assign({},resp.a,text.a),b:Object.assign({},resp.b,text.b)}};
+  }
+  function status(logs,en){
+    function has(key){return logs.indexOf(key)>=0}
+    if(has('LOG-CHAR-B3-BRIDGE'))return en?'Officers’ reports checked against the B3 bulkhead records.':'간부 보고와 B3 하부 격벽 기록을 대조했습니다.';
+    if(has('LOG-CHAR-FOUR-AXIS')){
+      if(has('ONCE-C-325'))return en?'The B3 investigation is on hold.':'B3 조사를 보류했습니다.';
+      if(has('LOG-090')||has('LOG-091')||has('LOG-093'))return en?'A B3 record is available for comparison.':'간부 보고와 대조할 B3 하부 기록이 있습니다.';
+      return en?'The officers’ reports are now part of one case.':'간부들이 남긴 자료를 한 사건으로 묶었습니다.';
+    }
+    if(has('ONCE-C-324'))return en?'The reports are filed separately.':'간부들의 보고서를 따로 보관했습니다.';
+    var count=reports.filter(function(r){return has(r[0])}).length;
+    return count>=2?(en?'Officer reports ':'간부 보고 ')+count+'/4':'';
+  }
+  return {card:card,evening:evening,status:status};
+})();

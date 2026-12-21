@@ -27,44 +27,44 @@ window.TS_I18N.mergeContent('en', {
     "A3-MORALE-02": { msg:"Yoon Se-jin compiles the agents' grievances: meals, rest space, medical support.\n\n[ORACLE: Item-by-item improvements relayed to HQ. Three approved immediately.]\n\nYoon Se-jin: \"As long as grievances go up and answers come back down, people hold.\"", leftLabel:"Apply the improvements on-site", rightLabel:"Make the reporting channel permanent" },
     "A4-MORALE-01": { msg:"Some agents chose to stay even in the emergency phase. You have to decide what to promise them.\n\n[ORACLE: Special provisions for remaining personnel approved — family safety and posthumous compensation guaranteed.]\n\nSeo Hae-eun, quietly:\n\"I can't promise victory. But I can promise you won't have been for nothing.\"", leftLabel:"Guarantee the stay-behind provisions", rightLabel:"Focus on the field, not words" },
     "A2-FORESHADOW-01": {
-      msg: "Lim Jae-hyeok finds a short gap while organizing the dawn communications log.\n\n\"It is not proof that someone entered. But there is an outside relay trace that does not appear in ORACLE's record. For now, we should preserve the pattern without naming an organization.\"\n\nFor now, suspicion arrives before answers.",
-      leftLabel: "Record the pattern and hold pursuit",
-      rightLabel: "Assign Lim Jae-hyeok an unofficial reanalysis"
+      msg: "Lim Jae-hyeok opens a transmission received before dawn.\n\n“Our receiver picked up an outside relay. There’s no sign of it in ORACLE’s log. I can’t tell you who sent this yet.”",
+      leftLabel: "Just log the route.",
+      rightLabel: "Trace it off the record."
     },
     "A2-FORESHADOW-02": {
-      msg: "A new classification appears on the evidence table.\n\n[Outside relay / internal record / field anomaly]\n\nSeo Hae-eun says, \"If we force a conclusion now, we will misread the board. Today we should leave it as a stage for accumulating clues.\"\n\nThe evidence table is not the answer. It is a trace you can return to.",
-      leftLabel: "Confirm only the classification standard",
-      rightLabel: "Compress it into ORACLE report format"
+      msg: "Seo Hae-eun lays three documents beside the draft.\n\n“It’s hard to tell what the patrol actually saw from this summary. Shall I separate the field reports from outside messages and our own records?”",
+      leftLabel: "Identify each source.",
+      rightLabel: "Use ORACLE’s summary form."
     },
     "A2-TRIAGE-01": {
-      msg: "The clues gathered on the evidence table point in different directions.\n\nSeo Hae-eun says, \"If we label the conclusion now, ORACLE's summary will swallow it. I will separate outside relay, internal records, and field anomalies, then pass them into the next cross-check list.\"\n\nSometimes delaying the answer is also a command decision.",
-      leftLabel: "Move it to the next cross-check list",
-      rightLabel: "Leave only the ORACLE summary"
+      msg: "Seo Hae-eun sets the return log beside the field report.\n\n“The patrol had already returned according to this. But they were still calling in from the post after that. I’ll need the original records to pin down the time.”",
+      leftLabel: "Find the originals and compare them.",
+      rightLabel: "Keep just the summary this time."
     },
     "A3-B3-LINE-01": {
-      msg: "Lim Jae-hyeok overlays the dawn communications gap with the B3 lower-level power log.\n\n\"Strange. The trace that looked like an outside relay passes through lower B3 once. It points in the same direction as the 02:47 pulse in the previous commander's record.\"\n\nThere is no conclusion yet. But the suspicion left in Act 2 now has a path downward.",
-      leftLabel: "Compare it against lower B3 logs",
-      rightLabel: "Fold it into the ORACLE summary"
+      msg: "Lim Jae-hyeok traces an incoming transmission on the screen.\n\n“The signal came from outside, then went through another relay here, on lower B3. Want me to check for a surge in power use at the time?”",
+      leftLabel: "Check the B3 power log.",
+      rightLabel: "Send a summary and hold off."
     },
     "A3-B3-LINE-02": {
-      msg: "Hae-eun brings an old maintenance sheet.\n\n\"The lower B3 bulkhead was not a closed facility. It was a maintenance target. After the previous commander disappeared, only that line vanished from the list.\"\n\nA space removed from a list is not gone. Someone decided not to look.",
-      leftLabel: "Preserve the original maintenance sheet",
-      rightLabel: "Reclassify it only as a danger zone"
+      msg: "Seo Hae-eun points to an inspection on an old maintenance sheet.\n\n“The lower B3 bulkhead used to get regular checks. Starting with the very next sheet, only this entry is missing. There’s no reason given.”",
+      leftLabel: "Set the original aside.",
+      rightLabel: "Mark the area hazardous for now."
     },
     "A4-B3-LINE-01": {
-      msg: "As Act 4 pressure begins, an old backup line answers from lower B3.\n\nLim Jae-hyeok says, \"It is not an official line. But it works like the bypass route the previous commander left behind. If we use it, we can lose a little less of tonight's deployment table.\"\n\nORACLE does not register the line. The people who remain can still move along it.",
-      leftLabel: "Use the B3 backup line for field deployment",
-      rightLabel: "Record the line location and close it"
+      msg: "The field teams still haven’t received tonight’s revised assignments. Lim Jae-hyeok finds a backup line.\n\n“Lower B3 answered. We can get the orders through before the shift change, but the line isn’t registered with ORACLE.”",
+      leftLabel: "Send orders on the backup line.",
+      rightLabel: "Log the location and cut the line."
     },
     "A4-SUPPORT-DG-01": {
-      msg: "Immediately after the resource shortage alert, an unofficial logistics window opens from a DG line.\n\n\"This is not a formal contract. But if the Gangwon branch cannot survive tonight, our side has a problem too. Record it as emergency civilian supply support.\"\n\nAccepting it gives you breathing room. In exchange, a debt remains under a name.",
-      leftLabel: "Accept DG emergency logistics",
-      rightLabel: "Take only the minimum and keep a public record"
+      msg: "DG’s External Affairs office offers emergency supplies.\n\n“We have goods ready for dispatch. If you accept the whole shipment we’ll handle the paperwork separately. You may also take only what you need and record it through the regular receiving process.”",
+      leftLabel: "Accept the full emergency shipment.",
+      rightLabel: "Take essential supplies and log them."
     },
     "A4-SUPPORT-MD-01": {
-      msg: "Meridian sends a short packet.\n\n\"The blind spot northeast of the containment line is widening. If you use our observation values, you can correct it immediately. In exchange, we request a portion of the field-response logs.\"\n\nThe information is accurate. The fact that someone outside sees too much is also accurate.",
-      leftLabel: "Use the observation values to correct the line",
-      rightLabel: "Use the coordinates only and refuse raw data sharing"
+      msg: "Meridian sends an index of observations from the northeast perimeter.\n\n“There is a growing gap in your coverage. We can provide coordinates and times. If you want the raw data as well, we ask for a report on your field response.”",
+      leftLabel: "Accept the raw data and share a field report.",
+      rightLabel: "Use the coordinates only."
     },
     "A4-SUPPORT-PROM-01": {
       msg: "The Prometheus channel opens for a very short moment.\n\n\"This is not a demand for escape. If you want to keep the containment line alive tonight, look first at the field coordinates ORACLE is erasing. You do not have to trust us. Just leave the record.\"\n\nLim Jae-hyeok stares at the screen for a long moment.\n\"Let's treat it less like cooperation... and more like insurance against manipulation.\"",
@@ -84,36 +84,36 @@ window.TS_I18N.mergeContent('en', {
   },
   oracleLogs: {
     "LOG-A2-FORESHADOW-01": {
-      title: "Outside Relay Trace",
-      content: "Lim Jae-hyeok recorded an outside relay trace that does not appear in ORACLE's official log. It has not been assigned to a specific faction. Only the pattern is preserved."
+      title: "Transmission before dawn",
+      content: "The receiver logged an outside relay address. ORACLE’s record for the same time makes no mention of that relay. The sender is unknown."
     },
     "LOG-A2-FORESHADOW-02": {
-      title: "Evidence Table Classification Standard",
-      content: "The evidence table began separating outside relay traces, internal records, and field anomalies as a distinct pattern. Conclusions will be cross-checked later."
+      title: "Sources for the draft",
+      content: "Seo separated incoming messages, branch records and field reports. The summary makes it hard to tell which details came from each source."
     },
     "LOG-A2-TRIAGE-01": {
-      title: "Review of Open Leads",
-      content: "Material from outside the branch, internal records and field reports point in different directions. The evidence on hand does not settle the question."
+      title: "Patrol return time",
+      content: "Radio traffic from the post places the patrol there after its recorded return. The two records alone cannot establish when the patrol came back."
     },
     "LOG-B3-LINEAGE-01": {
-      title: "Lower B3 Path Comparison",
-      content: "The outside relay suspicion left in Act 2 was compared against lower B3 power logs. It pointed in the same direction as the previous commander's 02:47 pulse."
+      title: "Relay on lower B3",
+      content: "An incoming signal went through a second relay on lower B3 before dawn. Power readings could help establish when the equipment was active."
     },
     "LOG-B3-LINEAGE-02": {
-      title: "B3 Bulkhead Maintenance Sheet",
-      content: "The original maintenance sheet showed that the lower B3 bulkhead was once a maintenance target, not a sealed non-space. The line vanished after the previous commander's disappearance."
+      title: "B3 maintenance sheets",
+      content: "Older schedules show regular inspections of the lower B3 bulkhead. Only that entry disappears from later sheets, with no reason given."
     },
     "LOG-A4-B3-LINEAGE": {
-      title: "B3 Backup Line",
-      content: "During the Act 4 crisis, an unregistered lower B3 backup line was used for field deployment. ORACLE did not register it, but field personnel could move along it."
+      title: "B3 backup line",
+      content: "A backup line on lower B3 answered a test call while the team was trying to send revised night assignments. The line is absent from ORACLE’s registry."
     },
     "LOG-A4-DG-SUPPORT": {
-      title: "DG Emergency Logistics Support",
-      content: "During the final crisis, DG provided unofficial logistics support. The immediate resource collapse was softened, but the future cost of influence remains."
+      title: "DG emergency supplies received",
+      content: "DG provided emergency supplies during the final operational crisis. See the decision record for the quantity and the receiving procedure."
     },
     "LOG-A4-MD-SUPPORT": {
-      title: "Meridian Observation Support",
-      content: "Meridian provided containment-line observation values. The information reduced pressure in the crisis, while confirming the depth of external surveillance."
+      title: "Meridian observation support",
+      content: "Meridian offered observations of the northeast perimeter. The coordinates informed field deployment. See the decision record for the raw-data exchange and reporting terms."
     },
     "LOG-A4-PROM-SUPPORT": {
       title: "Prometheus Field Coordinates",

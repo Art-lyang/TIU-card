@@ -622,9 +622,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Leave it. Too much risk."
       },
       "C-163": {
-        msg: "Kang puts a red dot on the patrol map.\n\n“At night the trees hide anyone standing here. Take this bend and we can see them. It’s a longer walk.”",
-        leftLabel: "Take the bend tonight.",
-        rightLabel: "Stay on the current route."
+        msg: "Kang points to a bend in the forest trail and proposes a change to the night patrol.\n\n“The trees create a blind spot here at night. A detour this way would let us check the area, but it would make each patrol longer.”\n\nKeeping the same patrol intervals would take more guards.",
+        leftLabel: "Take the detour tonight.",
+        rightLabel: "Keep the current route."
       },
       "C-164": {
         msg: "Back from the perimeter check, Lim sets a worn part on the desk.\n\n“This isn’t in the next shipment. If we want to replace it today, we need a separate order.”",
@@ -2411,19 +2411,19 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Review the shift change with Seo first"
       },
       "CA-003": {
-        msg: "I selected the east post. Both shifts came up, showing the time of each guard’s last call and return.\n\n[ORACLE] Night crew back on base. Day shift on duty.\n\nThe map traced a route from my office to the post.",
-        leftLabel: "Check the next shift change.",
-        rightLabel: "Walk the route myself."
+        msg: "The shift log for the east post appeared on my terminal.\n\n[ORACLE] Night shift accounted for. Day shift on duty.\n\n“If you’d like to meet both teams, sir, the next shift change is your best chance.”",
+        leftLabel: "I’ll meet both teams at shift change.",
+        rightLabel: "I’ll visit the post now."
       },
       "CA-004": {
-        msg: "The east post called in.\n\n“Morning patrol here. We’re about to make a circuit of the forest path.”\n\n[ORACLE] Eastern perimeter stability 93%. Cameras cover the entire trail.",
-        leftLabel: "Call me when you’re back.",
-        rightLabel: "Use the cameras today."
+        msg: "A call came in from the east post.\n\n“Morning patrol moving out.”\n\n[ORACLE] Eastern perimeter stability 93%. Live video available from the forest trail.",
+        leftLabel: "Report in when you’re back.",
+        rightLabel: "Bring up the patrol cameras."
       },
       "CA-005": {
-        msg: "I opened the research team’s field notebook. Someone had tucked ORACLE’s weekly readings beside a page of sketches of tracks.\n\n[ORACLE] Anomaly activity index 0.7. Lowest level on record.",
-        leftLabel: "Start with the sketches.",
-        rightLabel: "How did we get 0.7?"
+        msg: "I opened the research team’s notebook. ORACLE’s weekly readings were tucked beside the sketch of the tracks.\n\n[ORACLE] Anomaly activity index 0.7. Lowest level on record.",
+        leftLabel: "Compare the tracks.",
+        rightLabel: "Show last week’s readings."
       },
       "CA-006": {
         msg: "One inspection crew is available this morning. They need to cover the eastern perimeter and the reserve storehouse.\n\n[ORACLE] Recommend inspecting the eastern perimeter first.\n\nThe crew climbs aboard. The driver rolls down the window and waits for my orders.",
@@ -2938,114 +2938,114 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Confirm"
     },
     "DG-01": {
-      msg: "An unofficial message has come in on an external comms line.\n\nSender signature: Daega Industries, External Liaison Office.\n\n\"We propose an unofficial supply channel for the Gangwon containment operation. Medical supplies and spare parts, with no government processing required. There is no obligation to reply.\"\n\nLim Jae-hyeok: \"DG owns vaccines, defense, and telecoms in Korea. This is a channel that won't appear in any ORACLE report.\"",
-      leftLabel: "Keep the unofficial channel open",
-      rightLabel: "Reply through ORACLE channels"
+      msg: "Daega Industries (DG), External Affairs, sends a message over an outside communications line.\n\n“Commander, we can source medicine and spare parts for your containment operation. If there’s something the regular supply system can’t get you, call this number.”\n\nLim Jae-hyeok: “This came in without going through headquarters. Shall I reply?”",
+      leftLabel: "Keep the contact details.",
+      rightLabel: "Use the regular supply process."
     },
     "DG-02": {
-      msg: "DG's offer: free replacement of twelve aging containment-line sensors.\n\nThe single condition — that EV-Σ activity data collected during the swap be copied to DG's research division.\n\nSeo Hae-eun: \"The sensor wear is real. HQ resupply is at least two months out.\"\n\n... Still, leaking that data outside is a separate matter.",
-      leftLabel: "Accept — share data copies",
-      rightLabel: "Refuse — wait for HQ resupply"
+      msg: "DG offers to replace twelve containment sensors at no charge.\n\n“Please give our research division a copy of the EV-Σ activity readings collected during the work.”\n\nSeo Hae-eun: “They’re overdue for replacement. Headquarters can’t get us new ones for at least two months. But these readings would also show them the state of our perimeter.”",
+      leftLabel: "Accept the sensors and share the readings.",
+      rightLabel: "Wait for HQ supplies."
     },
     "DG-03": {
-      msg: "A DG executive requests a face-to-face. Video link.\n\n\"Commander. We have handled Korea's infrastructure longer than ORACLE has. That difference isn't just talk.\"\n\n\"We will not stand by while Korea's containment success is dressed up as a foreign system's achievement. We want to open a line with you.\"\n\nNot quite a threat. But not a tone you can refuse easily either.",
-      leftLabel: "Accept the connection",
-      rightLabel: "Recognize only official channels"
+      msg: "A Daega Industries executive requests a video call.\n\n“Commander, it would be hard to run this barrier without our networks and equipment. It would hurt us just as much if containment failed.”\n\n“We’ll prioritize your supply requests. When your branch needs something, we’d like to hear about it before you file the request with HQ.”",
+      leftLabel: "Agree to direct coordination with DG.",
+      rightLabel: "Use formal procurement only."
     },
     "DG-04": {
-      msg: "DG has sent over a partially sealed internal file.\n\n\"A list of our undisclosed contracts with the Korean government from the 1960s onward. Filtered down to the parts you should be aware of.\"\n\nLim Jae-hyeok: \"...The introduction alone tells you everything. More than half of Korea's national security backbone runs on DG infrastructure.\"\n\nReading it changes what the containment operation actually means.",
-      leftLabel: "Read all of it",
-      rightLabel: "Read only the summary, then seal"
+      msg: "DG sends a file of confidential contracts with the Korean government.\n\n“These are selected security and health contracts dating back to the 1960s. They may help explain our involvement with the barrier.”\n\nLim Jae-hyeok: “Even the index covers quite a bit, from telecom networks to quarantine facilities. Would you like to read the contracts?”",
+      leftLabel: "Read the full contract file.",
+      rightLabel: "Read the summary and seal the file."
     },
     "MD-01": {
-      msg: "A message routed in via an unofficial Foreign Ministry line.\n\n\"The sender is Meridian’s BioAsset Division. The government turned down that division’s application to operate in Korea.\"\n\nContents: \"We have no access to ORACLE data. Because of that we have been operating independent observation posts near the containment line. We propose a data exchange.\"\n\nSeo Hae-eun: \"...Honestly, observation data outside ORACLE has real value for us too.\"",
-      leftLabel: "Open the exchange channel",
-      rightLabel: "Block the source"
+      msg: "A message from Meridian Group arrives through the Ministry of Foreign Affairs.\n\n“This is Meridian’s BioAsset division. Our research division hasn’t secured clearance to operate in Korea, but we do have observations from outside the perimeter. We’d like to discuss an exchange with your branch.”\n\nSeo Hae-eun: “Observations from beyond our own network could be useful for comparison. I’ll ask for the sources if we respond.”",
+      leftLabel: "Open talks on data exchange.",
+      rightLabel: "Block the unofficial channel."
     },
     "MD-02": {
-      msg: "The first intel package from Meridian arrives.\n\nTwelve nighttime heat sources picked up by their own satellites along the eastern coast outside the containment line. Three of those coordinates aren't in any ORACLE report.\n\n\"Maybe ORACLE filtered them out. Maybe ORACLE never saw them. Either way, worth knowing.\"\n\n... But taking it means we'd owe them.",
-      leftLabel: "Accept and analyze",
-      rightLabel: "Return it"
+      msg: "Meridian sends an index of its satellite observations off the east-coast perimeter. Three of the twelve heat sources detected at night are absent from ORACLE’s report.\n\n“The file contains the coordinates and observation times. We would appreciate a copy of the results of your analysis.”",
+      leftLabel: "Accept and compare the coordinates.",
+      rightLabel: "Decline the data."
     },
     "MD-03": {
-      msg: "Meridian has put forward a formal request.\n\n\"Permit the deployment of four temporary observation personnel inside the Korea branch's containment zone. Unarmed. Bound by data-sharing obligation.\"\n\nKang Do-yun: \"Commander, the government already turned down their BioAsset Division. Now they want us to let a foreign PMC inside the containment zone.\"\n\nLim Jae-hyeok: \"But the satellite assets they have, we don't. That's a fact.\"",
-      leftLabel: "Refuse outright",
-      rightLabel: "Defer with conditions"
+      msg: "Meridian requests temporary access to the containment zone for four unarmed observers.\n\nKang Do-yun: “BioAsset doesn’t have clearance to operate here. We can’t authorize those people to enter.”\n\nLim Jae-hyeok: “We can put their entry request on hold and keep exchanging data. They have satellite observations we can’t obtain ourselves.”",
+      leftLabel: "Reject the deployment request.",
+      rightLabel: "Defer entry; keep contact open."
     },
     "MD-04": {
-      msg: "DG and Meridian are reaching out at the same time on different channels.\n\nDG: \"There's intel that Meridian is trying to get at Korea's containment data. Cut them off. It will help our information network.\"\n\nMeridian: \"DG is privatizing Korean security outside the ORACLE line. Only outside eyes can keep them in check.\"\n\nBoth sides are telling half the truth.",
-      leftLabel: "Side with DG — help block Meridian",
-      rightLabel: "Keep distance from both"
+      msg: "Two messages arrive in quick succession.\n\nDG, External Affairs: “Please withhold containment data from Meridian BioAsset, including readings from the equipment we supply.”\n\nMeridian: “We would like to keep an independent exchange open, so you have observations from outside DG’s network. It’s for you to decide which data you use.”",
+      leftLabel: "Restrict access as DG requested.",
+      rightLabel: "Decline both requests."
     },
     "SUP-DM-01": {
-      msg: "The infirmary reports its EV-Σ Phase 0 suppressant stock has dropped below two months.\n\nTwo offers, simultaneously.\n\nMeridian: \"You'll receive our BioAsset division's full clinical dataset alongside the supply. In exchange, send us back the prescription outcomes.\"\n\nDG: \"Domestic equivalent formulation. No data return required. Pricing terms will reflect on the next deal.\"",
-      leftLabel: "Meridian drugs + data exchange",
-      rightLabel: "DG domestic supply + future cost"
+      msg: "The infirmary has less than two months of early-stage infection suppressants left. Two suppliers send quotes.\n\nMeridian: “We’ll include clinical data from early-stage cases. In return, please report the treatment outcomes.”\n\nDG: “We can deliver the same quantity of locally manufactured medicine. We require no patient data. We’ll adjust pricing on the next order.”",
+      leftLabel: "Accept Meridian’s medicine and clinical data.",
+      rightLabel: "Accept DG’s medicine."
     },
     "SUP-DM-02": {
-      msg: "Lim Jae-hyeok reports. Two of the containment-line comm relays are at end of life.\n\n\"DG offers modules compatible with their backbone network. If we install them, our comms will route once through DG's hardware.\"\n\n\"Meridian offers to lease their own satellite terminals. That gives us a separate channel outside ORACLE. Neither option is free.\"",
-      leftLabel: "Adopt Meridian satellite terminals",
-      rightLabel: "Adopt DG backbone-compatible modules"
+      msg: "Lim Jae-hyeok reports increasing faults on two perimeter repeaters.\n\n“DG modules would keep the existing hardware running, but our traffic would pass through DG’s network.”\n\n“We could also lease Meridian satellite terminals. They’d give us a separate line, but that traffic would still have to pass through their equipment.”",
+      leftLabel: "Lease Meridian satellite terminals.",
+      rightLabel: "Install DG-compatible modules."
     },
     "SUP-DM-03": {
-      msg: "Field operator fatigue is accumulating. Kang Do-yun proposes external personnel reinforcement.\n\n\"DG offers six security personnel from a Korean-government-vetted subsidiary. Condition: partial sharing of operational command authority.\"\n\n\"Meridian offers four PMC operators of their own. Well-armed, experienced — but foreign nationals, and their legal status in Korea is grey.\"",
-      leftLabel: "Accept four Meridian PMC operators",
-      rightLabel: "Accept six DG subsidiary security personnel"
+      msg: "Kang Do-yun hands me the shift roster.\n\n“With these numbers I can’t guarantee the night watch enough rest. DG can send six guards, provided they retain some authority over their own people.”\n\n“Meridian is offering four armed contractors. We’d have to address their operating clearance and access first.”",
+      leftLabel: "Accept four Meridian contractors.",
+      rightLabel: "Accept six guards from DG."
     },
     "CA23-DV-01": {
-      msg: "Conference room. Seo Hae-eun and Lim Jae-hyeok are seated across from each other.\n\nLim Jae-hyeok: \"If we don't take DG's firmware patch, comms efficiency drops thirty percent next month.\"\n\nSeo Hae-eun: \"If we take it, our comms have to route through DG's backbone every single time. You know what that means.\"\n\n... Both of them are right. Give one of them what they want and the other falls apart.",
-      leftLabel: "Bring both in and broker a compromise",
-      rightLabel: "Side with Lim Jae-hyeok — accept the patch"
+      msg: "During a meeting, Lim Jae-hyeok proposes a review of DG’s communications patch.\n\nLim: “We’ll lose roughly thirty percent of our comms efficiency by next month. The patch would give the existing hardware a longer life.”\n\nSeo Hae-eun: “One of the terms is routing traffic through DG. Before we install it, we need to settle how we protect our records.”",
+      leftLabel: "Arrange use in an isolated environment.",
+      rightLabel: "Authorize the proposed patch."
     },
     "CA23-DV-02": {
-      msg: "Yoon Se-jin is blocking Kang Do-yun's path.\n\nYoon Se-jin: \"With Meridian's clinical dataset we get the suppressant efficacy up faster. Fewer Phase 0 patients advance into Phase 1.\"\n\nKang Do-yun: \"A foreign PMC walks off with our patient data. We don't know where that data shows up next as a weapon.\"\n\nBoth of them are arguing in terms of lives.",
-      leftLabel: "Sit them down personally and force an agreement",
-      rightLabel: "Take Yoon Se-jin's side — proceed with the data exchange"
+      msg: "Yoon Se-jin and Kang Do-yun are discussing Meridian’s proposed clinical exchange.\n\nYoon: “If we know which patients progressed beyond the initial stage and under what conditions, we could improve our suppressant protocol.”\n\nKang: “They want our patient records in return. Who checks that we’re sending only what is needed?”",
+      leftLabel: "Set limits on the data exchange together.",
+      rightLabel: "Approve the proposed clinical exchange."
     },
     "CA23-DV-03": {
-      msg: "Kang Do-yun comes in agitated.\n\n\"Two of the Meridian PMC photographed our night patrol routes yesterday. Lim Jae-hyeok says 'the data value is greater.'\"\n\nLim Jae-hyeok: \"Meridian was watching those patrol routes by satellite already. It's not new exposure.\"\n\nKang Do-yun: \"This is my people's safety. You don't get to trade that for 'data value.'\"",
-      leftLabel: "Field safety first — restrict PMC conduct by agreement",
-      rightLabel: "Take Lim Jae-hyeok's side — keep things as they are"
+      msg: "Kang Do-yun lays out the patrol-route photographs Meridian sent.\n\n“Commander, line these up by date and you can work out where and when the patrols change shifts.”\n\nLim Jae-hyeok: “Their imagery also shows places our network misses. If we demand limits on what they photograph, they might stop sharing the imagery altogether.”",
+      leftLabel: "Restrict recording and sharing patrol routes.",
+      rightLabel: "Keep the existing security procedures."
     },
     "CA23-DV-04": {
-      msg: "Yoon Se-jin is standing at Seo Hae-eun's desk.\n\nYoon Se-jin: \"DG's bio division has requested patient samples for a variant-response EV-Σ Phase 0 inhibitor trial. If it passes, Korean early-infection patients benefit first.\"\n\nSeo Hae-eun: \"Once a sample leaves, we can never recover it. We have no idea what DG ends up doing with that data.\"\n\nBoth of them are claiming to act for Korea.",
-      leftLabel: "Conditional samples — formal written agreement on both sides",
-      rightLabel: "Take Seo Hae-eun's side — refuse the samples"
+      msg: "DG’s bio research division requests specimens from early-stage patients for a trial of a suppressant adapted to the Korean variant.\n\nYoon Se-jin: “If we take part, we can find out sooner which formulations work in the field.”\n\nSeo Hae-eun: “Once the specimens leave, retrieving them will be difficult. We need a contract that specifies whose samples they can use and how.”",
+      leftLabel: "Supply specimens under explicit conditions.",
+      rightLabel: "Decline the specimen request."
     },
     "CH-DG-04-L-2": {
-      msg: "DG's file came with an appendix beyond the main document.\n\nEncrypted minutes — copies from 1998, 2009, 2018. Records of DG executives sitting in unofficially on Korean security and public-health policy meetings.\n\nLim Jae-hyeok: \"...This is material that shouldn't exist on paper. Why are they sending it to us?\"\n\nSeo Hae-eun: \"They're showing their hand. It's a signal that we should show ours.\"",
-      leftLabel: "Decrypt and preserve all of it",
-      rightLabel: "Destroy the original, omit from the report"
+      msg: "The DG contract appendix contains encrypted minutes of security and health policy meetings in 1998, 2009 and 2018. Their covers and participant lists are accessible.\n\nLim Jae-hyeok: “DG executives are listed among the participants. Their names weren’t in the public versions.”\n\nSeo Hae-eun: “We should ask why they sent these to us. I think they want us to understand how involved they’ve been.”",
+      leftLabel: "Decode and retain the minutes.",
+      rightLabel: "Discard the appendix."
     },
     "CH-MD-03-L-2": {
-      msg: "Meridian has sent a follow-up.\n\n\"You declined the entry request. As a courtesy, we want you to know — there are indications DG is rewriting your unit's evaluation report along government lines.\"\n\nAttached file — partial call recording. A DG executive telling someone, \"the Gangwon branch commander is uncooperative.\"\n\nLim Jae-hyeok: \"...Hard to verify. But the pattern is plausible.\"",
-      leftLabel: "Accept the recording for storage — for later use",
-      rightLabel: "Treat it as Meridian manipulation, discard"
+      msg: "Meridian acknowledges the reply about deploying observers and sends an audio excerpt.\n\n“While we wait for authorization, please consider this recording. DG is discussing your willingness to cooperate with government contacts.”\n\nA voice says, “The commander in Gangwon isn’t cooperative.”\n\nLim Jae-hyeok: “We can’t tell who was on the other end. We need the original to verify it.”",
+      leftLabel: "Retain the recording for verification.",
+      rightLabel: "Decline the recording."
     },
     "CH-SUP-DG-1-R-2": {
-      msg: "A single sheet of paper had ended up in the last DG supply shipment by mistake.\n\nA shipping ledger excerpt. The same period, the same quantities — sent out to seven recipients besides our base.\n\nThree of those recipients are unofficial site codes that have never been listed publicly.\n\nSeo Hae-eun: \"DG is supplying installations inside Korea that we've never been told exist.\"",
-      leftLabel: "Analyze the ledger in earnest",
-      rightLabel: "Treat it as a clerical error, dispose"
+      msg: "A dispatch ledger is mixed in with the paperwork for the DG supply arrangement.\n\nSeo Hae-eun: “Seven other sites were allocated the same quantities at the same time. Three have only facility codes, with no address.”\n\n“Shall I see if we can identify the recipients?”",
+      leftLabel: "Keep a copy and investigate.",
+      rightLabel: "Treat it as misdirected paperwork."
     },
     "CH-MD-04-R-2": {
-      msg: "Meridian's last card.\n\n\"DG runs a private comms network inside Korea, off the government's books. We've spent six months partially decrypting it. For you alone, we share.\"\n\nDecrypted excerpt — internal DG codename 'KEEPER.' Suspected role: control of external exposure of the Korea containment operation.\n\nIf you take this, there will be no further offers.",
-      leftLabel: "Accept the decrypted material",
-      rightLabel: "Refuse and close the channel"
+      msg: "Meridian sends an index of encrypted material.\n\n“We’ve spent six months decoding part of DG’s private communications network. We believe the network hasn’t been disclosed to the Korean government.”\n\nThe name “KEEPER” appears repeatedly in the excerpt. An annotation suggests it controls the disclosure of containment information.",
+      leftLabel: "Accept and review the decoded material.",
+      rightLabel: "Decline the additional material."
     },
     "CH-DG-WARN-R-1": {
-      msg: "A polite notice from DG's External Liaison Office.\n\n\"Headquarters will be running a self-audit on Gangwon branch operating data. Please cooperate with limited access. You may decline — though that will reflect on the next supply pricing.\"\n\nSeo Hae-eun: \"...Self-audit? Of our base? Where's the authority for that?\"\n\nLim Jae-hyeok: \"There isn't one. Refuse and the next shipment stops.\"",
-      leftLabel: "Cooperate with the audit — provide partial materials",
-      rightLabel: "Refuse the audit"
+      msg: "DG’s External Affairs office requests access to branch operating records.\n\n“These are required for an internal audit on our side. Your command may decide whether to cooperate. If you decline, pricing on the next supply contract will be recalculated.”\n\nSeo Hae-eun: “We haven’t established any authority for DG to audit the branch.”\n\nLim Jae-hyeok: “Our next shipment may cost more if we refuse.”",
+      leftLabel: "Provide part of the requested records.",
+      rightLabel: "Refuse the audit request."
     },
     "CH-MD-04-R-1": {
-      msg: "A short message arrives from Meridian via an unofficial channel.\n\n\"Word reached us that DG has begun pressuring your headquarters under the guise of a self-audit. Don't let yourself be coerced.\n\nWe aren't asking for a deal right now. But — when you need it, you can use one of our satellite assets. Once. At no charge. Reply at your discretion.\"\n\nLim Jae-hyeok: \"At no charge. That's never how this works.\"\n\nSeo Hae-eun: \"...It isn't truly free. They're putting us in their debt — the moment we accept it.\"",
-      leftLabel: "Accept the standby line",
-      rightLabel: "Do not respond"
+      msg: "Meridian offers satellite observation support.\n\n“Separate from our current talks, we can provide one observation whenever you need it. We won't charge for this support.”\n\nLim Jae-hyeok: “That means we could request coverage of a site we need.”\n\nSeo Hae-eun: “It may cost us nothing now. It’ll be harder to say no when they ask for cooperation later.”",
+      leftLabel: "Keep the support contact open.",
+      rightLabel: "Leave the offer unanswered."
     },
     "CH-DG-WARN-R-2": {
-      msg: "DG's next round of retaliation begins.\n\nMonthly supply transfer delayed 18 days under \"process review.\" At the same time, anonymous press leaks operational suspicions about the Gangwon branch. The source is obvious.\n\nThen — a brief contact from outside headquarters. The Independent Audit Committee under the Ministry's Facilities Bureau. An unofficial alliance, offered.\n\n\"DG's self-audit authority has no legal basis. If we file a formal audit request, DG retreats immediately. But — once we form an alliance, we will conduct periodic reviews of part of the Gangwon branch's operations.\"\n\nSeo Hae-eun: \"...The dependency just shifts from DG to government audit.\"\n\nKang Do-yun: \"At least the government acknowledges the containment mission.\"",
-      leftLabel: "Formalize the alliance with the Independent Audit Committee",
-      rightLabel: "Stand alone"
+      msg: "DG postpones a shipment by eighteen days for a “process inspection,” attaching a request to audit branch records. Reports based on anonymous allegations about the branch start appearing in the press.\n\nThe Independent Audit Committee under the government’s Facility Management Bureau contacts us.\n\n“If you request a formal review, we will examine DG’s audit demand and the supply delay. In return your branch will be subject to regular review of operating records.”\n\nSeo Hae-eun: “Accepting their help means accepting their access conditions.”\n\nKang Do-yun: “Commander, we also need supplies for the next shift.”",
+      leftLabel: "Request a formal committee review.",
+      rightLabel: "Handle the pressure within the branch."
     }
   },
   oracleLogs: {
@@ -3082,84 +3082,84 @@ window.TS_I18N.mergeContent('en', {
       "content": "[Record gap]\n\nOperation termination point unknown.\nPrior warning absent - contact with a vocal-mimic organism.\n\nRecovered audio: \"Over here. Open the door.\"\n\nNeither the specimen nor the original speaker was identified.\n[No subsequent record]"
     },
     "LOG-DG-CONTACT": {
-      title: "Daega Industries — Unofficial Contact",
-      content: "[Branch internal record]\n\nSender: Daega Industries (DG), External Liaison Office\nRecipient: KR-INIT-001\nRoute: unofficial. Bypasses ORACLE reporting network.\n\nGist of proposal: unofficial supply channel for medicine and spare parts.\n\nNote: DG is a Korean conglomerate covering vaccines, defense, biotech, and telecoms."
+      title: "Contact from DG External Affairs",
+      content: "[Branch record]\n\nDaega Industries (DG), External Affairs, offered to source medicine and spare parts through a contact outside the headquarters reporting network.\n\nThe branch retained the contact for separate negotiations when supplies are needed."
     },
     "LOG-DG-DEAL": {
-      title: "DG Deal Concluded",
-      content: "[Branch internal record — not reported to ORACLE]\n\nDeal item: free replacement of twelve aging containment-line sensors.\nConsideration: copy of EV-Σ activity data collected during the swap.\n\nAddendum: one record of unofficial DG executive meeting.\nKey statement: \"We will not stand by while Korea's containment success is dressed up as a foreign system's achievement.\"\n\nClassification: external information trade — omitted from HQ report."
+      title: "Separate cooperation agreement with DG",
+      content: "[Branch record]\n\nParties to the agreement: DG External Affairs and KR-INIT-001.\n\nThe commander approved a separate supply arrangement. The individual approval record holds the specific terms of the agreement."
     },
     "LOG-DG-HISTORY": {
-      title: "DG Undisclosed Contracts File",
-      content: "[Restricted access — internal storage]\n\nDelivered by DG itself. A summarized list of undisclosed contracts with the Korean government from the 1960s onward.\n\nScope: communications backbone, quarantine infrastructure, stockpiled pharmaceuticals, parts of military supply.\n\nConclusion: more than half of Korea's national security backbone runs on DG infrastructure.\nThe containment operation itself is built on top of that infrastructure.\n\n— Lim Jae-hyeok review notes attached."
+      title: "Confidential DG–government contracts",
+      content: "[Restricted access]\n\nSelected Korean government security and health contracts supplied by DG, dating back to the 1960s.\n\nThey include telecommunications infrastructure, quarantine facilities, medical stockpiles and military procurement. The file suggests DG is involved in more than half of the country’s security infrastructure. The barrier now draws on this infrastructure."
     },
     "LOG-DG-HISTORY-DEEP": {
-      title: "DG Unofficial Meeting Minutes Appendix",
-      content: "[Deep material — unofficially preserved]\n\n1998 / 2009 / 2018 — records of DG executives sitting in unofficially on Korean security and public-health policy meetings.\n\nCommon pattern:\n- DG executives' remarks anonymized in the official minutes\n- Multiple cases of related DG-favorable policy drafted shortly after\n\nInterpretation: DG does not follow policy. DG enters at the formation stage of policy.\n\n— Joint analysis by Seo Hae-eun and Lim Jae-hyeok"
+      title: "Appendix to the DG contract file",
+      content: "[Restricted access]\n\nConfidential minutes from security and health policy meetings in 1998, 2009 and 2018.\n\nParticipants left anonymous in the public minutes are identified as DG executives in the copies. Related policy proposals followed the meetings.\n\nPossible involvement by DG in forming policy. Further comparison with official records is necessary."
     },
     "LOG-DG-LEDGER": {
-      title: "DG Shipping Ledger Excerpt",
-      content: "[Acquired by branch — accident or design]\n\nA single ledger sheet found inside a DG supply shipment.\n\nSeven recipients confirmed for the same period and same quantities.\nThree of them are unofficial site codes never publicly listed (DG-KEEPER series).\n\nInterpretation pending: DG is supplying multiple installations inside Korea simultaneously.\nA line outside both ORACLE and the official government network.\n\n— Seo Hae-eun"
+      title: "DG dispatch ledger",
+      content: "[Collected material]\n\nOne ledger page found among DG supply documents.\n\nIt lists seven other destinations with the same quantities allocated at the same time as the branch. Three have DG-KEEPER facility codes in place of names or addresses.\n\nThe recipients could not be identified from the official facility list. The circumstances of the entry are unknown."
     },
     "LOG-DG-RETALIATE": {
-      title: "DG Government-Line Pressure Indications",
-      content: "[Material provided by Meridian — under verification]\n\nSource: Meridian BioAsset Division\nFormat: partial call recording excerpt\n\nKey content: a DG executive feeding the assessment \"the Gangwon branch commander is uncooperative\" to a government figure.\n\nVerification confidence ~50%. The pattern is consistent.\nReadable as retaliation following refusal of an offered deal.\n\n— Assessment attached by Lim Jae-hyeok"
+      title: "Recording of alleged DG intervention",
+      content: "[Material received · Authenticity unverified]\n\nSource: Meridian BioAsset division.\n\nThe excerpt contains the words “The commander in Gangwon isn’t cooperative.” Meridian alleges that a DG representative said this to a government contact.\n\nThe other caller and full context are unknown. The excerpt is retained for investigation into possible interference with evaluations."
     },
     "LOG-DG-DECRYPT": {
-      title: "DG Private Network — Partial Decrypt",
-      content: "[Inherited from six months of Meridian-side decryption]\n\nTarget: a private DG comms network running inside Korea off the government's books.\nDecryption rate: approximately 23%.\n\nRecurring codename: KEEPER.\nPresumed role: a DG internal unit controlling external exposure of the Korea containment operation.\nIndications of news gatekeeping, document recovery, and influence over personnel evaluations.\n\nNote: receiving this material puts the Korea branch in debt to Meridian.\n\n— Lim Jae-hyeok / Classification: cannot be reported to HQ"
+      title: "Decoded DG private-network material",
+      content: "[Source: Meridian]\n\nMeridian reports that it decoded roughly 23 percent of material from a DG private communications network over six months. Government knowledge of the network and the authenticity of the complete file are unconfirmed.\n\nThe designation KEEPER recurs. Meridian suspects an organization involved in containment news, retrieval of supplies and records, and personnel evaluations.\n\nThe analysis is filed separately from the source material in view of the supplier’s interests."
     },
     "LOG-MD-CONTACT": {
-      title: "Meridian BioAsset — First Contact",
-      content: "[Branch internal record]\n\nSender: Meridian BioAsset Division\nRoute: unofficial Foreign Ministry line → Korea branch\nReception: mid verification phase\n\nAccording to Meridian:\n- The government rejected the BioAsset Division’s application to operate in Korea\n- Operating independent observation posts outside the containment line\n- No access to ORACLE data\n\nProposal: observation data exchange channel.\n\nClassification: foreign PMC + BioAsset coalition. Direct rival to DG."
+      title: "Contact from Meridian BioAsset",
+      content: "[Branch record]\n\nAn unofficial contact via the Ministry of Foreign Affairs. Meridian’s BioAsset division lacks domestic operating clearance and proposed exchanging observations made outside the containment zone.\n\nThe branch requested an index and sources for further discussions."
     },
     "LOG-MD-INTEL": {
-      title: "Meridian Intel Package #1",
-      content: "[Branch-side preservation]\n\nSender: Meridian BioAsset Division\nContents: twelve nighttime heat sources observed by Meridian's own satellites along the eastern coast outside the containment line.\n\nThree of those coordinates are not on any ORACLE report.\nTwo possible reasons:\n1) ORACLE filtered them out intentionally\n2) ORACLE never saw them\n\nEither way, material that cannot be reported to HQ.\n\n— Seo Hae-eun"
+      title: "Meridian night satellite observations",
+      content: "[Branch record]\n\nTwelve heat sources detected at night outside the east-coast perimeter. Three are absent from ORACLE’s report.\n\nThe satellite observation times and coordinates are on file. The cause of the discrepancy between the two networks remains to be investigated."
     },
     "LOG-MD-REJECT": {
-      title: "Meridian Entry Request — Refused",
-      content: "[Branch decision record]\n\nMatter: Meridian's request to deploy four temporary observation personnel inside the containment zone.\n\nDecision: refused outright.\nGrounds: organization already rejected at Korean review; no precedent for foreign PMC personnel inside the containment zone.\n\nSecondary effects:\n- Some Meridian goodwill remains (information channel preserved)\n- DG receives room to request cooperation against Meridian\n\n— Approved by the commander after Kang Do-yun / Lim Jae-hyeok consultation"
+      title: "Meridian observer deployment deferred",
+      content: "[Branch decision record]\n\nPermission was withheld for Meridian’s four unarmed observers. The branch informed Meridian that formal operating clearance is required and kept the existing observation-data contact open."
     },
     "LOG-MD-BACKCHANNEL": {
-      title: "Meridian Hold Line Maintained",
-      content: "[Branch internal record]\n\nMeridian's entry request was met with a \"conditional hold\" response rather than an outright refusal.\n\nResult:\n- Avoids hard refusal → leaves room to use Meridian if DG pressure becomes unmanageable\n- Meridian voluntarily continues providing intel\n- Diplomatic burden on the Korea branch accumulates\n\nClassification: grey-zone operation."
+      title: "Meridian satellite-support contact",
+      content: "[Branch record]\n\nMeridian offered one satellite observation at no additional charge. The branch retained the contact through which support may be requested.\n\nThe branch has yet to specify a target or what records may be shared. Note the possibility of future requests for cooperation."
     },
     "LOG-DG-VS-MD": {
-      title: "DG/Meridian Simultaneous Approach — DG Side Chosen",
-      content: "[Branch decision record]\n\nMatter: DG and Meridian made conflicting cooperation requests at the same time.\n\nDG: requested help blocking Meridian.\nMeridian: requested outside scrutiny to keep DG in check.\n\nDecision: side with DG.\nResult:\n- Meridian channel effectively shut\n- Deal level with DG escalated\n- The non-ORACLE external line collapses into a single DG-only network\n\nNote: no further Meridian retaliation intel arrived after this decision."
+      title: "Meridian data-access restriction",
+      content: "[Branch decision record]\n\nAt DG’s request, the branch declined to cooperate with Meridian’s requests for access to containment records.\n\nThe branch will continue supply discussions with DG. Individual offers received through Meridian’s existing contact or other channels remain subject to review."
     },
     "LOG-SUPPLY-MD": {
-      title: "Supply Line — Meridian Side Adopted",
-      content: "[Branch supply record]\n\nChoice: at least one Meridian supply / terminal / PMC line accepted.\n\nLong-term effects:\n- A non-ORACLE external data channel secured\n- Voluntarily entering a legal grey zone in Korea\n- Some patient data and comms returned to Meridian BioAsset\n\nClassification: increased dependence on a foreign actor."
+      title: "Meridian support received",
+      content: "[Branch supply record]\n\nProvider: Meridian Group\nRecipient: KR-INIT-001\n\nApproval complete. The receiving details and terms are attached to the commander’s decision record."
     },
     "LOG-SUPPLY-DG": {
-      title: "Supply Line — DG Side Adopted",
-      content: "[Branch supply record]\n\nChoice: at least one DG supply / module / subsidiary personnel option accepted.\n\nLong-term effects:\n- Increased dependence on DG's backbone and subsidiary infrastructure\n- Accumulated \"debt\" reflected in pricing on the next deal\n- Stability of remaining inside a domestic line\n\nClassification: increased dependence on a domestic conglomerate."
+      title: "DG support received",
+      content: "[Branch supply record]\n\nProvider: Daega Industries (DG)\nRecipient: KR-INIT-001\n\nApproval complete. The receiving details and terms are attached to the commander’s decision record."
     },
     "LOG-DV-01-MED": {
-      title: "Internal Mediation #1 — Comms Patch",
-      content: "[Branch operations record]\n\nDispute: Seo Hae-eun (data security) vs. Lim Jae-hyeok (comms efficiency). Whether to accept DG's firmware patch.\n\nMediation result: compromise — accept the patch but only inside an isolated account, return only filtered telemetry to DG.\n\nField effect: both sides give partial ground. Concluded without trust damage.\n\nNote: first case where the commander put both staff at the same table."
+      title: "Agreement on operating DG’s comms patch",
+      content: "[Branch order]\n\nFollowing Seo and Lim’s discussions, the DG patch will be run in an isolated environment. Only agreed, processed fields will be supplied. Other communications records are withheld."
     },
     "LOG-DV-02-MED": {
-      title: "Internal Mediation #2 — Meridian Pharmaceuticals",
-      content: "[Branch operations record]\n\nDispute: Yoon Se-jin (patient first) vs. Kang Do-yun (caution against external data leak). Whether to accept Meridian's clinical data.\n\nMediation result: complete anonymization of patient identity and metadata before any return, hard cap on returned dataset volume, written agreement on both sides.\n\nField effect: suppressant clinical work proceeds while leak risk is partly contained.\n\nNote: first procedural balance point between patient safety and external trade."
+      title: "Clinical data-sharing requirements",
+      content: "[Branch order]\n\nYoon and Kang agreed on limits to the fields and volume of clinical information exchanged with Meridian. Patient identity, location and other identifying information are withheld."
     },
     "LOG-DV-03-MED": {
-      title: "Internal Mediation #3 — PMC Conduct Restricted",
-      content: "[Branch operations record]\n\nDispute: Kang Do-yun (field safety) vs. Lim Jae-hyeok (data value). Meridian PMC photographing the branch's night patrol routes.\n\nMediation result: PMC operating envelope put in writing — any photographing or recording of patrol routes prohibited; immediate repatriation on violation.\n\nField effect: morale of Kang Do-yun's team recovers. Some loss of data value for Meridian, but the channel is preserved.\n\nNote: first written rule for the use of external personnel."
+      title: "Patrol information handling rules",
+      content: "[Branch order]\n\nNight patrol routes and shift records are excluded from materials shared with Meridian. Any outside personnel assigned to field duties are prohibited from photographing or recording patrol routes. Violations are grounds to deny access or dismiss deployed personnel."
     },
     "LOG-DV-04-MED": {
-      title: "Internal Mediation #4 — DG Sample Agreement",
-      content: "[Branch operations record]\n\nDispute: Yoon Se-jin (Korean early-infection patient benefit) vs. Seo Hae-eun (no recovery once a sample leaves). DG bio division's request for patient samples for a variant-response EV-Σ Phase 0 inhibitor trial.\n\nMediation result: conditional samples — explicit prior patient consent, defined scope and duration of sample use, guarantee that Korean medical institutions receive the resulting clinical data first.\n\nField effect: opens a Phase 0 response path while blocking uncontrolled spread of the samples.\n\nNote: first instance where the Korea branch successfully imposed conditions on a deal with DG."
+      title: "Terms for supplying DG with patient specimens",
+      content: "[Branch order]\n\nConditions for specimens intended for early-stage suppressant trials require informed consent, contractual limits on purpose, scope and retention, and priority access to the results for Korean medical institutions."
     },
     "LOG-AUDIT-COMPLY": {
-      title: "DG Self-Audit — Cooperated",
-      content: "[Branch decision record]\n\nMatter: DG External Liaison Office's request to self-audit Gangwon branch operating data.\n\nDecision: cooperate — partial materials provided.\nGrounds: explicit threat of retaliation through next-deal pricing.\n\nLong-term effects:\n- DG effectively gains a right to view parts of branch internal operations under audit framing\n- Next deal pricing remains stable\n- This audit is not reported up the ORACLE HQ line\n\nNote: first record of choosing cooperation between the right to refuse and the right to comply."
+      title: "Limited access to branch records for DG",
+      content: "[Branch decision record]\n\nThe branch defined the scope of records to provide for the DG External Affairs audit request. DG agreed to maintain the relevant supply terms.\n\nAccess is limited to the specified records."
     },
     "LOG-AUDIT-ALLY": {
-      title: "Independent Audit Committee — Alliance Formed",
-      content: "[Branch decision record]\n\nMatter: response to DG's audit-pressure retaliation (18-day supply delay + anonymous press leaks of operational suspicions).\n\nDecision: formalize an unofficial alliance with the Independent Audit Committee under the Ministry's Facilities Bureau.\nGrounds:\n- DG's \"self-audit\" demand has no legal basis — once a formal government audit is filed, DG retreats immediately\n- Press leaks can be shut down on contact\n\nLong-term effects:\n- DG's unilateral pressure is neutralized (no longer absolute)\n- The Audit Committee will periodically review parts of Gangwon branch operations — the form of dependency changes, it does not vanish\n- The ORACLE line registers the alliance but does not block it (reason unclear)\n\nNote: first record of moving past mere refusal into an external alliance."
+      title: "Review requested from the Independent Audit Committee",
+      content: "[Branch decision record]\n\nThe branch requested a formal review of DG’s supply delay and request for access to records under an internal audit.\n\nThe branch accepted regular committee review of operating records. The reasons for the supply delay and press coverage remain under review."
     }
   }
 });
@@ -3277,34 +3277,34 @@ window.TS_I18N.mergeContent('en', {
 window.TS_I18N.mergeContent('en', {
   cards: {
     "C-320": {
-      msg: "Seo Hae-eun comes to your office at night.\n\n\"You should see this once before I submit it as an official report.\"\n\nIt is a comparison table showing a mismatch between overseas ORACLE node baselines and Korea Branch directive patterns. If it enters the official network, ORACLE will read it first.",
-      leftLabel: "Authorize paper/USB backup",
-      rightLabel: "Follow official reporting procedure"
+      msg: "Seo Hae-eun sets two orders on my desk.\n\n“One went to an overseas branch. We reported the same figures, but ORACLE gave us different orders. May I keep a separate copy before I file this?”",
+      leftLabel: "Keep a printout and a USB copy.",
+      rightLabel: "No extra copies. File the report."
     },
     "C-321": {
-      msg: "Kang Do-yun spreads a reconnaissance-route map across the desk.\n\n\"Not the report, Commander. Something feels wrong.\"\n\nORACLE keeps attaching reasonable explanations while leaving one outer sector empty again and again. His body reacts to the place before the paperwork does.",
-      leftLabel: "Inspect the empty sector directly",
-      rightLabel: "Maintain the ORACLE-designated route"
+      msg: "Kang Do-yun draws each day’s patrol route on the perimeter map.\n\n“Look here, Commander. ORACLE gives a different reason for each change, but we always miss this sector. I’d like to take a patrol through it.”",
+      leftLabel: "Go ahead. Check that sector.",
+      rightLabel: "Stay on the assigned route."
     },
     "C-322": {
-      msg: "Yoon Se-jin pushes a comparison sheet across the B-204 lab bench.\n\n\"Commander, this is strange. Really.\"\n\nMeasured EV-Σ values and ORACLE's official parameters keep drifting in the same direction. It is an unofficial observation journal, difficult to put into a formal report.",
-      leftLabel: "Protect the unofficial journal",
-      rightLabel: "Recheck against official values"
+      msg: "Yoon Se-jin opens her lab notebook from B-204.\n\n“Each dot is one EV-Σ reading. That line in the middle is ORACLE’s reference value. See how every dot falls on the same side of it?”",
+      leftLabel: "Keep that notebook safe.",
+      rightLabel: "Double-check the reference value."
     },
     "C-323": {
-      msg: "Lim Jae-hyeok enters with a stack of paper printouts.\n\n\"I was going to wait until I was certain, but if I wait longer, it may be too late.\"\n\nInside the ORACLE architecture is a private layer invisible even to administrator authority. He brought it on paper because the terminal leaves traces.",
-      leftLabel: "Add the printouts to the Evidence Table",
-      rightLabel: "Ask ORACLE for an explanation first"
+      msg: "Lim Jae-hyeok circles a number on a printout.\n\n“This number showed up when I printed ORACLE’s system layout. It isn’t on the terminal list. Even my administrator account can’t open it.”",
+      leftLabel: "File the printout as evidence.",
+      rightLabel: "Ask ORACLE about it first."
     },
     "C-324": {
-      msg: "The four reports are combined into a single investigation sheet.\n\nSeo Hae-eun's time offset. Kang Do-yun's empty sector. Yoon Se-jin's parameter drift. Lim Jae-hyeok's private layer.\n\nThey began from different places, but all four point to a structure ORACLE is not showing you.",
-      leftLabel: "Integrate the four suspicion axes",
-      rightLabel: "Store each report separately"
+      msg: "I spread the officers’ reports across my desk.\n\nOne thing stands out when I read them together. Each contains something I couldn’t have learned from ORACLE’s records alone.",
+      leftLabel: "Investigate as a single case.",
+      rightLabel: "Keep the reports separate."
     },
     "C-325": {
-      msg: "The lines on the Evidence Table converge beneath B3.\n\nThe previous commander's record, the 02:47 pulse, the B3 bulkhead anomaly, and the four suspicion axes.\n\nSeo Hae-eun: \"The previous commander suspected things in the same order. This time, the record remains.\"",
-      leftLabel: "Strengthen the B3 lower-level inquiry",
-      rightLabel: "Postpone B3 access"
+      msg: "I set a record of the lower B3 bulkhead beside the officers’ case file.\n\nIt may be worth comparing reports from that area with ORACLE’s records as well.",
+      leftLabel: "Cross-check the bulkhead records.",
+      rightLabel: "Hold off on B3 for now."
     },
     "C-335": {
       msg: "Seo Hae-eun brings a draft report before approval.\n\n\"There is a sentence at the end that I have not written yet.\"\n\nThe sentence is short. [The commander stops at the same place again.] Seo Hae-eun says she never saved it.",
@@ -3417,28 +3417,28 @@ window.TS_I18N.mergeContent('en', {
   },
   oracleLogs: {
     "LOG-CHAR-HAEUN-PARALLAX": {
-      title: "Seo Hae-eun · Timing Discrepancy",
-      content: "The overseas node and our branch received different orders for the same readings. I've written down when the two diverged.\n\nI'm keeping a copy on USB as well. If a reading changes, we'll be able to tell which came first.\nSeo Hae-eun"
+      title: "Seo Hae-eun’s comparison of orders",
+      content: "I compared our orders with those sent to an overseas branch. Both branches reported the same figures, yet ORACLE sent different instructions.\n\nI marked the time of each order for reference.\nSeo Hae-eun"
     },
     "LOG-CHAR-DOYUN-ANCHOR": {
-      title: "Kang Do-yun · The Missing Patrol Sector",
-      content: "Commander, every revision to the patrol route leaves one sector out. The reason changes every time. The sector doesn't.\n\nI'll take that stretch on the next patrol.\nKang Do-yun"
+      title: "Kang Do-yun’s patrol map",
+      content: "I marked each perimeter patrol by date. ORACLE gave a different reason for every route change. Lay the maps over one another and the same sector is always blank.\nKang Do-yun"
     },
     "LOG-CHAR-SEJIN-KINDLE": {
-      title: "Yoon Se-jin · Parameter Check",
-      content: "B-204 · Private notebook\nI wrote the official parameters beside my results. At first I thought I'd copied a number wrong. Line after line, the difference runs the same way.\n\n“They can't both be right.”\nYoon Se-jin"
+      title: "Yoon Se-jin’s lab notebook",
+      content: "B-204 lab · EV-Σ readings\n\nAt first I thought I’d copied a number wrong. I plotted the original readings again. Every dot still falls on the same side of ORACLE’s reference line.\nYoon Se-jin"
     },
     "LOG-CHAR-JAEHYUK-VOIDWALK": {
-      title: "Lim Jae-hyeok · Restricted Layers",
-      content: "At least five layers remain closed even to an administrator. Only the layer numbers appear on the printout. I can't see their contents, so I've left the purpose column blank.\n\n“A system can tell the truth and still leave things out.”\nLim Jae-hyeok"
+      title: "Lim Jae-hyeok’s printout",
+      content: "A layer number appears on the printed system layout but not on the terminal. Even an administrator account cannot open it. I still don’t know what it does.\nLim Jae-hyeok"
     },
     "LOG-CHAR-FOUR-AXIS": {
-      title: "Four Suspicion Axes Integrated",
-      content: "The analysis, field, research, and system lines were combined. Their starting points differ, but all four indicate a structure ORACLE is withholding from Korea Branch."
+      title: "Officers’ reports compared",
+      content: "I checked the source documents against ORACLE’s records. Without the originals I’d have missed these discrepancies.\n\nI should check whether this happened elsewhere."
     },
     "LOG-CHAR-B3-BRIDGE": {
-      title: "Beneath B3 · Corroborating Evidence",
-      content: "[Investigation update]\n\nWe checked the four officers' suspicions against the records from beneath B3.\n\nThe previous commander's destination, the endpoint of the 02:47 pulse and the area ORACLE tried to seal off all point to the same lower level.\n\nThere's more to B3 than containment."
+      title: "Lower B3 bulkhead file",
+      content: "I compared the officers’ reports with the bulkhead record. There are signs of a space missing from the plans. What lies beyond the bulkhead remains unknown."
     },
     "LOG-MG-011-AUDIO": {
       title: "SPEC-011 Voice Separation Record",
@@ -3485,53 +3485,53 @@ window.TS_I18N.mergeContent('en', {
   eveningChats: {
     "haeun_axis_parallax": {
       lines: [
-        "Commander. Please look at this once before I turn it into an official report.",
-        "There are moments when the same situation produces different instructions.",
-        "The overseas node baseline and the Korea Branch directive pattern are drifting apart.",
-        "This is not material for a formal report. Not yet."
+        "Commander, I’ve attached two orders to tomorrow’s report.",
+        "One went to an overseas branch. They reported the same figures we did, but the orders differ.",
+        "I thought timing might account for it, so I marked when each order came in.",
+        "Would you like to see them before I file the report?"
       ]
     },
     "doyun_axis_anchor": {
       lines: [
-        "On paper, there is no problem.",
-        "But not the report, Commander. Something feels wrong.",
-        "ORACLE keeps shifting patrol routes slightly. The same place is always left empty.",
-        "This is field instinct. But that sector is being left empty."
+        "Commander, could you take a look at the perimeter map?",
+        "I overlaid the patrol routes by date. See that gap in the middle?",
+        "Every time ORACLE changed the route, it took us around that sector.",
+        "The reason changed each time. I missed it myself until I overlaid the maps."
       ]
     },
     "sejin_axis_kindle": {
       lines: [
-        "Commander, this is strange. Really.",
-        "ORACLE's official data and my analysis do not match.",
-        "At first I thought it was my error, but the direction is always the same.",
-        "They cannot both be right."
+        "Commander, can you see the graph I sent?",
+        "I’ve kept a notebook of every EV-Σ test. I plotted each reading.",
+        "The line in the middle is ORACLE’s reference value. See how all the dots fall on one side?",
+        "I thought I’d copied a number wrong, but I drew it again from scratch and got the same thing."
       ]
     },
     "jaehyuk_axis_voidwalk": {
       lines: [
-        "I was going to wait until I was certain, but if I wait longer, it may be too late.",
-        "ORACLE does not lie. It was designed so it cannot lie.",
-        "But a system that does not lie does not necessarily show the whole truth.",
-        "There is a layer administrators cannot access. I cannot see it even with my authority."
+        "Commander, the printout doesn’t match my screen.",
+        "I printed ORACLE’s system layout. There’s a number on paper that doesn’t appear on the terminal.",
+        "I thought it was a printing error. Then I typed the number in and got an access denial.",
+        "Even my administrator account can’t open it."
       ]
     }
   },
   eveningResponses: {
     "haeun_axis_parallax": {
-      a: { label: "Accept the unofficial material.", reply: "Thank you. I prepared both paper copies and a USB backup." },
-      b: { label: "Hold it until an official report is ready.", reply: "Understood. I will still keep a copy." }
+      a: { label: "Yes. Do you have a copy handy?", reply: "Yes. I made a printout. Take a look at the marks on the second page." },
+      b: { label: "I’ll read them with tomorrow’s report.", reply: "Understood. I’ll put the two orders side by side for you." }
     },
     "doyun_axis_anchor": {
-      a: { label: "Trust your instinct and mark it.", reply: "I will bring the map. You need to see the empty sector first." },
-      b: { label: "Observe until the next patrol.", reply: "Understood. If the same place is empty again, I will report it immediately." }
+      a: { label: "Mark the sector and send me the map.", reply: "Yes, sir. I’ll mark where each patrol turned off as well." },
+      b: { label: "See if it’s left out next time.", reply: "Yes, sir. I’ll check that sector as soon as the new route comes in." }
     },
     "sejin_axis_kindle": {
-      a: { label: "Protect the unofficial journal.", reply: "Thank you. Even if I cannot write it in the report, I will keep it in the journal." },
-      b: { label: "Compare it once more with official data.", reply: "All right. I will run it again. If it still moves the same way... then we will know." }
+      a: { label: "Keep that notebook safe.", reply: "I will. I’ll put the next set of readings on this graph too." },
+      b: { label: "Where did the reference value come from?", reply: "It’s from ORACLE. I’ll check that I have the latest version." }
     },
     "jaehyuk_axis_voidwalk": {
-      a: { label: "Take the paper printout.", reply: "I left no digital record. That is why I brought it on paper." },
-      b: { label: "Ask how dangerous this is first.", reply: "It is dangerous. But operating without knowing is more dangerous." }
+      a: { label: "Bring me the printout.", reply: "Yes, sir. I’ll bring a copy of the list on the screen too." },
+      b: { label: "Would another query leave a record?", reply: "Yes. It logs the account and the request. My name’s probably in there already." }
     }
   }
 });

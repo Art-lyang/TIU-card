@@ -42,7 +42,15 @@ var _introMsgText=function(c,stats,gi,logs){
     return String(c.msg);
   }catch(e){return ''}
 };
-var introOk=function(c,logs,stats,gi){var txt=_introMsgText(c,stats,gi,logs);for(var fi=0;fi<INTRO_FILTER.length;fi++){var f=INTRO_FILTER[fi];if(logs.indexOf(f.log)<0&&txt.indexOf(f.name)>=0)return false}return true};
+var introOk=function(c,logs,stats,gi){
+  // Cards with variable reports keep their original introduction prerequisites.
+  if(c&&Array.isArray(c.introLogs))return c.introLogs.every(function(id){return logs.indexOf(id)>=0});
+  var txt=_introMsgText(c,stats,gi,logs);
+  for(var fi=0;fi<INTRO_FILTER.length;fi++){
+    var f=INTRO_FILTER[fi];if(logs.indexOf(f.log)<0&&txt.indexOf(f.name)>=0)return false;
+  }
+  return true;
+};
 var cardWeight=function(c){var w=1;if(!c)return w;if(c.priority==='상')w+=5;else if(c.priority==='중')w+=2;else if(c.priority==='event')w+=6;if(c.once)w+=2;if(c.transReq)w+=4;if(c.glitch)w+=1;return w};
 var _onceShown=(function(){try{var d=localStorage.getItem('ts_onceShown');var p=d?JSON.parse(d):[];return Array.isArray(p)?p:[]}catch(e){return[]}})();
 var markOnce=function(id){if(_onceShown.indexOf(id)<0){_onceShown.push(id);try{localStorage.setItem('ts_onceShown',JSON.stringify(_onceShown))}catch(e){}}};

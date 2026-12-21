@@ -221,6 +221,9 @@
   BASE_REACTION_NEWS_EN["[국내] 방벽 주변 검역 도장 식품 가격 상승 — 군납품 암시장 거래 단속"] = "[DOMESTIC] Quarantine-stamped food prices rise near the barrier as black-market military-supply trades are targeted";
 
   // 이미 뽑은 기사는 저장된 언어와 무관하게 표시한다. 추첨·최근 기사·원문은 그대로 둔다.
+  BASE_REACTION_NEWS_EN["[국내] DG 봉쇄 지원 협의 확대 — 시민단체, 계약 조건 공개 요구"] = "[DOMESTIC] DG expands containment support talks; civic groups call for disclosure of contract terms";
+  BASE_REACTION_NEWS_EN["[해외] 메리디언의 한국지부 지원 협의 확인 — 관계 당국, 지원 조건 검토"] = "[OVERSEAS] Meridian support talks with the Korea Branch confirmed; authorities review the terms";
+  BASE_REACTION_NEWS_EN["[국내] 감사독립위, 방벽 시설 운영 점검 예고 — DG 감사 요구·보급 지연 검토"] = "[DOMESTIC] Independent Audit Committee announces review of barrier operations, DG audit request and supply delays";
   var reactionByText = Object.create(null);
   function indexReaction(ko, en) {
     if (typeof registerNewsAliases === "function") registerNewsAliases(ko);

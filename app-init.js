@@ -21,7 +21,15 @@ var _introMsgText=function(c,stats,gi,logs){
     return String(c.msg);
   }catch(e){return ''}
 };
-var introOk=function(c,logs,stats,gi){var txt=_introMsgText(c,stats,gi,logs);for(var fi=0;fi<INTRO_FILTER.length;fi++){var f=INTRO_FILTER[fi];if(logs.indexOf(f.log)<0&&txt.indexOf(f.name)>=0)return false}return true};
+var introOk=function(c,logs,stats,gi){
+  // Cards with variable reports keep their original introduction prerequisites.
+  if(c&&Array.isArray(c.introLogs))return c.introLogs.every(function(id){return logs.indexOf(id)>=0});
+  var txt=_introMsgText(c,stats,gi,logs);
+  for(var fi=0;fi<INTRO_FILTER.length;fi++){
+    var f=INTRO_FILTER[fi];if(logs.indexOf(f.log)<0&&txt.indexOf(f.name)>=0)return false;
+  }
+  return true;
+};
 // ═══ 세션별 이변체 체인 제한 (신규 3종, 기존 2종 저장 호환) ═══
 var ALL_SPEC_TAGS=['spec-001','spec-003','spec-004','spec-008','spec-011','spec-012','spec-015'];
 var ACTIVE_SPECS=[];
