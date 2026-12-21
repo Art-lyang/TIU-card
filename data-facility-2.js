@@ -59,8 +59,8 @@ var CARDS_FACILITY = [
     left: { label: "기존 주기 유지", fx: { c: 0, r: 0, t: 1, o: 0 }, g: 0 },
     right: { label: "백업 빈도 증가", fx: { c: 0, r: -1, t: 1, o: 0 }, g: -1 } },
 
-  // FE-011: B3 환기 시스템 개선
-  { id: "C-FE011-A", act: [2,3], feReq: "FE-011", tag: "fe011a", msg: "의무실: B3 환기 시스템 개선 보고.\n\n\"두통 호소가 줄었습니다. 다만 필터 교체 주기를 늦추면 다시 공기질이 흔들릴 수 있습니다.\"", bg: "base",
+  // FE-011: B2 환기 시스템 개선
+  { id: "C-FE011-A", act: [2,3], feReq: "FE-011", tag: "fe011a", msg: "의무실: B2 환기 시스템 개선 보고.\n\n\"두통을 호소하는 인원이 줄었습니다. 다만 필터를 제때 교체하지 않으면 공기질이 다시 나빠질 수 있습니다.\"", bg: "base",
     left: { label: "정기 교체 유지", fx: { c: 0, r: -1, t: 1, o: 0 }, g: 0 },
     right: { label: "소모품 절약 운용", fx: { c: 1, r: 0, t: -1, o: 0 }, g: 0 } },
 
@@ -160,7 +160,7 @@ var REWARDS_FACILITY_BONUS = [
     benefit: "봉쇄 +5", cost: "자원 -5", fx: { c: 1, r: -1, t: 0, o: 0 } },
   { id: "RF-010", feReq: "FE-010", title: "로컬 백업 검증", desc: "로컬 백업된 연구 데이터를 이중 검증합니다.",
     benefit: "신뢰 +5", cost: "자원 -5", fx: { c: 0, r: -1, t: 1, o: 0 } },
-  { id: "RF-011", feReq: "FE-011", title: "환기 효율 점검", desc: "B3 환기 시스템 효율을 최종 점검합니다.",
+  { id: "RF-011", feReq: "FE-011", title: "환기 효율 점검", desc: "B2 환기 시스템 효율을 최종 점검합니다.",
     benefit: "봉쇄 +5", cost: "자원 -5", fx: { c: 1, r: -1, t: 0, o: 0 } },
   { id: "RF-012", feReq: "FE-012", title: "자체 서버 백업", desc: "로컬 서버에 독립 백업을 축적합니다.",
     benefit: "신뢰 +5", cost: "자원 -5", fx: { c: 0, r: -1, t: 1, o: 0 } },

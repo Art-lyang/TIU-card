@@ -36,9 +36,9 @@ var CARDS_MIDGAME = [
 
   { id: "C-264", act: [2,3], priority: "상", bg: "base", tag: "midgame-crisis",
     cond: function(s,g,logs) { return (s.day >= 14 && s.day <= 22) && logs.indexOf('LOG-050')<0 },
-    msg: "기지 발전기 3기 중 1기가 과부하로 정지했습니다. 나머지 2기로는 전체 시설 운영이 불가능합니다.\n\n임재혁: \"응급 수리에 12시간, 예비 부품이 필요합니다.\"\n\n서하은: \"B2 연구실과 B3 격리실 중 하나의 전력을 차단해야 합니다. 둘 다 유지할 전력이 없습니다.\"",
+    msg: "기지 발전기 3기 중 1기가 과부하로 정지했습니다. 나머지 2기로는 전체 시설 운영이 불가능합니다.\n\n임재혁: \"응급 수리에 12시간, 예비 부품이 필요합니다.\"\n\n서하은: \"B2 연구실과 B2 격리실 중 하나의 전력을 차단해야 합니다. 둘 다 유지할 전력이 없습니다.\"",
     left: { label: "B2 연구실 전력 차단 — 격리 우선", fx: { c: 1, r: -1, t: 0, o: 0 }, g: 1 },
-    right: { label: "B3 격리실 전력 차단 — 연구 우선", fx: { c: -1, r: -1, t: 0, o: 0 }, g: -1 } },
+    right: { label: "B2 격리실 전력 차단 — 연구 우선", fx: { c: -1, r: -1, t: 0, o: 0 }, g: -1 } },
 
   { id: "C-265", act: [2,3], priority: "상", bg: "weather", tag: "midgame-crisis",
     cond: function(s) { return s.day >= 11 && s.day <= 20 },

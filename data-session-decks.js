@@ -2,7 +2,7 @@
 // Core progression, evidence unlock, normal facility expansion, rewards, and missions stay outside this filter.
 var SESSION_DECK_PACK_DEFS = [
   { id: "DG_MERIDIAN", label: "DG / Meridian external faction", weight: 2, minAct: 3 },
-  { id: "B3_PREDECESSOR", label: "B3 / predecessor commander line", weight: 2, minAct: 2 },
+  { id: "B3_PREDECESSOR", label: "Missing plans / predecessor commander line", weight: 2, minAct: 2 },
   { id: "PROMETHEUS_TENSION", label: "Prometheus contact tension", weight: 2, minAct: 2 },
   { id: "UPRISING_INFRA", label: "closed-circuit facility route", weight: 1, minAct: 2 },
   { id: "MUTANT_SURGE", label: "variant over-encounter pressure", weight: 2, minAct: 2 },

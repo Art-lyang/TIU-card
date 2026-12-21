@@ -112,7 +112,7 @@ function Boot(p){
     h('div',{className:'main-terminal-crt','aria-hidden':true}),
     IMG.title_screen&&h('div',{className:'tb-emblem-bgwrap','aria-hidden':true},h('img',{src:IMG.title_screen,alt:'',onError:function(ev){var el=ev.target;if(el&&!el.dataset.r){el.dataset.r='1';el.src=IMG.title_screen+'?r='+Date.now()}}})),
     h('main',{className:'tb-emblem-stage'+(done?' is-done':''),'aria-label':tt('boot.aria',null,'ORACLE terminal boot sequence')},
-      h('div',{className:'tb-corner tb-corner-tl'},tt('boot.sessionId',null,tt('menu.sessionId',null,'SESSION ID: KR-B3-011'))),
+      h('div',{className:'tb-corner tb-corner-tl'},tt('boot.sessionId',null,tt('menu.sessionId',null,'SESSION ID: KR-INIT-001-011'))),
       h('div',{className:'tb-corner tb-corner-tr'}),
       h('div',{className:'tb-corner tb-corner-bl'},tt('boot.trace',null,'BOOT TRACE:'),' ',String(sn).padStart(2,'0')),
       h('div',{className:'tb-corner tb-corner-br'},tt('boot.feedVersion',null,tt('menu.feedVersion',null,'TERMINAL SESSION v1.11'))),
@@ -813,7 +813,7 @@ function CardC(p){
   var enCard=getLocale()==='en';
   var fieldCopy=FieldReports.cardCopy(card,p.logs||[],enCard);
   if(fieldCopy)cardLoc=Object.assign({},cardLoc,fieldCopy);
-  var briefing=B3Briefing.card(card.id,p.logs||[],enCard);
+  var briefing=B3Briefing.card(card.id,p.logs||[],enCard,p.day);
   if(briefing)cardLoc=Object.assign({},cardLoc,briefing);
   var factionBrief=FactionBriefing.card(card.id,p.logs||[],enCard,p.cooldowns,function(){return Journal.read()},(cardLoc&&cardLoc.msg)||card.msg);
   if(factionBrief)cardLoc=Object.assign({},cardLoc,factionBrief);
@@ -828,6 +828,10 @@ function CardC(p){
     alternateText=(enCard?'[Independent operation · work order]':'[독립 운영 · 작업 지시서]')+'\n\n'+original.split('\n\n').slice(1).join('\n\n');
   }
   if(alternateText)cardLoc=Object.assign({},cardLoc||{},{msg:alternateText});
+  if(card.scheduledOnly||card.id==='CA4-G001'){
+    var reportMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
+    cardLoc=SDACOps.decorate(p,cardLoc,reportMessage);
+  }
   var leftLabel=resolveVal((cardLoc&&cardLoc.leftLabel!=null)?cardLoc.leftLabel:(card.left&&card.left.label))||'';
   var rightLabel=resolveVal((cardLoc&&cardLoc.rightLabel!=null)?cardLoc.rightLabel:(card.right&&card.right.label))||'';
   var cardHint=(cardLoc&&cardLoc.hint)||card.hint;
@@ -1072,7 +1076,7 @@ function CardC(p){
       h('span',{className:'card-corner-node card-corner-node--br','aria-hidden':true}),
       specBg?h('div',{className:'card-img-bg'+(bgFeature?' is-feature':''),style:{backgroundImage:'url('+specBg+')'}}):h('div',{className:'card-default-wm','aria-hidden':true}),
       glitchOn&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid rgba(255,60,60,.25)',padding:'3px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:'#ff4444',letterSpacing:2,textAlign:'center',marginBottom:4,textTransform:'uppercase',animation:'glitchText 0.15s ease 3'}},'SYSTEM ERROR — UNREGISTERED PROTOCOL'),
-      h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
+      h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):card.scheduledOnly?(card.speaker==='sdac'?SDAC.l('특재사 회신','SDAC RESPONSE'):SDAC.l('지부 운영 기록','BRANCH RECORD')):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
       effTimer>0&&!chosen&&h('div',{className:'card-timer',style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
         h('span',{style:{flexShrink:0}},autoInjected?((window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en'?'⚙ AUTO-COMPLY':'⚙ 자동 순응'):'⚠ AUTO-OVERRIDE'),
         h('span',{className:'card-timer-side'},complyDir==='left'?(enCard?'← LEFT':'← 왼쪽'):(enCard?'RIGHT →':'오른쪽 →')),
@@ -1238,7 +1242,7 @@ function NewsReport3(p){
     var feNameMapEn={
       'FE-001':'Cryostorage Expansion','FE-002':'Outdoor Training Yard and Support Facility','FE-003':'High-Sensitivity Sensor Array','FE-004':'Medical Wing Expansion',
       'FE-005':'Secondary Supply Route','FE-006':'CCTV Grid Replacement','FE-007':'Emergency Shelter Bunker','FE-008':'Forward Observation Route',
-      'FE-009':'Quarantine Response Lab','FE-010':'Research Data Backup Array','FE-011':'B3 Lower Systems Upgrade','FE-012':'Independent Server Room',
+      'FE-009':'Quarantine Response Lab','FE-010':'Research Data Backup Array','FE-011':'B2 Ventilation Upgrade','FE-012':'Independent Server Room',
       'FE-013':'Independent Communications Room','FE-014':'Emergency Generator Wing','FE-015':'Shielded Briefing Room','FE-016':'Armory Expansion'
     };
     var feName=function(fe){var view=typeof getFacilityExpansionView==='function'?getFacilityExpansionView(fe):fe;return view?(view.name||fe.name):'';};

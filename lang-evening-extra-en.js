@@ -190,8 +190,8 @@ window.TS_I18N.mergeContent('en', {
     "soyoung_4c_29-30": { a: { label: "I trust your intentions.", reply: "...Thank you. I will do my best." }, b: { label: "Check Seo Hae-eun's contact path.", reply: "Yes... I will try." } },
     "soyoung_4c_31-33": { a: { label: "Share the analysis immediately.", reply: "Yes. I will organize it and send it over." }, b: { label: "Approach it carefully.", reply: "Yes. I will avoid ORACLE's notice." } },
     "soyoung_4c_34-35": { a: { label: "I believe you.", reply: "...Thank you, Commander." }, b: { label: "Show it through results.", reply: "...Yes. I will prove it with results." } },
-    "haeun_3_20-24": { a: { label: "Let me see the last report.", reply: "Here. The commander planned to inspect the lower B3 bulkhead the next day.", log: "LOG-090" }, b: { label: "Play the recording.", reply: "There’s a lot of static. I’ll start where the commander mentions the bulkhead.", log: "LOG-091" } },
-    "jaehyuk_3_19-23": { a: { label: "Show me the recording.", reply: "Yes, sir. All thirty-eight seconds are here. Take a look.", log: "LOG-092" }, b: { label: "Where did the cable lead?", reply: "The lower B3 bulkhead. I felt a faint vibration when I touched it. It was much warmer than the air around it.", log: "LOG-093" } }
+    "haeun_3_20-24": { a: { label: "Let me see the last report.", reply: "Here. The commander planned to inspect the rear bulkhead on B2 the next day.", log: "LOG-090" }, b: { label: "Play the recording.", reply: "There’s a lot of static. I’ll start where the commander mentions the bulkhead.", log: "LOG-091" } },
+    "jaehyuk_3_19-23": { a: { label: "Show me the recording.", reply: "Yes, sir. All thirty-eight seconds are here. Take a look.", log: "LOG-092" }, b: { label: "Where did the cable lead?", reply: "The rear bulkhead on B2. I felt a faint vibration when I touched it. It was much warmer than the air around it.", log: "LOG-093" } }
   }
 });
 

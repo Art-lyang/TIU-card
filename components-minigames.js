@@ -1356,6 +1356,20 @@ function ReconstructionMiniGame(p){
     ]}
   ];
   if(p.missionId==='MI-02')sequences=FieldDecisions.tapes();
+  if(p.missionId==='M-SDAC-02')sequences=[{
+    leadKo:'근무 및 통신 수신 기록을 시간 순서대로 확인한다. 무관한 항목은 제외한다.',
+    leadEn:'Cross-check duty and incoming communications records in time order. Ignore unrelated items.',
+    steps:[
+      {id:'a',ko:'19:35 / 초소 인계 점검 시작',en:'19:35 / outpost handover begins'},
+      {id:'b',ko:'19:40 / 당직조 교대 등록',en:'19:40 / shift change registered'},
+      {id:'c',ko:'19:57 / 현장 인계 서명',en:'19:57 / on-site handover signed'},
+      {id:'d',ko:'20:02 / 통신실 인계 기록 수신',en:'20:02 / communications receives record'}
+    ],
+    decoys:[
+      {id:'x1',ko:'19:36 / 식당 조명 점검',en:'19:36 / mess hall light check'},
+      {id:'x2',ko:'19:5▒ / 원본 판독 불가',en:'19:5▒ / unreadable original'}
+    ]
+  }];
   var JUNK=['0x3F8A ▒▒ CRC FAIL','SEG //-- NULL 0x00','▒ 74 6B 09 FE ▒▒','TRACE LOST ······','0xB2C4 ██ REDACTED','SYNC DRIFT +0.4s'];
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en')?'en':'ko';
   var seqRef=useRef(null);
@@ -1436,7 +1450,7 @@ function ReconstructionMiniGame(p){
   }
 
   return h(FieldTerminalShell,{
-    code:'MI-02',kind:'LOG RECONSTRUCTION',title:copy.title,intro:copy.intro,
+    code:p.missionId==='M-SDAC-02'?'M-SDAC-02':'MI-02',kind:'LOG RECONSTRUCTION',title:copy.title,intro:copy.intro,
     status:[{k:'TIME',v:time+'s',cls:time<=4?'is-bad':''},{k:'RESTORED',v:step+'/4'},{k:'ERROR',v:errors+'',cls:errors>0?'is-warn':''}],
     progress:Math.round((step/4)*100)
   },
@@ -2017,6 +2031,11 @@ function FieldMiniGameOverlay(p){
   if(FieldReports.target(p.missionId)){
     var brief=FieldReports.intro(p.missionId,p.operation,p.order,getLocale()==='en');
     if(brief)copy=Object.assign({},copy,brief);
+  }
+  if(p.missionId==='M-SDAC-02'&&p.game.type==='reconstruction'){
+    var en=getLocale()==='en';
+    copy=Object.assign({},copy,{title:en?'Duty Record Comparison':'현장 근무기록 대조',
+      intro:en?'Match the signed originals to the incoming communications record. Select entries by timestamp.':'서명 원본과 통신 수신 기록을 대조합니다. 시간 순서대로 기록을 선택하십시오.'});
   }
   if(p.missionId==='M-004'&&p.game.type==='scan')copy=Object.assign({},copy,{title:copy.buildingTitle});
   // 결과 랭크별 진동 피드백 — 전 미니게임 공통 지점

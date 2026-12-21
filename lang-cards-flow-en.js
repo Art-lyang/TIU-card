@@ -42,17 +42,17 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Keep just the summary this time."
     },
     "A3-B3-LINE-01": {
-      msg: "Lim Jae-hyeok traces an incoming transmission on the screen.\n\n“The signal came from outside, then went through another relay here, on lower B3. Want me to check for a surge in power use at the time?”",
-      leftLabel: "Check the B3 power log.",
+      msg: "Lim Jae-hyeok traces an incoming transmission on the screen.\n\n“The signal came from outside, then went through another relay here, near the rear service corridor on B2. There’s no relay equipment marked on our plans. Should I check the power log for that time?”",
+      leftLabel: "Check the power log for that area.",
       rightLabel: "Send a summary and hold off."
     },
     "A3-B3-LINE-02": {
-      msg: "Seo Hae-eun points to an inspection on an old maintenance sheet.\n\n“The lower B3 bulkhead used to get regular checks. Starting with the very next sheet, only this entry is missing. There’s no reason given.”",
+      msg: "Seo Hae-eun sets an old maintenance sheet beside a photo.\n\n“We checked the rear bulkhead on B2 mentioned here. There was a concealed entrance behind it. The marker inside reads B3. That level isn’t on our plans.”",
       leftLabel: "Set the original aside.",
       rightLabel: "Mark the area hazardous for now."
     },
     "A4-B3-LINE-01": {
-      msg: "The field teams still haven’t received tonight’s revised assignments. Lim Jae-hyeok finds a backup line.\n\n“Lower B3 answered. We can get the orders through before the shift change, but the line isn’t registered with ORACLE.”",
+      msg: "The field teams still haven’t received tonight’s revised assignments. Lim Jae-hyeok finds a backup line.\n\n“A backup line answered. We can get the orders through before the shift change, but the line isn’t registered with ORACLE.”",
       leftLabel: "Send orders on the backup line.",
       rightLabel: "Log the location and cut the line."
     },
@@ -96,16 +96,20 @@ window.TS_I18N.mergeContent('en', {
       content: "Radio traffic from the post places the patrol there after its recorded return. The two records alone cannot establish when the patrol came back."
     },
     "LOG-B3-LINEAGE-01": {
-      title: "Relay on lower B3",
-      content: "An incoming signal went through a second relay on lower B3 before dawn. Power readings could help establish when the equipment was active."
+      title: "Unregistered Relay",
+      content: "An incoming signal went through a second relay near the rear service corridor on B2 before dawn. Power readings could help establish when the equipment was active."
     },
     "LOG-B3-LINEAGE-02": {
-      title: "B3 maintenance sheets",
-      content: "Older schedules show regular inspections of the lower B3 bulkhead. Only that entry disappears from later sheets, with no reason given."
+      title: "B2 Rear Bulkhead Maintenance Records",
+      content: "Older schedules show regular inspections of the rear bulkhead on B2. Only that entry disappears from later sheets, with no reason given."
+    },
+    "LOG-B3-DISCOVERED": {
+      title: "B3 Missing from the Plans",
+      content: "An old maintenance sheet led to an inspection behind B2. A concealed entrance and a marker reading B3 were found. The official plans show no level below B2. The purpose of the concealed area is still unknown."
     },
     "LOG-A4-B3-LINEAGE": {
-      title: "B3 backup line",
-      content: "A backup line on lower B3 answered a test call while the team was trying to send revised night assignments. The line is absent from ORACLE’s registry."
+      title: "Unregistered Backup Line",
+      content: "An unregistered backup line answered a test call while the team was trying to send revised night assignments. The line is absent from ORACLE’s registry."
     },
     "LOG-A4-DG-SUPPORT": {
       title: "DG emergency supplies received",

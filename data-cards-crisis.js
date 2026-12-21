@@ -49,9 +49,9 @@ var CARDS_CRISIS = [
     left: { label: "기록 오류로 처리한다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 },
     right: { label: "시간표와 함께 보관한다", fx: { c: 0, r: 0, t: 1, o: -1 }, g: -2 } },
 
-  { id: "CA-SEED-02", act: [2,3], priority: "중", once: true,
+  { id: "CA-SEED-02", act: [2,3], priority: "중", once: true, flow: "conspiracy",
     req: function(s){ return s.day >= 6 && s.day <= 14; },
-    msg: "책상 서랍을 끝까지 당기자 뒤쪽 틈에 끼어 있던 쪽지 한 장이 떨어집니다.\n\n“B3 제한구역 안쪽. 도면에 없는 공간이 있다. 직접 확인할 것.”\n\n날짜도 서명도 없습니다.",
+    msg: "책상 서랍을 끝까지 당기자 뒤쪽 틈에 끼어 있던 쪽지 한 장이 떨어집니다.\n\n“B2 후면 관리통로. 도면에 없는 공간이 있다. 직접 확인할 것.”\n\n날짜도 서명도 없습니다.",
     left: { label: "쪽지를 서랍에 넣어 둔다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 },
     right: { label: "제한구역 도면을 확인한다", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -3 } },
 

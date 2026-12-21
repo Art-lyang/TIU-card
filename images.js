@@ -93,20 +93,20 @@ const CHAR_PANEL_IMG = {
 };
 
 const CHAR_IDENTITY = {
-  haeun: { code: "KR-B3-CMD-02", bars: "|||| ||| || |||| | |||" },
-  doyun: { code: "KR-B3-FIELD-03", bars: "||| |||| | || ||||| ||" },
-  sejin: { code: "KR-B3-SCI-05", bars: "|| ||||| ||| | |||| ||" },
-  jaehyuk: { code: "KR-B3-TECH-04", bars: "||| || |||| | ||| ||||| ||" },
-  soyoung: { code: "KR-B3-ANL-07", bars: "|||| | ||| |||| || | ||" },
+  haeun: { code: "KR-INIT-001-CMD-02", bars: "|||| ||| || |||| | |||" },
+  doyun: { code: "KR-INIT-001-FIELD-03", bars: "||| |||| | || ||||| ||" },
+  sejin: { code: "KR-INIT-001-SCI-05", bars: "|| ||||| ||| | |||| ||" },
+  jaehyuk: { code: "KR-INIT-001-TECH-04", bars: "||| || |||| | ||| ||||| ||" },
+  soyoung: { code: "KR-INIT-001-ANL-07", bars: "|||| | ||| |||| || | ||" },
   weber: { code: "EXT-PROM-WBR", bars: "|| |||| || | ||||| |||" },
   foster: { code: "EXT-PROM-FST", bars: "||| | ||||| || |||| |" },
-  jungchul: { code: "KR-B3-CMD-00", bars: "||||| || ||| | |||| ||" },
+  jungchul: { code: "KR-INIT-001-CMD-00", bars: "||||| || ||| | |||| ||" },
 };
 
 function getCharacterPanelInfo(name,key,role){
   var keyByName={"서하은":"haeun","서하은_긴장":"haeun","강도윤":"doyun","윤세진":"sejin","임재혁":"jaehyuk","임재혁_실망":"jaehyuk","박소영":"soyoung","박소영_그림자":"soyoung","마르쿠스 베버":"weber","닉 포스터":"foster","이중철":"jungchul"};
   var k=key||keyByName[name]||'';
-  var ident=CHAR_IDENTITY[k]||{code:"KR-B3-UNREG",bars:"||| || | |||| |||"};
+  var ident=CHAR_IDENTITY[k]||{code:"KR-INIT-001-UNREG",bars:"||| || | |||| |||"};
   return {
     image:(CHAR_PANEL_IMG&&CHAR_PANEL_IMG[name])||(CHAR_IMG&&CHAR_IMG[name])||null,
     code:ident.code,

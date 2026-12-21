@@ -95,7 +95,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Proceed only after ORACLE verification"
       },
       "C-068": {
-        msg: "Emergency — a sample containment vessel has ruptured in Lab B-204.\n\nYoon Se-jin: \"It's only a small amount. We disinfected immediately. But protocol still requires a 24-hour quarantine.\"\n\nIf the lab is shut down, all ongoing analysis will be delayed by 48 hours.",
+        msg: "Emergency — a sample containment vessel has ruptured in B2 Laboratory04.\n\nYoon Se-jin: \"It's only a small amount. We disinfected immediately. But protocol still requires a 24-hour quarantine.\"\n\nIf the lab is shut down, all ongoing analysis will be delayed by 48 hours.",
         leftLabel: "Follow protocol — lock it down",
         rightLabel: "Minimal quarantine only — keep research running"
       },
@@ -885,7 +885,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
   window.TS_I18N.mergeContent('en', {
     cards: {
     "C-216": {
-        "msg": "[ORACLE Emergency Recommendation]\n\n\"Immediate closure of Branch Sector B-3 is strongly advised.\"\n\nSeo Hae-eun: \"B-3 is the reserve supply warehouse. I asked for the reason, and all it gave me was 'internal protocol.'\"\n\nLim Jae-hyeok: \"...I have picked up anomalous data traffic from B-3 before.\"",
+        "msg": "[ORACLE Emergency Recommendation]\n\n\"Immediate closure of the B1 reserve supply warehouse is strongly advised.\"\n\nSeo Hae-eun: \"I asked why we need to close the warehouse, and all it gave me was 'internal protocol.'\"\n\nLim Jae-hyeok: \"...I have picked up anomalous data traffic near that warehouse before.\"",
         "leftLabel": "Reject closure — investigate directly",
         "rightLabel": "Approve closure"
     },
@@ -1152,9 +1152,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Hold for now — wait for the right timing"
       },
       "C-264": {
-        msg: "One of the branch's three generators has shut down from overload. The remaining two cannot run the entire facility.\n\nLim Jae-hyeok: \"Twelve hours for emergency repairs. We need spare parts.\"\n\nSeo Hae-eun: \"We have to cut power to either Lab B-2 or Quarantine B-3. We don't have the load to keep both alive.\"",
-        leftLabel: "Cut Lab B-2 — quarantine first",
-        rightLabel: "Cut Quarantine B-3 — research first"
+        msg: "One of the branch's three generators has shut down from overload. The remaining two cannot run the entire facility.\n\nLim Jae-hyeok: \"Twelve hours for emergency repairs. We need spare parts.\"\n\nSeo Hae-eun: \"We have to cut power to either B2 Laboratory or B2 Quarantine. We don't have the load to keep both alive.\"",
+        leftLabel: "Cut B2 Laboratory — quarantine first",
+        rightLabel: "Cut B2 Quarantine — research first"
       },
       "C-265": {
         msg: "A sudden snowstorm has cut off the external supply route. No resupply for at least three days.\n\nKang Do-yun: \"We can hold five days on emergency rations. But medical supplies are short.\"\n\nYoon Se-jin: \"If there's a mountain route... it's risky, but it may be worth the attempt.\"",
@@ -2913,7 +2913,7 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Delete it. Too dangerous"
     },
     "CH-007-1": {
-      msg: "Two kilometers north of the branch. Midnight rendezvous point.\n\nWeber delivers a compressed operation plan.\n\n\"There are two routes. I will explain the characteristics of each.\"\n\n\"First: breach through the main gate. Initial resistance will be heavy, but after the breakout you only need to cross the outer infected zone. Outdoor contact can be avoided.\"\n\n\"Second: B3 emergency exit. Initial entry is quiet. However, the route passes through the isolation chamber. You can likely guess what may be waiting there.\"",
+      msg: "Two kilometers north of the branch. Midnight rendezvous point.\n\nWeber delivers a compressed operation plan.\n\n\"There are two routes. I will explain the characteristics of each.\"\n\n\"First: breach through the main gate. Initial resistance will be heavy, but after the breakout you only need to cross the outer infected zone. Outdoor contact can be avoided.\"\n\n\"Second: B3, a concealed level absent from the official plans. An emergency passage there leads toward the coast. We can enter without drawing attention, but it passes the isolation area. I cannot promise what we will find there.\"",
       leftLabel: "I understand",
       rightLabel: "Continue"
     },
@@ -3302,9 +3302,9 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Keep the reports separate."
     },
     "C-325": {
-      msg: "I set a record of the lower B3 bulkhead beside the officers’ case file.\n\nIt may be worth comparing reports from that area with ORACLE’s records as well.",
+      msg: "I set a record of the rear bulkhead on B2 beside the officers’ case file.\n\nIt may be worth comparing reports from that area with ORACLE’s records as well.",
       leftLabel: "Cross-check the bulkhead records.",
-      rightLabel: "Hold off on B3 for now."
+      rightLabel: "Hold off on the bulkhead inquiry for now."
     },
     "C-335": {
       msg: "Seo Hae-eun brings a draft report before approval.\n\n\"There is a sentence at the end that I have not written yet.\"\n\nThe sentence is short. [The commander stops at the same place again.] Seo Hae-eun says she never saved it.",
@@ -3347,7 +3347,7 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Approve full replacement"
     },
     "FP-FE-007": {
-      msg: "Security officer report:\n\n\"If the branch comes under a large-scale attack, we have no evacuation space.\nA B3 emergency bunker could protect personnel in the worst case.\"",
+      msg: "Security officer report:\n\n\"If the branch comes under a large-scale attack, we do not have enough protected shelter space.\nA shelter in the B1 support area could protect personnel during an attack.\"",
       leftLabel: "Low priority",
       rightLabel: "Approve bunker construction"
     },
@@ -3367,7 +3367,7 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Approve backup room"
     },
     "FP-FE-011": {
-      msg: "Infirmary report:\n\n\"Headache and fatigue complaints among B3 personnel are increasing.\nThe ventilation system is aging, and air quality is below standard.\"",
+      msg: "Infirmary report:\n\n\"More personnel working in B2 research areas are reporting headaches and fatigue.\nThe ventilation system is aging, and air quality is below standard.\"",
       leftLabel: "Shorten rotation cycles",
       rightLabel: "Approve ventilation replacement"
     },
@@ -3408,7 +3408,7 @@ window.TS_I18N.mergeContent('en', {
     "RF-008": { title: "Forward Observation Report", desc: "Information gathered from the expanded patrol route is analyzed.", benefit: "Containment +15", cost: "Resources -5" },
     "RF-009": { title: "Dual-Shielding Operation Report", desc: "Electromagnetic shielding in the isolation room is running steadily.", benefit: "Containment +5", cost: "Resources -5" },
     "RF-010": { title: "Local Backup Verification", desc: "Locally backed-up research data receives a second verification pass.", benefit: "Trust +5", cost: "Resources -5" },
-    "RF-011": { title: "Ventilation Efficiency Check", desc: "The B3 ventilation system receives a final efficiency check.", benefit: "Containment +5", cost: "Resources -5" },
+    "RF-011": { title: "Ventilation Efficiency Check", desc: "The B2 ventilation system receives a final efficiency check.", benefit: "Containment +5", cost: "Resources -5" },
     "RF-012": { title: "Independent Server Backup", desc: "Independent backups are accumulated on the local server.", benefit: "Trust +5", cost: "Resources -5" },
     "RF-013": { title: "Shortwave Channel Check", desc: "External channels in the independent communications room are inspected.", benefit: "Trust +5", cost: "Resources -5" },
     "RF-014": { title: "Backup Generator Trial Run", desc: "The emergency generator runs through a 72-hour simulation.", benefit: "Containment +5, Trust +5", cost: "Resources -10" },
@@ -3437,7 +3437,7 @@ window.TS_I18N.mergeContent('en', {
       content: "I checked the source documents against ORACLE’s records. Without the originals I’d have missed these discrepancies.\n\nI should check whether this happened elsewhere."
     },
     "LOG-CHAR-B3-BRIDGE": {
-      title: "Lower B3 bulkhead file",
+      title: "B2 rear bulkhead file",
       content: "I compared the officers’ reports with the bulkhead record. There are signs of a space missing from the plans. What lies beyond the bulkhead remains unknown."
     },
     "LOG-MG-011-AUDIO": {
@@ -3664,10 +3664,10 @@ window.TS_I18N.mergeContent('en', {
     "LOG-UPRISING-PHASE3": { title: "Closed Circuit Phase 3 - Communication Breaker", content: "[Work record - Kang Do-yun] ORACLE external communication breaker installation complete. Once activated, ORACLE headquarters communication is cut immediately. No rollback available. Activation order: 1. communication cut, 2. backdoor activation, 3. local control switchover." },
     "LOG-UPRISING-CLEAR": { title: "Closed Circuit - ORACLE Final Check Passed", content: "[Security record] ORACLE's final confirmation query was passed. The cover justification was accepted. Remaining step: activation-code input only." },
     "LOG-UPRISING-FAIL": { title: "Closed Circuit - Exposed", content: "[ORACLE security log] Unauthorized hardware modification detected. Independent communication activation record confirmed. Abnormal shielded-zone usage patterns accumulated. Closed-circuit attempt confirmed. Commander access restriction initiated. Emergency headquarters report completed." },
-    "LOG-090": { title: "Previous Commander’s Deleted Report [Recovered]", content: "[Recovered by Seo Hae-eun]\n[Original deleted: D+87 after branch opening]\n\nFrom: CMDR_PREV [name expunged]\nTo: ORACLE KR-INIT-001\n\n\"I've been reporting discrepancies for three weeks. No reply.\nThe analyst assigned at the time saw exactly what I saw.\nWhat ORACLE shows us doesn't match what's out there.\n\nI can't just follow orders anymore.\nTomorrow I'll inspect the lower bulkhead on B3 myself.\nI've had a report of a space that's missing from the plans.\n\nI'm keeping this record outside ORACLE.\"\n\n[No further entries]\n[Personnel file: Commander transferred. Reason unspecified.]" },
-    "LOG-091": { title: "Previous Commander’s Last Voice Memo [Fragment]", content: "[Automatic transcription · Audio quality 34%]\n\n\"...there's a sp██e behind the bulkhead. It's not on the plans...\"\n\"...the temperature just... I'm at the bottom of B3, but it's hot...\"\n\"...it isn't ORACLE. It was here before ORACLE...\"\n\"...have to leave a record... the next person...\"\n[Signal lost]\n\n[Note from Seo Hae-eun]\nI found this on the audio channel of a security camera in the B3 emergency passage.\nORACLE erased the video but missed the audio track.\n\nThe previous commander wasn't transferred." },
+    "LOG-090": { title: "Previous Commander’s Deleted Report [Recovered]", content: "[Recovered by Seo Hae-eun]\n[Original deleted: D+87 after branch opening]\n\nFrom: CMDR_PREV [name expunged]\nTo: ORACLE KR-INIT-001\n\n\"I've been reporting discrepancies for three weeks. No reply.\nThe analyst assigned at the time saw exactly what I saw.\nWhat ORACLE shows us doesn't match what's out there.\n\nI can't just follow orders anymore.\nTomorrow I'll inspect the rear bulkhead on B2 myself.\nI've had a report of a space that's missing from the plans.\n\nI'm keeping this record outside ORACLE.\"\n\n[No further entries]\n[Personnel file: Commander transferred. Reason unspecified.]" },
+    "LOG-091": { title: "Previous Commander’s Last Voice Memo [Fragment]", content: "[Automatic transcription · Audio quality 34%]\n\n\"...there's a sp██e behind the bulkhead. It's not on the plans...\"\n\"...the temperature just... I'm in the B2 corridor... why is it so hot...\"\n\"...it isn't ORACLE. It was here before ORACLE...\"\n\"...have to leave a record... the next person...\"\n[Signal lost]\n\n[Note from Seo Hae-eun]\nI found this on the audio channel of a security camera in the B2 rear service corridor.\nORACLE erased the video but missed the audio track.\n\nThe previous commander wasn't transferred." },
     "LOG-092": { title: "02:47 Surveillance Report 1", content: "[Technical report · Lim Jae-hyeok]\n[02:47:00–02:47:38]\n\nThird night watching the server room.\n\n02:47:00 — Rack C-3 power draw jumps to 340% of normal.\n02:47:03 — A terminal lights up on its own. Unfamiliar interface.\n\nOn screen:\n─────────────────\nOBSERVER SESSION: ACTIVE\nSUBJECT: PILEHEAD [Lee Jung-cheol]\nTRUST_INDEX: [updating live]\nDEVIATION_SCORE: ██.█%\nRECOMMENDATION: CONTINUE_OBSERVATION\n─────────────────\n\n02:47:31 — Screen goes dark. Power draw returns to normal.\n02:47:38 — Sequence ends. Total duration: 38 seconds.\n\nI captured the screen. We have proof.\nWe thought we were the ones using ORACLE.\nSomeone is using it to watch us." },
-    "LOG-093": { title: "02:47 Surveillance Report 2 · Beneath B3", content: "[Technical report · Lim Jae-hyeok]\n[02:47 · Fifth night on watch]\n\nI traced the power spike in rack C-3. I followed the cables past the lowest level of B3 and into an area missing from the plans.\n\nThere's a faint vibration behind the bulkhead.\nFrequency: 0.7 Hz. An exact match for the anomalous zone recorded in M-008.\n\nAmbient temperature: 14°C. Bulkhead surface: +31.2°C.\nEven this far down on B3, the bulkhead alone is hot.\n\nThis is where the previous commander was headed.\nIt's also where the record ends.\n\nI turned back. I can't go in alone.\nI'll wait for your orders, Commander." }
+    "LOG-093": { title: "02:47 Surveillance Report 2 · behind B2", content: "[Technical report · Lim Jae-hyeok]\n[02:47 · Fifth night on watch]\n\nI traced the power spike in rack C-3. I traced the cables to a bulkhead missing from the plans at the end of B2’s rear service corridor.\n\nThere's a faint vibration behind the bulkhead.\nFrequency: 0.7 Hz. An exact match for the anomalous zone recorded in M-008.\n\nAmbient temperature: 14°C. Bulkhead surface: +31.2°C.\nThe other walls on B2 are normal; only this bulkhead is hot.\n\nThis is where the previous commander was headed.\nIt's also where the record ends.\n\nI turned back. I can't go in alone.\nI'll wait for your orders, Commander." }
   },
   archiveEntries: {
     "ARC-SPEC-001": { cat: "Anomaly" },

@@ -140,8 +140,8 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-B3-LINEAGE-01") < 0;
     },
     bg: "restricted",
-    msg: "임재혁이 새벽에 수신한 통신의 경로를 화면에 띄웁니다.\n\n“외부에서 들어온 신호가 여기서 한 번 더 중계됐습니다. B3 하부입니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”",
-    left: { label: "B3 전력 기록과 대조해 봐.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-B3-LINEAGE-01" },
+    msg: "임재혁이 새벽에 수신한 통신의 경로를 화면에 띄웁니다.\n\n“외부에서 들어온 신호가 여기서 한 번 더 중계됐습니다. B2 후면 관리통로 쪽인데, 도면에 중계 장비가 없습니다. 당시 전력 기록도 확인해 볼까요?”",
+    left: { label: "해당 구역의 전력 기록과 대조해 봐.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-B3-LINEAGE-01" },
     right: { label: "요약만 올리고 일단 멈춰.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-01" }
   },
   {
@@ -152,16 +152,16 @@ var CARDS_ACT23_PRESSURE = [
     sessionPack: "B3_PREDECESSOR",
     priority: "중",
     once: true,
-    flow: { type: "conspiracy", minAct: 3, minDay: 22 },
+    flow: { type: "conspiracy", minAct: 3, minDay: 25 },
     req: function(s,g,logs){
-      return (logs.indexOf("LOG-B3-LINEAGE-01") >= 0 || logs.indexOf("LOG-A2-TRIAGE-01") >= 0) &&
+      return s.day>=25 && (logs.indexOf("LOG-B3-LINEAGE-01") >= 0 || logs.indexOf("LOG-A2-TRIAGE-01") >= 0) &&
         (logs.indexOf("LOG-090") >= 0 || logs.indexOf("LOG-091") >= 0 || logs.indexOf("LOG-093") >= 0 || logs.indexOf("LOG-B3-LINEAGE-01") >= 0) &&
         logs.indexOf("LOG-B3-LINEAGE-02") < 0;
     },
     bg: "base",
-    msg: "서하은이 정비표 두 장을 펼쳐 같은 줄을 짚습니다.\n\n“여기까지는 B3 하부 격벽도 정기적으로 점검했습니다. 그런데 다음 정비표부터는 격벽만 빠져 있습니다. 이유가 적혀 있지 않아서 좀 더 찾아보려 합니다.”",
-    left: { label: "정비표 원본을 따로 보관해.", fx: { c:0,r:-1,t:2,o:-1 }, g:-2, log:"LOG-B3-LINEAGE-02" },
-    right: { label: "일단 위험 구역으로 지정해.", fx: { c:1,r:0,t:-1,o:1 }, g:1, log:"LOG-B3-LINEAGE-02" }
+    msg: "서하은이 예전 정비표와 현장에서 찍은 사진을 나란히 놓습니다.\n\n“정비표에 나온 B2 후면 격벽을 확인했습니다. 벽체 뒤에 숨겨진 출입문이 있었어요. 문 안쪽 표찰에 B3라고 적혀 있습니다. 우리가 받은 도면에는 없는 층입니다.”",
+    left: { label: "정비표 원본을 따로 보관해.", fx: { c:0,r:-1,t:2,o:-1 }, g:-2, log:["LOG-B3-LINEAGE-02","LOG-B3-DISCOVERED"] },
+    right: { label: "일단 위험 구역으로 지정해.", fx: { c:1,r:0,t:-1,o:1 }, g:1, log:["LOG-B3-LINEAGE-02","LOG-B3-DISCOVERED"] }
   },
   {
     id: "A4-B3-LINE-01",
@@ -182,7 +182,7 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-A4-B3-LINEAGE") < 0;
     },
     bg: "restricted",
-    msg: "교대 시간이 다 됐는데 현장에서 아직 새 배치표를 받지 못했습니다. 임재혁이 예비 회선을 점검합니다.\n\n“지휘관님, B3 하부 회선이 살아 있습니다. 이쪽으로 보내면 아직 늦지 않습니다. 다만 ORACLE에 등록된 회선은 아닙니다.”",
+    msg: "교대 시간이 다 됐는데 현장에서 아직 새 배치표를 받지 못했습니다. 임재혁이 예비 회선을 점검합니다.\n\n“지휘관님, 예비 회선에서 응답이 왔습니다. 이쪽으로 배치표를 보내면 교대 시간은 맞출 수 있습니다. 다만 ORACLE에 등록되지 않은 회선입니다.”",
     left: { label: "그 회선으로 배치표를 보내.", fx: { c:1,r:1,t:2,o:-2 }, g:-2, log:"LOG-A4-B3-LINEAGE" },
     right: { label: "위치만 기록하고 차단해.", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-B3-LINEAGE" }
   },
@@ -376,9 +376,10 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A4-PROM-SUPPORT", title:"프로메테우스 현장 좌표", content:"프로메테우스가 ORACLE이 지우는 현장 좌표를 제공했다. 협력인지 조작 방지인지 판단은 유보됐다." },
     { id:"LOG-A4-EVIDENCE-RELIEF", title:"조사테이블 위기 재배치", content:"조사테이블의 교차 결론으로 최종 배치 순서를 조정했다. 단서가 자원 압박을 줄이는 실질적 근거가 됐다." },
     { id:"LOG-A4-STAFF-REVIEW", title:"인물별 최종 배치", content:"최종 자원 압박표와 조사테이블 단서를 함께 검토해 인물별 최종 역할을 재배치했다. 압박을 단순 손실이 아니라 선택 가능한 운영 문제로 다뤘다." },
-    { id:"LOG-B3-LINEAGE-01", title:"B3 하부 중계 지점", content:"새벽에 수신한 외부 신호가 B3 하부를 한 번 더 거쳤다. 전력 사용 기록과 대조하면 중계 장비가 작동한 시각을 좁힐 수 있다." },
-    { id:"LOG-B3-LINEAGE-02", title:"B3 격벽 정비표", content:"예전 정비표에는 B3 하부 격벽을 정기적으로 점검한 기록이 있다. 다음 정비표부터는 격벽 항목만 빠져 있다. 점검을 중단한 이유는 적혀 있지 않다." },
-    { id:"LOG-A4-B3-LINEAGE", title:"B3 예비 회선", content:"야간 배치 변경을 전달할 회선을 찾던 중 B3 하부 예비 회선에서 응답이 왔다. ORACLE의 등록 목록에는 없는 회선이다." }
+    { id:"LOG-B3-LINEAGE-01", title:"미등록 중계 지점", content:"새벽에 수신한 외부 신호가 B2 후면 관리통로 방면의 미등록 중계 지점을 한 번 더 거쳤다. 전력 사용 기록과 대조하면 중계 장비가 작동한 시각을 좁힐 수 있다." },
+    { id:"LOG-B3-LINEAGE-02", title:"B2 후면 격벽 정비표", content:"예전 정비표에는 B2 후면 격벽을 정기적으로 점검한 기록이 있다. 다음 정비표부터는 격벽 항목만 빠져 있다. 점검을 중단한 이유는 적혀 있지 않다." },
+    { id:"LOG-B3-DISCOVERED", title:"도면에 없는 B3", content:"예전 정비표를 근거로 B2 후면 격벽을 조사했다. 위장 출입문 안쪽에서 B3 표찰을 확인했다. 공식 도면에는 B2 아래의 층이 표시되어 있지 않다. 은닉 구역 내부의 용도는 아직 확인하지 못했다." },
+    { id:"LOG-A4-B3-LINEAGE", title:"미등록 예비 회선", content:"야간 배치 변경을 전달할 회선을 찾던 중 미등록 예비 회선에서 응답이 왔다. ORACLE의 등록 목록에는 없는 회선이다." }
   ].forEach(function(log){
     if(!ORACLE_LOGS.some(function(x){return x.id===log.id})) ORACLE_LOGS.push(log);
   });

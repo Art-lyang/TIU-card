@@ -45,7 +45,7 @@ function EveningReportButton(p){
   var l=SDAC.l,record=p.record;
   var note=record
     ?(record.to==='in'?l('지휘일지에 보관','Filed locally'):l('특재사 송신 완료','Sent to SDAC'))
-    :l('통화와 별도로 작성할 수 있습니다','Optional · No call used');
+    :l('후속 지원 및 지시에 반영 · 통화와 별도','Informs support and orders · No call used');
   return h('button',{type:'button',className:'sd-open','aria-haspopup':'dialog',
       'data-state':record?'success':'ready',disabled:p.disabled,onClick:p.onOpen},
     h('svg',{className:'sd-document',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',

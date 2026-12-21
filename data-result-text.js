@@ -60,6 +60,8 @@ function getResultText(cardId, dir, applied) {
   }
   var loc = typeof tc === 'function' ? tc('cards',cardId,null) : null;
   if (card.field && typeof FieldReports !== 'undefined') loc = FieldReports.follow(card.field,en) || loc;
+  var authoredResult=(loc&&loc[dir+'ResultMsg'])||card[dir].resultMsg;
+  if(authoredResult&&(!en||!_rtBadEnglishText(authoredResult)))return authoredResult;
   // An immediate radio reply already played on the card. Keep it in the journal.
   var reply = (loc && loc[dir+'ReplyMsg']) || card[dir].replyMsg;
   if (reply && (!en || !_rtBadEnglishText(reply))) return applied ? null : reply;

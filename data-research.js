@@ -167,14 +167,19 @@ function researchCurrentStage(p, ps) {
   return p.stages[ps.stage];
 }
 
-// 자원 충분 여부(현재 단계 cost 기준)
-// 예비 자원 게이트: 자원 25 이하면 연구 착수 불가 — cost만 검사하면 r=5, cost=5 같은 정확 지불로
-// 자원이 0까지 고갈되는 함정이 생긴다(실기기 QA). 버튼은 기존 '자원 부족' 라벨로 비활성화된다.
-function researchAffordable(stage, stats) {
+// 설비 증설 감면을 실제 차감·착수 판단·화면에서 동일하게 사용한다.
+function researchStageCost(project, stage, logs) {
+  var factor = ((logs||[]).indexOf('LOG-SEJIN-EQUIP-OK')>=0 && ((project&&project.char)||'').indexOf('윤세진')>=0) ? 0.6 : 1;
+  var base = (stage&&stage.cost)||{}, cost = {};
+  Object.keys(base).forEach(function(k){ cost[k]=Math.ceil(base[k]*factor); });
+  return cost;
+}
+
+function researchAffordable(stage, stats, project, logs) {
+  // 기존 예비 자원 게이트: 자원 25 이하면 추가 연구를 시작하지 않는다.
   if ((stats.r || 0) <= 25) return false;
-  if (!stage || !stage.cost) return true;
-  var k; for (k in stage.cost) { if (!stage.cost.hasOwnProperty(k)) continue; if ((stats[k] || 0) < stage.cost[k]) return false; }
-  return true;
+  var cost = researchStageCost(project, stage, logs);
+  return Object.keys(cost).every(function(k){ return (stats[k]||0)>=cost[k]; });
 }
 
 function researchCanStart(state, p, stats, day, act, logs) {
@@ -183,7 +188,7 @@ function researchCanStart(state, p, stats, day, act, logs) {
   if (ps.done || ps.active) return false;
   var stage = researchCurrentStage(p, ps);
   if (!stage) return false;
-  return researchAffordable(stage, stats);
+  return researchAffordable(stage, stats, p, logs);
 }
 
 // 단계 착수: 자원 차감 + active. 순수 — {state, stats} 새 객체 반환. 불가 시 변경 없이 반환.
@@ -194,8 +199,8 @@ function researchStart(state, id, stats, day, act, logs) {
   if (!researchCanStart(nState, p, nStats, day, act, logs)) return { state: nState, stats: nStats, ok: false };
   var ps = researchProjState(nState, id);
   var stage = researchCurrentStage(p, ps);
-  var _eqMul = ((logs||[]).indexOf('LOG-SEJIN-EQUIP-OK')>=0 && (p.char||'').indexOf('윤세진')>=0) ? 0.6 : 1; // 설비 증설 승인 시 착수 비용 40% 감면(연구 가속)
-  var k; for (k in stage.cost) { if (stage.cost.hasOwnProperty(k)) nStats[k] = Math.max(0, (nStats[k] || 0) - Math.ceil(stage.cost[k]*_eqMul)); }
+  var cost = researchStageCost(p, stage, logs);
+  Object.keys(cost).forEach(function(k){ nStats[k]=Math.max(0,(nStats[k]||0)-cost[k]); });
   ps.active = true; ps.prog = 0;
   nState[id] = ps;
   return { state: nState, stats: nStats, ok: true };
@@ -256,6 +261,7 @@ if (typeof module !== 'undefined' && module.exports) {
     researchVisible: researchVisible,
     researchCurrentStage: researchCurrentStage,
     researchAffordable: researchAffordable,
+    researchStageCost: researchStageCost,
     researchCanStart: researchCanStart,
     researchStart: researchStart,
     researchAdvanceDay: researchAdvanceDay,

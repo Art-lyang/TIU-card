@@ -10,14 +10,14 @@ function ResearchPanel(p) {
   var L = function(ko, en) { return EN ? en : ko; };
   var fxStr = function(fx) {
     if (!fx) return '';
-    var map = { c: L('봉쇄', 'CON'), r: L('자원', 'RES'), t: L('신뢰', 'TRU'), o: L('충성', 'LOY') };
+    var map = { c: L('봉쇄', 'CON'), r: L('자원', 'RES'), t: L('신뢰', 'TRU'), o: L('평가', 'EVAL') };
     var parts = []; var k;
     for (k in fx) { if (!fx.hasOwnProperty(k) || !fx[k]) continue; parts.push(map[k] + (fx[k] > 0 ? '+' : '') + fx[k]); }
     return parts.join(' ');
   };
   var costStr = function(cost) {
     if (!cost) return '';
-    var map = { c: L('봉쇄', 'CON'), r: L('자원', 'RES'), t: L('신뢰', 'TRU'), o: L('충성', 'LOY') };
+    var map = { c: L('봉쇄', 'CON'), r: L('자원', 'RES'), t: L('신뢰', 'TRU'), o: L('평가', 'EVAL') };
     var parts = []; var k;
     for (k in cost) { if (cost.hasOwnProperty(k) && cost[k]) parts.push(map[k] + ' -' + cost[k]); }
     return parts.join(' ');
@@ -32,7 +32,7 @@ function ResearchPanel(p) {
   var helpRows = [
     [L('착수', 'BEGIN'), L('윤세진 연구원이 이변체와 바이러스를 연구합니다. 단계마다 자원을 들여 ‘단계 착수’로 시작합니다.', "Yoon Se-jin's aberrant/virus research. Each stage costs resources — start it with 'Begin Stage'.")],
     [L('진행', 'PROGRESS'), L('착수한 단계는 매일 진행되고, 하루 마감 시 성공·실패가 판정됩니다. 성공률은 카드에 표시됩니다.', 'An active stage advances every day and resolves (success/fail) at day end. The success rate is shown on each card.')],
-    [L('완료', 'COMPLETE'), L('모든 단계를 마치면 완료 보상이 적용됩니다. 자원이 부족하면 착수 버튼이 비활성화됩니다.', 'Finishing all stages applies the completion reward. If resources run short, the begin button is disabled.')]
+    [L('완료', 'COMPLETE'), L('모든 단계를 마치면 완료 보상이 적용됩니다. 착수하려면 표시된 비용을 지불할 수 있어야 하며, 자원이 26 이상이어야 합니다.', 'Finishing all stages applies the completion reward. Starting requires the displayed cost and at least 26 resources.')]
   ];
 
   var projCard = function (proj) {
@@ -42,6 +42,8 @@ function ResearchPanel(p) {
     var desc = pen ? pen.desc : proj.desc;
     var done = ps.done;
     var stage = researchCurrentStage(proj, ps);
+    var cost = researchStageCost(proj, stage, logs);
+    var discounted = stage && Object.keys(cost).some(function(k){ return cost[k]<stage.cost[k]; });
     var enStages = pen && pen.stages ? pen.stages : null;
     var stageLabel = function (idx) { return (enStages && enStages[idx]) ? enStages[idx].label : proj.stages[idx].label; };
     var total = proj.stages.length;
@@ -64,16 +66,17 @@ function ResearchPanel(p) {
       var rewardHint = (ps.stage >= total - 1) ? (L('완료 보상', 'reward') + ' ' + fxStr(proj.doneFx)) : L('다음 단계로', 'next stage');
       statusText = h('div', { className: 'rlab-stage' }, L('단계', 'STAGE') + ' ' + (ps.stage + 1) + '/' + total + ' — ' + stageLabel(ps.stage));
       metaRow = h('div', { className: 'rlab-meta' },
-        h('span', null, L('비용', 'COST') + ' ', h('b', null, costStr(stage.cost) || '—')),
+        h('span', null, L('비용', 'COST') + ' ', h('b', null, costStr(cost) || '—')),
         h('span', null, L('소요', 'TIME') + ' ', h('b', null, stage.days + L('일', 'd'))),
         h('span', null, L('성공', 'SUCC') + ' ', h('b', { className: 'rlab-' + sc }, succ + '%')),
+        discounted&&h('span', { className: 'rlab-meta-reward rlab-ok' }, L('설비 증설 비용 감면', 'Equipment discount')),
         h('span', { className: 'rlab-meta-reward' }, rewardHint));
     }
 
-    var canStart = !done && !ps.active && stage && researchAffordable(stage, stats);
+    var canStart = researchCanStart(research, proj, stats, day, act, logs);
     var btn = (!done) && h('button', { type: 'button', className: 'rlab-btn' + (ps.active ? ' is-running' : (canStart ? '' : ' is-disabled')),
-      onClick: function () { if (canStart && p.onStart) p.onStart(proj.id); } },
-      ps.active ? L('진행 중…', 'RUNNING…') : (canStart ? L('단계 착수', 'BEGIN STAGE') : L('자원 부족', 'INSUFFICIENT')));
+      disabled: !canStart, onClick: function () { if (canStart && p.onStart) p.onStart(proj.id); } },
+      ps.active ? L('진행 중…', 'RUNNING…') : (canStart ? L('단계 착수', 'BEGIN STAGE') : (stats.r<=25?L('예비 자원 확보 필요 (26 이상)', 'Reserve required (26+)'):L('자원 부족', 'INSUFFICIENT'))));
 
     return h('div', { key: proj.id, className: 'rlab-card' + (ps.active ? ' is-active' : '') + (done ? ' is-done' : '') },
       h('div', { className: 'rlab-thumb' },

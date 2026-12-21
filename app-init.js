@@ -1,6 +1,6 @@
 // TERMINAL SESSION — app-init.js
 // 글로벌 유틸리티, CARDS 배열, drawCard, Save, SFX
-var CARDS = CARDS_PROLOGUE.concat(CARDS_BASE).concat(CARDS_STORY).concat(CARDS_ENDING).concat(CARDS_INVESTIGATE).concat(CARDS_RESOURCE).concat(typeof CARDS_ACT2_DAILY!=='undefined'?CARDS_ACT2_DAILY:[]).concat(typeof CARDS_ACT3_DAILY!=='undefined'?CARDS_ACT3_DAILY:[]).concat(CARDS_TRANSITION).concat(CARDS_HAEUN).concat(CARDS_EXTRA).concat(typeof CARDS_CHAINS!=='undefined'?CARDS_CHAINS:[]).concat(CARDS_NEW_A||[]).concat(CARDS_NEW_B||[]).concat(CARDS_ACT3||[]).concat(CARDS_EXTERNAL||[]).concat(CARDS_MIDGAME||[]).concat(typeof CARDS_ACT4!=='undefined'?CARDS_ACT4:[]).concat(typeof CARDS_ACT4_EXT!=='undefined'?CARDS_ACT4_EXT:[]).concat(typeof CARDS_ACT4_HAZARD!=='undefined'?CARDS_ACT4_HAZARD:[]).concat(typeof CARDS_ACT23_PRESSURE!=='undefined'?CARDS_ACT23_PRESSURE:[]).concat(typeof CARDS_CHARACTER_ARCS!=='undefined'?CARDS_CHARACTER_ARCS:[]).concat(typeof CARDS_KOREA_CIVILIAN!=='undefined'?CARDS_KOREA_CIVILIAN:[]).concat(typeof CARDS_DG_MERIDIAN!=='undefined'?CARDS_DG_MERIDIAN:[]).concat(typeof CARDS_SESSION_PACKS!=='undefined'?CARDS_SESSION_PACKS:[]).concat(typeof CARDS_INCIDENT!=='undefined'?CARDS_INCIDENT:[]).concat(typeof CARDS_RESIST_HINT!=='undefined'?CARDS_RESIST_HINT:[]).concat(typeof CARDS_RELIEF!=='undefined'?CARDS_RELIEF:[]).concat(typeof CARDS_FACILITY!=='undefined'?CARDS_FACILITY:[]).concat(typeof CARDS_FACILITY_PROPOSALS!=='undefined'?CARDS_FACILITY_PROPOSALS:[]).concat(typeof CARDS_CRISIS!=='undefined'?CARDS_CRISIS:[]).concat(typeof CARDS_NEUTRAL!=='undefined'?CARDS_NEUTRAL:[]).concat(typeof CARDS_YS_ARC!=='undefined'?CARDS_YS_ARC:[]).concat(typeof CARDS_KD_ARC!=='undefined'?CARDS_KD_ARC:[]).concat(typeof CARDS_IJ_ARC!=='undefined'?CARDS_IJ_ARC:[]);
+var CARDS = CARDS_PROLOGUE.concat(CARDS_BASE).concat(CARDS_STORY).concat(CARDS_ENDING).concat(CARDS_INVESTIGATE).concat(CARDS_RESOURCE).concat(typeof CARDS_ACT2_DAILY!=='undefined'?CARDS_ACT2_DAILY:[]).concat(typeof CARDS_ACT3_DAILY!=='undefined'?CARDS_ACT3_DAILY:[]).concat(CARDS_TRANSITION).concat(CARDS_HAEUN).concat(CARDS_EXTRA).concat(typeof CARDS_CHAINS!=='undefined'?CARDS_CHAINS:[]).concat(CARDS_NEW_A||[]).concat(CARDS_NEW_B||[]).concat(CARDS_ACT3||[]).concat(CARDS_EXTERNAL||[]).concat(CARDS_MIDGAME||[]).concat(typeof CARDS_ACT4!=='undefined'?CARDS_ACT4:[]).concat(typeof CARDS_ACT4_EXT!=='undefined'?CARDS_ACT4_EXT:[]).concat(typeof CARDS_ACT4_HAZARD!=='undefined'?CARDS_ACT4_HAZARD:[]).concat(typeof CARDS_ACT23_PRESSURE!=='undefined'?CARDS_ACT23_PRESSURE:[]).concat(typeof CARDS_CHARACTER_ARCS!=='undefined'?CARDS_CHARACTER_ARCS:[]).concat(typeof CARDS_KOREA_CIVILIAN!=='undefined'?CARDS_KOREA_CIVILIAN:[]).concat(typeof CARDS_DG_MERIDIAN!=='undefined'?CARDS_DG_MERIDIAN:[]).concat(typeof CARDS_SESSION_PACKS!=='undefined'?CARDS_SESSION_PACKS:[]).concat(typeof CARDS_INCIDENT!=='undefined'?CARDS_INCIDENT:[]).concat(typeof CARDS_RESIST_HINT!=='undefined'?CARDS_RESIST_HINT:[]).concat(typeof CARDS_RELIEF!=='undefined'?CARDS_RELIEF:[]).concat(typeof CARDS_FACILITY!=='undefined'?CARDS_FACILITY:[]).concat(typeof CARDS_FACILITY_PROPOSALS!=='undefined'?CARDS_FACILITY_PROPOSALS:[]).concat(typeof CARDS_CRISIS!=='undefined'?CARDS_CRISIS:[]).concat(typeof CARDS_NEUTRAL!=='undefined'?CARDS_NEUTRAL:[]).concat(typeof CARDS_YS_ARC!=='undefined'?CARDS_YS_ARC:[]).concat(typeof CARDS_KD_ARC!=='undefined'?CARDS_KD_ARC:[]).concat(typeof CARDS_IJ_ARC!=='undefined'?CARDS_IJ_ARC:[]).concat(typeof CARDS_SDAC!=='undefined'?CARDS_SDAC:[]);
 // Match the database tab. Progress markers and duplicate IDs do not count as documents.
 function unlockedOfficialLogs(ids){
   return ORACLE_LOGS.filter(function(log){return ids.indexOf(log.id)>=0});
@@ -11,6 +11,18 @@ var pickWeighted=function(a){if(!a||a.length===0)return null;var total=0;for(var
 var pickN=function(a,n){return[].concat(a).sort(function(){return Math.random()-0.5}).slice(0,Math.min(n,a.length))};
 var clamp=function(v,lo,hi){return Math.max(lo||0,Math.min(hi||100,v))};
 var applyFx=function(s,fx,m){m=m||5;return{c:clamp(s.c+(fx.c||0)*m),r:clamp(s.r+(fx.r||0)*m),t:clamp(s.t+(fx.t||0)*m),o:clamp(s.o+(fx.o||0)*m),day:s.day}};
+function missionResultStats(stats,result,act,missionId){
+  var next=applyFx(stats,result||{});
+  next.c=Math.min(act>=2?100:95,next.c);
+  // Administrative support/verification must not remove stock or unrelated meters
+  // simply because the branch was already above the normal mission reward ceiling.
+  var sdac=typeof SDACOps!=='undefined'&&SDACOps.isMission(missionId);
+  ['r','t','o'].forEach(function(k){
+    var ceiling=sdac?Math.max(95,stats[k]):95;
+    next[k]=Math.min(ceiling,next[k]);
+  });
+  return next;
+}
 var INTRO_FILTER=[{name:'서하은',log:'LOG-INTRO-SH'},{name:'강도윤',log:'LOG-INTRO-KD'},{name:'윤세진',log:'LOG-INTRO-YS'},{name:'임재혁',log:'LOG-INTRO-IJ'}];
 var _introMsgText=function(c,stats,gi,logs){
   try{
@@ -227,7 +239,29 @@ var getRouteSafeguardCard=function(stats,gi,logs,tRoute){
   if(rs)return rs;
   return getOracleSafeguardCard(stats,gi,logs,tRoute);
 };
+// These are the existing, explicitly linked reports in data-cards-11.js.
+var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192'];
+function pendingDirectStory(stats,gi,logs,cooldowns,act){
+  return DIRECT_STORY_CARDS.map(getDefinedCard).filter(function(card){
+    if(!card||(card.act&&act<Math.min.apply(null,card.act)))return false;
+    if((cooldowns||{})[card.id]||logs.indexOf('ONCE-'+card.id)>=0)return false;
+    // A prerequisite flag proves the chain started. Do not discard its report
+    // at an Act boundary, even in an older save.
+    return (!card.cond||card.cond(stats,gi,logs))&&(!card.req||card.req(stats,gi,logs));
+  });
+}
+function isPendingStoryCard(card){
+  return !!(card&&card.id&&(card.scheduledOnly||card.id==='ORC-LOYAL-SAFE-01'||card.id==='RH-SAFE-01'||/^CH-|^FMF-/.test(card.id)||DIRECT_STORY_CARDS.indexOf(card.id)>=0));
+}
+function mergeCardTail(tail,additional){
+  var out=(tail||[]).slice();
+  (additional||[]).forEach(function(card){
+    if(card&&!out.some(function(c){return c.id===card.id}))out.push(card);
+  });
+  return out;
+}
 var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,welcomeCard){
+  var livePool=CARDS.filter(function(c){return !c.scheduledOnly});
   var day=stats.day||1;var cd=cooldowns||{};var rec=recent||[];var ca=currentAct||1;var tr=tRoute||'';
   var facComp=(facility&&facility.completed)||[];
   var facAll=[].concat((facility&&facility.approved)||[],(facility&&facility.pending)||[],facComp,(facility&&facility.proposed)||[]);
@@ -250,7 +284,7 @@ var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,
   }
   var safeguard=getRouteSafeguardCard(stats,gi,logs,tr);
   if(safeguard)return safeguard;
-  var valid=CARDS.filter(function(c){
+  var valid=livePool.filter(function(c){
     if((c.id==='CA-001'||c.id==='CA-001B')&&day>1)return false;
     if(c.act&&c.act.indexOf(ca)<0)return false;
     if(c.once&&logs.indexOf('ONCE-'+c.id)>=0)return false;
@@ -279,21 +313,22 @@ var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,
   // valid 풀 고갈 시: flow 제한(cardFlowOk)만 완화하되, req가 '통과하는' 미션/체인/긴급 카드는
   // 영구 제외하지 않고 다시 후보에 포함 (저자원 Act3 등에서 현장임무/연계/긴급이 사라지던 문제 방지)
   var reqPass=function(c){try{return !!c.req&&c.req(stats,gi,logs)}catch(e){return false}};
-  if(valid.length===0)valid=CARDS.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&(!c.req||reqPass(c))&&(!c.transReq||c.transReq===tr)&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&(!c.id||!cd[c.id]||c.repeatable)&&rec.indexOf(c.id)<0&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
-  var fallback=CARDS.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&(!c.id||!cd[c.id]||c.repeatable)&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
-  var emergencyFresh=CARDS.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&rec.indexOf(c.id)<0&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
-  var emergency=CARDS.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
+  if(valid.length===0)valid=livePool.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&(!c.req||reqPass(c))&&(!c.transReq||c.transReq===tr)&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&(!c.id||!cd[c.id]||c.repeatable)&&rec.indexOf(c.id)<0&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
+  var fallback=livePool.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&(!c.id||!cd[c.id]||c.repeatable)&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
+  var emergencyFresh=livePool.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&rec.indexOf(c.id)<0&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
+  var emergency=livePool.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&introOk(c,logs,stats,gi)&&specOk(c)}catch(e){return false}});
   // 상위 풀이 전부 비어 중복이 불가피해지는 경우(특히 인트로 미완료 구간의 좁은 풀 고갈)에는
   // introOk만 완화해 '최근에 안 나온' 신선 카드를 우선 확보 → act1 중복 카드 방지.
   // specOk(휴면 종 차단)·deckOk·recent 제외는 유지하므로 부작용 최소.
-  var introRelaxFresh=CARDS.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&rec.indexOf(c.id)<0&&specOk(c)}catch(e){return false}});
+  var introRelaxFresh=livePool.filter(function(c){try{return c.id!=='CA-001'&&c.id!=='CA-001B'&&(!c.act||c.act.indexOf(ca)>=0)&&(!c.once||logs.indexOf('ONCE-'+c.id)<0)&&!(c.id&&cd[c.id]&&cardHasMission(c))&&!c.req&&!c.transReq&&(!c.feReq||facComp.indexOf(c.feReq)>=0)&&feProposeAvailable(c)&&facilityProposalAvailable(c)&&deckAvailable(c)&&(!c.cond||c.cond(stats,gi,logs))&&rec.indexOf(c.id)<0&&specOk(c)}catch(e){return false}});
   var chosenPool=valid.length>0?valid:(fallback.length>0?fallback:(emergencyFresh.length>0?emergencyFresh:(introRelaxFresh.length>0?introRelaxFresh:emergency)));
   // 그래도 emergency(진짜 중복 불가피)에 도달하면 '가장 오래전에 나온' 카드를 골라 체감 중복 최소화
   if(chosenPool===emergency&&emergency.length>0){
     var lru=emergency.slice().sort(function(a,b){var ia=rec.indexOf(a.id),ib=rec.indexOf(b.id);return (ia<0?-1:ia)-(ib<0?-1:ib)});
     return lru[0];
   }
-  return pickWeightedFlow(chosenPool,stats,gi,logs,ca,rec,tr);
+  var inquiry=typeof SDACOps!=='undefined'&&SDACOps.priorityCard(chosenPool,stats,cd,ca,tr,logs);
+  return inquiry||pickWeightedFlow(chosenPool,stats,gi,logs,ca,rec,tr);
 };
 
 function getMaxActForDay(day){
@@ -514,9 +549,27 @@ function holdSceneQueue(game,phase,mission){
     ['evening','reward','news','briefing','escape_game'].indexOf(phase)>=0||
     (phase==='dialogue'&&game&&game.currentCard===null);
 }
+function scheduledCardConsumed(card,game){
+  return !!(card&&card.scheduledOnly&&game&&game.cooldowns&&game.cooldowns[card.id]);
+}
+function recoverInterruptedCardDay(game,phase,mission,logs){
+  if(!game||mission||['news','reward'].indexOf(phase)<0)return phase;
+  var tail=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c){return c&&!scheduledCardConsumed(c,game)});
+  var card=unpackCard(game.currentCard);
+  if(!isPendingStoryCard(card)||scheduledCardConsumed(card,game)||(game.cooldowns||{})[card.id]===((game.stats||{}).day))card=null;
+  tail=mergeCardTail(tail,pendingDirectStory(game.stats,game.gi||0,logs||[],game.cooldowns,game.act||1).filter(function(c){return !card||c.id!==card.id}));
+  if(!card&&!tail.length)return phase;
+  Save.setCardPosition(card,tail,game.recentCards,'game');
+  game.currentCard=packCard(card);game.chainQueue=tail.map(packCard);game.phase='game';
+  Save.set('ts_resumePhase','game');
+  Save.del('ts_resumeHeadlines');Save.del('ts_resumeRewards');
+  return 'game';
+}
 function restoreCardPosition(game,logs,slot,holdQueue){
   game=game||{};
-  var queue=arrOr(game.chainQueue,[]).map(unpackCard).filter(Boolean);
+  var queue=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c,i,all){
+    return c&&!scheduledCardConsumed(c,game)&&(!c.scheduledOnly||all.findIndex(function(item){return item&&item.id===c.id})===i);
+  });
   var explicit=Object.prototype.hasOwnProperty.call(game,'currentCard');
   var legacyId=Save.get('ts_curCard',null);
   // A v1 slot write could leave either a tail or an inclusive queue in autosave.
@@ -529,9 +582,18 @@ function restoreCardPosition(game,logs,slot,holdQueue){
   }
   var value=explicit?game.currentCard:slot?(slot.currentCard||slot.currentCardId):!holdQueue&&!queue.length?legacyId:null;
   var card=unpackCard(value);
-  if(card&&((card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0))||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)))card=null;
+  if(scheduledCardConsumed(card,game))card=null;
+  if(card&&card.scheduledOnly)queue=queue.filter(function(c){return c.id!==card.id});
+  if(card&&((card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0)&&!isPendingStoryCard(card))||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)))card=null;
   // 구형 슬롯은 표시 중인 카드까지 큐에 넣기도 했다. 명시된 후속 큐의 반복은 보존한다.
   if(!explicit&&slot&&card&&queue.length&&JSON.stringify(packCard(card))===JSON.stringify(packCard(queue[0])))queue.shift();
+  // A reward already advanced the date in an old evening save.
+  // Keep the undispatched current story card at the head of that day's work.
+  if(holdQueue&&Save.get('ts_resumePhase','')==='evening'&&isPendingStoryCard(card)){
+    var last=(game.cooldowns||{})[card.id],day=(game.stats||{}).day;
+    if(last!==day&&last!==day-1)queue=[card].concat(queue);
+    card=null;
+  }
   if(!card&&!holdQueue&&queue.length)card=queue.shift();
   return {card:card,queue:queue};
 }
@@ -671,14 +733,15 @@ var Save={
   writeScene:function(kind,day,act,state){
     Save.set('ts_sceneCheckpoint',Object.assign({},state,{version:1,kind:kind,day:day,act:act}));
   },
-  setCardPosition:function(card,remaining,recent){
+  setCardPosition:function(card,remaining,recent,phase){
     var game=Save.get('ts_game',null);
     if(!game)return;
     var current=packCard(card),tail=(remaining||[]).map(packCard).filter(Boolean);
     if(JSON.stringify(game.currentCard)===JSON.stringify(current)&&JSON.stringify(game.chainQueue)===JSON.stringify(tail)&&
-       (!recent||JSON.stringify(game.recentCards)===JSON.stringify(recent)))return;
+       (!recent||JSON.stringify(game.recentCards)===JSON.stringify(recent))&&(!phase||game.phase===phase))return;
     game.currentCard=current;game.chainQueue=tail;
     if(recent)game.recentCards=recent;
+    if(phase)game.phase=phase;
     game.timestamp=Date.now();game.saveRevision=(Number(game.saveRevision)||0)+1;
     Save.set('ts_game',game);
   },

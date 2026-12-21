@@ -88,15 +88,17 @@ var SDAC=(function(){
     var priority=null;
     if((day===3||day===31)&&stats&&['c','r','t'].every(function(k){return Number.isFinite(stats[k])})){
       var low=['c','r','t'].reduce(function(x,y){return stats[x]<=stats[y]?x:y});
-      priority=stats[low]<=40?low+(stats[low]<=25?'':'Watch'):'routine';
+      priority=stats.c>=85?'cHigh':stats[low]<=40?low+(stats[low]<=25?'':'Watch'):'routine';
     }
+    var facts=typeof SDACOps!=='undefined'?SDACOps.reportFacts(sd,logs):{};
+    var wasSent=function(d){return typeof SDACOps!=='undefined'?SDACOps.wasReceived(sd,d):!!(sd[d]&&sd[d].to==='out')};
     return {
-      sent:previous.some(function(d){return sd[d].to==='out'}),
+      sent:days.some(function(d){return d<day&&wasSent(d)}),
       last:last?last.to:null,first:sd[3]&&sd[3].key,
       seo:present('haeun',logs)?getTrustTier(trust,'haeun'):null,
       kang:present('doyun',logs),lim:present('jaehyuk',logs),gov:sd.gov||null,
       early:logs.includes('LOG-GOV-AUDIT-RAW')?'raw':logs.includes('LOG-GOV-AUDIT-ORACLE')?'oracle':null,
-      priority:priority||null
+      priority:priority||null,supportReady:!!facts.supportReady,verified:!!facts.verified
     };
   }
   function title(day){
@@ -106,6 +108,7 @@ var SDAC=(function(){
   function code(day){return 'SDAC-R'+(day<10?'0':'')+day}
   function recipient(to){return to==='in'?l('지부 보관','Local file'):l('특재사 송신','Send to SDAC')}
   function assessment(a){
+    if(a.priority==='cHigh')return l('봉쇄 수준이 상한에 근접해 현장 인원과 통제 절차의 부담을 점검하고 있습니다.','Containment is approaching its upper limit. I am reviewing the pressures on personnel and control procedures.');
     if(a.priority==='c')return l('봉쇄 상태가 불안정합니다. 봉쇄선 유지에 인력을 우선 배치하겠습니다.','Containment is unstable. I will give the perimeter first call on personnel.');
     if(a.priority==='r')return l('비축 물자가 부족합니다. 필수 물자부터 배분하겠습니다.','Supplies are low. I will prioritize essential items.');
     if(a.priority==='t')return l('지휘부에 대한 신뢰가 낮습니다. 각 부서의 고충을 직접 듣겠습니다.','Staff confidence is low. I will hear each section’s concerns in person.');
@@ -115,7 +118,8 @@ var SDAC=(function(){
     if(a.priority==='routine')return l('봉쇄선은 유지 중입니다. 현재 비축분으로 지부 운영이 가능합니다.','Containment is holding. Current stocks are sufficient for operations.');
     return l('지부 운영 현황을 보고드립니다.','I submit the following branch assessment.');
   }
-  function content(day,a,to){
+  function content(day,a,to,format){
+    var expanded=format!==2;
     var source='',text='',rows=[],note='',lead='',memo='';
     // The officer's briefing never goes to SDAC. Only the chosen message does.
     function option(key,label,message,reply,hint){
@@ -128,6 +132,7 @@ var SDAC=(function(){
         a.seo==='bond'?l('“제 이름을 보세요. 19시 40분에 퇴근한 걸로 돼 있죠. 제가 마지막 서명을 받은 건 19시 57분입니다.”','“Look at my name. It says I left at 19:40. I collected the last signature at 19:57.”'):
         l('“지휘관님, 교대 기록은 19시 40분, 마지막 서명은 19시 57분입니다. 이대로 올리면 그 17분이 빠집니다.”','“Commander, shift change was at 19:40. Sign-off was at 19:57. The summary misses those 17 minutes.”');
       lead=assessment(a);
+      if(expanded)note=l('보고 내용에 따라 다음 근무일 회신과 지원 방식이 달라집니다.','The report will determine the response and support arrangements for the next duty day.');
       option('regular',l('현 편성 유지 보고','Report current staffing'),
         lead+'\n\n'+l('금일 근무 인원은 계획과 일치합니다. 추가 인원 요청 없이 현 편성을 유지하겠습니다.','Staffing matches the roster. I will retain the current assignments without requesting additional personnel.'),
         l('특재사에서 인원 현황을 접수했다. 현장 서명 시각은 지부에만 남았다.','SDAC acknowledged the staffing report. The sign-off time stayed at the branch.'));
@@ -147,6 +152,7 @@ var SDAC=(function(){
         a.first==='local'?(a.kang?l('“지휘관님, 말씀하신 대로 마지막 대원이 나간 시각까지 적었습니다. 다음 주 근무표에 반영할 수 있습니다.”','“I logged the last departure as ordered. We can use that for next week’s roster.”'):l('지난주부터 근무 종료 시각을 따로 기록하고 있다.','Actual finishing times have been logged separately since last week.')):
         l('“다음 주 지부 운영에 필요한 지원을 알려 주십시오.”','“What support will your branch need next week?”');
       note=l('DAY 11 보상에 추천 항목이 표시됩니다. 한 장만 선택할 수 있습니다.','Your recommendation appears on DAY 11. Choose one reward in total.');
+      if(expanded)note+=' '+l('실제 인수 여부에 따라 후속 지원과 지시가 결정됩니다.','Further support depends on what you actually collect.');
       option('regular',l('봉쇄 장비 교체 요청','Request replacements'),
         l('다음 주 지부 지원 물자로 봉쇄 장비 교체분을 우선 배정해 주시기 바랍니다.','I request priority allocation of replacement containment equipment next week.'),
         l('특재사에서 교체 요청을 접수했다.','SDAC received the replacement request.'),l('봉쇄 장비 교체','Containment equipment'));
@@ -162,6 +168,7 @@ var SDAC=(function(){
       text=a.lim?l('“지휘관님, 원본에는 교대 시각과 근무를 마친 시각이 다 있습니다. 요약본에는 앞쪽만 남습니다.”','“Commander, the original has both shift change and actual finishing time. Only the first survives in the summary.”'):
         l('현장 원본에는 교대와 근무 종료 시각이 모두 있다. 자동 요약본에는 교대 시각만 남는다.','The original records both times. The automatic summary retains only the shift change.');
       if(a.first)text+='\n'+l('첫 기록의 두 시각은 19시 40분과 19시 57분이었다.','The first entry reads 19:40 and 19:57.');
+      if(expanded)note=l('다음 회신에서 원본 검증과 자료 인계 여부를 결정할 수 있습니다.','The next response may lead to verification and a decision on record custody.');
       if(a.early)text+='\n'+(a.early==='raw'?l('합동상황실에는 민감 정보를 가린 원본을 제출했다.','The joint operations room received a redacted original.'):
         l('지난 합동상황실 질의는 ORACLE을 통해 회신했다.','The previous joint inquiry went through ORACLE.'));
       option('regular',l('정규 양식으로 보고','Use standard form'),
@@ -180,6 +187,10 @@ var SDAC=(function(){
         l('자동 요약과 현장 기록이 다를 때 어느 쪽을 지부의 공식 기록으로 남길지 정해야 한다.','I need to decide which record stands when the field account and the automated summary disagree.');
       if(a.seo)memo=l('서하은 “지휘관님, 인계가 끝날 때까지 남은 사람들은 그 시간도 근무로 인정받을 수 있습니까?”','Seo Hae-eun · “Commander, does the time people stay to finish handing over count as work?”');
       if(a.gov)memo+=(memo?'\n':'')+l('지부 메모 · ','Branch note · ')+govLine(a.gov);
+      if(expanded){
+        note=l('선택한 기준과 확인된 자료는 이후 조사·비상 인계 협의에 반영됩니다.','The chosen standard and verified records inform later inquiries and contingency handover planning.');
+        if(a.verified)memo+=(memo?'\n':'')+l('지부에서 현장 원본과 통신 수신 기록의 출처를 확인했습니다.','The sources of the field originals and communications records have been verified.');
+      }
       var local=to==='in';
       option('sign',l('현장 기록에 직접 서명','Sign the field record'),
         local?l('현장 기록을 기준으로 한다. 인계가 끝날 때까지 기다린 시간도 근무다. 최종 확인은 내가 맡는다.','Use the field record. Waiting for handover counts as work. I will sign off personally.'):
@@ -194,7 +205,29 @@ var SDAC=(function(){
         l('최종 확인란에 ORACLE이 집계한 시각이 들어갔다.','ORACLE’s timestamp appeared in the final approval field.'),
         l('이후 대조는 자동 요약을 기준으로 합니다.','Future checks use the automatic summary.'));
     }
-    if(day===31){
+    if(day===31&&expanded){
+      source=l('특재사 · 비상 운용 현황','SDAC · Contingency status');
+      lead=assessment(a);
+      text=l('“현재 지부 운용 현황과 비상 지원 소요를 알려 주십시오. 확보된 인계 자료가 있으면 함께 회신 바랍니다.”',
+        '“Provide the branch’s current operating status and contingency support requirements. Include any verified handover material.”');
+      if(a.supportReady)text+='\n'+l('앞서 확인한 인계 또는 조사 자료를 이번 지원 신청에 인용할 수 있다.',
+        'Previously verified handover or inquiry material is available to support this request.');
+      note=a.supportReady?l('추가 지원은 신청 내용과 실제 확인 자료를 바탕으로 심사합니다.','Additional support is reviewed against the request and verified information.'):
+        l('인수 접점이나 인계 자료가 확인되지 않았다면 추가 지원 심사가 보류될 수 있습니다.','Additional support may be held for review if rendezvous or handover information remains unverified.');
+      option('regular',l('정규 운용현황 보고','Send routine operational status'),
+        lead+'\n\n'+l('기존 공급 일정과 연락 체계를 유지하겠습니다. 중대한 상황 변화가 있으면 즉시 추가 보고하겠습니다.',
+          'I will maintain existing supply and communications schedules. Any major change will be reported immediately.'),
+        l('특재사에서 운용현황을 접수했다.','SDAC received the operating status.'));
+      option('field',l('비상 지원 소요 보고','Request contingency support'),
+        lead+'\n\n'+(a.supportReady?l('앞서 확인한 인계 및 지원 협의 자료를 참고해 비상 물자 또는 인원 인계 지원을 요청합니다.',
+          'With reference to the previously verified handover and support material, I request emergency supplies or personnel handover assistance.'):
+          l('비상 운용을 위한 추가 물자 또는 인원 지원을 요청합니다. 인수 접점과 인계 자료의 확인 가능 범위는 추가 회신하겠습니다.',
+            'I request contingency supplies or personnel assistance. I will follow up with the confirmed status of the rendezvous and handover records.')),
+        l('특재사가 지원 소요를 접수했다. 배정은 회신에서 확정된다.','SDAC received the support request. Allocation awaits the response.'));
+      option('local',l('지부 기록에 보관','File status locally'),
+        l('현 운용 상태와 인계 준비 사항을 지휘일지에 남긴다.','Keep the current operating status and handover readiness in the command log.'),
+        l('지부에 운영 현황을 보관했다.','The operating status was filed locally.'));
+    }else if(day===31){
       source=a.last==='out'?l('특재사 · 접수본','SDAC · File copy'):l('지휘관실','Command office');
       text=a.last==='in'?l('지난번 지부에 남긴 기록을 다시 펼쳤다. 여백에 다음 근무조의 글씨가 보인다.','I reopened the branch record. The next shift has written in the margin.'):
         a.sent?l('특재사에서 접수본을 보내왔다. 지휘관 확인란을 따라 종이가 접혀 있다.','SDAC returned a file copy. The fold runs across the approval field.'):
@@ -283,7 +316,7 @@ var SDAC=(function(){
     var valid=content(day,a,day===24?to:null).rows.some(function(o){return o.key===key&&o.to===to});
     if(!valid)return null;
     var next=Object.assign({},sd);
-    next[day]={key:key,to:to,context:a,format:2};
+    next[day]={key:key,to:to,context:a,format:3};
     return {state:next,delta:day===24?(key==='sign'?-2:2):0};
   }
   function review(sd,logs){
@@ -300,6 +333,7 @@ var SDAC=(function(){
     return null;
   }
   function ending(id,lines,sd){
+    if(typeof SDACOps!=='undefined'){var extended=SDACOps.endingLines(id,lines,sd);if(extended!==lines)return extended;}
     var f=sd&&sd[24],line;
     if(!f)return lines;
     var signed=f.key==='sign',out=f.to==='out',prior=f.context&&f.context.sent;
@@ -334,7 +368,7 @@ function SDACAddress(p){
 }
 function SDACReceipt(p){
   var sd=p.sdac,day=p.day,f=sd[day],l=SDAC.l;
-  var legacy=f.format!==2,c=(legacy?SDAC.archive499:SDAC.content)(day,f.context||{},f.to);
+  var legacy=f.format!==2&&f.format!==3,c=(legacy?SDAC.archive499:SDAC.content)(day,f.context||{},f.to,f.format);
   var r=c.rows.find(function(o){return o.key===f.key});
   if(!r)return null;
   var reserve=day===10&&SDAC.reserved({10:f},11),local=f.to==='in';
@@ -348,11 +382,28 @@ function SDACReceipt(p){
       h(React.Fragment,null,h(SDACAddress,{to:f.to}),h('p',{className:'sd-body'},r.message)),
     h('div',{className:'sd-response'},h('small',null,l('처리 결과','Outcome')),h('p',null,r.reply)),
     reserve&&h('small',null,reserve+' · '+r.hint+' / '+(!sd.picked?l('배정 대기','Pending'):sd.picked===reserve?l('수령 완료','Collected'):l('미수령 · 선택 ','Passed · Chose ')+sd.picked)),
-    day===17&&sd.reviewed&&h('small',null,sd.gov?'DAY '+sd.govDay+' · '+SDAC.govLine(sd.gov):l('질의 검토 중','Review in progress')));
+    day===17&&sd.reviewed&&h('small',null,sd.gov?'DAY '+sd.govDay+' · '+SDAC.govLine(sd.gov):l('질의 검토 중','Review in progress')),
+    h(SDACFollowupStatus,{sdac:sd,day:day,scheduled:f.format===3}));
+}
+function SDACFollowupStatus(p){
+  var l=SDAC.l,rows=SDACOps.reportStatus(p.sdac,p.day);
+  if(!rows&&p.scheduled)rows=[l('후속 회신 예정 · DAY ','Response scheduled · DAY ')+(p.day===10?12:p.day+1)];
+  if(!rows||!rows.length)return null;
+  return h('div',{className:'sd-response sd-followup-status'},
+    h('small',null,l('회신 및 이행 기록','Response and action record')),
+    h('ul',{className:'sd-followup-results'},rows.map(function(row,i){return h('li',{key:i},row)})));
 }
 function SDACRecords(p){
+  var sd=p.sdac||{},l=SDAC.l;
   return h('div',{className:'sd-records'},SDAC.days.slice().reverse().map(function(d){
-    return p.sdac[d]&&h(SDACReceipt,{key:d,day:d,sdac:p.sdac});
+    if(sd[d])return h(SDACReceipt,{key:d,day:d,sdac:sd});
+    var c=SDACOps.cycle(sd,d);
+    if(!c)return null;
+    return h('article',{className:'sd-slip',key:d,'data-state':c.corrected?'success':'pending'},
+      h('div',{className:'sd-outcome'},h('span',null,SDAC.code(d)),
+        h('span',{role:'status'},c.corrected?l('보완 회신 완료','Supplementary reply sent'):l('지정일 미보고','No report on scheduled date'))),
+      h('h3',null,SDAC.title(d)),
+      h(SDACFollowupStatus,{sdac:sd,day:d}));
   }));
 }
 

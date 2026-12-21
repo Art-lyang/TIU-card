@@ -176,12 +176,14 @@ function DutyReader(p){
   var known=!cur.options&&!!read[token(cur)],scene=cur.scene;
   var previous=steps[at-1];
   var command=previous&&previous.options&&Number.isInteger(previous.picked)&&previous.field!=='route'&&previous.options[previous.picked];
+  var custom=p.speaker&&cur.who===p.speaker.key?p.speaker:null;
+  function nameOf(who){return p.speaker&&who===p.speaker.key?p.speaker.name:FirstDuty.name(who)}
   var portraitKey=cur.who==='deputy'?'haeun':cur.who,officer=FirstDuty.officers[portraitKey];
-  var pic=officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
-  var heading=cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER');
+  var pic=custom?custom.face:officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
+  var heading=p.heading||(cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER'));
   var handover=cur.bg==='handover';
-  var room=handover?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE');
-  var panel=officer&&typeof CHAR_PANEL_IMG!=='undefined'&&CHAR_PANEL_IMG[officer.name];
+  var room=p.location||(handover?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE'));
+  var panel=custom?custom.panel:officer&&typeof CHAR_PANEL_IMG!=='undefined'&&CHAR_PANEL_IMG[officer.name];
   // Keep the saved 'corridor' node. Only the 1F walk uses these two stills.
   var bg=IMG.bg_control_room;
   if(handover)bg=cur.id==='answer'||cur.id==='order'?IMG.bg_handover_1f_answer:IMG.bg_handover_1f;
@@ -244,7 +246,7 @@ function DutyReader(p){
   function backlog(){
     var rows=[];
     steps.slice(0,at+1).forEach(function(x,i){
-      rows.push(h('p',{key:i},h('b',null,FirstDuty.name(x.who)),x.text));
+      rows.push(h('p',{key:i},h('b',null,nameOf(x.who)),x.text));
       if(x.options&&i<at&&x.picked!=null)rows.push(h('p',{key:'a'+i},h('b',null,FirstDuty.choiceSpeaker(x.scene)),x.options[x.picked]));
     });
     return h('div',{className:'duty-history',role:'dialog','aria-modal':true,'aria-label':L('대화 기록','Backlog')},
@@ -260,7 +262,7 @@ function DutyReader(p){
       h('section',{className:'duty-message',ref:bar},
         command&&h(CommanderLine,{text:command,scene:previous.scene}),
         h('div',{className:'duty-person'},pic&&h('img',{className:'duty-face',src:pic,alt:'',onError:function(e){e.currentTarget.hidden=true}}),
-          h('strong',null,FirstDuty.name(cur.who)),
+          h('strong',null,nameOf(cur.who)),
           h('span',{className:'duty-meter','aria-hidden':true},'▏▎▏▍▎▏▌▏▎▏')),
         h('div',{key:cur.id,className:'duty-text dialogue-line'+(cur.id.indexOf('reply')===0||at>0&&steps[at-1].options&&cur.id!=='roster'&&cur.id!=='corridor'?' dialogue-reply':''),'aria-live':'polite'},cur.text)),
       h('div',{className:'duty-actions',ref:choices},

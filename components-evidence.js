@@ -378,7 +378,7 @@ function EvidencePanel(p) {
         h('span', { className: 'ev2-caret', style: { color: catColor[ev.cat] || 'var(--ui)' } }, isOpen ? '\u25be' : '\u25b8')),
       h('div', { className: 'ev2-desc' }, ev.desc),
       isOpen && h('div', { className: 'ev2-detail' },
-        src ? h('div', { className: 'ev2-detail-src' }, L('근거 기록', 'SOURCE') + ' \u00b7 ' + src.id) : null,
+        src ? h('div', { className: 'ev2-detail-src' }, L('근거 기록', 'SOURCE') + ' \u00b7 ' + displayLogId(src.id)) : null,
         src ? h('div', { className: 'ev2-detail-title' }, src.title) : null,
         h('div', { className: 'ev2-detail-body' }, src ? src.content : L('원본 기록을 찾을 수 없습니다.', 'Source record unavailable.'))));
   };

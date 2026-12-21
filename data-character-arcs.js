@@ -36,15 +36,15 @@ function tiuMetaSessionCount(){
     content:"ORACLE의 계층 구조를 출력하면 단말기 목록에는 없는 번호가 찍힌다. 관리자 계정으로 그 번호를 조회해도 내용을 열람할 수 없다. 용도는 확인하지 못했다.\n임재혁" });
   addLog({ id:'LOG-CHAR-FOUR-AXIS', title:'간부 보고 대조 기록',
     content:'보고서마다 원본과 ORACLE 기록을 대조해 보았다. 원본을 따로 남겨 두지 않았다면 그냥 지나쳤을 부분들이다.\n\n비슷한 일이 다른 곳에서도 있었는지 확인할 필요가 있다.' });
-  addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B3 하부 격벽 조사 기록',
-    content:'간부들의 보고와 B3 하부 격벽에 관한 기록을 함께 검토했다. 도면에 없는 공간이 있다는 단서가 나왔다. 격벽 너머에 무엇이 있는지는 아직 확인하지 못했다.' });
+  addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B2 후면 격벽 조사 기록',
+    content:'간부들의 보고와 B2 후면 격벽에 관한 기록을 함께 검토했다. 도면에 없는 공간이 있다는 단서가 나왔다. 격벽 너머에 무엇이 있는지는 아직 확인하지 못했다.' });
 
   addEvidence({ id:'EV-24', name:'서하은의 지시서 대조표', desc:'같은 수치를 보고한 두 지부에 내려온 서로 다른 지시', src:'LOG-CHAR-HAEUN-PARALLAX', cat:'internal' });
   addEvidence({ id:'EV-25', name:'강도윤의 순찰 지도', desc:'순찰 동선이 바뀔 때마다 빠지는 외곽 구역', src:'LOG-CHAR-DOYUN-ANCHOR', cat:'field' });
   addEvidence({ id:'EV-26', name:'윤세진의 관찰 일지', desc:'ORACLE 기준선 한쪽에 몰린 EV-Σ 측정값', src:'LOG-CHAR-SEJIN-KINDLE', cat:'field' });
   addEvidence({ id:'EV-27', name:'임재혁의 출력물', desc:'관리자도 열람할 수 없는 계층의 번호', src:'LOG-CHAR-JAEHYUK-VOIDWALK', cat:'oracle' });
   addEvidence({ id:'EV-28', name:'간부 보고 대조 기록', desc:'간부들의 원본 자료와 ORACLE 기록이 일치하지 않는 부분', src:'LOG-CHAR-FOUR-AXIS', cat:'internal' });
-  addEvidence({ id:'EV-29', name:'B3 하부 격벽 조사 기록', desc:'간부들의 보고와 B3 하부 격벽에 관한 단서를 함께 검토한 기록', src:'LOG-CHAR-B3-BRIDGE', cat:'incident' });
+  addEvidence({ id:'EV-29', name:'B2 후면 격벽 조사 기록', desc:'간부들의 보고와 B2 후면 격벽에 관한 단서를 함께 검토한 기록', src:'LOG-CHAR-B3-BRIDGE', cat:'incident' });
 
   addCombo({ id:'CMB-12', name:'간부 네 명의 보고',
     combo:['EV-24','EV-25','EV-26','EV-27'],
@@ -52,7 +52,7 @@ function tiuMetaSessionCount(){
     reward:{ g:-6, trust:{haeun:8,doyun:8,sejin:8,jaehyuk:8}, log:'LOG-CHAR-FOUR-AXIS' } });
   addCombo({ id:'CMB-13', name:'격벽에서 끊긴 기록',
     combo:['EV-28','EV-HS-01','EV-HS-03'],
-    result:'전임 지휘관은 마지막 보고에 B3 하부 격벽을 직접 확인하겠다고 적었습니다.\n\n임재혁이 케이블을 따라간 끝에 진동을 느낀 곳도 그 격벽입니다. 두 기록에 표시된 위치가 일치합니다.',
+    result:'전임 지휘관은 마지막 보고에 B2 후면 격벽을 직접 확인하겠다고 적었습니다.\n\n임재혁이 케이블을 따라간 끝에 진동을 느낀 곳도 그 격벽입니다. 두 기록에 표시된 위치가 일치합니다.',
     reward:{ g:-7, trust:{haeun:8,jaehyuk:8,doyun:4}, log:'LOG-CHAR-B3-BRIDGE' } });
 
   EVENING_CHATS.push(
@@ -128,9 +128,9 @@ var CARDS_CHARACTER_ARCS = [
     right:{label:'보고서를 따로 보관한다',fx:{c:0,r:0,t:0,o:0},g:0} },
   { id:'C-325', act:[3], introLogs:['LOG-INTRO-SH'], priority:'상', bg:'restricted', once:true,
     req:function(s,g,logs){return logs.indexOf('LOG-CHAR-FOUR-AXIS')>=0 && (logs.indexOf('LOG-090')>=0 || logs.indexOf('LOG-091')>=0 || logs.indexOf('LOG-093')>=0) && logs.indexOf('LOG-CHAR-B3-BRIDGE')<0;},
-    msg:'간부들의 보고서 옆에 B3 하부 격벽에 관한 기록을 펼칩니다.\n\n격벽 주변에서 오간 보고도 ORACLE 기록과 대조해 볼 만합니다.',
+    msg:'간부들의 보고서 옆에 B2 후면 격벽에 관한 기록을 펼칩니다.\n\n격벽 주변에서 오간 보고도 ORACLE 기록과 대조해 볼 만합니다.',
     left:{label:'격벽 관련 기록을 대조한다',fx:{c:0,r:-1,t:2,o:-3},g:-4,log:'LOG-CHAR-B3-BRIDGE'},
-    right:{label:'B3 조사는 일단 보류한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    right:{label:'격벽 조사는 일단 보류한다',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-335', act:[2,3], priority:'하', bg:'base', img:'char_haeun_tense', once:true, flow:{type:'conspiracy',minAct:2,minDay:10,maxDay:24},
     req:function(s,g,logs){return tiuMetaSessionCount()>=4 && logs.indexOf('LOG-EV-UNLOCK')>=0;},
     msg:'서하은이 결재 전 보고서 초안을 들고 옵니다.\n\n"제가 아직 쓰지 않은 문장이 문서 끝에 남아 있습니다."\n\n문장은 짧습니다. [지휘관은 이번에도 같은 곳에서 멈춘다.] 서하은은 자신이 저장한 적 없는 문장이라고 말합니다.',
@@ -151,9 +151,16 @@ var B3Briefing=(function(){
     ['LOG-CHAR-SEJIN-KINDLE','윤세진의 관찰 일지','Yoon’s lab notebook'],
     ['LOG-CHAR-JAEHYUK-VOIDWALK','임재혁의 출력물','Lim’s printout']
   ];
-  function card(id,logs,en){
+  function card(id,logs,en,day){
     function has(key){return logs.indexOf(key)>=0}
     function record(ko,english){return {msg:en?english:ko,voice:'jungchul'}}
+    // An older save may already be displaying the former maintenance-sheet card.
+    if(id==='A3-B3-LINE-02'&&day<25){
+      if(isOfficerAbsent('haeun',logs))return record('예전 정비표에서 B2 후면 격벽의 점검 기록을 찾았습니다. 이후 작성된 정비표에서는 그 항목만 빠져 있습니다.',
+        'An old maintenance sheet lists inspections of the rear bulkhead on B2. Only that entry disappears from later sheets.');
+      return {msg:en?'Seo Hae-eun lays two maintenance sheets on the desk.\n\n“The rear bulkhead on B2 was inspected regularly. The entry is missing from the later sheets. There is no explanation.”':
+        '서하은이 정비표 두 장을 펼칩니다.\n\n“B2 후면 격벽도 정기 점검 대상이었습니다. 그런데 이후 정비표에는 그 항목만 빠져 있습니다. 이유는 적혀 있지 않아요.”'};
+    }
     if(id==='C-324'){
       var names=reports.filter(function(r){return has(r[0])}).map(function(r){return r[en?2:1]});
       if(names.length<3)return null;
@@ -169,14 +176,14 @@ var B3Briefing=(function(){
           record('전임 지휘관의 녹음에 “뜨거워”라는 말이 남아 있습니다. 임재혁이 측정한 격벽 온도는 31.2도였습니다.',
             'The former commander’s voice says “hot” on the recording. Lim measured 31.2°C at the bulkhead.');
       }else if(has('LOG-090')){
-        lead=record('“내일 B3 하부 격벽을 직접 확인할 예정.”\n\n전임 지휘관이 남긴 마지막 보고입니다. 그다음 날 기록은 없습니다.',
-          '“Tomorrow I’ll inspect the lower B3 bulkhead myself.”\n\nIt’s the former commander’s last report. There’s no entry for the next day.');
+        lead=record('“내일 B2 후면 격벽을 직접 확인할 예정.”\n\n전임 지휘관이 남긴 마지막 보고입니다. 그다음 날 기록은 없습니다.',
+          '“Tomorrow I’ll inspect the rear bulkhead on B2 myself.”\n\nIt’s the former commander’s last report. There’s no entry for the next day.');
       }else if(has('LOG-091')){
-        lead=record('“B3 최하층인데 뜨거워…”\n\n전임 지휘관의 음성 기록을 다시 듣습니다. 격벽 얘기가 나온 직후에 한 말입니다.',
-          '“It’s hot, this far down on B3…”\n\nI replay the former commander’s recording. Those words come just after the mention of the bulkhead.');
+        lead=record('“B2 복도인데... 왜 이렇게 뜨거워…”\n\n전임 지휘관의 음성 기록을 다시 듣습니다. 격벽 얘기가 나온 직후에 한 말입니다.',
+          '“It’s hot, even here on B2…”\n\nI replay the former commander’s recording. Those words come just after the mention of the bulkhead.');
       }else if(has('LOG-093')){
-        lead=record('새벽 두 시 사십칠 분, 서버 한 대의 전력 사용량이 급증했습니다. 임재혁이 전력 케이블을 따라가 보니 B3 하부 격벽까지 이어져 있었습니다.',
-          'Lim traced the cable from the server that drew a surge of power at 02:47. It led him to the lower B3 bulkhead.');
+        lead=record('새벽 두 시 사십칠 분, 서버 한 대의 전력 사용량이 급증했습니다. 임재혁이 전력 케이블을 따라가 보니 B2 후면 격벽까지 이어져 있었습니다.',
+          'Lim traced the cable from the server that drew a surge of power at 02:47. It led him to the rear bulkhead on B2.');
       }
       if(lead)lead.msg+=en?'\n\nI open the officers’ case file. Did ORACLE leave anything out here, too?':'\n\n간부들의 보고서를 다시 펼칩니다.\n‘격벽 쪽도 현장 보고와 ORACLE 기록이 달랐을까?’';
       return lead;
@@ -186,22 +193,22 @@ var B3Briefing=(function(){
       var signal=known?'전에 말씀드린 외부 중계기를 거친 신호가':'새벽에 들어온 신호가';
       var source=known?'The signal from that outside relay':'The signal that came in before dawn';
       if(has('LOG-CHAR-B3-BRIDGE'))return {msg:en?
-        'Lim Jae-hyeok sets a transmission log beside the bulkhead file.\n\n“'+source+' went through another relay on lower B3. Should I check for a power surge at the same time?”':
-        '임재혁이 격벽 조사 기록 옆에 통신 기록을 펼칩니다.\n\n“'+signal+' B3 하부에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
+        'Lim Jae-hyeok sets a transmission log beside the bulkhead file.\n\n“'+source+' went through another relay near the rear service corridor on B2. Should I check for a power surge at the same time?”':
+        '임재혁이 격벽 조사 기록 옆에 통신 기록을 펼칩니다.\n\n“'+signal+' B2 후면 관리통로 쪽에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
       if(has('ONCE-C-325'))return {msg:en?
-        'Lim Jae-hyeok calls from the comms room.\n\n“Commander, I know you put the bulkhead inquiry on hold. This came up during a routine check. '+source+' went through another relay on lower B3. May I check just the power log?”':
-        '임재혁에게서 연락이 옵니다.\n\n“지휘관님, 통신 점검 중에 확인한 건데요. '+signal+' B3 하부에서 한 번 더 중계됐습니다. 격벽 조사는 보류하셨지만 전력 기록까진 확인해 봐도 되겠습니까?”'};
-      if(known)return {msg:en?'Lim Jae-hyeok brings up the route of the transmission we logged before dawn.\n\n“Remember the relay missing from ORACLE’s log? The signal went through one more relay after that, on lower B3. Should I check the power readings for that time?”':
-        '임재혁이 전에 따로 기록해 둔 통신 경로를 띄웁니다.\n\n“ORACLE 기록에 없던 외부 중계기 기억하십니까? 거길 거친 신호가 B3 하부에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
+        'Lim Jae-hyeok calls from the comms room.\n\n“Commander, I know you put the bulkhead inquiry on hold. This came up during a routine check. '+source+' went through another relay near the rear service corridor on B2. May I check just the power log?”':
+        '임재혁에게서 연락이 옵니다.\n\n“지휘관님, 통신 점검 중에 확인한 건데요. '+signal+' B2 후면 관리통로 쪽에서 한 번 더 중계됐습니다. 격벽 조사는 보류하셨지만 전력 기록까진 확인해 봐도 되겠습니까?”'};
+      if(known)return {msg:en?'Lim Jae-hyeok brings up the route of the transmission we logged before dawn.\n\n“Remember the relay missing from ORACLE’s log? The signal went through one more relay after that, near the rear service corridor on B2. Should I check the power readings for that time?”':
+        '임재혁이 전에 따로 기록해 둔 통신 경로를 띄웁니다.\n\n“ORACLE 기록에 없던 외부 중계기 기억하십니까? 거길 거친 신호가 B2 후면 관리통로 쪽에서 한 번 더 중계됐습니다. 그 시각에 전력 사용량이 늘었는지 확인해 볼까요?”'};
     }
     if(id==='A3-B3-LINE-02'&&!isOfficerAbsent('haeun',logs)&&has('LOG-090')){
-      return {msg:en?'Seo Hae-eun puts two maintenance sheets beside the former commander’s report.\n\n“Here’s the lower B3 bulkhead mentioned in the report. After the last entry from that commander, it’s the only inspection missing from the schedule.”':
-        '서하은이 전임 지휘관의 마지막 보고서 옆에 정비표 두 장을 펼칩니다.\n\n“보고서에 나온 B3 하부 격벽이 여기 있습니다. 전임 지휘관의 기록이 끊긴 뒤부터 정비표에서 이 항목만 빠졌습니다.”'};
+      return {msg:en?'Seo Hae-eun lays a photo beside the former commander’s report.\n\n“His report points to this wall behind B2. We found a concealed door and a B3 marker on the other side. There’s another level missing from our plans.”':
+        '서하은이 전임 지휘관의 보고서 옆에 사진을 놓습니다.\n\n“보고서에 나온 B2 후면 격벽입니다. 현장을 확인해 보니 숨겨진 출입문이 있었어요. 문 안쪽에 B3 표찰이 있습니다. 도면에 없는 층이 하나 더 있습니다.”'};
     }
     // An old report can still be read after the author has left the branch.
     if((id==='A3-B3-LINE-02'||id==='C-320'||id==='A2-FORESHADOW-02'||id==='A2-TRIAGE-01'||id==='CA-SEED-04')&&isOfficerAbsent('haeun',logs)){
-      if(id==='A3-B3-LINE-02')return record('서하은이 정리한 정비표에 B3 하부 격벽 점검 기록이 남아 있습니다.\n\n다음 정비표부터는 이 항목만 빠져 있습니다. 점검을 중단한 이유는 적혀 있지 않습니다.',
-        'Seo’s maintenance sheets show regular inspections of the lower B3 bulkhead.\n\nOnly that entry disappears from later sheets. No reason is given.');
+      if(id==='A3-B3-LINE-02')return record('이전 정비표에 표시된 B2 후면 격벽을 현장반이 확인했습니다.\n\n벽체에 위장된 출입문을 찾았고, 안쪽 표찰에는 B3라고 적혀 있습니다. 도면에 없는 층이 하나 더 있습니다.',
+        'The field team inspected the wall behind B2 listed on an old maintenance sheet.\n\nThey found a concealed entrance and a marker reading B3. There is another level missing from the plans.');
       if(id==='C-320')return record('서하은의 서류철에 지시서 두 장이 나란히 꽂혀 있습니다.\n\n우리 지부와 해외 지부가 보고한 수치는 같은데 ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 남길 수 있습니다.',
         'I find two orders in Seo’s files.\n\nAn overseas branch reported the same figures we did, yet ORACLE’s orders differ. I can keep a copy before filing a report.');
       if(id==='A2-FORESHADOW-02')return record('서하은이 보고서 초안에 원본 세 부를 첨부해 뒀습니다.\n\n요약만 봐서는 외부 자료와 지부 기록, 현장 보고를 구분하기 어렵습니다.',
@@ -218,10 +225,10 @@ var B3Briefing=(function(){
     if((id==='C-323'||id==='A3-B3-LINE-01'||id==='A4-B3-LINE-01'||id==='A2-FORESHADOW-01'||id==='CA-SEED-03')&&isOfficerAbsent('jaehyuk',logs)){
       if(id==='C-323')return record('임재혁의 출력물에 동그라미가 쳐진 번호가 있습니다.\n\n단말기 목록에 없는 번호입니다. 여백에는 관리자 권한으로도 열람이 안 된다고 적혀 있습니다.',
         'Lim circled a number on the printout.\n\nIt is missing from the terminal list. A note in the margin says even an administrator cannot open it.');
-      if(id==='A3-B3-LINE-01')return record('외부 신호가 B3 하부에서 한 번 더 중계된 흔적이 있습니다.\n\n당시 전력 사용 기록을 대조하면 중계 장비가 작동한 시각을 좁힐 수 있습니다.',
-        'The incoming signal passed through another relay on lower B3.\n\nPower readings could help establish when it was active.');
-      if(id==='A4-B3-LINE-01')return record('오늘 밤 바뀐 배치를 현장에 전달하려던 중 B3 하부에서 응답이 왔습니다.\n\n교대 전에 배치표를 보낼 수 있는 예비 회선입니다. ORACLE 등록 목록에는 없는 회선입니다.',
-        'A backup line on lower B3 answers as we try to reach the field teams.\n\nWe can send tonight’s assignments before the shift change, but the line isn’t registered with ORACLE.');
+      if(id==='A3-B3-LINE-01')return record('외부 신호가 B2 후면 관리통로 쪽에서 한 번 더 중계된 흔적이 있습니다.\n\n당시 전력 사용 기록을 대조하면 중계 장비가 작동한 시각을 좁힐 수 있습니다.',
+        'The incoming signal passed through another relay near the rear service corridor on B2.\n\nPower readings could help establish when it was active.');
+      if(id==='A4-B3-LINE-01')return record('오늘 밤 바뀐 배치를 현장에 전달하려던 중 미등록 회선에서 응답이 왔습니다.\n\n교대 전에 배치표를 보낼 수 있는 예비 회선입니다. ORACLE 등록 목록에는 없는 회선입니다.',
+        'An unregistered backup line answers as we try to reach the field teams.\n\nWe can send tonight’s assignments before the shift change, but the line isn’t registered with ORACLE.');
       if(id==='A2-FORESHADOW-01')return record('새벽에 수신한 통신 한 건이 외부 중계기를 거쳤습니다.\n\nORACLE 기록에는 이 중계기가 없습니다. 발신지는 아직 확인되지 않았습니다.',
         'One transmission before dawn passed through an outside relay.\n\nThe relay is missing from ORACLE’s log. The sender is unknown.');
       return record('단말기 점검 기록에 펌웨어 버전 번호가 적혀 있습니다.\n\n공식 배포 이력에 없는 버전입니다.',
@@ -329,10 +336,11 @@ var B3Briefing=(function(){
   }
   function status(logs,en){
     function has(key){return logs.indexOf(key)>=0}
-    if(has('LOG-CHAR-B3-BRIDGE'))return en?'Officers’ reports checked against the B3 bulkhead records.':'간부 보고와 B3 하부 격벽 기록을 대조했습니다.';
+    if(has('LOG-B3-DISCOVERED'))return en?'Concealed B3 entrance confirmed.':'도면에 없는 B3 출입문을 확인했습니다.';
+    if(has('LOG-CHAR-B3-BRIDGE'))return en?'Officers’ reports checked against the B2 rear bulkhead records.':'간부 보고와 B2 후면 격벽 기록을 대조했습니다.';
     if(has('LOG-CHAR-FOUR-AXIS')){
-      if(has('ONCE-C-325'))return en?'The B3 investigation is on hold.':'B3 조사를 보류했습니다.';
-      if(has('LOG-090')||has('LOG-091')||has('LOG-093'))return en?'A B3 record is available for comparison.':'간부 보고와 대조할 B3 하부 기록이 있습니다.';
+      if(has('ONCE-C-325'))return en?'The bulkhead investigation is on hold.':'격벽 조사를 보류했습니다.';
+      if(has('LOG-090')||has('LOG-091')||has('LOG-093'))return en?'A bulkhead record is available for comparison.':'간부 보고와 대조할 격벽 조사 기록이 있습니다.';
       return en?'The officers’ reports are now part of one case.':'간부들이 남긴 자료를 한 사건으로 묶었습니다.';
     }
     if(has('ONCE-C-324'))return en?'The reports are filed separately.':'간부들의 보고서를 따로 보관했습니다.';

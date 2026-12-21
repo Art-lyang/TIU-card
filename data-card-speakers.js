@@ -20,6 +20,7 @@
   // 진영/시스템 화자: key -> 표시명/이미지/채널 식별(통신 헤더용)
   var FACTIONS = {
     oracle:     { name:'ORACLE',      nameEn:'ORACLE',        role:'시스템',   roleEn:'SYSTEM',  img:'assets/images/logos/logo_oracle_hq_v1.webp', code:'CH-ORC-KR7A',  bars:'|||| || ||| | ||||| ||' },
+    sdac:       { name:'특재사', nameEn:'SDAC', role:'상급기관', roleEn:'SUPERIOR COMMAND', img:F+'spk_gov_v1.webp', code:'CH-SDAC-KR', bars:'|| ||||| | ||| || ||||' },
     gov:        { name:'정부 연락선', nameEn:'Gov. Liaison',  role:'상부',     roleEn:'COMMAND', img:F+'spk_gov_v1.webp',                          code:'CH-GOV-KR00',  bars:'|| ||||| | ||| || ||||' },
     prometheus: { name:'프로메테우스', nameEn:'Prometheus',   role:'외부',     roleEn:'EXTERNAL',img:'assets/images/logos/logo_prometheus_hq_v1.webp', code:'EXT-PROM-NET', bars:'||| | |||| ||||| || |' },
     civilian:   { name:'격벽 인근',   nameEn:'Barrier Zone',  role:'민간',     roleEn:'CIVILIAN',img:F+'spk_civilian_v1.webp',                     code:'CIV-EDGE-KR',  bars:'| ||| || |||| | ||| ||' },
@@ -92,7 +93,7 @@
       if(!img && typeof CHAR_IMG !== 'undefined') img = CHAR_IMG[p.charName] || null;
       if(!img){ var o = FACTIONS.oracle; return { key:'oracle', name:pickName(o), role:pickRole(o), img:o.img, code:o.code, bars:o.bars }; }
       // 통신 헤더용 신원: images.js CHAR_IDENTITY(코드+바코드) 재사용
-      var ident = (typeof CHAR_IDENTITY !== 'undefined' && CHAR_IDENTITY[key]) || { code:'KR-B3-UNREG', bars:'||| || | |||| |||' };
+      var ident = (typeof CHAR_IDENTITY !== 'undefined' && CHAR_IDENTITY[key]) || { code:'KR-INIT-001-UNREG', bars:'||| || | |||| |||' };
       return { key:key, name:pickName(p), role:pickRole(p), img:img, code:ident.code, bars:ident.bars };
     }
     var f = FACTIONS[key] || FACTIONS.oracle;

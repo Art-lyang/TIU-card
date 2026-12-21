@@ -282,7 +282,7 @@ var MEMO_BY_CHOICE={
   "CT-007|left":["ORACLE이 일부 결정 권한을 본부로 이관하겠다고 통보했다. 나는 이의를 제기했다. 손에서 빠져나가는 권한을 붙잡는 건, 군에서 배운 적 없는 일이었다.", "ORACLE notified me it would transfer part of my decision authority to headquarters. I filed an objection. Gripping authority as it slips from your hands is something the army never taught me."],
   "CT-007|right":["ORACLE의 권한 이관 통보를 수용했다. 반대할 근거가 마땅치 않았다. 그렇게 나는, 내가 지휘하지 않는 결정들의 지휘관이 되어갔다.", "I accepted ORACLE's transfer of authority. I had no solid grounds to refuse. And so I became the commander of decisions I no longer command."],
   "CA-SEED-02|left":["누가 썼는지 모를 쪽지 하나로 대원들을 제한구역에 보낼 수는 없다. 쪽지는 서랍에 넣어 뒀다.", "I put the note back. An unsigned scrap of paper is too little to send a team into a restricted area."],
-  "CA-SEED-02|right":["서랍에서 나온 쪽지에 B3 제한구역 이야기가 적혀 있었다. 도면에 표시해 둔 곳을 현장과 대조해 봐야겠다.", "The note in my desk mentioned a restricted area on B3. I marked the spot on the plans for a field check."],
+  "CA-SEED-02|right":["서랍에서 나온 쪽지에 B2 후면 관리통로에 도면과 다른 곳이 있다는 메모가 적혀 있었다. 현장을 확인해 봐야겠다.", "The note in my desk mentioned a discrepancy in the B2 rear service corridor. I marked the spot on the plans for a field check."],
   "C-073|left":["ORACLE이 서하은의 전출을 명령했다. 그녀는 놀라지도 않았다. 나는 이의를 제기했다 — 사람을 지표로 옮기는 데 익숙해지지 않으려고.", "ORACLE ordered Hae-eun's transfer. She didn't even look surprised. I filed an objection — to keep myself from getting used to moving people around like line items."],
   "C-073|right":["ORACLE의 서하은 전출 명령을 수용했다. 반발은 기록에 남고, 순응은 기록에 남지 않는다. 그녀는 굳은 얼굴로 짐을 쌌고, 나는 그 얼굴을 결재란과 바꿨다.", "I accepted ORACLE's order to transfer Hae-eun. Resistance goes on the record; compliance doesn't. She packed with a hardened face, and I traded that face for a signature line."],
   "C-074|left":["서하은이 떠나기 전날 밤, 책상 위에 USB 하나를 두고 갔다. 'ORACLE이 삭제한 것들.' 나는 그것을 확인했다. 그녀가 떠나며 넘긴 건 자료가 아니라, 내가 물러설 수 없는 이유였다.", "The night before she left, Hae-eun set a USB drive on my desk. \"The things ORACLE deleted.\" I checked it. What she handed me on her way out wasn't data — it was a reason I could no longer step back from."],
@@ -419,7 +419,7 @@ function CommanderJournal(p){
         if(m.spec)return '· '+(isEn?('Field response — '+m.spec+(m.codename?' ('+m.codename+')':'')):('현장 대응 — '+m.spec+(m.codename?' ('+m.codename+')':'')));
         var mov=(isEn&&typeof tc==='function')?tc('missions',e.id,null):null;
         var title=(mov&&mov.title)||m.title;
-        if(Number.isInteger(e.returnChoice)&&e.id==='M-007'&&e.node==='retreat_info'){
+        if(Number.isInteger(e.returnChoice)&&((e.id==='M-007'&&e.node==='retreat_info')||e.id==='M-SDAC-01')){
           var branch=isEn?(tc('missions',e.id+'_'+e.node,null)||(mov&&mov.nodes&&mov.nodes[e.node])):m.nodes[e.node];
           var option=branch&&branch.choices&&branch.choices[e.returnChoice];
           var label=typeof option==='string'?option:option&&option.label;

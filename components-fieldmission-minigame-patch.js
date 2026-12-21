@@ -143,6 +143,8 @@ function FieldMission(p){
       'M-008':IMG.mission_m008,
       'M-009':IMG.mission_m009,
       'M-010':IMG.mission_m010,
+      'M-SDAC-01':IMG.card_scene_convoy,
+      'M-SDAC-02':IMG.card_scene_paired_drives,
       'M-E01':IMG.card_raid_aftermath,
       'M-E04':IMG.bg_corridor_b1,
       'MI-01':IMG.incident_mi01,
@@ -221,17 +223,23 @@ function FieldMission(p){
     if(rank==='success')return 'great';
     return rank;
   }
-  // 비미니게임 위험 선택 d100 판정 — risk를 실제 성공률로(신뢰 보정), 결과에 변동(보너스/페널티)을 준다.
-  function rollRiskOutcome(choice){
+  function riskLevel(choice){
     var risk=(choice&&choice.risk||'').toUpperCase();
-    if(risk!=='LOW'&&risk!=='MEDIUM'&&risk!=='HIGH')return null; // 위험도 없는 선택은 결정론적 유지
+    return ['LOW','MEDIUM','HIGH'].indexOf(risk)>=0?risk:null;
+  }
+  function riskBonus(tier){
+    return {result:tier==='great'?{r:1,t:1}:tier==='partial'?{r:-1}:tier==='critfail'?{c:-1,r:-1,t:-1}:{}};
+  }
+  // 비미니게임 위험 선택 d100 판정 — 실제 성공률 및 결과 변동.
+  function rollRiskOutcome(choice){
+    var risk=riskLevel(choice);
+    if(!risk)return null; // 위험도 없는 선택은 결정론적 유지
     var target=risk==='LOW'?85:risk==='MEDIUM'?70:55;
     if(choice.trustReq){var ck=Object.keys(choice.trustReq)[0];var tv=(p.trust&&p.trust[ck])||0;target+=tv>=65?10:tv>=50?5:0;}
     target=Math.max(40,Math.min(95,target));
     var roll=Math.floor(Math.random()*100)+1;
     var tier=roll<=5?'great':(roll<=target?'success':(roll>=96?'critfail':'partial'));
-    var delta=tier==='great'?{r:1,t:1}:tier==='partial'?{r:-1}:tier==='critfail'?{c:-1,r:-1,t:-1}:{};
-    return {tier:tier,roll:roll,risk:risk,bonus:{result:delta}};
+    return {tier:tier,roll:roll,risk:risk,bonus:riskBonus(tier)};
   }
   function rollBanner(rr){
     var isEn=locale==='en';
@@ -407,6 +415,8 @@ function FieldMission(p){
     var SPEC_RESULT={'SPEC-001':'result_mannequin','SPEC-003':'result_brood','SPEC-004':'result_seedspreader','SPEC-008':'result_spore','SPEC-011':'result_shelltalker','SPEC-012':'result_bloodpit','SPEC-015':'result_brainseeker'};
     var specKey=(mission&&mission.spec)?SPEC_RESULT[mission.spec]:null;
     var src=(typeof IMG!=='undefined')?((specKey&&IMG[specKey])?IMG[specKey]:IMG[km[tier]||'result_neutral']):null;
+    if(p.missionId==='M-SDAC-01')src=nodeId==='survey'?IMG.facility_fe005_supply_route:IMG.card_scene_fuel;
+    if(p.missionId==='M-SDAC-02')src=nodeId==='preserve'?IMG.card_scene_single_copy:IMG.card_scene_reports;
     if(!src)return null;
     return h('div',{className:'fm-hero fm-hero--result fm-hero--'+tier+(fxOff?' fm-no-anim':'')},
       h('img',{src:src,className:'fm-hero-img',alt:'result'}),
@@ -416,6 +426,60 @@ function FieldMission(p){
   }
   function reportCard(r,i){
     return h('div',{key:i,className:'fm-rcard fm-rcard--'+(r.level||'info')},h('div',{className:'fm-rcard-lbl'},r.label),h('div',{className:'fm-rcard-val'},r.value));
+  }
+  // Enumerate only reachable mission outcomes. The operation itself may
+  // have no immediate payment; the terminal choice settles that path's bonus.
+  // Preview uses the same clamps, minigame ranks and risk bonuses as settlement.
+  function possibleResults(choice,from,bonus,roll,visited){
+    var config=getFieldMiniGameConfig(p.missionId,from,choice.next);
+    var outcomes=[{bonus:bonus,roll:roll}];
+    if(config&&!bonus){
+      outcomes=['great','success','partial','fail'].map(function(rank){
+        var finalRank=boostRank(rank,getTrustAssist(choice));
+        return {bonus:Object.assign({},getFieldMiniGameReward(p.missionId,finalRank)||{},{miniGame:{rank:finalRank}}),roll:roll};
+      });
+    }else if(!bonus&&riskLevel(choice)){
+      outcomes=['great','success','partial','critfail'].map(function(tier){
+        return {bonus:bonus,roll:{bonus:riskBonus(tier)}};
+      });
+    }
+    if(choice.next==='end'){
+      return outcomes.map(function(out){
+        var merged=out.roll?mergeMissionBonus(out.bonus||{},out.roll.bonus):out.bonus;
+        return missionResultStats(p.stats,mergeMissionBonus(choice,merged).result,p.act,p.missionId);
+      });
+    }
+    var next=mission.nodes[choice.next];
+    if(!next||visited.indexOf(choice.next)>=0)return [];
+    var seen=visited.concat([choice.next]),results=[];
+    outcomes.forEach(function(out){
+      next.choices.filter(choiceAvailable).forEach(function(c){
+        results=results.concat(possibleResults(c,choice.next,out.bonus,out.roll,seen));
+      });
+    });
+    return results;
+  }
+  function choiceEffects(c){
+    if(!p.stats)return null;
+    var outcomes=possibleResults(c,nodeId,missionBonus,lastRoll,[nodeId]);
+    var en=locale==='en',names=en?{c:'Containment',r:'Resources',t:'Trust',o:'Evaluation'}:{c:'봉쇄',r:'자원',t:'신뢰',o:'평가'};
+    if(!outcomes.length)return h('span',{className:'fm-choice-effects'},en?'Effects depend on the next order.':'후속 판단에서 효과가 결정됩니다.');
+    var parts=[],warnings=[],different=false;
+    function signed(n){return n>0?'+'+n:String(n)}
+    Object.keys(names).forEach(function(k){
+      var lo=Math.min.apply(null,outcomes.map(function(s){return s[k]}));
+      var hi=Math.max.apply(null,outcomes.map(function(s){return s[k]}));
+      var min=lo-p.stats[k],max=hi-p.stats[k];
+      if(lo!==hi)different=true;
+      if(min||max)parts.push(h('span',{key:k,className:min>=0?'fm-effect-up':max<=0?'fm-effect-down':'fm-effect-mixed'},names[k]+' '+signed(min)+(min!==max?' ~ '+signed(max):'')));
+      if(lo===0)warnings.push(names[k]+' 0');
+      if(k==='c'&&hi===100)warnings.push(names.c+' 100');
+    });
+    var terminal=outcomes.every(function(s){return !!chkGameOver(s)});
+    return h('span',{className:'fm-choice-effects'},
+      h('span',{className:'fm-effect-caption'},c.next==='end'?(different?(en?'Possible changes':'변동 가능 범위'):(en?'On return':'귀환 시')):(en?'Possible mission outcomes':'임무 결과 예상')),
+      h('span',{className:'fm-effect-values'},parts.length?parts:(en?'No stat change':'지표 변동 없음')),
+      warnings.length>0&&h('span',{className:'fm-effect-danger',role:'note'},'⚠ '+warnings.join(' / ')+' · '+(terminal?(en?'Session ends':'세션 종료'):(en?'May end the session':'세션 종료 위험'))));
   }
   function opCard(c,i){
     var isTrust=!!c.trustReq,sub=opSub(c);
@@ -430,7 +494,8 @@ function FieldMission(p){
         sub&&h('div',{className:'fm-op-sub'},sub),
         c.risk&&h('div',{className:'fm-op-meta'},
           h('span',{className:'fm-op-riskwrap'},(locale==='en'?'RISK ':'위험도 '),h('b',{className:riskCls(c.risk)},c.risk),h('span',{className:'fm-rk '+riskCls(c.risk)},bars(riskFill(c.risk),10)))
-        )
+        ),
+        choiceEffects(c)
       )
     );
   }
@@ -439,7 +504,7 @@ function FieldMission(p){
     return h('button',{key:i,className:'fm-nchoice'+(isEnd?' is-end':'')+(isTrust?' is-trust':''),onClick:function(){handleChoice(c);}},
       h('span',{className:'fm-nchoice-num'},(i+1)+''),
       isTrust&&h('span',{className:'fm-nchoice-trust'},tt('fieldMission.trustTag',null,'[신뢰]')),
-      h('span',{className:'fm-nchoice-label'},c.label)
+      h('span',{className:'fm-nchoice-body'},h('span',{className:'fm-nchoice-label'},c.label),choiceEffects(c))
     );
   }
 

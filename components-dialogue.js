@@ -25,7 +25,7 @@ var getDialogueRole=function(d,overlay){
   return d.role;
 };
 function CharacterCommPanel(p){
-  var info=(typeof getCharacterPanelInfo==='function')?getCharacterPanelInfo(p.nameKey||p.name,p.charKey,p.role):{image:p.portrait||null,code:'KR-B3-UNREG',bars:'||| || | |||| |||',role:p.role||''};
+  var info=(typeof getCharacterPanelInfo==='function')?getCharacterPanelInfo(p.nameKey||p.name,p.charKey,p.role):{image:p.portrait||null,code:'KR-INIT-001-UNREG',bars:'||| || | |||| |||',role:p.role||''};
   var image=p.portrait||info.image;
   return h('div',{className:'comm-panel'},
     h('div',{className:'comm-panel__portrait'},
@@ -93,85 +93,44 @@ function Dialogue(p){
     });
   }
   var charName=getDialogueName(d,overlay);
-  var charRole=getDialogueRole(d,overlay);
-  var saved=p.progress;
-  var same=saved&&(d.id?saved.id===d.id:saved.index===DIALOGUES.indexOf(d));
-  var initialPick=same&&Number.isInteger(saved.choice)&&choices[saved.choice]?saved.choice:-1;
-  var startLine=initialPick>=0?lines.length:Math.min(lines.length,Math.max(0,same&&saved.line||0));
-  var s1=useState(startLine),li=s1[0],setLi=s1[1];
-  var s2=useState(startLine>=lines.length),sc=s2[0],setSc=s2[1];
-  var s3=useState(initialPick),picked=s3[0],setPicked=s3[1];
-  var s4=useState(initialPick>=0?choices[initialPick]:null),chosen=s4[0],setChosen=s4[1];
-  var s5=useState(''),rTxt=s5[0],setRTxt=s5[1];
-  var s6=useState(false),rDone=s6[0],setRDone=s6[1];
-  var textRef=useRef(null),skipRef=useRef(false),pickRef=useRef(initialPick),sent=useRef(false);
-  var onChoiceRef=useRef(p.onChoice);onChoiceRef.current=p.onChoice;
-  function showLines(n){
-    if(pickRef.current>=0)return;
-    if(p.onProgress)p.onProgress({line:n});
-    setLi(n);
+  var scene=d.id||('dialogue-'+DIALOGUES.indexOf(d));
+  var who=d.char;
+  var saved=p.progress,same=saved&&(d.id?saved.id===d.id:saved.index===DIALOGUES.indexOf(d));
+  var position=same?Object.assign({},saved):{};
+  function build(pos){
+    var steps=lines.map(function(line,i){return {scene:scene,id:'line-'+i,who:who,bg:'comms',text:String(line)}});
+    var prompt=steps[steps.length-1];
+    prompt.options=choices.map(function(c){return c.label});
+    if(Number.isInteger(pos.choice)&&choices[pos.choice]){
+      prompt.picked=pos.choice;
+      steps.push({scene:scene,id:'reply-'+pos.choice,who:who,bg:'comms',text:choices[pos.choice].reply||FirstDuty.label('통신을 마칩니다.','End of transmission.')});
+    }
+    return steps;
   }
-  useEffect(function(){
-    if(picked>=0)return;
-    var timer=li<lines.length?setTimeout(function(){showLines(li+1)},800):setTimeout(function(){setSc(true)},400);
-    return function(){clearTimeout(timer)};
-  },[li,lines.length,picked]);
-  useEffect(function(){
-    if(!chosen)return;
-    var txt=chosen.reply||'',i=0,wait;
-    skipRef.current=false;
-    var tick=setInterval(function(){
-      if(skipRef.current||i>=txt.length){
-        clearInterval(tick);setRTxt(txt);
-        wait=setTimeout(function(){setRDone(true)},skipRef.current?150:800);
-      }else{setRTxt(txt.substring(0,++i))}
-    },30);
-    return function(){clearInterval(tick);clearTimeout(wait)};
-  },[chosen]);
-  useEffect(function(){
-    if(!rDone||!chosen)return;
-    var timer=setTimeout(function(){if(!sent.current){sent.current=true;onChoiceRef.current(chosen)}},1400);
-    return function(){clearTimeout(timer)};
-  },[rDone,chosen]);
-  useEffect(function(){var el=textRef.current;if(el)el.scrollTop=el.scrollHeight},[li,rTxt,rDone,chosen]);
-  var revealDelay=useRef(null);
-  useEffect(function(){return function(){clearTimeout(revealDelay.current)}},[]);
-  var handlePick=function(c,i){
-    if(pickRef.current>=0)return;
-    pickRef.current=i;
-    if(p.onProgress)p.onProgress({choice:i,line:lines.length});
-    setPicked(i);revealDelay.current=setTimeout(function(){setChosen(c)},500);
-  };
-  var skipReveal=function(){if(li<lines.length){showLines(lines.length);setSc(true);return}if(chosen&&!rDone)skipRef.current=true};
-  useEffect(function(){
-    var onKey=function(e){
-      if(!sc||picked>=0||chosen)return;
-      var idx=-1;
-      if(e.key==='1'||e.code==='Numpad1'||e.key==='ArrowLeft')idx=0;
-      else if(e.key==='2'||e.code==='Numpad2'||e.key==='ArrowRight')idx=1;
-      if(idx>=0&&choices[idx]){e.preventDefault();handlePick(choices[idx],idx)}
-    };
-    window.addEventListener('keydown',onKey);
-    return function(){window.removeEventListener('keydown',onKey)};
-  },[sc,picked,chosen,choices]);
-  return h('div',{className:'screen dialogue-screen',onClick:skipReveal,style:(li<lines.length||(chosen&&!rDone))?{cursor:'pointer'}:null},
-    h('div',{className:'dlg-head'},
-      h('span',{className:'dlg-head-l'},'ORACLE // COMM LINK'),
-      h('span',{className:'dlg-head-r'},h('span',{className:'dlg-live'}),tt('dialogue.live',null,'LIVE'))),
-    h(CharacterCommPanel,{nameKey:d.char,displayName:charName,role:charRole}),
-    h('div',{className:'bf-panel dlg-panel'},
-      h('div',{className:'bf-panel-h'},'// INCOMING TRANSMISSION',!sc&&!chosen?h('span',{className:'dlg-rcue'},'▶'):null),
-      h('div',{className:'dialogue-scroll',ref:textRef},
-        lines.slice(0,li).map(function(l,i){return h('div',{key:i,className:'dialogue-line'},String(l))}),
-        chosen&&h(CommanderLine,{text:chosen.label,scene:d.id}),
-        chosen&&chosen.reply&&h('div',{className:'dialogue-reply'},h('strong',{className:'reply-speaker'},charName),rTxt,!rDone&&h('span',{style:{animation:'blink 1s infinite',marginLeft:2}},'▐')))),
-    sc&&!chosen&&h('div',{className:'dialogue-choices'},
-      choices.map(function(c,i){var isMe=picked===i;var isOther=picked>=0&&picked!==i;return h('button',{key:i,className:'dialogue-choice-btn'+(isMe?' is-picked':'')+(isOther?' is-dimmed':''),onClick:function(){handlePick(c,i)}},
-        h('span',null,c.label))}))
-  );
+  // BUILD 528 stored the number of revealed lines. A selected response was
+  // still pending until its reply ended. Resume it without asking twice.
+  if(position.sceneId!==scene||!position.nodeId){
+    position.sceneId=scene;
+    position.nodeId=Number.isInteger(position.choice)&&choices[position.choice]?'reply-'+position.choice:
+      'line-'+Math.max(0,Math.min(lines.length-1,(position.line||1)-1));
+  }
+  var face=CHAR_IMG[who],panel=CHAR_PANEL_IMG[who]||face;
+  return h(DutyReader,{key:scene,day:p.day,progress:position,build:build,
+    speaker:{key:who,name:charName,face:face,panel:panel},
+    heading:FirstDuty.label('교신','COMM LINK'),location:FirstDuty.label('전용 회선','DIRECT LINE'),
+    exitLabel:FirstDuty.label('대화 마치기','End conversation'),
+    save:function(state){if(p.onProgress)p.onProgress(state)},
+    finish:function(pos){if(choices[pos.choice])p.onChoice(choices[pos.choice])}});
+
 }
 function CommanderLine(p){
   return h('div',{className:'commander-line'},h('strong',null,FirstDuty.choiceSpeaker(p.scene)),p.text);
+}
+// Internal unlock IDs remain unchanged in saves. The public record code
+// does not name a concealed level before it is identified in the story.
+function displayLogId(id){
+  var labels={'LOG-CHAR-B3-BRIDGE':'LOG-CHAR-BRIDGE','LOG-B3-LINEAGE-01':'LOG-LINEAGE-01','LOG-B3-LINEAGE-02':'LOG-LINEAGE-02','LOG-A4-B3-LINEAGE':'LOG-A4-LINEAGE'};
+  return labels[id]||id;
 }
 function LogViewer(p){
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())||'ko';
@@ -226,7 +185,7 @@ function LogViewer(p){
       h('div',{className:'vw-wrap'},
         h('div',{className:'vw-panel'},
           h('div',{className:'vw-panel-h'},'// ORACLE DATABASE',h('span',null,isEn?'RECORD VIEW':'기록 열람')),
-          h('div',{style:{marginBottom:8}},h('span',{className:'vw-cat-badge'},log.id)),
+          h('div',{style:{marginBottom:8}},h('span',{className:'vw-cat-badge'},displayLogId(log.id))),
           h('div',{className:'vw-detail-title'},text.title),
           h('div',{className:'vw-detail-body'},text.content),
           memo&&h('details',{className:'vw-memo',key:log.id},
@@ -255,7 +214,7 @@ function LogViewer(p){
           pager(),
           pageLogs.map(function(l){var text=getLogText(l);return h('button',{key:l.id,type:'button',className:'vw-row vw-row-entry',onClick:function(){setSel(l.id)}},
             h('span',{className:'vw-row-name'},text.title),
-            h('span',{className:'vw-row-meta'},l.id))}),
+            h('span',{className:'vw-row-meta'},displayLogId(l.id)))}),
           pager(),
           lk>0&&h('div',{className:'vw-note'},tt('logs.locked',{count:lk},isEn?(lk+' records remain locked'):(lk+'건의 기록이 잠겨 있습니다'))))),
       h('div',{className:'vw-buttons'},

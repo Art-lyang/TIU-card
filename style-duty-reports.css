@@ -96,7 +96,7 @@
 .sd-panel p,.sd-slip p {margin:12px 0 18px;white-space:pre-line;color:#c4d7e2}
 .sd-panel small,.sd-slip small {display:block;font-size:12px;font-weight:500;color:#ffca7e}
 .sd-panel .sd-opt {text-align:left;display:block;width:100%;margin:7px 0;padding:10px 12px;font-size:14px}
-.sd-panel button:hover,.sd-open:hover,.sd-check button:hover {background:rgba(var(--ui-rgb),.18)}
+@media(hover:hover) and (pointer:fine) {.sd-check button:hover {background:rgba(var(--ui-rgb),.18)}}
 .sd-dest button {flex:1;font-size:13px}
 .sd-dest button[aria-pressed=true] {background:#ffcb80;color:#050b10;border-color:#ffcb80}
 .sd-confirm,.sd-slip {background:#0e171d;padding:12px 14px;text-align:left}
@@ -182,7 +182,6 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
   color:var(--sd-ink);font-size:var(--text-sd-control);font-family:var(--font-sd-body)
 }
 .sd-panel button {border-color:var(--sd-rule);border-radius:2px;background:var(--sd-lift)}
-.sd-panel button:hover,.sd-open:hover {background:var(--sd-lift)}
 .sd-panel .sd-opt {
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-sd-s);
   margin:var(--space-sd-s) 0 0;padding:var(--space-sd-m);font-weight:500;line-height:1.5
@@ -238,14 +237,16 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
 .sd-slip details {margin-bottom:var(--space-sd-m)}
 .sd-slip summary {line-height:44px;color:var(--sd-tone)}
 .sd-records .sd-slip {border-bottom:1px solid var(--sd-rule);padding:0 var(--space-sd-m) var(--space-sd-l)}
-@media(hover:hover) {
+@media(hover:hover) and (pointer:fine) {
   .sd-panel button:not(:disabled):hover,.sd-open:not(:disabled):hover,.sd-slip summary:hover {background:var(--sd-action);color:var(--sd-ink);border-color:var(--sd-tone)}
   .sd-panel .sd-apply:not(:disabled):hover,.sd-dest button[aria-pressed=true]:hover {background:var(--sd-ink);color:var(--sd-key-ink)}
 }
 .sd-panel button:not(:disabled).is-hover {background:var(--sd-action);border-color:var(--sd-tone)}
+.sd-panel .sd-apply:not(:disabled).is-hover,.sd-dest button[aria-pressed=true].is-hover {background:var(--sd-ink);color:var(--sd-key-ink)}
 .sd-panel button:focus-visible,.sd-open:focus-visible,.sd-open.is-focus,.sd-slip summary:focus-visible,.sd-panel .is-focus {outline:2px solid var(--sd-key);outline-offset:2px}
 .sd-panel button:not(:disabled):active,.sd-open:not(:disabled):active,.sd-open.is-active,.sd-panel button.is-active {background:var(--sd-down);color:var(--sd-ink)}
-.sd-panel .sd-apply:not(:disabled):active {background:var(--sd-key-pressed);color:var(--sd-key-ink)}
+.sd-panel .sd-apply:not(:disabled):active,.sd-dest button[aria-pressed=true]:not(:disabled):active,
+.sd-panel .sd-apply.is-active,.sd-dest button[aria-pressed=true].is-active {background:var(--sd-key-pressed);color:var(--sd-key-ink)}
 .sd-panel button:disabled,.sd-open:disabled:not([aria-busy=true]) {opacity:.55;cursor:not-allowed}
 .sd-panel button[data-state=loading] {opacity:1;cursor:progress}
 .sd-panel button[data-state=error] {background:var(--sd-paper);border-color:var(--sd-alert);color:var(--sd-alert)}
@@ -500,3 +501,6 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
   .card-feedback {animation:none;transition:none}
 }
+
+.sd-followup-results {margin:8px 0 0;padding-inline-start:18px;line-height:1.6;font-size:var(--text-sd-note);color:var(--sd-ink)}
+.sd-followup-results li+li {margin-top:4px}
