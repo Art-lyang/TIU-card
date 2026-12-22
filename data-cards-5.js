@@ -26,10 +26,10 @@ var CARDS_RESOURCE = [
     left: { label: "감사 인사 + 관계 유지", fx: { c: 0, r: 1, t: 1, o: 0 }, g: 0 },
     right: { label: "추가 물물교환 제안", fx: { c: -1, r: 2, t: 0, o: -1 }, g: -1 } },
 
-  { id: "C-105", act: [3,4], priority: "하", bg: "supply",
-    msg: "ORACLE 본부에서 특별 자원 패키지가 도착했습니다.\n\n내용: 고급 분석 장비, 봉쇄 자재, 비상 의약품.\n\n[ORACLE: 한국 지부의 성과를 인정합니다.]",
-    left: { label: "연구 장비 우선 배치", fx: { c: 0, r: 1, t: 0, o: 1 }, g: 2 },
-    right: { label: "봉쇄 자재 우선 배치", fx: { c: 2, r: 0, t: 0, o: 1 }, g: 1 } },
+  { id: "C-105", choiceEdition:"late-orders-537", flow:"conspiracy", act: [3,4], priority: "하", bg: "supply",
+    msg: "특재사 보급 담당이 긴급 지원 물자를 인계했다. 분석 장비와 봉쇄 자재, 비상 의약품이 들어 있다.\n\n[ORACLE] 우선 배분 항목을 지정하십시오.",
+    left: { label: "연구·의료 지원 장비부터 인계해.", fx: { c: 0, r: 1, t: 0, o: 1 }, g: 2 , resultMsg:"연구·의료에 필요한 장비를 먼저 인계하고 나머지 물자를 목록화했다." },
+    right: { label: "봉쇄선 복구 자재부터 현장에 보내.", fx: { c: 2, r: 0, t: 0, o: 1 }, g: 1 , resultMsg:"봉쇄선 복구 자재를 우선 불출하도록 지시했다." } },
 
   { id: "C-106", act: [2,3,4], priority: "하", bg: "supply",
     req: function(s,g,logs){ return !logs.includes("LOG-C106-HERB") },
@@ -64,10 +64,10 @@ var CARDS_RESOURCE = [
     left: { label: "정화 실시", fx: { c: 0, r: 1, t: 0, o: 0 }, g: 0 },
     right: { label: "다음 주기에", fx: { c: 0, r: 0, t: -1, o: 0 }, g: 0 } },
 
-  { id: "C-112", act: [3,4], priority: "하",
-    msg: "요원 한 명이 가족에게 쓴 편지를 들고 찾아왔습니다.\n\n지금 이 구역에서는 개인 편지를 외부로 보낼 수 없습니다.\n\n\"한 줄만이라도 안 되겠습니까? 저 살아 있다고, 그 말만요.\"",
-    left: { label: "비공식으로 허용", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -1 },
-    right: { label: "규정을 지켜야 한다", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
+  { id: "C-112", choiceEdition:"late-orders-537", flow:"ops", act: [3,4], priority: "하",
+    msg: "경계가 격상되면서 작전구역의 개인 외부 연락이 일시 제한됐다. 한 대원이 연락 허용을 요청했다.\n\n“지휘관님, 집에 오늘도 무사하다는 말만 전하고 싶습니다.”",
+    left: { label: "안부 한 줄은 예외로 보내게 해.", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -1 , resultMsg:"작전 정보가 없는 안부만 예외적으로 보내도록 했다." },
+    right: { label: "교대 후 지정 연락 장소를 이용하게 해.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 , resultMsg:"지정된 연락 장소에서 교대 후 가족에게 연락할 수 있도록 안내했다." } },
 
   // ═══ 후속 카드 (1회성 이벤트 이후) ═══
   { id: "C-153", act: [2,3], priority: "하", bg: "supply",

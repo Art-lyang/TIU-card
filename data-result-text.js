@@ -32,6 +32,7 @@ RESULT_TEXT['CH-008-3B_right']='보고서를 제출하겠다는 말로 시간을
 
 function getResultText(cardId, dir, applied) {
   if (!cardId || (dir !== 'left' && dir !== 'right')) return null;
+  if(typeof LateRoutes!=='undefined'){var late=LateRoutes.receipt(cardId,dir,_rtLocale()==='en');if(late)return late;}
   if(typeof FieldVoices!=='undefined'){
     var receipt=FieldVoices.result(cardId,dir,_rtLocale()==='en');
     if(receipt)return receipt;

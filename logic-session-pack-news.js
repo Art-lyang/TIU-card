@@ -125,7 +125,7 @@
 
   var ORACLE_DELETION_NEWS = [
     { pack:"B3_PREDECESSOR", minAct:2,
-      ko:"[분류 오류 — 자동 삭제 예정]\n[국내] 이전 지휘관 운영 로그, ORACLE 본부 삭제 대기열에서 제목만 복원\n[삭제됨]",
+      ko:"[분류 오류 — 자동 삭제 예정]\n[국내] 이전 지휘관 운영 로그, 운영망의 삭제 대기열에서 제목만 복원\n[삭제됨]",
       en:"[CLASSIFICATION ERROR - SCHEDULED FOR AUTO-DELETION]\n[DOMESTIC] Previous commander operation log restored by title only from an ORACLE HQ deletion queue.\n[DELETED]" },
     { pack:"DG_MERIDIAN", minAct:3,
       ko:"[분류 오류 — 자동 삭제 예정]\n[국내] DG 조달 조건표와 한국지부 보급 지연 기록이 동일 문서 묶음에서 발견\n[삭제됨]",

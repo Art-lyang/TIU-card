@@ -523,3 +523,13 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
 .sd-record-heading {font-size:14px;color:var(--sd-tone);margin:12px 0 8px;font-weight:600}
 .sd-read-log {width:100%;min-height:44px;font-size:13px}
 .sd-unread-note {font-size:12px;color:var(--sd-tone);line-height:1.5;margin:0 0 12px}
+
+.sd-incoming-actions { margin:12px 0;padding:12px 0;border-top:1px solid var(--sd-rule); }
+.sd-incoming-actions h3 { margin:0 0 6px;color:var(--sd-ink);font-size:15px;font-weight:600; }
+.sd-incoming-actions p,.sd-disposition-status p,.sd-request p { margin:6px 0 10px;color:var(--sd-body);line-height:1.65;font-size:var(--text-sd-note);overflow-wrap:anywhere; }
+.sd-incoming-actions .sd-opt { width:100%;min-height:46px;margin-top:8px;white-space:normal;text-align:left; }
+.sd-request,.sd-disposition-status { margin:12px 0;padding:12px 0;border-top:1px solid var(--sd-rule);color:var(--sd-tone);font-size:var(--text-sd-note); }
+.sd-officer-reaction { margin-top:10px;padding:8px 0;border-bottom:1px solid var(--sd-rule); }
+.sd-officer-reaction:last-child { border-bottom:0;padding-bottom:0; }
+.sd-officer-reaction strong { display:block;color:var(--sd-ink);font-size:var(--text-sd-note); }
+.sd-officer-reaction p { margin:5px 0 0; }

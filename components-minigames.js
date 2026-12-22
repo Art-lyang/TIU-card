@@ -1204,7 +1204,7 @@ function EvidenceMiniGame(p){
         {ko:'서버실 온도 편차',en:'Server room heat drift',rel:false,whyKo:'환경 수치 — 무관',whyEn:'environment metric'},
         {ko:'삭제된 세션 토큰',en:'Deleted session token',rel:true,whyKo:'접속 흔적 인멸',whyEn:'erased access trace'},
         {ko:'정기 백업 완료 로그',en:'Scheduled backup log',rel:false,whyKo:'정상 운영 기록',whyEn:'normal operations'},
-        {ko:'우회 프록시 설정 잔재',en:'Bypass proxy residue',rel:true,whyKo:'경유 조작 흔적',whyEn:'relay manipulation'}
+        {ko:'우회 중계 설정 잔재',en:'Bypass relay residue',rel:true,whyKo:'경유 조작 흔적',whyEn:'relay manipulation'}
       ]},
     { briefKo:'판독 기준: 샘플 오염을 직접 설명하는 흔적만 채증한다. 단순 파손물·소모품은 폐기.',
       briefEn:'Rule: collect only traces that directly explain contamination. Discard mere breakage and consumables.',

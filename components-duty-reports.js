@@ -332,7 +332,7 @@ var SDAC=(function(){
     }
     return null;
   }
-  function ending(id,lines,sd){
+  function reportEnding(id,lines,sd){
     if(typeof SDACOps!=='undefined'){var extended=SDACOps.endingLines(id,lines,sd);if(extended!==lines)return extended;}
     var f=sd&&sd[24],line;
     if(!f)return lines;
@@ -342,6 +342,10 @@ var SDAC=(function(){
     if(id==='D'&&signed&&!out)line=l('지휘일지에는 떠나는 시각도 행선지도 없었다. ‘다음 사람이 물으면’ 아래에, 내 필체로 한 줄이 있었다. ‘기다린 시간도 근무다.’','No departure time. No destination. Under “If the next person asks,” one line in my own hand. “Waiting counts as work.”');
     if(id==='D'&&signed&&out&&prior&&sd[3]&&sd[3].key==='field')line=l('새벽 네 시, 접수증을 접어 주머니에 넣는다. 그 종이에 적힌 건 그날의 열일곱 분뿐이다.','At four in the morning I pocket the folded receipt. All it records is those seventeen minutes.');
     return line?lines.concat(['',line]):lines;
+  }
+  function ending(id,lines,sd,run){
+    var base=reportEnding(id,lines,sd);
+    return SDACOps.incomingEnding(id,base,sd,run);
   }
   return {days:days,l:l,eligible:eligible,cardCopy:cardCopy,result:result,decided:decided,contact:contact,conversation:conversation,
     reserved:reserved,offer:offer,snapshot:snapshot,title:title,code:code,recipient:recipient,content:content,archive499:archive499,govLine:govLine,
@@ -395,7 +399,8 @@ function SDACFollowupStatus(p){
 }
 
 function SDACIncomingDocument(p){
-  var row=p.record,l=SDAC.l,view=SDACOps.incomingView(row,getLocale()==='en');
+  var row=p.record,l=SDAC.l,en=getLocale()==='en',view=SDACOps.incomingView(row,en);
+  var reactions=SDACOps.incomingReactions(row,en);
   if(!view)return null;
   return h('article',{className:'sd-slip sd-incoming-document'},
     !p.inside&&h('div',{className:'sd-outcome'},h('span',null,row.id),
@@ -409,7 +414,15 @@ function SDACIncomingDocument(p){
       h('dt',null,l('배포','Circulation')),h('dd',null,l('지휘관 한정','Commander only'))),
     h('small',null,l('수신 전문','Received dispatch')),
     h('p',{className:'sd-body'},view.body),
-    h('div',{className:'sd-response'},h('small',null,l('이중철','Lee Jung-cheol')),h('p',null,view.thought)));
+    view.request&&h('div',{className:'sd-request'},h('small',null,l('요청 사항','Requested information')),h('p',null,view.request)),
+    h('div',{className:'sd-response'},h('small',null,l('이중철','Lee Jung-cheol')),h('p',null,view.thought)),
+    row.decision==='private'&&h('div',{className:'sd-disposition-status'},l('지휘관 보관 · DAY ','Retained in command · DAY ')+row.decisionDay),
+    row.decision==='shared'&&h('section',{className:'sd-disposition-status'},
+      h('small',null,l('간부진에게 요지 공유 · DAY ','Summary shared with officers · DAY ')+row.sharedDay),
+      reactions.map(function(r){return h('div',{className:'sd-officer-reaction',key:r.key},h('strong',null,r.name),h('p',null,r.text))})),
+    row.reply&&h('div',{className:'sd-disposition-status'},h('small',null,(row.reply==='send'?l('특재사 회신 작성·송신 · DAY ','Interim reply sent · DAY '):l('회신 보류 · DAY ','Reply deferred · DAY '))+row.replyDay),
+      row.reply==='send'&&h('p',null,view.replyText)));
+
 }
 function SDACIncomingPanel(p){
   var l=SDAC.l,row=p.record,view=SDACOps.incomingView(row,getLocale()==='en');
@@ -438,6 +451,14 @@ function SDACIncomingPanel(p){
     if(p.onRead&&p.onRead(row.id)){p.onClose();return}
     error[1](true);
   }
+  function decide(mode){
+    if(p.onDecision&&p.onDecision(row.id,mode)){error[1](false);return}
+    error[1](true);
+  }
+  function reply(mode){
+    if(p.onReply&&p.onReply(row.id,mode)){error[1](false);return}
+    error[1](true);
+  }
   if(!view)return null;
   return h('div',{className:'sd-overlay',onClick:p.onClose},
     h('section',{className:'sd-panel sd-incoming-panel',role:'dialog','aria-modal':true,'aria-label':view.title,
@@ -445,7 +466,18 @@ function SDACIncomingPanel(p){
       h('header',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+'　/　'+row.id),
         h('button',{className:'sd-x',type:'button',onClick:p.onClose,'aria-label':l('닫기','Close')},'×')),
       h(SDACIncomingDocument,{record:row,inside:true}),
-      error[0]&&h('p',{className:'sd-error',role:'alert'},l('열람 상태를 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the read status. Please try again.')),
+      p.onDecision&&row.decision!=='shared'&&h('section',{className:'sd-incoming-actions','aria-label':l('공유 범위 결정','Decide circulation')},
+        h('h3',null,l('공유 범위','Circulation')),
+        h('p',null,l('제한 전문의 핵심 내용만 현재 근무 중인 간부진에게 전달할 수 있습니다.','You may brief the serving officers on the key points of this restricted dispatch.')),
+        h('button',{type:'button',className:'sd-opt sd-share-incoming',disabled:!p.canShare,onClick:function(){decide('share')}},l('간부진에게 요지 공유','Brief the officers')),
+        !row.decision&&h('button',{type:'button',className:'sd-opt sd-hold-incoming',onClick:function(){decide('hold')}},l('지휘관 보관','Retain in command')),
+        !p.canShare&&h('p',null,l('현재 공유할 수 있는 간부가 없습니다.','No officers are available for a briefing.'))),
+      p.onReply&&view.request&&!row.reply&&h('section',{className:'sd-incoming-actions','aria-label':l('요청에 대한 회신','Reply to inquiry')},
+        h('h3',null,l('회신 여부','Interim reply')),
+        h('p',null,l('확인된 자료만 별도 회신하거나 판단을 보류할 수 있습니다.','Reply with verified information or defer the response.')),
+        h('button',{type:'button',className:'sd-opt sd-send-incoming',onClick:function(){reply('send')}},l('확인된 현황을 회신한다','Send verified status')),
+        h('button',{type:'button',className:'sd-opt sd-defer-incoming',onClick:function(){reply('defer')}},l('회신을 보류한다','Defer reply'))),
+      error[0]&&h('p',{className:'sd-error',role:'alert'},l('처리 상태를 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the action. Please try again.')),
       h('button',{type:'button',className:'sd-apply sd-read-incoming',onClick:acknowledge},row.readDay?l('닫기','Close'):l('열람 완료','Mark as read'))));
 }
 
@@ -468,7 +500,7 @@ function SDACRecords(p){
       var view=SDACOps.incomingView(row,getLocale()==='en');
       return h('details',{className:'sd-slip sd-incoming-record',key:row.id},
         h('summary',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+' · '+view.title),
-          h('small',null,row.readDay?l('열람 완료','Read'):l('미열람','Unread'))),
+          h('small',null,!row.readDay?l('미열람','Unread'):row.decision==='shared'?l('열람 · 공유','Read · Shared'):row.decision==='private'?l('열람 · 지휘관 보관','Read · Retained'):l('열람 완료','Read'))),
         h(SDACIncomingDocument,{record:row,inside:true,hideTitle:true}),
         !row.readDay&&p.onReadIncoming&&h('button',{className:'btn sd-read-log',type:'button',
           onClick:function(){p.onReadIncoming(row.id)}},l('열람 완료','Mark as read')));

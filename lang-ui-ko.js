@@ -11,7 +11,7 @@ window.TS_I18N.mergeUI('ko', {
     sessionId:'세션 ID: KR-INIT-001-011',
     statusLabel:'상태:',
     statusUnstable:'연결 불안정',
-    feedTopLeft:'ORACLE 한국지부 // 내부 전용',
+    feedTopLeft:'KR-INIT-001 // 내부 전용',
     feedVersion:'TERMINAL SESSION v1.11',
     trace:'부트 기록:',
     language:'언어',
@@ -57,7 +57,7 @@ window.TS_I18N.mergeUI('ko', {
     statusLabel:'STATUS:',
     statusUnstable:'UNSTABLE CONNECTION',
     timeLabel:'TIME: {time}',
-    feedTopLeft:'ORACLE KOREA BRANCH // INTERNAL USE ONLY',
+    feedTopLeft:'KR-INIT-001 // INTERNAL USE ONLY',
     securityLabel:'SECURITY LEVEL:',
     securityOrange:'ORANGE',
     feedLive:'FEED: LIVE',
@@ -68,7 +68,7 @@ window.TS_I18N.mergeUI('ko', {
     footerAuth:'AUTH: GUEST',
     footerVersion:'VER: 1.11.7',
     footerBuild:'BUILD: {build}',
-    footerInternal:'ORACLE KOREA BRANCH - INTERNAL',
+    footerInternal:'KR-INIT-001 - INTERNAL',
     savePicker:{
       title:'저장 슬롯 선택',
       help:'수동 저장 슬롯이 발견되었습니다. 이어갈 세션을 선택하십시오.',
@@ -130,7 +130,7 @@ window.TS_I18N.mergeUI('ko', {
     skip:'[ 튜토리얼 건너뛰기 ]',
     steps:[
       {
-        lines:['ORACLE 인사 프로토콜을 개시합니다.','','환영합니다, PILEHEAD.','','당신은 ORACLE 한국 지부의','초대 지휘관으로 발령되었습니다.','','[검열됨] 전, 미지의 바이러스 EV-Σ가 출현했습니다.','감염체는 이변체로 변이하며,','전 세계 주요 도시가 봉쇄 중입니다.'],
+        lines:['ORACLE 인사 프로토콜을 개시합니다.','','환영합니다, PILEHEAD.','','당신은 특재사 예하 KR-INIT-001의','첫 공식 지휘관으로 발령되었습니다.','','[검열됨] 전, 미지의 바이러스 EV-Σ가 출현했습니다.','감염체는 이변체로 변이하며,','전 세계 주요 도시가 봉쇄 중입니다.'],
         choices:[{label:'계속',next:1}]
       },
       {

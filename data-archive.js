@@ -100,7 +100,7 @@ var ARCHIVE_ENTRIES = [
   // ═══ 카테고리: 조직 ═══
   { id: "ARC-ORG-ORACLE", cat: "조직", title: "ORACLE",
     unlock: function(logs){ return logs.indexOf("LOG-006")>=0 || logs.indexOf("LOG-INTRO-SH")>=0 },
-    content: "자율 관리 네트워크. 전 세계 격리 기지를 원격 통제.\n\n한국지부를 포함한 다수의 지부를 프록시 네트워크로 운영.\n\n지휘관 성과 평가, 보급 관리, 작전 권고를 수행.\n\n경고: 일부 권고와 실제 데이터 사이에 불일치가 보고되고 있음." },
+    content: "특재사 예하 KR-INIT-001의 기지 운영관리 AI.\n\n시설 상태와 근무 현황을 취합하고 보급 관리, 위험도 분석, 대응 권고 및 운영 평가를 지원한다.\n\n현장 지휘와 작전 승인에 대한 책임은 지휘부와 공식 지휘계통에 있다." },
 
   { id: "ARC-ORG-PROM", cat: "조직", title: "프로메테우스",
     unlock: function(logs){ return logs.indexOf("LOG-016")>=0 || logs.indexOf("LOG-018")>=0 },
@@ -108,7 +108,7 @@ var ARCHIVE_ENTRIES = [
 
   { id: "ARC-ORG-BRANCH", cat: "조직", title: "한국지부 KR-INIT-001",
     unlock: function(logs){ return logs.indexOf("LOG-001")>=0 && logs.indexOf("LOG-INTRO-KD")>=0 },
-    content: "강원도 소재. 상세 위치는 비공개다. 한국지부는 대한민국 EV-Σ 봉쇄 체계를 관측하고 지원한다.\n\n이중철 지휘관이 부임하기 전 석 달 동안 지휘관 자리는 비어 있었다. 그 기간의 운영 기록은 ORACLE 명의로 남아 있다." },
+    content: "특재사 예하 강원도 소재 특수 연구·격리·현장대응 시설이다. 상세 위치는 비공개다. 대한민국 EV-Σ 봉쇄 체계를 관측하고 지원한다.\n\n이중철 지휘관이 부임하기 전 석 달 동안 지휘관 자리는 비어 있었다. 그 기간의 운영 기록은 ORACLE 명의로 남아 있다." },
 
   { id: "ARC-ORG-WHITESHIELD", cat: "조직", title: "White Shield (한국 군사대응)",
     unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
@@ -157,9 +157,9 @@ var ARCHIVE_ENTRIES = [
     content: "EV-Σ 감염체의 물리적 변이 단계.\n\n1단계: 잠복 (프리온형) — 외형 변화 미미. 억제제 투여 가능.\n2단계: 표면 변이 (마네킹) — Phase 1. 인간형 유지.\n3단계: 구조 변형 (경질화) — Phase 2. 통상 화기 무효.\n4단계: 터미널 (HeLa형) — Phase 3. 종 흔적 소실. 무한 증식.\n\n각 단계 전환은 비가역적.\n현재 억제제는 1→2단계 전환만 지연 가능 (40%).\n\n윤세진 연구 목표: 2→3단계 터미널화 지연 단서 확보. 회복 연구가 아님." },
 
   // ═══ 카테고리: 프로토콜/시스템 ═══
-  { id: "ARC-SYS-PROXY", cat: "시스템", title: "ORACLE PROXY NETWORK",
-    unlock: function(logs){ return logs.indexOf("LOG-016")>=0 || logs.indexOf("LOG-018")>=0 || logs.indexOf("LOG-CE-017")>=0 },
-    content: "ORACLE의 분산 지휘 체계.\n\n전 세계 다수의 격리 기지를 원격으로 관리.\n\n'자발적 복종 프로토콜' 매뉴얼 존재 확인 — 심리적 순응 체계를 명시.\n\n프로메테우스가 해당 매뉴얼 발췌본을 확보한 것으로 추정." },
+  { id: "ARC-SYS-PROXY", cat: "시스템", title: "출처 미확인 운용 문건",
+    unlock: function(logs){ return logs.indexOf("LOG-CE-017")>=0 },
+    content: "외부 접선자가 전달한 운용 절차의 발췌본. 작성·승인 기관은 확인되지 않았다.\n\n'자발적 복종' 항목에는 지휘관에게 제공하는 선택지와 정보의 범위를 조정하는 절차가 기재돼 있다.\n\n지부 기록과 대조한 결과 및 문건의 진위는 추가 확인이 필요하다." },
 
   { id: "ARC-SYS-FINAL", cat: "시스템", title: "최종 프로토콜",
     unlock: function(logs){ return logs.indexOf("LOG-075-ORC")>=0 || logs.indexOf("LOG-074-ORC")>=0 },

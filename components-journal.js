@@ -81,7 +81,7 @@ var Journal={
   _cap:1000,
   read:function(){try{var a=Save.get('ts_journal',[]);return Array.isArray(a)?a:[]}catch(e){return[]}},
   orderText:function(entry,isEn){
-    return Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
+    return LateCrisis.history(entry,isEn)||LateOrderRecords.oldReceipt(entry,isEn)||Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
   },
   related:function(logId,isEn){
     var entries=this.read();
@@ -315,8 +315,8 @@ var MEMO_BY_CHOICE={
   "C-190|right":["강도윤의 통신이 끊긴 뒤에도, 나는 수색을 계속하라고 했다. 승산은 없었다. 그를 명단에서 지우는 일만은, 내 손으로 하고 싶지 않았다.", "Even after Do-yun's comms went dead, I ordered the search to continue. The odds were gone. Crossing his name off the roster was the one thing I did not want to do with my own hand."],
   "C-KD-VACUUM|left":["강도윤이 떠난 자리, 전술 지휘 공백을 서하은이 임시로 겸했다. 사람이 빠진 자리를 사람으로 메웠다. 서툴러도, 아직 우리는 사람으로 굴러가는 기지이고 싶었다.", "With Do-yun gone, Hae-eun took the tactical-command vacuum on top of her own post. I filled a person's absence with a person. Clumsy as it was, I still wanted this to be a base that runs on people."],
   "C-KD-VACUUM|right":["강도윤이 떠난 지휘 공백을 ORACLE 원격 지휘로 메웠다. 효율은 완벽했다. 전술 판단에서 인간이 빠진 첫날을, 나는 훗날을 위해 적어둔다.", "I filled the command vacuum left by Do-yun with ORACLE's remote control. The efficiency was flawless. The first day a human dropped out of tactical judgment — I record it here, for later."],
-  "C-176|left":["ORACLE이 한국 전역 통합 봉쇄 지휘관 자리를 제안했다. 나는 수락했다. 미결 조사 건은 본부로 이관됐다. 아직 답을 듣지 못한 질문들을 남겨 둔 채 이 기지를 떠나게 됐다.", "ORACLE offered me command of the unified nationwide containment network. I accepted. The unresolved cases were transferred to headquarters. I was leaving the base with questions still unanswered."],
-  "C-176|right":["ORACLE의 승진 제안을 접고, 나는 이 기지의 지휘를 계속하기로 했다. 영전을 마다한 지휘관은 곧 이탈로 분류된다. 그래도 나는, 이름을 아는 사람들 곁에 남기로 했다.", "I set aside ORACLE's promotion and chose to keep commanding this base. A commander who refuses advancement is soon reclassified as a deviation. Still, I chose to stay beside the people whose names I know."],
+  "C-176|left":["ORACLE 단말에 한국 전역 통합 봉쇄 지휘관직 발령 제안이 도착했다. 나는 수락했다. 미결 조사 건은 상급 지휘기관으로 이관됐다. 아직 답을 듣지 못한 질문들을 남겨 둔 채 이 기지를 떠나게 됐다.", "A proposal to assume command of the nationwide containment network appeared on the ORACLE terminal. I accepted. The outstanding cases were transferred to the superior command. I was leaving the base with questions still unanswered."],
+  "C-176|right":["상급 보직 제안을 거절하고, 나는 이 기지의 지휘를 계속하기로 했다. 영전을 마다한 지휘관은 곧 이탈로 분류된다. 그래도 나는, 이름을 아는 사람들 곁에 남기로 했다.", "I declined the proposed transfer and chose to keep commanding this base. A commander who refuses advancement is soon reclassified as a deviation. Still, I chose to stay beside the people whose names I know."],
   "C-141|left":["이변체 해부에서 ORACLE 모델에 없는 신경 경로가 나왔다. 나는 그 자료를 기지 안에 남겼다. 보고하면 돌아오지 않을 진실이라면, 여기 두는 편이 낫다.", "An aberrant dissection turned up a neural pathway absent from ORACLE's model. I kept the finding inside the base. If reporting it means the truth doesn't come back, better to keep it here."],
   "C-141|right":["새 신경 경로 자료를 ORACLE에 공유했다. 데이터는 올라갔고, 회신은 없었다. 우리가 발견한 것이 우리 손을 떠나 무엇이 되는지는, 이제 알 길이 없다.", "I shared the new neural-pathway data with ORACLE. It went up; nothing came back. What our finding becomes once it leaves our hands, there is now no way to know."],
   "C-271|left":["포자의 원천이 SPEC-004, 다른 이변체를 만들어내는 산포체로 특정됐다. 나는 즉시 위치를 짚었다. 이변체가 어디서 태어나는지 알아버린 이상, 모르던 때로는 못 돌아간다.", "The spore source was identified as SPEC-004 — a spreader that breeds other aberrants. I fixed its location at once. Once you learn where the aberrants are born, you can't return to not knowing."],
@@ -382,7 +382,7 @@ var ACT2_ORDER_MEMO={
 };
 function journalChoiceMemo(entry){
   var key=entry.id+'|'+(entry.d||'');
-  return entry.edition===Act2Orders.edition?ACT2_ORDER_MEMO[key]:MEMO_BY_CHOICE[key];
+  return (entry.edition===LateOrderRecords.edition||entry.edition===LateCrisis.edition)?null:entry.edition===Act2Orders.edition?ACT2_ORDER_MEMO[key]:MEMO_BY_CHOICE[key];
 }
 
 

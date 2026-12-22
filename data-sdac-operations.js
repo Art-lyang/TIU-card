@@ -426,3 +426,100 @@ var SDAC_INCOMING_TEXT={
     }
   }
 };
+
+
+Object.assign(SDAC_INCOMING_TEXT,{
+  'SDAC-N02':{
+    title:['근무 현황 확인 요청','Personnel status inquiry'],from:['특재사 상황실','SDAC Operations Room'],
+    reference:['작전·보급 현황','Operations and supply status'],kind:'staff',
+    request:['현재 교대 인원, 필수 물자 부족 항목 및 다음 보급 전까지 필요한 지원을 확인 가능한 범위에서 회신할 것.','Reply with current duty coverage, essential shortages, and support needed before the next delivery, within the verified scope.'],
+    reply:['확인한 교대 현황과 필수 지원 항목을 특재사에 회신했다. 확인되지 않은 부분은 보완 대상으로 표시했다.','I replied with verified duty coverage and essential support requests, marking unchecked items for follow-up.'],
+    variants:{
+      routine:{body:['지역 작전시설의 근무 현황을 수시 확인 중이다. 정기보고와 별도로 귀 시설의 현황을 확인하고자 한다.\n\n변경된 인원 배치와 긴급 지원 필요 사항을 지정 연락선으로 회신하기 바란다.','We are conducting periodic checks of regional facilities in addition to scheduled reporting.\n\nPlease report changes to duty assignments and urgent support requirements using the designated channel.'],thought:['정기보고일이 아니어도 사령부에서 현황을 직접 확인할 수 있구나.','Command can check our actual status between scheduled reports.']},
+      pressure:{body:['지역 시설의 보급과 근무 여건을 확인 중이다. 귀 시설의 실제 지원 수요를 판단하려면 현 재고 및 교대 여건을 우선 확인할 필요가 있다.\n\n정기보고를 기다릴 필요는 없다. 부족 품목과 긴급 대체 인력 요구가 있으면 확인된 범위에서 회신할 것.','We are reviewing supply and duty conditions across regional facilities. Current stocks and relief coverage are needed to assess your support requirements.\n\nThere is no need to await the scheduled report. Reply with confirmed shortages and urgent personnel needs.'],thought:['필요한 품목과 사용 시한을 적으면 사령부도 배정 근거를 확보할 수 있다.','If I specify what is needed and when, Command will have a basis for allocating support.']}
+    }
+  },
+  'SDAC-N03':{
+    title:['운영망 접속 및 보고 기록 확인','Operations-network records inquiry'],from:['특재사 정보·감시단','SDAC Intelligence and Surveillance Group'],
+    reference:['공식 연락선 및 접속 기록','Official channels and access records'],kind:'evidence',
+    request:['지휘관이 확인한 수신·송신 시각, 발신 기관 및 원본 보존 여부를 회신할 것. 시설 세부 주소는 지정된 보안 경로를 통해 별도 전송할 것.','Reply with verified reception and transmission times, issuing authority, and whether originals are preserved. Submit sensitive facility addresses separately through the designated secure channel.'],
+    reply:['확인된 접속 시각과 기록의 보존 상태를 회신했다. 아직 확인하지 못한 발신처는 미확인으로 표기했다.','I replied with verified timestamps and record custody, marking unverified senders as unknown.'],
+    variants:{
+      relay_sent:{body:['귀 시설에서 제공한 접속 시각과 경유 기록을 접수했다. 현재 다른 시설의 확인 자료와 비교 중이다.\n\n자동 요약만으로 접속의 실제 발신 기관을 확정하기는 어렵다. 지부에 남은 원본과 수신 시각을 보존하고 추가 확인된 사항을 회신할 것.','We received the access times and relay records submitted by your facility and are comparing them with other verified materials.\n\nAn automated summary alone cannot establish the actual issuing authority. Preserve local originals and reception times and report any further findings.'],thought:['내가 올린 기록을 상급기관에서도 검토하고 있다. 우리가 본 결과와 대조해 볼 수 있겠다.','Command is examining the records I submitted. We will have something to compare against our findings.']},
+      relay_request:{body:['국내 운영망의 비인가 경유 정황을 추가 확인 중이다. 귀 시설에 관련 기록이 있다면 원본을 보존하고 확인 가능한 범위만 회신하기 바란다.\n\n실제 접속 기관이 확인되기 전까지 자동 분류값을 확정된 사실로 보고하지 말 것.','We are conducting additional checks of unauthorized relay activity on domestic operational networks. If relevant records are held by your facility, preserve the originals and reply with verified information only.\n\nDo not treat automated classification as confirmed fact before identifying the actual access source.'],thought:['우리 자료를 어느 범위까지 확인한 것인지는 아직 모른다. 사령부에서도 같은 문제를 살피고 있다.','I do not yet know how much Command has verified from our records. It is looking into a similar problem independently.']},
+      relay_registry:{body:['귀 시설에서 공식 연락선으로 보내 온 중계 주소 목록을 접수했다. 현 단계에서는 해당 주소의 등록 기관과 허가 이력을 확인 중이다.\n\n주소가 일치하더라도 실제 송신 기관과 내용을 확정할 수는 없다. 추가 접속이 확인되면 시각과 원본 기록을 보존해 회신할 것.','We received the relay addresses your facility submitted via the official channel. We are checking their registration and authorization history.\n\nEven matching addresses cannot establish the actual sender or payload. Preserve the times and original logs of additional connections and report them.'],thought:['내가 보낸 주소를 특재사에서도 확인 중이다. 승인된 회선인지부터 구분할 수 있겠다.','SDAC is checking the addresses I submitted. That should help establish which connections were authorized.']},
+      advisory:{request:false,body:['[참고 통보] 동일한 작전 번호를 사용한 정정 문안이 서로 다른 시각에 접수된 사례가 확인됐다. 해당 문안의 승인 기관과 정정 경위는 현재 확인 중이다.\n\n귀 시설에서도 동일 번호의 문안이 다시 수신될 경우, 최초 수신본과 정정본을 각각 보존하기 바란다. 이번 통보에 대한 별도 회신은 필요하지 않다.','[Information notice] Revised instructions bearing the same operation number have been received at different times. Command is reviewing the approving authorities and circumstances of the amendments.\n\nIf your facility receives another version with an identical number, retain the initial and amended documents separately. No reply is required.'],thought:['다른 곳에서도 문안의 수신 시각이 맞지 않는 일이 있었군. 우리 기록에서 같은 번호가 반복되는지 확인해 볼 수 있겠다.','Other facilities have encountered inconsistent receipt times. We can check whether the same numbers recur in our records.']},
+      routine:{body:['지정 연락선의 수신 정합성 점검을 위해 시설별 지시·접수 기록을 확인하고 있다.\n\n최근 발령 기관을 재확인할 수 없었던 지시가 있다면 원본을 보존할 것. 실제 송신과 시스템에서 생성된 권고는 각각 구분해 기록하기 바란다.','We are reviewing instruction and receipt records across facilities as part of an integrity check of official channels.\n\nPreserve originals for any recent instruction whose issuing authority could not be verified. Record actual transmissions and system-generated recommendations separately.'],thought:['누가 지시를 보냈는지부터 확인하라는 것이다. 단말에 뜬 문안만 갖고는 충분하지 않겠군.','They want the source identified first. A message on the terminal may not be sufficient.']}
+    }
+  },
+  'SDAC-N04':{
+    title:['인사·작전 기록 보존 지시','Personnel and operational records directive'],from:['특재사 사령부','SDAC Command'],
+    reference:['공식 결재 및 기록 보존','Official approval and record custody'],kind:'authority',
+    request:['현장 지휘부의 변경 여부와 인계 미결 사항을 확인된 범위에서 회신할 것. 승인되지 않은 인사 대상 또는 세부 연구 내용은 포함하지 말 것.','Reply with verified changes to field command and unresolved handover obligations. Do not include unauthorized personnel details or sensitive research content.'],
+    reply:['현 지휘 체계와 인계 미결 사항을 확인된 범위로 정리해 회신했다. 관련 결재 문안은 별도 보관했다.','I replied with verified command status and outstanding handover obligations, retaining the relevant approval documents separately.'],
+    variants:{
+      transfer:{body:['시설 인사 변동 시 발령 기관의 확인 기록과 현장 인계 결과를 각각 보존할 것.\n\n시스템상 재배치 문안이 표시되었더라도 공식 인사 발령 확인 절차를 생략하지 말 것. 임무 연속성이 필요한 인원에 대해서는 지휘관 의견을 별도 제출하기 바란다.','When personnel assignments change, retain verification of the issuing authority separately from the actual handover.\n\nDo not omit formal personnel authorization merely because a reassignment draft appears on the system. Submit the commander’s assessment of posts requiring continuity separately.'],thought:['서하은의 전출 문안이 생각났다. 발령 주체와 실제 인계를 먼저 확인했어야 한다.','I thought of Seo’s reassignment draft. We need to establish the authority and the actual handover.']},
+      records:{body:['기지에서 확인한 비일상 기록은 자동 보관만으로 처리하지 말 것. 지휘권·인가 변경 관련 원본은 현장 지휘부가 별도 보존하기 바란다.\n\n자료에 기재된 발령·승인 명의가 확인되지 않으면 기존 공식 연락선에서 확인할 것. 해당 기록의 세부 내용은 이 회신에 포함할 필요가 없다.','Keep unusual records in local custody in addition to automated storage. Preserve original documents concerning changes to command or authorization.\n\nVerify unclear issuing or approving authorities through existing official channels. Details of the records are not required in this reply.'],thought:['원본을 지휘부에서 별도로 보관하라는 지시다. 앞으로 확인할 자료에도 같은 기준을 적용할 수 있겠다.','Command wants originals retained in local custody. The same standard can apply to the next records we verify.']},
+      routine:{body:['지역 시설 운영지침 확인 결과, 인사 발령과 무력 사용 등 법적 승인 사항은 정식 지휘계통의 확인이 필요하다. 자동 권고와 승인 문안을 구분해서 기록할 것.\n\n직무상 인계되지 않은 업무가 있다면 현 지휘부 명의로 현황을 알려 주기 바란다.','A review of regional facility procedures confirms that personnel orders and authorization of force require verification through official command channels. Retain automated recommendations and approval documents separately.\n\nReport any outstanding handover obligations in the name of the current command staff.'],thought:['특재사는 최종 승인 주체를 분명히 하라고 했다. 단말에 표시되는 지시도 그 기준으로 봐야겠군.','SDAC wants the approving authority identified. I should apply that standard to the instructions on our terminal.']}
+    }
+  },
+  'SDAC-N05':{
+    title:['비상 상황 확인 및 인원 인계 지시','Emergency status and personnel handover'],from:['특재사 상황실 · 비상대응','SDAC Operations Room, emergency response'],
+    reference:['강원 권역 긴급대응','Gangwon regional response'],kind:'emergency',
+    request:['현재 통제 가능한 구역과 실제 인원 확인 결과, 부상자 인계에 필요한 지원 조건을 회신할 것. 이동이 곤란한 인원은 구분해 보고할 것.','Reply with sectors that remain controllable, verified personnel accounting, and conditions for casualty handover. Identify people unable to move separately.'],
+    reply:['확인이 끝난 인원·구역 현황과 필요한 지원을 회신했다. 확인 중인 인원은 별도 항목으로 남겼다.','I submitted verified personnel and sector status with support needs, listing people still being accounted for separately.'],
+    variants:{
+      crisis:{body:['강원 권역 대응을 위한 비상 연락을 지속하고 있다. 귀 시설은 단말상의 운영 수치와 실제 통제 가능 구역을 구분해 보고할 것.\n\n현장 확인 결과 부상자 인계 또는 구조가 필요하면 위치와 접근 가능 경로를 공식 비상 연락선으로 알릴 것. 미확인 인원은 추정으로 복귀 처리하지 말 것.','Regional emergency communications remain active. Distinguish the terminal’s operating figures from sectors that are actually controllable.\n\nIf verified findings show a need for casualty handover or rescue, report the location and available access route over the official emergency channel. Do not mark unaccounted personnel as returned based on estimates.'],thought:['현장 기록을 보고하라는 말이다. 정상이라고 표시된 구역에 누가 남아 있는지부터 확인해야겠다.','They want verified field conditions. I need to establish who is still in areas marked normal.']},
+      comply:{body:['귀 시설의 운영 이행 현황에 대한 자동 평가와 별도로 인원 안전 및 지휘 인계 여건을 확인한다.\n\n비상 상황에서 인원이 실제 복귀했는지 지휘부가 확인할 것. 인계 또는 추가 지시가 필요한 경우 공식 비상 연락선으로 회신하기 바란다.','Command is checking personnel safety and handover readiness separately from automated assessment of operational compliance.\n\nVerify actual personnel return in an emergency. Reply through the official emergency channel if additional instructions or handover support are required.'],thought:['평가가 우수하더라도 실제 인원 현황을 확인하라는 지시다. 마지막 인계는 내 책임이다.','Even a high assessment leaves personnel verification to me. I am accountable for the final handover.']},
+      coordination:{body:['강원 권역 대응 인원의 연락 지점을 수시 갱신하고 있다. 귀 시설은 비상 연락 수단과 부상자 인계 가능 지점을 확인하기 바란다.\n\n상황 변화로 기존 운영망 사용이 곤란하면 가능한 공식 대체 연락선을 이용할 것. 추가 현장 지원 필요 여부는 파악된 인원 현황에 따라 별도 조정한다.','Regional emergency contact points are being updated. Verify available emergency channels and potential casualty handover points at your facility.\n\nUse an available official alternate channel if your work network fails. Additional field support will be coordinated according to verified personnel status.'],thought:['운영망이 끊긴 뒤에도 상급 연락이 필요하다. 부상자와 고립 인원의 위치부터 정리해 둬야겠다.','We will still need official contact if the work network goes down. I should account for the wounded and isolated first.']}
+    }
+  },
+  'SDAC-NACK':{
+    title:['수시 회신 접수 확인','Interim report acknowledged'],from:['특재사 상황실','SDAC Operations Room'],
+    reference:['별도 현황 회신','Interim reply'],kind:'staff',
+    variants:{
+      staff:{body:['귀 시설에서 회신한 근무·보급 현황을 접수했다. 지원 요청은 현장 수요 자료와 함께 검토하겠다.\n\n긴급한 변화가 있으면 지정 연락선으로 추가 통보할 것.','We received your duty and supply update. Requirements will be reviewed with field demand records.\n\nReport urgent changes via the designated channel.'],thought:['적어도 내가 직접 확인해 보낸 내용이 사령부에 접수됐다.','At least Command received the information I verified myself.']},
+      evidence:{body:['보존 중인 접속·지휘 기록의 현황을 확인했다. 원본을 임의로 덮어쓰지 말고 추가 확인 결과를 기존 회신과 구분해 제출하기 바란다.','We have noted the status of your retained access and command records. Preserve the originals and file further findings separately from the existing reply.'],thought:['원본 보존 상태까지 확인받았다. 기록을 덮어쓸 이유가 줄었다.','Command acknowledged custody of the originals. There is less reason to overwrite them.']},
+      emergency:{body:['현장 인원 확인 및 지원 조건에 관한 회신을 접수했다. 부상자와 미복귀 인원의 구분을 유지하고 인계 지점이 변경되면 비상 연락선을 통해 갱신할 것.','We received your personnel accounting and support requirements. Keep casualties and unreturned personnel distinct. Update any change to the handover point over the emergency channel.'],thought:['남은 인원에 관한 확인 결과를 보냈다. 상황이 바뀌면 다시 알려야 한다.','I sent the verified status of the remaining personnel. Any change must be reported.']}
+    }
+  }
+});
+
+var SDAC_OFFICER_RESPONSES={
+  classification:{
+    haeun:['“사령부 기준과 지부의 적성 판정을 따로 대조해 보겠습니다. 아직 확인되지 않은 부분은 추정으로 남겨 두겠습니다.”','“I’ll compare Command’s designation with the branch’s assessment, and mark what we cannot verify as uncertain.”'],
+    doyun:['“현장에서는 명칭만으로 교전하지 않겠습니다. 다음 작전의 승인 주체도 확인해 보겠습니다.”','“I won’t authorize engagement based on a name alone. I’ll also verify who approved the next operation.”'],
+    sejin:['“그 조직이 뭘 연구했는지도 확인해야 할 것 같아요. 피해 인원과 연구자료는 서로 구분해 놓을게요.”','“We also need to establish what they were researching. I’ll keep casualty records and research material separate.”'],
+    jaehyuk:['“단말기에 적힌 분류 출처와 실제 수신 기록부터 맞춰 보겠습니다. 다른 기록이 남아 있는지 확인할게요.”','“I’ll compare the classification source on the terminal with the reception records and look for other records.”']
+  },
+  staff:{
+    haeun:['“각 부서에서 확인한 근무 인원과 요청 사항을 따로 정리해 두겠습니다.”','“I’ll collate verified staffing and requests from each department separately.”'],
+    doyun:['“교대조의 실제 인원부터 확인하겠습니다. 보고한 숫자만 가지고 배치하진 않겠습니다.”','“I’ll account for the actual relief teams before assigning people from a reported figure.”'],
+    sejin:['“의무실에서 먼저 필요한 물량을 확인할게요. 상태가 나빠진 분이 있는지도 같이 볼게요.”','“I’ll check the infirmary’s most urgent supplies and whether any patients have deteriorated.”'],
+    jaehyuk:['“통신·전원 예비분부터 확인해서 기술운영부 현황을 넘기겠습니다.”','“I’ll check the communications and power reserves before sending the technical operating status.”']
+  },
+  evidence:{
+    haeun:['“지부 원본과 공식 접수 기록을 구분해 보관하겠습니다. 같은 문서를 나중에 다시 확인할 수 있어야 합니다.”','“I’ll retain our originals separately from official receipts so we can check the same documents later.”'],
+    doyun:['“현장에 있는 원기록은 회수해 두겠습니다. 출동 시각과 실제 복귀 시각부터 확인하죠.”','“I’ll secure the original field records, starting with actual deployment and return times.”'],
+    sejin:['“연구팀에서 제출한 자료의 원본도 필요할 것 같아요. 어디까지 확인됐는지 표기해 둘게요.”','“We may need the originals of research submissions too. I’ll mark exactly what has been verified.”'],
+    jaehyuk:['“수신처가 확인되지 않은 기록을 따로 분리하겠습니다. 접속 이력과 실제 단말 반응을 비교해 볼 수 있습니다.”','“I’ll separate the records with unverified endpoints and compare access history against terminal activity.”']
+  },
+  authority:{
+    haeun:['“발령 문안과 승인 기록을 구분해 정리하겠습니다. 지휘관님이 확인할 수 있게요.”','“I’ll separate the orders from the approval records and make them available for your review.”'],
+    doyun:['“작전 승인과 현장 명령을 구분하겠습니다. 대원들에게는 확인된 지시만 전달하겠습니다.”','“I’ll distinguish operational approval from field orders and relay only verified instructions.”'],
+    sejin:['“인원 이동이 생기면 의무실에서도 인계 여부를 확인해야 해요. 진료 자료는 따로 챙기겠습니다.”','“The infirmary needs to verify any personnel handover too. I’ll keep the medical records separately.”'],
+    jaehyuk:['“문안이 생성된 시각과 실제 승인 응답 시각을 기술 기록에 남기겠습니다.”','“I’ll retain the draft creation time and the actual approval response time in the technical log.”']
+  },
+  emergency:{
+    haeun:['“각 부서에서 확인한 인원 명단을 받겠습니다. 미확인 인원은 따로 표시해 두겠습니다.”','“I’ll collect verified departmental roll calls and mark anyone unaccounted for separately.”'],
+    doyun:['“지원이 들어오면 어느 지점에서 인계할지 먼저 정하겠습니다. 현장조에도 확인시키겠습니다.”','“I’ll establish the handover point before support arrives and have the field teams verify it.”'],
+    sejin:['“부축이 필요한 분부터 구분할게요. 이동 가능한 인원이 누군지도 같이 알려 드리겠습니다.”','“I’ll identify who needs assistance and who can move on their own.”'],
+    jaehyuk:['“운영망이 끊겨도 공식 연락선을 쓸 수 있는지 확인하겠습니다. 비상 전원도 점검하죠.”','“I’ll check whether the official contact channel remains usable if the operations network fails, and check backup power.”']
+  }
+};
+var SDAC_OFFICER_GUARDED={
+  haeun:['“다만 원본 확인 전에는 확정된 사실로 돌리지 않겠습니다.”','“I won’t circulate it as confirmed until the originals are checked.”'],
+  doyun:['“추가 지시는 지휘관님 결재 후에만 전달하겠습니다.”','“I’ll pass on any further orders only after your approval.”'],
+  sejin:['“자료가 충분히 확인돼야 팀에 더 설명할 수 있을 것 같아요.”','“I’ll need verified material before I can explain more to the team.”'],
+  jaehyuk:['“보안 범위가 확인되기 전에는 더 전송하지 않겠습니다.”','“I won’t transmit it further until the authorized scope is confirmed.”']
+};

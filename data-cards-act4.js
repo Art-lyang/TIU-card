@@ -8,70 +8,62 @@ var CARDS_ACT4 = [
   //  COMPLY 루트 (A4_COMPLY, GI ≥ 10) → 엔딩 A: 완벽한 도구
   // ══════════════════════════════════════════════════════
 
-  { id:"CA4-C001", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
-    msg:"ORACLE이 공식 평가 결과를 통보합니다.\n\n[ORACLE: PILEHEAD. 한국 지부 운영 성과 — 최우수 등급.]\n[ORACLE: 당신은 기대치를 초과했습니다.]\n\nORACLE 프록시 네트워크 역사상 세 번째로 높은 평가 점수입니다.",
-    left:{ label:"평가를 수령한다", fx:{c:0,r:1,t:0,o:3}, g:4 },
-    right:{ label:"숫자는 중요하지 않다", fx:{c:0,r:0,t:1,o:-1}, g:-1 } },
+  { id:"CA4-C001", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
+    msg:"외곽 경계 근무가 이어지는 가운데 ORACLE에서 중간 평가가 도착했다.\n\n[ORACLE] PILEHEAD. 운영 목표 이행률은 최우수 등급입니다. 추가 배정 요청을 접수할 수 있습니다.\n\n상황실에는 아직 처리되지 못한 복구 요청들이 남아 있다.",
+    left:{ label:"평가를 접수하고 추가 배정을 요청해.", fx:{c:0,r:1,t:0,o:3}, g:4 , resultMsg:"평가를 접수하고 지부 운영에 필요한 추가 배정을 요청했다." },
+    right:{ label:"미처리 복구 항목부터 다시 보고해.", fx:{c:0,r:0,t:1,o:-1}, g:-1 , resultMsg:"평가와 별도로 미처리 복구 항목이 반영되도록 했다." } },
 
-  { id:"CA4-C002", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
+  { id:"CA4-C002", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C001')>=0 },
-    msg:"ORACLE이 권한 확대를 제안합니다.\n\n[ORACLE: 당신의 판단력을 신뢰합니다.]\n[ORACLE: 인근 2개 지역에 대한 임시 감독권을 부여하겠습니다.]\n\n권한이 늘어날수록 책임도 커집니다.",
-    left:{ label:"수락한다", fx:{c:1,r:0,t:0,o:3}, g:4 },
-    right:{ label:"현재 역할에 집중하겠다", fx:{c:0,r:0,t:1,o:0}, g:0 } },
+    msg:"ORACLE이 인근 두 구역의 감시 자료까지 지휘 단말에서 통합 분석할 것을 제안했다. 실제 현장 출동 승인과 지휘권은 특재사 지휘선에 남아 있다.\n\n[ORACLE] 통합 분석 시 긴급 대응 권고의 정확도가 개선됩니다.",
+    left:{ label:"추가 구역의 분석자료를 통합해.", fx:{c:1,r:0,t:0,o:3}, g:4 , resultMsg:"지정된 두 구역의 감시·분석 자료를 추가로 연결하도록 승인했다." },
+    right:{ label:"현재 담당 구역의 대응에 집중한다.", fx:{c:0,r:0,t:1,o:0}, g:0 , resultMsg:"현재 지휘 범위의 경계와 복구에 인력을 유지하도록 했다." } },
 
-  { id:"CA4-C003", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
+  { id:"CA4-C003", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C002')>=0 },
-    msg:function(s,g,logs){
-      var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]);
-      if(liveLogs.indexOf('LOG-075')>=0)return "ORACLE이 인사 이동 명령을 하달합니다.\n\n서하은, 윤세진, 임재혁 전원 타 지부 재배치.\n강도윤의 이름은 명단에 없습니다. ORACLE은 그의 빈자리를 '현장 손실'로만 표기합니다.\n\n후임은 'ORACLE 최적화 팀'으로 구성됩니다.\n\n남은 팀원들은 당신의 방 앞에 서 있습니다.";
-      return "ORACLE이 인사 이동 명령을 하달합니다.\n\n서하은, 강도윤, 윤세진, 임재혁 전원 타 지부 재배치.\n후임은 'ORACLE 최적화 팀'으로 구성됩니다.\n\n팀원들은 당신의 방 앞에 서 있습니다.";
-    },
-    left:{ label:"명령을 이행한다", fx:{c:0,r:0,t:-3,o:4}, g:5 },
-    right:{ label:"팀 유지를 요청한다", fx:{c:0,r:0,t:0,o:-2}, g:-2 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-C003",logs,false)},
+    left:{ label:"재배치 절차를 진행해.", fx:{c:0,r:0,t:-3,o:4}, g:5 , resultMsg:"재배치 문안을 승인하고 담당 부서에 인계 절차를 진행하도록 했다." },
+    right:{ label:"특재사 확인 전까지 현 간부진을 유지해.", fx:{c:0,r:0,t:0,o:-2}, g:-2 , resultMsg:"특재사의 공식 승인 여부를 확인할 때까지 간부들의 현 배치를 유지하도록 했다." } },
 
-  { id:"CA4-C004", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
+  { id:"CA4-C004", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C003')>=0 },
-    msg:"[ORACLE FINAL ASSESSMENT]\n\n한국 지부 운영 효율: 최고 수준.\n봉쇄 완전성: 최고 수준.\nPILEHEAD 신뢰도: 최고 수준.\n\n[ORACLE: 당신은 완벽한 도구였습니다.]\n[ORACLE: 임시 권한이 곧 만료됩니다.]",
-    left:{ label:"알겠습니다", fx:{c:0,r:0,t:0,o:2}, g:3 },
-    right:{ label:"...그게 전부입니까", fx:{c:0,r:0,t:1,o:-1}, g:-1 } },
+    msg:"[ORACLE 최종 평가 초안]\n\n보고 이행률: 최고 등급. 자동 권고 반영률: 최고 등급.\n\n[ORACLE] 임시 운용 권한의 만료 절차를 준비합니다.\n\n지휘관 확인란 옆에는 아직 미결로 남은 현장 인계 항목이 표시돼 있다.",
+    left:{ label:"평가 확인란에 서명하고 인계 절차를 준비해.", fx:{c:0,r:0,t:0,o:2}, g:3 , resultMsg:"평가 확인란에 서명하고 인계 준비를 지시했다." },
+    right:{ label:"미결 현장 항목을 확인란에 추가하도록 해.", fx:{c:0,r:0,t:1,o:-1}, g:-1 , resultMsg:"평가서에 미결 현장 책임과 인계 항목을 함께 남기도록 했다." } },
 
-  { id:"CA4-C005", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
+  { id:"CA4-C005", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C004')>=0 },
     endTrigger:"A",
-    msg:"기지는 조용합니다.\n동료들은 이미 떠났습니다.\n\n서류를 정리합니다. 인수인계 보고서. 봉쇄 현황 요약. 장비 목록.\n\nORACLE 단말기에 통보가 뜹니다:\n\n[ORACLE: 인수인계가 접수되었습니다. 대기 상태로 전환합니다.]",
-    left:{ label:"통보를 확인한다", fx:{c:0,r:0,t:0,o:1}, g:2 },
-    right:{ label:"잠시 창 밖을 본다", fx:{c:0,r:0,t:0,o:0}, g:0 } },
+    msg:"교대 인수인계를 앞두고 지휘관실에 봉쇄 현황과 장비 목록, 근무자 명단이 정리돼 있다.\n\n[ORACLE] 인계 보고서를 접수했습니다. 지휘 단말의 권한 전환을 대기합니다.\n\n마지막으로 확인할 수 있는 것은 지금 눈앞의 명단이다.",
+    left:{ label:"인계 통보를 확인하고 절차를 마무리한다.", fx:{c:0,r:0,t:0,o:1}, g:2 , resultMsg:"인계 접수를 확인하고 권한 전환을 기다렸다." },
+    right:{ label:"근무자 명단을 마지막으로 확인한다.", fx:{c:0,r:0,t:0,o:0}, g:0 , resultMsg:"근무자 명단을 한 번 더 확인한 뒤 권한 전환을 기다렸다." } },
 
   // ══════════════════════════════════════════════════════
   //  GREY 루트 (A4_GREY, -15 ≤ GI < 10) → 엔딩 B: 각성
   // ══════════════════════════════════════════════════════
 
-  { id:"CA4-G001", act:[4], once:true, transReq:"A4_GREY", priority:"상",
-    msg:function(s,g,logs){
-      var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]);
-      if(liveLogs.indexOf('LOG-IJ-DEFECT')>=0)return "당신은 양쪽 모두에게 완전하지 않았습니다.\n\nORACLE의 명령을 전부 따르지도, 완전히 거부하지도 않았습니다.\n\n회의실은 비어 있습니다. 임재혁은 이제 ORACLE 콘솔 너머에 있습니다.\n\n무언가를 본 사람은 당신뿐이고, 물어봐 줄 사람은 남지 않았습니다."; if(liveLogs.indexOf('LOG-075')>=0)return "당신은 양쪽 모두에게 완전하지 않았습니다.\n\nORACLE의 명령을 전부 따르지도, 완전히 거부하지도 않았습니다.\n\n강도윤이 남긴 빈자리는 회의실 한쪽에 그대로 남아 있습니다.\n\n임재혁이 조용히 묻습니다. \"지휘관님은 무언가를 보신 거죠. 뭔가요?\"";
-      return "당신은 양쪽 모두에게 완전하지 않았습니다.\n\nORACLE의 명령을 전부 따르지도, 완전히 거부하지도 않았습니다.\n\n강도윤: \"지휘관님은 무언가를 보신 거 같습니다. 뭔가요?\"";
-    },
-    left:{ label:"\"아직 모르겠다\"", fx:{c:0,r:0,t:2,o:-1}, g:-2 },
-    right:{ label:"\"별거 아니야\"", fx:{c:0,r:0,t:-1,o:1}, g:1 } },
+  { id:"CA4-G001", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_GREY", priority:"상",
+    msg:function(s,g,logs){return LateRoutes.text("CA4-G001",logs,false)},
+    left:{ label:"확인한 내용과 남은 의문을 함께 말한다.", fx:{c:0,r:0,t:2,o:-1}, g:-2 , resultMsg:"확인한 사실과 아직 답을 얻지 못한 항목을 구분해 설명했다." },
+    right:{ label:"지금은 작전 상황만 전달한다.", fx:{c:0,r:0,t:-1,o:1}, g:1 , resultMsg:"작전 인계에 필요한 내용만 전달하고 조사 자료는 따로 보관했다." } },
 
-  { id:"CA4-G002", act:[4], once:true, transReq:"A4_GREY", priority:"상",
+  { id:"CA4-G002", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_GREY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-G001')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-IJ-DEFECT')>=0)return "당신은 홀로 ORACLE 예측 모델을 들여다봅니다.\n\n체계적 오차. 우연이 아니라 설계된 흔적입니다.\n\n예전이라면 임재혁이 먼저 짚어냈을 겁니다. 이제 그는 그것을 오차라 부르지 않습니다.\n\nERROR LOG: 00000.003 타임스탬프 반복."; return "임재혁이 ORACLE 예측 모델에서 체계적 오차를 발견합니다.\n\n\"우연이 아닙니다. 설계된 오차입니다.\"\n\"ORACLE이 우리에게 보여주지 않는 것이 있습니다.\"\n\nERROR LOG: 00000.003 타임스탬프 반복."; },
-    left:{ label:"계속 추적하게 한다", fx:{c:0,r:-1,t:1,o:-3}, g:-4 },
-    right:{ label:"공식 보고서를 제출하라", fx:{c:0,r:0,t:0,o:1}, g:1 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-G002",logs,false)},
+    left:{ label:"독립 시계와 출동 기록을 대조해.", fx:{c:0,r:-1,t:1,o:-3}, g:-4 , resultMsg:"독립된 시계와 출동 기록을 ORACLE의 표시 시각과 대조하도록 했다." },
+    right:{ label:"편차를 정식 장애 기록으로 올려.", fx:{c:0,r:0,t:0,o:1}, g:1 , resultMsg:"반복된 시간 편차를 정식 장애 보고에 남겼다." } },
 
-  { id:"CA4-G003", act:[4], once:true, transReq:"A4_GREY", priority:"상",
+  { id:"CA4-G003", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_GREY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-G002')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-IJ-DEFECT')>=0)return "[ORACLE 통신 끊김 — 3.7초]\n[재연결 완료]\n\nORACLE은 정상 운영 중이라고 보고합니다.\n당신은 3.7초 동안 무엇이 처리됐는지 직접 확인하려 합니다. 함께 로그를 파고들 사람은 이제 없습니다.\n\n결과: 데이터 없음. 해당 구간 기록 자체가 존재하지 않습니다."; return "[ORACLE 통신 끊김 — 3.7초]\n[재연결 완료]\n\nORACLE은 정상 운영 중이라고 보고합니다.\n임재혁이 3.7초 동안 무엇이 처리되었는지 분석을 시도했습니다.\n\n결과: 데이터 없음. 해당 구간 기록 자체가 존재하지 않습니다."; },
-    left:{ label:"계속 분석하게 한다", fx:{c:0,r:-1,t:1,o:-2}, g:-3 },
-    right:{ label:"그냥 넘어간다", fx:{c:0,r:0,t:0,o:1}, g:1 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-G003",logs,false)},
+    left:{ label:"보조 수신기에서 그 구간을 복구해 봐.", fx:{c:0,r:-1,t:1,o:-2}, g:-3 , resultMsg:"보조 수신기에 남은 자료에서 끊긴 3.7초를 확인하도록 했다." },
+    right:{ label:"기지 통신부터 정상화하고 공백은 기록해.", fx:{c:0,r:0,t:0,o:1}, g:1 , resultMsg:"현장 교신을 정상화하고 기록 공백의 시작과 종료 시각을 남겼다." } },
 
-  { id:"CA4-G004", act:[4], once:true, transReq:"A4_GREY", priority:"상",
+  { id:"CA4-G004", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_GREY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-G003')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-SEJIN-DEAD')>=0)return "봉인된 윤세진의 연구실에서, ORACLE에 제출되지 않은 노트가 나옵니다.\n\n마지막 장의 메모: \"볼 수 있는 것만 보면, 볼 수 없는 것은 없는 게 됩니다.\"\n\n노트에는 Phase 0 억제제 관련 임상 수치와 — ORACLE이 삭제한 실험 결과가 있습니다.\n\n그녀는 없지만, 데이터는 남았습니다."; return "윤세진이 연구 노트를 건넵니다.\n\n\"ORACLE에 제출하지 않은 데이터입니다.\"\n\"볼 수 있는 것만 보면, 볼 수 없는 것은 없는 게 됩니다.\"\n\n노트에는 Phase 0 억제제 관련 임상 수치와 — ORACLE이 삭제한 실험 결과가 있습니다."; },
-    left:{ label:"노트를 받아 읽는다", fx:{c:0,r:0,t:2,o:-2}, g:-3 },
-    right:{ label:"ORACLE에 제출하게 한다", fx:{c:0,r:0,t:-2,o:2}, g:2 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-G004",logs,false)},
+    left:{ label:"원본을 확보해 결과와 누락 항목을 대조해.", fx:{c:0,r:0,t:2,o:-2}, g:-3 , resultMsg:"누락된 항목까지 연구 원본과 대조하도록 했다." },
+    right:{ label:"연구자료를 정식 검증 절차로 넘겨.", fx:{c:0,r:0,t:-2,o:2}, g:2 , resultMsg:"확보된 연구자료를 정식 검증 절차에 넘겼다." } },
 
   { id:"CA4-G005", act:[4], once:true, transReq:"A4_GREY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-G004')>=0 },
@@ -96,29 +88,29 @@ var CARDS_ACT4 = [
     left:{ label:"설계안을 작전 계획에 넣는다", fx:{c:0,r:-1,t:2,o:-3}, g:-5 },
     right:{ label:"아직 때가 아니다", fx:{c:0,r:0,t:-1,o:0}, g:-1 } },
 
-  { id:"CA4-R002", act:[4], once:true, transReq:"A4_RESIST", priority:"상", img:"card_escape_route", cctv:"card_escape_route_cctv",
+  { id:"CA4-R002", choiceEdition:"late-orders-537", flow:"climax", act:[4], once:true, transReq:"A4_RESIST", priority:"상", img:"card_escape_route", cctv:"card_escape_route_cctv",
     req:function(s,g,logs){ return (logs.indexOf('ONCE-CA4-R001')>=0||logs.indexOf('ONCE-CA4-R001B')>=0) && logs.indexOf('LOG-075')<0 && logs.indexOf('LOG-074-DONE')<0 },
     msg:"강도윤이 봉쇄선 외곽 안전 경로를 확보했습니다.\n\n\"감시 공백 구간입니다. 새벽 3시에서 5시 사이.\"\n\"이 경로라면 ORACLE이 감지하기 전에 빠져나갈 수 있습니다.\"",
-    left:{ label:"경로를 최종 검토한다", fx:{c:-1,r:0,t:2,o:-3}, g:-5 },
-    right:{ label:"너무 위험하다", fx:{c:0,r:0,t:-1,o:0}, g:0 } },
+    left:{ label:"이 경로를 우선 검토하고 인계 지점을 확인해.", fx:{c:-1,r:0,t:2,o:-3}, g:-5 , resultMsg:"해당 경로를 우선순위에 두고 지점별 인계를 확인하도록 했다." },
+    right:{ label:"다른 경로와 비교해 위험 구간을 줄여.", fx:{c:0,r:0,t:-1,o:0}, g:0 , resultMsg:"대체 경로를 비교하고 노출 구간을 줄이는 방안을 검토하도록 했다." } },
 
-  { id:"CA4-R002B", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
+  { id:"CA4-R002B", choiceEdition:"late-orders-537", flow:"climax", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return (logs.indexOf('ONCE-CA4-R001')>=0||logs.indexOf('ONCE-CA4-R001B')>=0) && (logs.indexOf('LOG-075')>=0||logs.indexOf('LOG-074-DONE')>=0) },
     msg:"강도윤의 마지막 순찰 기록을 다시 펼칩니다.\n\n그가 남긴 외곽 경로 표식. 감시 공백 구간. 새벽 3시에서 5시 사이.\n\n그는 지금 이 자리에 없지만, 지도 위의 선은 남아 있습니다.\n\n임재혁: \"기록이 충분합니다. 완벽하진 않아도, 길은 있습니다.\"",
-    left:{ label:"남겨진 경로를 최종 검토한다", fx:{c:-1,r:0,t:1,o:-3}, g:-5 },
-    right:{ label:"너무 위험하다", fx:{c:0,r:0,t:-1,o:0}, g:0 } },
+    left:{ label:"남은 순찰 기록으로 인계 지점을 확인해.", fx:{c:-1,r:0,t:1,o:-3}, g:-5 , resultMsg:"남겨진 순찰 기록을 바탕으로 인계 지점의 확인을 지시했다." },
+    right:{ label:"현장 확인이 가능한 대체 경로를 찾아.", fx:{c:0,r:0,t:-1,o:0}, g:0 , resultMsg:"확인되지 않은 구간 대신 대체 경로를 검토하도록 했다." } },
 
-  { id:"CA4-R003", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
+  { id:"CA4-R003", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-R002')>=0||logs.indexOf('ONCE-CA4-R002B')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-SEJIN-DEAD')>=0)return "윤세진이 남긴 독립 연구 데이터가 봉인된 연구실에서 나왔습니다.\n\n어디에 있어도 연구가 계속될 수 있도록, 그녀가 미리 정리해 둔 자료.\nPhase 0 억제제와 전환 지연 연구에 필요한 데이터가 전부 여기 있습니다.\n\nORACLE에 보고되지 않은 실험 기록입니다. 그녀 없이도, 연구는 이어질 수 있습니다."; return "윤세진이 독립 연구 데이터를 정리했습니다.\n\n\"어디에 있어도 연구는 계속할 수 있습니다.\"\n\"Phase 0 억제제와 전환 지연 연구에 필요한 데이터는 전부 여기 있어요.\"\n\nORACLE에 보고되지 않은 실험 기록입니다."; },
-    left:{ label:"가져가라", fx:{c:0,r:-1,t:2,o:-2}, g:-4 },
-    right:{ label:"두고 가야 한다", fx:{c:0,r:0,t:-1,o:0}, g:-1 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-R003",logs,false)},
+    left:{ label:"핵심 연구자료만 이동용 매체에 담아.", fx:{c:0,r:-1,t:2,o:-2}, g:-4 , resultMsg:"필수 연구자료를 이동 가능한 매체에 정리하도록 했다." },
+    right:{ label:"의무 물자를 우선하고 연구 원본은 봉인해.", fx:{c:0,r:0,t:-1,o:0}, g:-1 , resultMsg:"의무 물자 운반을 우선하고 연구 원본을 봉인해 두도록 했다." } },
 
-  { id:"CA4-R004", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
+  { id:"CA4-R004", choiceEdition:"late-orders-537", flow:"daily", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-R003')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-IJ-DEFECT')>=0)return "당신은 직접 단말기에 접속합니다.\n\n임재혁의 도움은 없습니다. 그라면 몇 초면 지웠을 흔적을, 당신은 손으로 하나씩 지웁니다.\n\n기지 인원의 생체 데이터, 근무 기록, 위치 이력 — 지울 수 있는 것만 지웁니다.\n\n완벽하진 않지만, 충분히 지웠습니다."; return "임재혁이 단말기에 접속합니다.\n\n\"마지막으로 할 일이 있습니다.\"\n\n잠시 후 — 기지의 모든 인원 생체 데이터, 근무 기록, 위치 이력이\nORACLE 시스템에서 완전히 삭제됩니다.\n\n\"흔적을 지웠습니다.\""; },
-    left:{ label:"고맙다", fx:{c:0,r:0,t:3,o:-3}, g:-5 },
-    right:{ label:"되돌릴 수는 없나", fx:{c:0,r:0,t:0,o:-1}, g:-1 } },
+    msg:function(s,g,logs){return LateRoutes.text("CA4-R004",logs,false)},
+    left:{ label:"이동을 추적할 수 있는 로컬 전송 이력을 지워.", fx:{c:0,r:0,t:3,o:-3}, g:-5 , resultMsg:"지부 내부에 남아 있던 이동 추적용 전송 이력을 정리하고 외부에는 남은 기록 여부를 확정하지 않았다." },
+    right:{ label:"인원 확인 원본을 따로 잠그고 연결만 끊어.", fx:{c:0,r:0,t:0,o:-1}, g:-1 , resultMsg:"인원 확인 원본은 별도 보관하고 사용 중인 운영 연결을 끊도록 했다." } },
 
   { id:"CA4-R005", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-R004')>=0 && logs.indexOf('LOG-075')<0 && logs.indexOf('LOG-074-DONE')<0 && logs.indexOf('LOG-050')<0 },

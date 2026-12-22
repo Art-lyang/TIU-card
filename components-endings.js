@@ -19,7 +19,7 @@ var ENDING_CATALOG = [
   { id:'G', name:'관망자', hint:'어느 쪽도 완전히 선택하지 않은 채 마지막까지 남는다.', category:'neutral' },
   { id:'H', name:'기지 점거', hint:'독립 인프라와 간부 신뢰를 모아 기지를 스스로의 손에 둔다.', category:'uprising' },
   { id:'TIME_UP', name:'세션 만료', hint:'35일 임시 파견 기간을 넘겨 세션 종료 판정을 받는다.', category:'timeout' },
-  { id:'I', name:'영전', hint:'ORACLE의 상급 보직 제안을 수락하고 기지를 떠난다.', category:'compliance' }
+  { id:'I', name:'영전', hint:'ORACLE 단말에 도착한 상급 보직 제안을 수락하고 기지를 떠난다.', category:'compliance' }
 ];
 
 var ENDING_CATEGORY_META = {
@@ -425,15 +425,7 @@ var FinalOrders=(function(){
 // Keep the routes and choice effects intact. Only the visible briefing and attribution change.
 function endingCardText(id,logs,day,en,original){
   function absent(key){return isOfficerAbsent(key,logs)}
-  if(id==='CA4-C003'){
-    var team=['haeun','doyun','sejin','jaehyuk'];
-    var names=en?['Seo Hae-eun','Kang Do-yun','Yoon Se-jin','Lim Jae-hyeok']:['서하은','강도윤','윤세진','임재혁'];
-    var active=names.filter(function(name,i){return !absent(team[i])});
-    if(active.length===4)return '';
-    var list=active.join(', ')||(en?'No officers available for reassignment.':'재배치 가능 인원 없음.');
-    return en?'[ORACLE · Reassignment order]\n\n'+list+'\n\nAn ORACLE optimization team will take over. I read the short list again before I answer.':
-      '[ORACLE 인사 이동 명령]\n\n타 지부 재배치 대상\n'+list+'\n\n후임은 ORACLE 최적화 팀입니다.\n나는 회신하기 전에 짧아진 명단을 다시 읽습니다.';
-  }
+  if(id==='CA4-C003')return LateRoutes.text(id,logs,en);
   if(id==='A4-COMPLY-03'&&day===35)
     return original+'\n\n'+(en?["ORACLE　“If you sign today, the review may still be pending when your assignment ends.”"]:["ORACLE　“오늘 서명하시면 파견 종료 전에 심사가 끝나지 않을 수 있습니다.”"])[0];
   if(id==='CA4-ESCAPE-OFFER'){
@@ -544,7 +536,7 @@ function sessionEndingLines(id,base,run,en){
   var left=run.dir==='left';
   switch(id){
     case 'A':
-      if(path('CA4-C005'))return lead(left?(en?["Lee　“Korea Branch Commander Lee Jung-cheol. Acknowledged.”", "ORACLE　“Acknowledgment logged. Command title removed.”"]:["이중철　“한국지부 지휘관 이중철. 통보 확인했다.”", "ORACLE　“확인 시각을 기록했습니다. 지휘관 호칭을 해제합니다.”"]):(en?["At every change of shift, a flashlight used to sweep across my reflection in the window.", "This time there was no light."]:["교대조가 지나갈 때마다 창에 비친 내 얼굴 위로 손전등 불빛이 스쳤다.", "이번에는 불빛이 오지 않았다."]));
+      if(path('CA4-C005'))return lead(left?(en?["Lee　“Korea Branch Commander Lee Jung-cheol. Acknowledged.”", "ORACLE　“Acknowledgment logged. Command title removed.”"]:["이중철　“한국지부 지휘관 이중철. 통보 확인했다.”", "ORACLE　“확인 시각을 기록했습니다. 지휘관 호칭을 해제합니다.”"]):(en?["I went through the remaining names once more.", "The handover form closed before I could read it again."]:["남은 근무자 명단을 한 번 더 확인했다.", "다시 펼치기도 전에 인계 문안이 닫혔다."]));
       if(run.direct)return lines;
       if(has('LOG-A4-COMPLY-03'))return lead([en?'My name was on the signature line. The next form had no signature line.':'서명란에 내 이름이 남았다. 다음 문서에는 서명란이 없었다.']);
       // The SDAC epilogue already describes the answer on the next report.
@@ -598,7 +590,7 @@ function sessionEndingLines(id,base,run,en){
         ?(en?'I reopen the approved observation record. Letters appear in the reader field.':'승인된 관측 기록을 다시 열었다. 열람자 칸에 글자가 하나씩 찍힌다.')
         :(en?'I close the file. The reading light stays on.':'기록을 닫았다. 열람 중이라는 표시가 꺼지지 않는다.')]);
     case 'G':
-      var decision=run.splitOrders?(en?["I authorized the sync. I refused to share our records with the other branch.", "Both decisions fit on one line. The conclusion box was still empty."]:["동기화는 승인했다. 타 지부에 자료를 넘기는 건 거절했다.", "한 줄에 두 결정을 다 적고 나니, 결론 칸이 남았다."]):
+      var decision=run.splitOrders?(en?["I authorized the sync. I refused to share our records with the other containment facility.", "Both decisions fit on one line. The conclusion box was still empty."]:["동기화는 승인했다. 다른 격리시설에 자료를 넘기는 건 거절했다.", "한 줄에 두 결정을 다 적고 나니, 결론 칸이 남았다."]):
         [en?'I recorded every order that day. I left the conclusion blank.':'그날의 지시는 전부 적었다. 결론 칸은 비워 뒀다.',''].concat((en?["ORACLE　“Enter your final assessment.”", "Lee　“Judgment deferred. My reasons are in today’s record.”"]:["ORACLE　“최종 의견을 입력하십시오.”", "이중철　“판단 보류. 근거는 오늘 기록에 남겼다.”"]));
       return decision.concat('',lines.slice(9));
     case 'H':

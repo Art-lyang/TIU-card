@@ -723,6 +723,24 @@ function App(launch){
       return true;
     });
   }
+  function sdacDispatchContext(s){
+    var deck=typeof getActiveSessionDeck==='function'?getActiveSessionDeck():null;
+    return {seed:deck&&deck.seed,stats:s,route:transRoute};
+  }
+  function actOnSDACIncoming(id,action,value){
+    if(phase!=='evening'||showEvidence||SDAC.days.indexOf(stats.day-1)>=0)return false;
+    var day=stats.day-1,logsNow=getLiveLogs(logs);
+    var sd=action==='decision'
+      ?SDACOps.decideIncoming(actFlags.sdac,id,day,value,logsNow,trust)
+      :SDACOps.replyIncoming(actFlags.sdac,id,day,value);
+    if(sd===actFlags.sdac)return false;
+    return commitScene(function(){
+      var flags=Object.assign({},actFlags,{sdac:sd});
+      setActFlags(flags);
+      persistGame(stats,gi,act,flags,transRoute,cooldowns,recentCards,ct,chainTail.current,facility,undefined,null,'evening');
+      return true;
+    });
+  }
   function readSDACIncoming(id){
     var evening=phase==='evening'&&!showEvidence;
     var inGameLog=phase==='logs'&&ret==='game'&&!!Save.get('ts_game',null);
@@ -744,7 +762,7 @@ function App(launch){
   // correspondence once, even if the preceding reward was settled before this build.
   useEffect(function(){
     if(phase!=='evening'||debugMissionRef.current||chkGameOver(stats))return;
-    var sd=SDACOps.receiveEvening(actFlags.sdac,stats.day-1,act,getLiveLogs(logs),cooldowns,Journal.read());
+    var sd=SDACOps.receiveEvening(actFlags.sdac,stats.day-1,act,getLiveLogs(logs),cooldowns,Journal.read(),sdacDispatchContext(stats));
     if(sd===actFlags.sdac)return;
     commitScene(function(){
       var flags=Object.assign({},actFlags,{sdac:sd});
@@ -776,7 +794,7 @@ function App(launch){
     freshCardRef.current=false; // 현재 카드 소비 시작 — 다음 카드는 새로 결정된다
     SFX.play('swipe');resetFeedback();
     if(typeof Haptics!=='undefined')Haptics.swipe();
-    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:curCard.choiceEdition)})}catch(_j1){} // 지휘관 일지 수집
+    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:(LateCrisis.card(curCard.id,act,false)?LateCrisis.edition:curCard.choiceEdition))})}catch(_j1){} // 지휘관 일지 수집
     var pendingBonusForSave=pendingBonus||null;
     // 카드 글리치 트리거 — 스와이프 시작 시점에 발동 (글리치 연출은 2회차부터)
     if(curCard&&curCard.glitch&&sessions>0)triggerGlitch(curCard.glitch);
@@ -934,7 +952,7 @@ function App(launch){
     if(!inInterview&&curCard.id!=='CA-OBS-PROTO'&&!(curCard.id==='CH-007-3'&&typeof window.resolveAccomp==='function')){
       showDecision(expansionNotice||FirstDuty.result(dutyEdition,dir)||SDAC.result(sample,dir)||
         endingOrderReply(curCard.id,dir,nextLogs,getLocale()==='en')||
-        getResultText(curCard.id,dir,{card:curCard,before:stats,after:ns}));
+        LateCrisis.result(curCard.id,dir,act,getLocale()==='en')||getResultText(curCard.id,dir,{card:curCard,before:stats,after:ns}));
     }
   };
   var hMission=function(o){
@@ -1072,7 +1090,7 @@ function App(launch){
       rewardFlags=Object.assign({},actFlags,{sdac:Object.assign({},actFlags.sdac,{picked:r.id})});
     }
     if(!goR){
-      var incomingSDAC=SDACOps.receiveEvening(rewardFlags.sdac,stats.day,act,rewardLogs,cooldowns,Journal.read());
+      var incomingSDAC=SDACOps.receiveEvening(rewardFlags.sdac,stats.day,act,rewardLogs,cooldowns,Journal.read(),sdacDispatchContext(next));
       if(incomingSDAC!==rewardFlags.sdac)rewardFlags=Object.assign({},rewardFlags,{sdac:incomingSDAC});
     }
     if(rewardFlags!==actFlags)setActFlags(rewardFlags);
@@ -1540,7 +1558,7 @@ function App(launch){
   }
   if(phase==='news')return withOracleLink(h('div',{className:'screen'},h(NewsReport3,{headlines:nh,day:stats.day,stats:stats,prevStats:prevStats,gi:gi,act:act,facility:facility,onContinue:function(){Save.set('ts_resumePhase','reward');setPhase('reward')}})));
   if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){playTab.decide(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
-  if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,onReadIncoming:readSDACIncoming,duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
+  if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,onReadIncoming:readSDACIncoming,onIncomingDecision:function(id,mode){return actOnSDACIncoming(id,'decision',mode)},onIncomingReply:function(id,reply){return actOnSDACIncoming(id,'reply',reply)},duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
       Save.writeScene('evening',stats.day,act,state);
     },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:function(key){var list=Save.getUsedEvening();if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}},onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
     showEvidence&&typeof EvidencePanel==='function'&&h(EvidencePanel,{logs:getLiveLogs(logs),canCombine:true,onTrust:function(ck,v){modTrust(ck,v)},onGi:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onClose:function(){setShowEvidence(false)}})))};

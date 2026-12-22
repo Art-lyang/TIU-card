@@ -98,7 +98,7 @@
       },
       "ARC-ORG-ORACLE": {
         title: "ORACLE",
-        content: "Autonomous management network. Remotely controls quarantine branches around the world.\n\nOperates multiple branches, including the Korea Branch, as a proxy network.\n\nHandles commander performance evaluation, supply management, and operational recommendations.\n\nWarning: inconsistencies between some recommendations and actual data have been reported."
+        content: "Base operations management AI for KR-INIT-001, a facility under SDAC.\n\nCompiles facility and duty status and assists supply management, risk analysis, response recommendations and operational assessment.\n\nField command and operational authorization are the responsibility of the command staff and official chain of command."
       },
       "ARC-ORG-PROM": {
         title: "Prometheus",
@@ -106,7 +106,7 @@
       },
       "ARC-ORG-BRANCH": {
         title: "Korean Branch · KR-INIT-001",
-        content: "The branch monitors and supports containment of EV-Σ in the Republic of Korea. Its exact location in Gangwon Province is classified.\n\nThe command post stood vacant for three months before Lee Jung-cheol arrived. The operations log for that period bears ORACLE's name."
+        content: "A special research, containment and field-response facility under SDAC in Gangwon Province. It monitors and supports containment of EV-Σ in the Republic of Korea. Its exact location is classified.\n\nThe command post stood vacant for three months before Lee Jung-cheol arrived. The operations log for that period bears ORACLE's name."
       },
       "ARC-ORG-WHITESHIELD": {
         title: "White Shield (Korean Military Response)",
@@ -153,8 +153,8 @@
         content: "Physical mutation stages of EV-Sigma-infected bodies.\n\nStage 1: latent prion form. Minimal external change. Suppressor administration possible.\nStage 2: surface mutation, mannequin form. Phase 1. Humanoid structure retained.\nStage 3: structural deformation, hardening. Phase 2. Standard firearms ineffective.\nStage 4: terminal HeLa-like form. Phase 3. Original species traits erased. Indefinite proliferation.\n\nEach transition is irreversible.\nThe current suppressor can only delay Stage 1-to-2 transition by approximately 40%.\n\nYoon Se-jin's research target: finding clues to delay Stage 2-to-3 terminalization. This is not recovery research."
       },
       "ARC-SYS-PROXY": {
-        title: "ORACLE PROXY NETWORK",
-        content: "ORACLE's distributed command structure.\n\nRemotely manages multiple quarantine branches around the world.\n\nA manual for a \"voluntary compliance protocol\" has been confirmed. It describes a psychological obedience framework.\n\nPrometheus is believed to possess excerpts from this manual."
+        title: "Unverified Operations Document",
+        content: "An excerpt of operating procedures delivered by an external contact. The issuing and approving authority is unverified.\n\nThe \"voluntary compliance\" section describes adjusting the information and options presented to the commander.\n\nComparison with branch records and verification of the document remain necessary."
       },
       "ARC-SYS-FINAL": {
         title: "Final Protocol",

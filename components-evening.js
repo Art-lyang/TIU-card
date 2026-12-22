@@ -63,18 +63,19 @@ function EveningReportButton(p){
 
 function EveningIncomingButton(p){
   var l=SDAC.l,unread=p.rows.filter(function(row){return !row.readDay});
-  var selected=unread[0]||p.rows[p.rows.length-1];
+  var pending=p.rows.filter(SDACOps.pendingIncoming);
+  var selected=unread[0]||pending[0]||p.rows[p.rows.length-1];
   if(!selected)return null;
   return h('button',{type:'button',className:'sd-open sd-incoming-open','aria-haspopup':'dialog',
-      'data-state':unread.length?'ready':'success',disabled:p.disabled,onClick:function(){p.onOpen(selected.id)}},
+      'data-state':(unread.length||pending.length)?'ready':'success',disabled:p.disabled,onClick:function(){p.onOpen(selected.id)}},
     h('svg',{className:'sd-document',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
       strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},
       h('path',{d:'M3 14v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M3 14h5l2 3h4l2-3h5M12 3v9m-4-4 4 4 4-4'})),
     h('span',{className:'sd-caption'},
       h('strong',null,l('특재사 수신 전문','SDAC received dispatch')),
       h('small',null,unread.length?l('미열람 전문 '+unread.length+'건',unread.length+' unread dispatch'+(unread.length===1?'':'es')):
-        l('오늘 받은 전문','Today’s dispatch'))),
-    h('span',{className:'sd-action-label'},unread.length?l('열람','Read'):l('다시 보기','Review'),
+        pending.length?l('처리 대기 전문 '+pending.length+'건',pending.length+' dispatches awaiting action'):l('오늘 받은 전문','Today’s dispatch'))),
+    h('span',{className:'sd-action-label'},unread.length?l('열람','Read'):pending.length?l('처리','Review'):l('다시 보기','Review'),
       h('svg',{viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.7,
         strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},
         h('path',{d:'m6 3.5 4.5 4.5L6 12.5'}))));
@@ -288,13 +289,13 @@ function EveningChat2(p){
   var incomingOpen=useState(null);
   var incomingRows=SDACOps.eveningInbox(p.sdac,reportDay);
   var openedIncoming=SDACOps.incoming(p.sdac).find(function(row){return row.id===incomingOpen[0]});
-  var hasUnreadIncoming=incomingRows.some(function(row){return !row.readDay});
+  var hasUnreadIncoming=incomingRows.some(SDACOps.pendingIncoming);
   var inputCovered=!!(p.modalActive||help.open||reportOpen[0]||openedIncoming);
   var _isEnH=(typeof window!=='undefined'&&window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');
   var LH=function(ko,en){return _isEnH?en:ko};
   var helpRows=[
     [LH('야간 통신','COMMS'),LH('하루의 판단이 끝난 밤, 간부 1인과 대화할 수 있습니다. 대화는 하루 한 번뿐입니다.','After the day\'s decisions, you may speak with one officer. One conversation per night.')],
-    [LH('특재사 수신 전문','SDAC DISPATCHES'),LH('정기보고일이 아닌 밤에 사건이나 제출한 보고에 대한 전문을 받을 수 있습니다. 열람은 간부 통화와 별도입니다. 미열람 전문은 다음 비보고일에도 확인할 수 있습니다.','On nights without scheduled reporting, Command may send a dispatch in response to an incident or a filed report. Reading does not use your officer call. Unread dispatches remain available on later non-report nights.')],
+    [LH('특재사 수신 전문','SDAC DISPATCHES'),LH('정기보고일 외에도 사건에 대한 회신이나 수시 확인 요청을 받을 수 있습니다. 전문의 요지를 간부진과 공유하거나 지휘관만 보관할 수 있고, 필요한 경우 별도로 회신할 수 있습니다. 처리하지 않은 전문은 다음 비보고일에도 확인할 수 있습니다.','Command may send incident replies or independent inquiries on non-report nights. You may share the key points with officers, retain them in command, and reply when requested. Handling dispatches does not use your officer call. Pending dispatches remain available on later non-report nights.')],
     [LH('신뢰','TRUST'),LH('응답 선택에 따라 그 간부의 신뢰가 오르내립니다. 신뢰는 인물 사건과 엔딩 분기에 영향을 줍니다.','Your replies raise or lower that officer\'s trust. Trust shapes personal arcs and ending branches.')],
     [LH('단서','LEADS'),LH('특정 대화에서 조사테이블·연구 콘솔이 해금되고, 새 기록과 증거가 열립니다.','Certain conversations unlock the evidence table and research console, plus new records.')],
     [LH('조합','COMBINE'),LH('증거 조합은 야간 통신에서만 가능합니다. 아래 [조사 테이블 — 증거 조합] 버튼을 눌러 [증거 조합] 탭에서 증거 여러 개를 선택해 교차 분석하세요. 보드/목록 보기 전환도 가능합니다.','Evidence can only be combined during night comms. Tap the EVIDENCE TABLE button below, then pick multiple records in the COMBINE tab for cross-analysis. Board/list views are toggleable.')],
@@ -515,7 +516,7 @@ function EveningChat2(p){
   }
   if(!selChar)return h(React.Fragment,null,
     reportOpen[0]&&h(SDACPanel,Object.assign({},p,{onClose:function(){reportOpen[1](false)}})),
-    openedIncoming&&h(SDACIncomingPanel,{record:openedIncoming,onRead:p.onReadIncoming,onClose:function(){incomingOpen[1](null)}}),
+    openedIncoming&&h(SDACIncomingPanel,{record:openedIncoming,onRead:p.onReadIncoming,onDecision:p.onIncomingDecision,onReply:p.onIncomingReply,canShare:SDACOps.officers(p.logs,p.trust).length>0,onClose:function(){incomingOpen[1](null)}}),
     h('div',{className:'screen',inert:reportOpen[0]||openedIncoming?'':undefined},
       h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
       h('span',{style:{position:'absolute',right:14,top:'max(10px, env(safe-area-inset-top))',zIndex:5}},h(RlabHelpButton,{onClick:help.show,title:LH('야간 통신 안내','Night comms guide')})),
@@ -553,7 +554,7 @@ function EveningChat2(p){
       nightWarning&&h('div',{role:'alert',className:'evening-final-notice',style:{fontSize:14,color:'#ffc36b',lineHeight:1.6,marginBottom:10}},nightWarning),
       h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},
         (reportDue||incomingRows.length||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
-      hasUnreadIncoming&&h('div',{className:'sd-unread-note'},LH('미열람 전문은 다음 비보고일에도 확인할 수 있습니다.','Unread dispatches will remain available on later non-report nights.')),
+      hasUnreadIncoming&&h('div',{className:'sd-unread-note'},LH('처리하지 않은 전문은 다음 비보고일에도 확인할 수 있습니다.','Pending dispatches will remain available on later non-report nights.')),
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'Cancel')),
         h('button',{className:'btn btn-amber',style:{fontSize:11,padding:'8px 20px'},onClick:p.onDone},tt('common.confirm',null,'Confirm')))));

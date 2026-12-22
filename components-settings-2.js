@@ -95,7 +95,7 @@ function SettingsInfoTab() {
     h('div', { style: { marginTop: 16, fontSize: 11, color: 'rgba(var(--ui-rgb),0.4)',
       fontFamily: "var(--font-ui)", textAlign: 'center', lineHeight: 2 } },
       h('div', null, 'TERMINAL SESSION'),
-      h('div', null, 'ORACLE Proxy Network — Branch KR-INIT-001'),
+      h('div', null, 'KR-INIT-001 — Operations Management Terminal'),
       h('div', { style: { marginTop: 8, fontSize: 10 } }, 'Developed by ArtRyangRyang')));
 }
 

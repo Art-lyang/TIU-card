@@ -7,7 +7,7 @@ window.TS_I18N.mergeContent('en', {
     "EV-HS-01": { name: "Former commander’s last report", desc: "A plan to inspect the rear bulkhead on B2, recovered from deleted records." },
     "EV-HS-02": { name: "OBSERVER session capture", desc: "A captured screen of the observation interface active at 02:47." },
     "EV-HS-03": { name: "B2 rear bulkhead anomaly", desc: "Abnormal heat and a 0.7 Hz vibration at the rear bulkhead on B2." },
-    "EV-24": { name: "Seo’s comparison of orders", desc: "The two branches reported identical figures but received different orders." },
+    "EV-24": { name: "Seo’s comparison of orders", desc: "Different decision criteria in an SDAC-shared case and the branch’s own recommendation." },
     "EV-25": { name: "Kang’s patrol map", desc: "One perimeter sector is missing from every revised route." },
     "EV-26": { name: "Yoon’s lab notebook", desc: "Every EV-Σ reading falls on one side of ORACLE’s reference line." },
     "EV-27": { name: "Lim’s printout", desc: "The number of a layer that even an administrator cannot open." },

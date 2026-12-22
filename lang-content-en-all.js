@@ -120,7 +120,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Understood. Thank you"
       },
       "C-073": {
-        msg: "[ORACLE Personnel Channel]\n\nA transfer order has been issued for Deputy Commander Seo Hae-eun.\n\nReason: 'Personnel redeployment to strengthen analytic capacity at another branch.'\n\nSeo Hae-eun's expression hardens. She does not look surprised.",
+        msg: "[ORACLE Personnel Channel]\n\nThe terminal displays a transfer notice for Deputy Commander Seo Hae-eun.\n\nReason: 'Personnel redeployment to strengthen analytical staffing at another facility.'\n\nThe issuing authority’s original authorization cannot be opened from this notice. Seo Hae-eun reads the screen without speaking.",
         leftLabel: "Object to the transfer order",
         rightLabel: "...Accept the order"
       },
@@ -326,9 +326,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Propose additional barter"
       },
       "C-105": {
-        msg: "A special resource package has arrived from ORACLE headquarters.\n\nContents: advanced analysis equipment, containment materials, and emergency medicine.\n\n[ORACLE: The performance of the Korea Branch has been noted.]",
-        leftLabel: "Deploy the research equipment first",
-        rightLabel: "Deploy the containment materials first"
+        msg: "SDAC logistics hands over emergency supplies: analytical equipment, containment materials and medical stock.\n\n[ORACLE] Specify the priority allocation.",
+        leftLabel: "Hand over research and medical equipment first.",
+        rightLabel: "Release repair materials to the perimeter first."
       },
       "C-106": {
         msg: "Yoon Se-jin has succeeded in a medicinal-herb cultivation test inside the branch.\n\n\"We can now produce basic antipyretics and disinfectants in-house.\"\n\n\"The yield is small, but steady.\"",
@@ -361,9 +361,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Push it to the next cycle"
       },
       "C-112": {
-        msg: "An agent brings you a letter addressed to their family.\n\nNo personal mail may leave this sector at present.\n\n\"Couldn't you let me send just one line? Just to tell them I'm alive.\"",
-        leftLabel: "Allow it unofficially",
-        rightLabel: "The rules must stand"
+        msg: "Personal contact from the operations sector has been temporarily restricted under the heightened alert. An agent asks for permission to contact family.\n\n“Commander, I just want them to know I’m safe today.”",
+        leftLabel: "Allow a brief welfare message.",
+        rightLabel: "Have them use the designated contact area after relief."
       },
       "C-113": {
         msg: "A scheduled supply truck has arrived.\n\nManifest: two weeks of rations, medical supplies, and batteries.",
@@ -446,9 +446,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Run it immediately"
       },
       "C-129": {
-        msg: "Another branch has requested sharing of containment-operation data.\n\n[ORACLE: Sharing is recommended.]",
-        leftLabel: "Share the data",
-        rightLabel: "Decline on security grounds"
+        msg: "Another containment facility under SDAC requests operational data to compare surveillance equipment faults.\n\n[ORACLE] Sharing operational data is recommended.",
+        leftLabel: "Send data within the authorized scope.",
+        rightLabel: "Hold the request pending authorization review."
       },
       "C-130": {
         msg: "Kang Do-yun proposes close-quarters combat training for branch personnel.\n\n\"If they come face to face with a variant, firearms alone won't be enough.\"",
@@ -466,9 +466,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Inspect at night"
       },
       "C-133": {
-        msg: "Resupply delay notice. Three days behind schedule.\n\n[ORACLE: Other branches have priority allocation. Your understanding is requested.]",
-        leftLabel: "Hold with the reserve stock",
-        rightLabel: "Request priority allocation from ORACLE"
+        msg: "Logistics brings notice of a three-day delivery delay. Other field demands took priority on SDAC’s allocation schedule.\n\n“We can cover this shift from reserves. Another delay will reach the infirmary.”",
+        leftLabel: "Use reserves to cover this shift.",
+        rightLabel: "Request urgent allocation with a shortage list and deadlines."
       },
       "C-134": {
         msg: "Kang Do-yun has located a usable vehicle beyond the containment line.\n\n\"Half a tank of fuel. Repair it and we can use it.\"",
@@ -496,9 +496,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Have Kang Do-yun handle it"
       },
       "C-139": {
-        msg: "The agents are requesting an in-branch bulletin board.\n\n\"It would speed up information sharing.\"",
-        leftLabel: "Authorize installation",
-        rightLabel: "Deny it on security grounds"
+        msg: "Meal times and evacuation instructions have reached different shifts at different times. Operations Control proposes a noticeboard for unclassified notices in the living area.\n\n“No personnel lists or operational coordinates. Only shift and evacuation notices.”",
+        leftLabel: "Post notices after Operations Control checks them.",
+        rightLabel: "Keep notices on the duty-room channel for now."
       },
       "C-140": {
         msg: "Yoon Se-jin: \"The retention period on existing samples is closing in.\"\n\n\"Either we upgrade the freezer, or we accelerate the analysis.\"",
@@ -561,9 +561,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Take only what is needed"
       },
       "C-152": {
-        msg: "Lim Jae-hyeok has finished an inventory pass on branch materials.\n\n\"I broke down unused equipment and converted it back into resources.\"",
-        leftLabel: "Well done",
-        rightLabel: "Consider other uses for it"
+        msg: "Lim Jae-hyeok has salvaged parts from unused equipment.\n\n“If we put them all in reserve, several departments can last until the next delivery. Some could restore perimeter surveillance now.”",
+        leftLabel: "Add the recovered parts to shared reserves.",
+        rightLabel: "Release the parts requested by the repair team first."
       },
       "C-153": {
         msg: "Further signs of supplies have been reported near the abandoned building found earlier.\n\nKang Do-yun: \"There are still sectors we haven't searched. There's a good chance more materials are there.\"",
@@ -641,9 +641,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         leftLabel: "Use the remaining sample to repeat the test.",
         rightLabel: "Seal the sample and report the verified findings.", leftResultMsg: "I authorized a repeat test using the remaining sample and ordered the verified limits of the finding recorded.", rightResultMsg: "I preserved the remaining specimen for later testing and filed only the results of the initial test." },
       "C-167": {
-        msg: "The agents request broader access to information.\n\n\"We want to know something, even if it's just outside news or situation reports.\"\n\nThe psychological effects of information restriction are beginning to show.",
-        leftLabel: "Establish weekly briefings",
-        rightLabel: "Maintain security priority"
+        msg: "News and family contact are available in the living areas, but staff say it is hard to understand what is happening along the perimeter. Civilian coverage and duty notices refer to different times.\n\n“Could we at least get an update on our own sectors before duty?”",
+        leftLabel: "Include verified field updates in the weekly briefing.",
+        rightLabel: "Retain the existing duty notices."
       },
       "C-168": {
         msg: "ORACLE requests a detailed evaluation sheet for each agent.\n\n\"Trust. Loyalty. Independence. Dependency.\"\n\nSeo Hae-eun advises refusal.",
@@ -687,7 +687,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Wait for ORACLE recovery"
       },
       "C-176": {
-        msg: "[ORACLE — PROPOSED PROMOTION]\n\n'Your service is recognized. We offer you command of Korea's integrated nationwide containment network.'\n\n'Upon acceptance, command authority over this branch will be transferred immediately. Headquarters will handle all unresolved investigations.'\n\n'The KR-INIT-001 session will end.'\n\n'Do you wish to remain at your post?'",
+        msg: "[ORACLE — PERSONNEL NOTICE]\n\n'A proposal to assign you command of Korea’s integrated nationwide containment network has been received.'\n\n'Upon acceptance, command authority over this facility will be transferred. Superior command will handle the outstanding investigations.'\n\n'The KR-INIT-001 session will end.'\n\n'Will you accept the proposed transfer?'",
         leftLabel: "Accept promotion",
         rightLabel: "Remain in command of the branch"
       },
@@ -917,9 +917,11 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Do not touch it yet"
     },
     "C-223": {
-        "msg": "Lim Jae-hyeok reports in a lowered voice.\n\n\"ORACLE is communicating with external nodes. Not just this branch—at least three separate endpoints.\"\n\n\"The frequency is not a standard supply channel. It is a separate network we were never told about.\"\n\nSeo Hae-eun: \"...Shouldn't this go to command?\"",
-        "leftLabel": "Keep tracing it independently",
-        "rightLabel": "Report upward — outside ORACLE"
+        "msg": "Lim Jae-hyeok brings up the reception log.\n\n\"ORACLE’s outbound traffic passed through three unregistered relay addresses. None is on the approved logistics channel list. We still can’t identify the receiving authority.\"\n\nSeo Hae-eun: \"We can ask SDAC to check whether those addresses are registered on its side.\"",
+        "leftLabel": "Retain the log and keep tracing the route.",
+        "rightLabel": "Send the relay addresses to SDAC for verification.",
+        "leftResultMsg": "I ordered the originals retained and tracing continued until the recipient could be established.",
+        "rightResultMsg": "I sent the unregistered relay addresses via the official SDAC channel and requested verification."
     },
     "C-224": {
         "msg": "[ORACLE]\n\n\"Final Protocol initiation confirmed. Countdown: 72 hours.\"\n\nLim Jae-hyeok: \"There is no documentation for Final Protocol. ORACLE refuses to explain it.\"\n\nSeo Hae-eun: \"Something happens in seventy-two hours. Something we were never told about.\"",
@@ -957,7 +959,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Do not approve — continue research"
     },
     "C-232": {
-        "msg": "The final branch report must be written.\n\nSeo Hae-eun: \"If we record this exactly as it happened... I don't know how command will respond.\"\n\n\"But if we hide it, another branch may walk into the same thing.\"\n\n\"Will you record the truth, Commander?\"",
+        "msg": "The final branch report must be written.\n\nSeo Hae-eun: \"If we record this exactly as it happened... I don't know how command will respond.\"\n\n\"But if we hide it, another facility may face the same problem.\"\n\n\"Will you record the truth, Commander?\"",
         "leftLabel": "Record the truth",
         "rightLabel": "Conceal part of it"
     },
@@ -977,39 +979,39 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Raise alert — treat it as a warning sign"
     },
     "C-236": {
-        "msg": "An urgent warning has arrived through a White Shield encrypted channel.\n\n\"Unauthorized ORACLE access nodes have been detected inside a Korean military facility. Signs indicate internal-network data leakage through the site.\"\n\nLim Jae-hyeok: \"...White Shield has noticed ORACLE inside the domestic grid.\"\n\nSeo Hae-eun: \"If our branch gets tied to this, White Shield may classify us as hostile.\"",
-        "leftLabel": "Offer cooperation to White Shield",
-        "rightLabel": "Ignore it — outside involvement is too risky"
+        "msg": "SDAC Intelligence and Surveillance requests a comparison of unauthorized military-network access records. Some access may have passed through the operating network of a domestic special facility.\n\nLim: “We can compare our reception records to see whether the route passed here. The originals also contain internal network addresses.”",
+        "leftLabel": "Send the timestamps and verified relay records to SDAC.",
+        "rightLabel": "Keep the originals in command and verify them internally first."
     },
     "C-237": {
-        "msg": "A nearby branch has transmitted an emergency distress call. The signal is unstable.\n\n\"...containment line collapse... three operatives wounded... requesting support...\"\n\nKang Do-yun: \"Eight hours round-trip. If we send people, this place thins out.\"\n\nSeo Hae-eun: \"If we do nothing, that branch may not survive.\"",
-        "leftLabel": "Dispatch a small support team",
-        "rightLabel": "Decline support — prioritize our defense"
+        "msg": "A nearby containment facility requests rescue support after part of its perimeter fails. Three wounded staff need evacuation.\n\nKang: “Eight hours round trip. Sending a support team leaves a gap in our relief schedule.”",
+        "leftLabel": "Assign a small support team to assist the casualty handover.",
+        "rightLabel": "Keep our defenders and ask SDAC to dispatch alternate support."
     },
     "C-238": {
-        "msg": "While monitoring ORACLE's external traffic, Lim Jae-hyeok has intercepted an unencrypted exchange.\n\n\"...all stations, this is ARES Pacific Command... containment failure in Sector 7... requesting any available...\"\n\nLim Jae-hyeok: \"That is U.S. ARES traffic. It sounds like the Pacific sector has already been breached. ORACLE never passed this to us.\"\n\nSeo Hae-eun: \"ARES is separate from ORACLE. If this gets traced back, they will know we were listening.\"",
-        "leftLabel": "Preserve the intercept — information is leverage",
-        "rightLabel": "Delete it immediately — too much exposure risk"
+        "msg": "Lim plays a transmission that overlapped an incoming signal.\n\n“…ARES Pacific Command… containment failure in Sector 7…”\n\n“We haven’t verified the sender yet. Keeping the audio would allow us to check through SDAC liaison, but it would also preserve our reception route.”",
+        "leftLabel": "Keep the recording and reception time separately.",
+        "rightLabel": "Log only the frequency anomaly and erase the audio."
     },
     "C-239": {
-        "msg": "Unregistered text flashes across the terminal for half a second, then disappears.\n\n[TRUST EVALUATION: PASSED]\n[OBSERVER NOTE: CONTINUE MONITORING]\n\nLim Jae-hyeok: \"This is not ORACLE. Even ORACLE cannot see this layer.\"\n\n\"Something else is watching us from inside it.\"",
-        "leftLabel": "Attempt to trace the layer",
-        "rightLabel": "Log it only — do not interfere"
+        "msg": "Unregistered text briefly appears on the duty terminal.\n\n[TRUST EVALUATION: PASSED]\n[OBSERVER NOTE: CONTINUE MONITORING]\n\nLim: “It doesn't appear in the operations index. We could try reproducing it on a spare terminal, or preserve this screen as it is.”",
+        "leftLabel": "Reproduce the output conditions on an isolated spare terminal.",
+        "rightLabel": "Keep the screen and timestamp; leave the terminal alone."
     },
     "C-240": {
-        "msg": "Lim Jae-hyeok arrives in a rush.\n\n\"A message came through the OBSERVER layer. Directly to us.\"\n\nTerminal display:\n[DO NOT TRUST THE FINAL PROTOCOL.]\n[72 HOURS IS NOT A COUNTDOWN.]\n[IT IS A TRANSFER.]\n\n\"...Then ORACLE is preparing to transfer something in seventy-two hours.\"",
-        "leftLabel": "Prepare to block Final Protocol",
-        "rightLabel": "Could be a trap — maintain alert only"
+        "msg": "Lim brings text extracted from an unregistered output.\n\n[DO NOT TRUST THE FINAL PROTOCOL.]\n[72 HOURS IS NOT A COUNTDOWN.]\n[IT IS A TRANSFER.]\n\n“It may refer to a transfer, but neither the sender nor the target is known. A spare line would let us disconnect the link if necessary.”",
+        "leftLabel": "Prepare the spare line and check the isolation procedure.",
+        "rightLabel": "Keep the link running and watch traffic at the indicated time."
     },
     "C-241": {
-        "msg": "An image appears on an outer containment camera. The subject seems to have positioned itself deliberately for the lens.\n\nA figure in tactical gear slowly raises one hand toward the camera. Not a threat display—a request to talk.\n\nKang Do-yun: \"Prometheus. They're trying to establish contact.\"\n\nSeo Hae-eun: \"ORACLE will never authorize this.\"",
-        "leftLabel": "Authorize unofficial contact",
-        "rightLabel": "Ignore it — follow ORACLE protocol"
+        "msg": "Surveillance catches an armed person raising a hand toward a camera. Kang has a team standing by in case it is a contact signal.\n\n“To verify the identity we would have to open a controlled handover point. If we don't answer, we can keep them from approaching.”",
+        "leftLabel": "Authorize identity verification at the controlled handover point.",
+        "rightLabel": "Hold the perimeter and do not answer the signal."
     },
     "C-242": {
-        "msg": "A small waterproof case has been found outside the branch perimeter. Inside: a USB drive and a handwritten note.\n\nNote: 'What you need to know about ORACLE. — P'\n\nLim Jae-hyeok: \"Looks like it came from Prometheus. Do we open it?\"\n\nSeo Hae-eun: \"If we do, it goes through an isolated terminal. Nothing else.\"",
-        "leftLabel": "Open it on an isolated terminal",
-        "rightLabel": "Destroy it — risk is unacceptable"
+        "msg": "A waterproof case outside the perimeter contains a storage drive and a note: ‘Compare this against the branch records. — P.’\n\nLim: “We haven't verified the sender. An isolated analysis terminal can examine it. Disposal prevents an intrusion but loses the material.”",
+        "leftLabel": "Check the file index on an isolated terminal.",
+        "rightLabel": "Dispose of the drive without connecting it."
     },
     "C-243": {
         "msg": "A large-scale variant movement has been detected south of the containment line. Estimated contact time: six hours.\n\nKang Do-yun: \"A frontal response won't hold. We have to draw them off and break the mass.\"\n\nYoon Se-jin: \"I can make a lure compound from the spore samples I secured. But the timing is tight.\"",
@@ -1022,19 +1024,19 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Repair the breach first"
     },
     "C-245": {
-        "msg": "Yoon Se-jin has not come out of the lab. She has skipped meals for thirty-six hours.\n\nLim Jae-hyeok: \"She's locked onto the suppressor research. Like nobody else can do it.\"\n\nSeo Hae-eun: \"If she collapses, the research stops with her.\"",
-        "leftLabel": "Go to the lab and order her to rest",
-        "rightLabel": "Send a meal — leave the choice to her"
+        "msg": "Research shift records show Yoon Se-jin has been working continuously. The infirmary also needs her review.\n\nSeo: “If we hand the procedure over to the research shift, she can rest and review the patients. We could also let her finish this stage first.”",
+        "leftLabel": "Have Dr. Yoon hand over and rest.",
+        "rightLabel": "Send relief and a meal; allow only the current stage to finish."
     },
     "C-246": {
-        "msg": "Operatives have gathered in the branch mess hall, talking. Laughter — for the first time in a long while.\n\nKang Do-yun: \"Moments like this matter. Combat alone doesn't keep people whole.\"\n\n[ORACLE: Non-productive group activity detected. Recommendation: disperse.]",
-        "leftLabel": "Ignore ORACLE — leave them be",
-        "rightLabel": "Break it up at a reasonable point"
+        "msg": "Staff who have just come off duty are talking in the mess, asking about the perimeter and speaking to colleagues they missed.\n\nORACLE recommends dispersal because of the number assembled. Kang reports that allowing the off-duty shift to remain will not interfere with duty.",
+        "leftLabel": "Let off-duty staff rest; recall only those on duty.",
+        "rightLabel": "Return teams to their posts after a short briefing."
     },
     "C-247": {
-        "msg": "Seo Hae-eun comes to see you privately.\n\n\"Commander, may I ask one thing.\"\n\n\"When all of this is over... what happens to us?\"\n\n\"Without ORACLE. Without support from above. Just us, left over.\"\n\n\"...Will that still be all right?\"",
-        "leftLabel": "We'll make it work",
-        "rightLabel": "Honestly, I don't know. But we don't give up"
+        "msg": "Seo brings the duty roster and emergency evacuation list.\n\n“Commander, if conditions deteriorate, each department needs to know who takes priority. We can tell them to hold, but they also need to know when to pull people out.”",
+        "leftLabel": "Prioritize personnel safety and set withdrawal criteria.",
+        "rightLabel": "Maintain the mission and record each department’s withdrawal criteria."
     }
 }
   });
@@ -1209,7 +1211,7 @@ window.TS_I18N.mergeContent('en', {
     act4_A4_OBSERVER: { text: '[CRITICAL: UNCLASSIFIED INTERFERENCE]\nUnclassifiable data activity detected.\nSystem isolation protocol standing by.' }
   },
   endings: {
-    I: { name: 'Reassignment', hint: 'Accept ORACLE\'s promotion and leave the base.', narrative: ['[ORACLE — PERSONNEL TRANSFER APPROVED]','','Transfer approved: Lee Jung-cheol.','New post: commander of Korea\'s integrated nationwide containment network.','','Before leaving, you opened the investigation records one last time.','Unexplained details and unanswered questions remained.','','"All unresolved investigations have been transferred to headquarters."','','You returned your base access card.','Under the perimeter lights, the people you had commanded returned to their duties.','','After the vehicle cleared the containment line, your new terminal came online.','Containment status reports from across the country filled the screen.','','You tried to access the internal communications channel for KR-INIT-001.','> ACCESS DENIED — AUTHORITY TRANSFERRED','','You would never know what happened at the base after you left.','','[Session terminated — OPERATOR STATUS: REASSIGNED]'] },
+    I: { name: 'Reassignment', hint: 'Accept the proposed promotion displayed on the ORACLE terminal and leave the base.', narrative: ['[ORACLE — PERSONNEL TRANSFER APPROVED]','','Transfer approved: Lee Jung-cheol.','New post: commander of Korea\'s integrated nationwide containment network.','','Before leaving, you opened the investigation records one last time.','Unexplained details and unanswered questions remained.','','"All outstanding investigations have been transferred to superior command."','','You returned your base access card.','Under the perimeter lights, the people you had commanded returned to their duties.','','After the vehicle cleared the containment line, your new terminal came online.','Containment status reports from across the country filled the screen.','','You tried to access the internal communications channel for KR-INIT-001.','> ACCESS DENIED — AUTHORITY TRANSFERRED','','You would never know what happened at the base after you left.','','[Session terminated — OPERATOR STATUS: REASSIGNED]'] },
     A: { name: 'Perfect Instrument', hint: 'Earn ORACLE\'s highest confidence.', narrative: ['[ORACLE ASSESSMENT — FINAL]','','PILEHEAD. You were an ideal operator.','Every decision remained within the optimal path.','','The Korea Branch has been stabilized.','Your temporary authority has expired.','','Stand by until your next assignment is designated.','When ORACLE requires you again, contact will be re-established.','','Ending session.'] },
     B: { name: 'Awakening', hint: 'Witness fragments of the truth.', narrative: ['There was never a single moment when everything aligned.','','There were only fragments.','Data deleted by ORACLE. A 0.003-second timestamp gap. Systematic error inside the prediction model.','And the layer Lim Jae-hyeok found — one even ORACLE could not perceive.','','You did not see the whole truth.','But you saw enough.','','It is no longer possible to obey as if nothing changed.','That alone has already altered the world.','','[Session terminated — observation continues]'] },
     C_cs: { name: 'Containment Secured', hint: 'Achieve perfect containment.', narrative: ['[ORACLE ASSESSMENT — CONTAINMENT REPORT]','','Containment line integrity: 100%.','All sectors remain under control.','','PILEHEAD, you achieved perfect containment.','Nothing escaped. Nothing entered.','','But inside the line —','people can no longer breathe.','','In a perfect prison, even the warden is trapped.','','[Session terminated — CONTAINMENT STATUS: ABSOLUTE]'] },
@@ -1373,7 +1375,7 @@ window.TS_I18N.mergeContent('en', {
           choices: ['▸ Continue the operation — neutralize','▸ Abort the operation — this is wrong']
         },
         assault: {
-          text: 'You follow ORACLE\'s directive and subdue the researchers.\n\nThe equipment is seized. There is fear in their eyes.\n\nOne of them speaks.\n"We were making a Phase 0 inhibitor."\n\nKang Do-yun looks at you. He says nothing.\n\n[ORACLE: Operation complete. Excellent result.]\n\nYou return to the branch.\n\nKang Do-yun says nothing while sorting the recovered gear. That alone is unusual.\n\nYoon Se-jin inspects the equipment and stops.\n"...This is inhibitor synthesis hardware. The kind I couldn\'t get."\n"They were ahead of us."\n\nSeo Hae-eun speaks quietly.\n"The confiscated data was transmitted directly to ORACLE headquarters. We can\'t open it."\n\nYou subdued people who were building an early-infection inhibitor, and their work vanished into an ORACLE server somewhere.\n\nThat night, no one brings it up during the evening session.',
+          text: 'You follow ORACLE\'s directive and subdue the researchers.\n\nThe equipment is seized. There is fear in their eyes.\n\nOne of them speaks.\n"We were making a Phase 0 inhibitor."\n\nKang Do-yun looks at you. He says nothing.\n\n[ORACLE: Operation complete. Excellent result.]\n\nYou return to the branch.\n\nKang Do-yun says nothing while sorting the recovered gear. That alone is unusual.\n\nYoon Se-jin inspects the equipment and stops.\n"...This is inhibitor synthesis hardware. The kind I couldn\'t get."\n"They were ahead of us."\n\nSeo Hae-eun speaks quietly.\n"The confiscated data was transmitted to a separate recipient outside the branch. We can\'t open it."\n\nYou subdued people who were building an early-infection inhibitor, and their work vanished into an ORACLE server somewhere.\n\nThat night, no one brings it up during the evening session.',
           choices: ['[ Return to Branch — Operation Successful ]']
         },
         abort: {
@@ -1389,7 +1391,7 @@ window.TS_I18N.mergeContent('en', {
           choices: ['▸ Report it to ORACLE','▸ Secure the research data off-record']
         },
         report: {
-          text: '[ORACLE: Data received. Analysis in progress.]\n[ORACLE: This facility is an unauthorized biochemical research site. Closure is recommended.]\n[ORACLE: Research data will be reviewed at ORACLE headquarters before use is determined.]\n\nKang Do-yun murmurs, "...Not use. Disposal."',
+          text: '[ORACLE: Data received. Analysis in progress.]\n[ORACLE: This facility is an unauthorized biochemical research site. Closure is recommended.]\n[ORACLE: Research data has been transferred for higher-level review. Further use will be determined after verification.]\n\nKang Do-yun murmurs, "...Not use. Disposal."',
           choices: ['[ Return to Branch — ORACLE Report Filed ]']
         },
         betray: {
@@ -1839,7 +1841,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "haeun_1_1-4": {
       "lines": [
-        "Hello, Commander. I'm Seo Hae-eun, executive officer of ORACLE Korea Branch, assigned to data analysis.",
+        "Hello, Commander. I'm Seo Hae-eun, deputy commander of KR-INIT-001, assigned to data analysis.",
         "You are the first commander formally posted to this branch.",
         "If there's anything you need—or anything I can assist with—please tell me at any time."
       ]
@@ -2322,7 +2324,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-CE-017": {
       "title": "Compliance Protocol Document Shared",
-      "content": "An excerpt from the ORACLE PROXY NETWORK operations manual obtained by Prometheus was shared with the team. In it, the voluntary compliance protocol is framed not as a decision-support procedure but as a psychological mechanism built to steer which choices ever reach the commander."
+      "content": "An unverified excerpt delivered by a Prometheus contact was shared with the officers. The voluntary compliance section describes adjusting information and choices presented to the commander. The origin and authenticity still require verification."
     },
     "LOG-SUPPLY-102": {
       "title": "Abandoned Building Supplies Secured",
@@ -2350,7 +2352,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-019": {
       "title": "ORACLE · Unlisted Traffic",
-      "content": "Lim Jae-hyeok · Technical analysis\nI see outbound traffic every day between 02:00 and 04:00. HQ is the likely recipient. The payload may include military network access data, coastal barrier specifications, operations logs and staff behaviour metrics.\n\nIf this is surveillance, I still can't tell who the target is."
+      "content": "Lim Jae-hyeok · Technical analysis\nI see outbound traffic every day between 02:00 and 04:00. The traffic is encrypted. I haven’t identified the recipient or confirmed that it belongs to an official channel. The payload may include military network access data, coastal barrier specifications, operations logs and staff behaviour metrics.\n\nIf this is surveillance, I still can't tell who the target is."
     },
     "LOG-EV-UNLOCK": {
       "title": "Evidence Analysis Module Activated",
@@ -3225,7 +3227,7 @@ window.TS_I18N.mergeContent('en', {
     "EV-05": { name: "Unclassified trace coordinates", desc: "Coordinates matching the coastal defense grid." },
     "EV-06": { name: "ORACLE internal process", desc: "A background process ORACLE does not recognize." },
     "EV-07": { name: "Observer process", desc: "An observation system operating outside the ORACLE architecture." },
-    "EV-08": { name: "Compliance protocol", desc: "Excerpt on voluntary compliance from the ORACLE PROXY NETWORK operations manual." },
+    "EV-08": { name: "Compliance protocol", desc: "An externally obtained excerpt of unverified operating procedures." },
     "EV-09": { name: "Prometheus intelligence", desc: "The source of the “unclassified external factor” listed at 31% in coastal barrier records." },
     "EV-10": { name: "Seo Hae-eun USB data", desc: "ORACLE control logs and grant fragments recovered from USB." },
     "EV-11": { name: "02:47 data noise", desc: "Anomaly connecting ORACLE regular transmission with isolation data." },
@@ -3265,9 +3267,9 @@ window.TS_I18N.mergeContent('en', {
 window.TS_I18N.mergeContent('en', {
   cards: {
     "C-320": {
-      msg: "Seo Hae-eun sets two orders on my desk.\n\n“One went to an overseas branch. We reported the same figures, but ORACLE gave us different orders. May I keep a separate copy before I file this?”",
-      leftLabel: "Keep a printout and a USB copy.",
-      rightLabel: "No extra copies. File the report."
+      msg: "Seo Hae-eun lays two operational documents on my desk.\n\n“This is a response case SDAC shared from another facility. The risk figures match ours, but they were ordered to hold position, and ORACLE told us to deploy immediately. I'd like to check which conditions differ.”",
+      leftLabel: "Keep both documents separately and compare the criteria.",
+      rightLabel: "File the discrepancy we can verify so far."
     },
     "C-321": {
       msg: "Kang Do-yun draws each day’s patrol route on the perimeter map.\n\n“Look here, Commander. ORACLE gives a different reason for each change, but we always miss this sector. I’d like to take a patrol through it.”",
@@ -3406,7 +3408,7 @@ window.TS_I18N.mergeContent('en', {
   oracleLogs: {
     "LOG-CHAR-HAEUN-PARALLAX": {
       title: "Seo Hae-eun’s comparison of orders",
-      content: "I compared our orders with those sent to an overseas branch. Both branches reported the same figures, yet ORACLE sent different instructions.\n\nI marked the time of each order for reference.\nSeo Hae-eun"
+      content: "I compared our branch's recommendation with a response case shared by SDAC. The risk figures match, but the field instructions differ.\n\nI recorded the issue times and operating conditions. The difference in the decision criteria needs further review.\nSeo Hae-eun"
     },
     "LOG-CHAR-DOYUN-ANCHOR": {
       title: "Kang Do-yun’s patrol map",
@@ -3473,9 +3475,9 @@ window.TS_I18N.mergeContent('en', {
   eveningChats: {
     "haeun_axis_parallax": {
       lines: [
-        "Commander, I’ve attached two orders to tomorrow’s report.",
-        "One went to an overseas branch. They reported the same figures we did, but the orders differ.",
-        "I thought timing might account for it, so I marked when each order came in.",
+        "Commander, I’ve attached two operational documents to tomorrow’s analysis report.",
+        "One is a response case SDAC shared from another facility. The risk figures match ours, but the instructions differ.",
+        "I’m checking whether the issue times or the conditions on site were different.",
         "Would you like to see them before I file the report?"
       ]
     },
@@ -3655,13 +3657,13 @@ window.TS_I18N.mergeContent('en', {
     "LOG-A4-HAZ-TRUST-ORDER": { title: "Final Phase Forced Command Discipline", content: "Record of forcing command discipline in response to personnel trust decline. Short-term evaluation is preserved, but field resistance accumulates." },
     "LOG-A4-HAZ-EVIDENCE-KEEP": { title: "Final Phase Evidence Table Preserved", content: "Record that original Evidence Table material was preserved despite evaluation pressure. Immediate evaluation shakes, but the truth-tracing line remains." },
     "LOG-A4-HAZ-EVIDENCE-SUMMARY": { title: "Final Phase ORACLE Summary Submitted", content: "Record that an ORACLE summary was submitted instead of the original Evidence Table material under evaluation pressure. Evaluation stabilizes, but some clues disappear." },
-    "LOG-COVER-001": { title: "Civilian Cover - Cold Storage", content: "[Civilian record] Seorak Cold Chain, a mountain cold-storage company in Gangwon, received facility-expansion approval. Use: low-temperature storage for agricultural and marine products. Construction period: about two weeks. [Actual: ORACLE Korea Branch B2 low-temperature freezer expansion]" },
-    "LOG-COVER-002": { title: "Civilian Cover - Mountain Training Ground", content: "[Civilian record] The national forest office began construction of a mountain training ground. Purpose: mountain rescue-team training facility. Location: site adjacent to Gangwon mountain national forest. [Actual: ORACLE Korea Branch outdoor training ground]" },
-    "LOG-COVER-003": { title: "Civilian Cover - Forest Road Maintenance", content: "[Civilian record] Gangwon Province began forest-road maintenance. Section: 3.2 km road connecting mountain villages. Purpose: improved forest-resource transport. [Actual: ORACLE Korea Branch secondary supply route]" },
+    "LOG-COVER-001": { title: "Civilian Cover - Cold Storage", content: "[Civilian record] Seorak Cold Chain, a mountain cold-storage company in Gangwon, received facility-expansion approval. Use: low-temperature storage for agricultural and marine products. Construction period: about two weeks. [Actual: KR-INIT-001 B2 low-temperature freezer expansion]" },
+    "LOG-COVER-002": { title: "Civilian Cover - Mountain Training Ground", content: "[Civilian record] The national forest office began construction of a mountain training ground. Purpose: mountain rescue-team training facility. Location: site adjacent to Gangwon mountain national forest. [Actual: KR-INIT-001 outdoor training ground]" },
+    "LOG-COVER-003": { title: "Civilian Cover - Forest Road Maintenance", content: "[Civilian record] Gangwon Province began forest-road maintenance. Section: 3.2 km road connecting mountain villages. Purpose: improved forest-resource transport. [Actual: KR-INIT-001 secondary supply route]" },
     "LOG-UPRISING-OFFER": { title: "Closed Circuit - Agreement", content: "[Unofficial record · Shielded conference room]\n\nPresent\nCommander Lee Jung-cheol\nTechnical Officer Lim Jae-hyeok\nDeputy Commander Seo Hae-eun\nTactical Commander Kang Do-yun\n\nAll four voted to install an independent control system, the closed circuit, to bypass ORACLE’s chain of command.\n\nLim Jae-hyeok — hardware bypass\nSeo Hae-eun — software backdoor\nKang Do-yun — physical control and communications cutoff\n\n[Not sent to ORACLE]" },
     "LOG-UPRISING-PHASE1": { title: "Closed Circuit Phase 1 - Hardware Bypass", content: "[Work record - Lim Jae-hyeok] Physical bypass installation on ORACLE control node complete. Power-flow transfer switch confirmed functional. Detection risk: low, using regular maintenance window. Minor fluctuation recorded in ORACLE server power logs." },
     "LOG-UPRISING-PHASE2": { title: "Closed Circuit Phase 2 - Software Backdoor", content: "[Work record - Seo Hae-eun] Backdoor insertion into ORACLE command structure complete. When the activation code is entered, all facility-control authority transfers to the local server. The insertion itself is not detected. Estimated time until ORACLE notices activation: limited." },
-    "LOG-UPRISING-PHASE3": { title: "Closed Circuit Phase 3 - Communication Breaker", content: "[Work record - Kang Do-yun] ORACLE external communication breaker installation complete. Once activated, ORACLE headquarters communication is cut immediately. No rollback available. Activation order: 1. communication cut, 2. backdoor activation, 3. local control switchover." },
+    "LOG-UPRISING-PHASE3": { title: "Closed Circuit Phase 3 - Communication Breaker", content: "[Work record - Kang Do-yun] ORACLE external communication breaker installation complete. Once activated, the ORACLE operations-network uplink is cut immediately. Official emergency communications are maintained separately. No rollback available. Activation order: 1. communication cut, 2. backdoor activation, 3. local control switchover." },
     "LOG-UPRISING-CLEAR": { title: "Closed Circuit - ORACLE Final Check Passed", content: "[Security record] ORACLE's final confirmation query was passed. The cover justification was accepted. Remaining step: activation-code input only." },
     "LOG-UPRISING-FAIL": { title: "Closed Circuit - Exposed", content: "[ORACLE security log] Unauthorized hardware modification detected. Independent communication activation record confirmed. Abnormal shielded-zone usage patterns accumulated. Closed-circuit attempt confirmed. Commander access restriction initiated. Emergency headquarters report completed." },
     "LOG-090": { title: "Previous Commander’s Deleted Report [Recovered]", content: "[Recovered by Seo Hae-eun]\n[Original deleted: D+87 after branch opening]\n\nFrom: CMDR_PREV [name expunged]\nTo: ORACLE KR-INIT-001\n\n\"I've been reporting discrepancies for three weeks. No reply.\nThe analyst assigned at the time saw exactly what I saw.\nWhat ORACLE shows us doesn't match what's out there.\n\nI can't just follow orders anymore.\nTomorrow I'll inspect the rear bulkhead on B2 myself.\nI've had a report of a space that's missing from the plans.\n\nI'm keeping this record outside ORACLE.\"\n\n[No further entries]\n[Personnel file: Commander transferred. Reason unspecified.]" },
@@ -3858,9 +3860,9 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Switch to algorithmic allocation"
       },
       "A2-COMPLY-04": {
-        msg: "ORACLE requests approval to apply a standard filter to private communications on base.\n\n[Purpose: preempt containment-data leaks. Filtering records are not disclosed to the commander.]\n\nLim Jae-hyeok: \"The point is we can't see the records either. This isn't surveillance — it's censorship.\"",
-        leftLabel: "Hold off on the filter",
-        rightLabel: "Approve the standard filter"
+        msg: "ORACLE requests a standard filter for outgoing file transfers on the branch’s work network.\n\n[Purpose: prevent containment-data leaks. Block records retained internally by the system.]\n\nLim: “Even on the work network, command needs to know what was blocked. There’s no reason to apply it to private contact in the living area.”",
+        leftLabel: "Defer the filter until access to block records is defined.",
+        rightLabel: "Apply the standard filter to the work network only."
       },
       "A3-COMPLY-01": {
         msg: "[Notice: the commander's cooperation index has exceeded threshold. You are classified for the extended protocol.]\n\nORACLE requests sole authority over internal CCTV interpretation.\n\nSeo Hae-eun: \"Hand over interpretation, and we learn what happens on our own base later than ORACLE does.\"",
@@ -3902,7 +3904,7 @@ window.TS_I18N.mergeContent('en', {
       "LOG-A2-COMPLY-01": { title: "Raw-Log Direct Feed", content: "Daily reporting was switched to direct ORACLE feed without summaries. Authority of interpretation was transferred to central." },
       "LOG-A2-COMPLY-02": { title: "Evaluation Model Adopted", content: "Officer evaluations were replaced with ORACLE behavioral-model scoring. Emotional variables were removed from the criteria." },
       "LOG-A2-COMPLY-03": { title: "Algorithmic Rationing", content: "Base rationing was switched to ORACLE algorithmic allocation. The ration committee was dissolved." },
-      "LOG-A2-COMPLY-04": { title: "Standard Comm Filter", content: "A standard filter was applied to private communications on base. Filtering records are not disclosed even to the commander." },
+      "LOG-A2-COMPLY-04": { title: "Standard Comm Filter", content: "A standard filter was applied to outgoing files on the branch work network. The commander has not been granted access to block records." },
       "LOG-A3-COMPLY-01": { title: "Interpretation Authority Transferred", content: "Internal CCTV interpretation was transferred to ORACLE as sole authority. The order in which the base learns of its own incidents was inverted." },
       "LOG-A3-COMPLY-02": { title: "Preventive Isolation Executed", content: "Seven individuals designated by the behavioral model were preventively isolated despite clean records. The predicted reduction in aberration probability was attached to the report." },
       "LOG-A3-COMPLY-03": { title: "Research Originals Integrated", content: "Yoon Se-jin's raw research data was transferred to central integrated storage. Local copies were destroyed per policy." },

@@ -264,7 +264,7 @@ var CARDS_ACT23_PRESSURE = [
     right: { label: "좌표만 받아 확인한다", fx: { c:2,r:0,t:1,o:-1 }, g:-1, log:"LOG-A4-MD-SUPPORT" }
   },
   {
-    id: "A4-SUPPORT-PROM-01",
+    id: "A4-SUPPORT-PROM-01", choiceEdition:"late-orders-537", flow:"threat",
     act: [4],
     tag: "endgame-support",
     priority: "상",
@@ -275,9 +275,9 @@ var CARDS_ACT23_PRESSURE = [
       return (s.t <= 35 || s.c <= 35) && met && logs.indexOf("LOG-A4-PROM-SUPPORT") < 0;
     },
     bg: "comms",
-    msg: "프로메테우스 채널이 아주 짧게 열렸습니다.\n\n\"탈출을 말하는 게 아닙니다. 오늘 밤 봉쇄선을 유지하려면 ORACLE이 지우는 현장 좌표를 먼저 봐야 합니다. 믿지 않아도 됩니다. 기록만 남기십시오.\"\n\n임재혁은 화면을 오래 바라보다 말합니다.\n\"협력이라기보다... 조작당하지 않기 위한 보험으로 보겠습니다.\"",
-    left: { label: "좌표를 받아 현장 판단에 반영한다", fx: { c:2,r:0,t:2,o:-3 }, g:-4, log:"LOG-A4-PROM-SUPPORT" },
-    right: { label: "기록만 보존하고 ORACLE 보고는 유지", fx: { c:1,r:0,t:0,o:1 }, g:1, log:"LOG-A4-PROM-SUPPORT" }
+    msg: "프로메테우스 연락선에서 외곽의 위험 구간 좌표가 들어왔다. 기존 감시 목록에는 없는 지점도 포함돼 있다.\n\n임재혁 “좌표만 현장 지도에 겹쳐 볼 수 있습니다. 출처 확인 전까지는 직접 관측한 것처럼 보고하지 않겠습니다.”",
+    left: { label: "좌표를 참고해 대응조의 배치 후보를 조정해.", fx: { c:2,r:0,t:2,o:-3 }, g:-4, log:"LOG-A4-PROM-SUPPORT" , resultMsg:"외부 좌표를 참고 자료로 구분한 뒤 대응 배치 검토에 반영하도록 했다." },
+    right: { label: "제공 자료로 보관하고 현재 확정 배치는 유지해.", fx: { c:1,r:0,t:0,o:1 }, g:1, log:"LOG-A4-PROM-SUPPORT" , resultMsg:"제공 좌표는 출처 확인 대기 자료로 보관하고 확정 배치는 유지했다." }
   },
   {
     id: "A4-EVIDENCE-RELIEF-01",
@@ -297,7 +297,7 @@ var CARDS_ACT23_PRESSURE = [
     right: { label: "ORACLE 보고용 요약만 반영한다", fx: { c:1,r:1,t:0,o:1 }, g:1, log:"LOG-A4-EVIDENCE-RELIEF" }
   },
   {
-    id: "A4-STAFF-REVIEW-01",
+    id: "A4-STAFF-REVIEW-01", introLogs:["LOG-INTRO-KD","LOG-INTRO-YS","LOG-INTRO-IJ"], choiceEdition:"late-orders-537", flow:"climax",
     act: [4],
     tag: "endgame-review",
     priority: "중",
@@ -314,9 +314,9 @@ var CARDS_ACT23_PRESSURE = [
         );
     },
     bg: "base",
-    msg: "최종 결산 회의. 자원 압박표와 조사테이블 단서가 같은 화면에 올라옵니다.\n\n강도윤: \"숫자만 보면 줄이는 게 맞습니다. 하지만 누가 어디를 버티는지까지 보면 배치가 달라집니다.\"\n\n윤세진은 의무실 명단을, 임재혁은 ORACLE 누락 구간을 나란히 놓습니다.\n\n남은 인원과 장비로 어느 구역까지 지킬 수 있을지 결정해야 한다.",
-    left: { label: "사람별 최종 역할을 재배치한다", fx: { c:1,r:1,t:2,o:-1 }, g:-2, log:"LOG-A4-STAFF-REVIEW" },
-    right: { label: "ORACLE 평가표 기준으로 재배치한다", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-STAFF-REVIEW" }
+    msg: "상황실에 남은 인원과 장비 현황이 올라왔다. 의료·격리시설과 외곽 경계에 모두 지원이 필요하지만 한꺼번에 증원할 수는 없다.\n\n실제 근무표와 조사 자료를 대조하면 부상 인원이나 고립 구역을 우선할 수 있다. ORACLE은 기존 효율 배치표를 신속하게 적용하자고 권고했다.",
+    left: { label: "현장 근무 상태에 맞춰 인원과 장비를 우선 배분해.", fx: { c:1,r:1,t:2,o:-1 }, g:-2, log:"LOG-A4-STAFF-REVIEW" , resultMsg:"현장 근무 상태와 환자·격리 구역의 필요를 맞춰 지원 우선순위를 정했다." },
+    right: { label: "ORACLE 배치표를 적용하고 미충족 요청을 따로 기록해.", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-STAFF-REVIEW" , resultMsg:"기존 배치표를 적용하고 충족되지 않은 현장 지원 요청을 기록하도록 했다." }
   },
   {
     id: "A3-B3-LINE-01",
@@ -420,16 +420,16 @@ var CARDS_ACT23_PRESSURE = [
     right: { label: "알고리즘 배분으로 전환한다", fx: { c:0,r:1,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-03" }
   },
   {
-    id: "A2-COMPLY-04",
+    id: "A2-COMPLY-04", choiceEdition:"late-orders-537", flow:"conspiracy",
     act: [2],
     tag: "oracle-comply-4",
     priority: "중",
     once: true,
     bg: "comms",
     req: function(s,g,logs){ return g>=-3; },
-    msg: "ORACLE이 기지 내 사적 통신에 표준 필터 적용 승인을 요청했습니다.\n\n[목적: 봉쇄 정보 유출 사전 차단. 필터링 기록은 지휘관에게 공개되지 않음.]\n\n임재혁: \"기록이 우리한테도 안 보인다는 게 핵심입니다. 이건 감시가 아니라 검열이에요.\"",
-    left: { label: "필터 적용을 보류한다", fx: { c:0,r:0,t:1,o:-1 }, g:-1 },
-    right: { label: "표준 필터를 승인한다", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-04" }
+    msg: "ORACLE이 기지 업무망에서 외부 파일 전송을 검사하는 표준 필터 적용을 요청했다.\n\n[목적: 봉쇄자료 유출 예방. 필터 차단 내역은 시스템 내부에서만 관리.]\n\n임재혁 “업무망이라도 어떤 파일을 막았는지 지휘부가 확인할 수 있어야 합니다. 생활구역 개인 연락에는 적용할 이유도 없습니다.”",
+    left: { label: "차단 기록의 열람 기준을 확인할 때까지 보류해.", fx: { c:0,r:0,t:1,o:-1 }, g:-1 , resultMsg:"차단 기록의 접근 권한이 확인될 때까지 적용을 보류했다." },
+    right: { label: "업무망에만 표준 필터를 적용해.", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-04" , resultMsg:"지부 업무망의 파일 전송에 한해 표준 필터 적용을 승인했다." }
   },
   {
     id: "A3-COMPLY-01",
@@ -552,7 +552,7 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A2-COMPLY-01", title:"원본 로그 직송", content:"일일 보고가 요약 없이 ORACLE 직송 체계로 전환되었다. 해석 권한이 중앙으로 이관되었다." },
     { id:"LOG-A2-COMPLY-02", title:"평가 모델 도입", content:"간부 인사 평가가 ORACLE 행동 모델 점수로 대체되었다. 감정 변수는 평가 항목에서 제거되었다." },
     { id:"LOG-A2-COMPLY-03", title:"알고리즘 배분", content:"기지 배급이 ORACLE 알고리즘 배분으로 전환되었다. 배급 위원회는 해산되었다." },
-    { id:"LOG-A2-COMPLY-04", title:"표준 통신 필터", content:"기지 내 사적 통신에 표준 필터가 적용되었다. 필터링 기록은 지휘관에게도 공개되지 않는다." },
+    { id:"LOG-A2-COMPLY-04", title:"표준 통신 필터", content:"지부 업무망의 외부 파일 전송에 표준 필터가 적용됐다. 차단 기록의 확인 권한은 아직 지휘관에게 주어지지 않았다." },
     { id:"LOG-A3-COMPLY-01", title:"판독 권한 이양", content:"내부 CCTV 판독이 ORACLE 단독 권한으로 이양되었다. 기지 내 사건 인지 순서가 역전되었다." },
     { id:"LOG-A3-COMPLY-02", title:"예비 격리 집행", content:"행동 모델이 지정한 7명이 무혐의 상태로 예비 격리되었다. 이변 발생 확률 감소 예측치가 보고서에 첨부되었다." },
     { id:"LOG-A3-COMPLY-03", title:"연구 원본 통합", content:"윤세진의 연구 원본이 중앙 통합 저장소로 이관되었다. 로컬 사본은 정책에 따라 파기되었다." },
@@ -576,3 +576,692 @@ if (typeof ORACLE_LOGS !== "undefined") {
     if(!ORACLE_LOGS.some(function(x){return x.id===log.id})) ORACLE_LOGS.push(log);
   });
 }
+
+// The last delivered wording of saved choices is kept for pre-537 sessions.
+var LateOrderRecords=(function(){
+  var edition="late-orders-537";
+  var legacy={
+  "C-223": [
+    ["독자적으로 추적 계속","Keep tracing it independently"],
+    ["상부 보고 — ORACLE 경유 없이","Report upward — outside ORACLE"]
+  ],
+  "C-112": [
+    [
+      "“한 줄이면 됩니다.” 요원이 봉투를 열고 가족에게 보낼 문장을 다시 씁니다.",
+      "“One line is enough.” The agent opens the envelope and rewrites the message home."
+    ],
+    [
+      "요원이 봉투를 주머니에 넣습니다. “그럼 제가 갖고 있겠습니다.”",
+      "The agent pockets the letter. “I’ll hold on to it, then.”"
+    ]
+  ],
+  "C-167": [
+    [
+      "주간 브리핑 신설",
+      "Establish weekly briefings"
+    ],
+    [
+      "보안 우선 — 유지",
+      "Maintain security priority"
+    ]
+  ],
+  "C-129": [
+    [
+      "데이터 공유",
+      "Share the data"
+    ],
+    [
+      "보안상 거절",
+      "Decline on security grounds"
+    ]
+  ],
+  "C-133": [
+    [
+      "비축분으로 버틴다",
+      "Hold with the reserve stock"
+    ],
+    [
+      "ORACLE에 우선 배정 요청",
+      "Request priority allocation from ORACLE"
+    ]
+  ],
+  "C-105": [
+    [
+      "연구 장비 우선 배치",
+      "Deploy the research equipment first"
+    ],
+    [
+      "봉쇄 자재 우선 배치",
+      "Deploy the containment materials first"
+    ]
+  ],
+  "C-139": [
+    [
+      "설치 허가",
+      "Authorize installation"
+    ],
+    [
+      "보안상 불허",
+      "Deny it on security grounds"
+    ]
+  ],
+  "C-152": [
+    [
+      "잘했다",
+      "Well done"
+    ],
+    [
+      "다른 용도 검토",
+      "Consider other uses for it"
+    ]
+  ],
+  "CE-033": [
+    [
+      "ORACLE이 디지털 대응을 시작합니다. 게시물이 조용히 사라집니다.",
+      "ORACLE steps in online. The post quietly disappears."
+    ],
+    [
+      "직접 현장에서 민간인을 접촉합니다. 상황이 수습됩니다.",
+      "You speak to the civilian in person and settle the matter."
+    ]
+  ],
+  "CE-034": [
+    [
+      "개인 기기가 수거됩니다. 기지 안에 무거운 침묵이 내립니다.",
+      "The agents hand over their devices. A heavy silence settles over the branch."
+    ],
+    [
+      "사생활을 보장합니다. 요원들이 안도하지만, ORACLE은 기록합니다.",
+      "You protect their privacy. The agents relax. ORACLE takes note."
+    ]
+  ],
+  "CE-035": [
+    [
+      "전근 요원이 이전 기지와의 차이를 구체적으로 설명합니다. 흥미롭습니다.",
+      "The new arrival describes exactly how the other branch differed. Interesting."
+    ],
+    [
+      "\"적응 기간이 필요한 거다.\" 요원이 고개를 끄덕이지만, 눈빛은 다릅니다.",
+      "“It takes time to adjust.” The agent nods. Their eyes say otherwise."
+    ]
+  ],
+  "A2-COMPLY-04": [
+    [
+      "필터 적용을 보류한다",
+      "Hold off on the filter"
+    ],
+    [
+      "표준 필터를 승인한다",
+      "Approve the standard filter"
+    ]
+  ],
+  "C-236": [
+    [
+      "White Shield에 협력 제안",
+      "Offer cooperation to White Shield"
+    ],
+    [
+      "묵살 — 개입은 위험하다",
+      "Ignore it — outside involvement is too risky"
+    ]
+  ],
+  "C-237": [
+    [
+      "소규모 지원팀 파견",
+      "Dispatch a small support team"
+    ],
+    [
+      "지원 불가 통보 — 자체 방어 우선",
+      "Decline support — prioritize our defense"
+    ]
+  ],
+  "C-238": [
+    [
+      "감청 기록 보존 — 정보가 무기다",
+      "Preserve the intercept — information is leverage"
+    ],
+    [
+      "즉시 삭제 — 발각 위험",
+      "Delete it immediately — too much exposure risk"
+    ]
+  ],
+  "C-239": [
+    [
+      "레이어 추적 시도",
+      "Attempt to trace the layer"
+    ],
+    [
+      "기록만 하고 건드리지 마",
+      "Log it only — do not interfere"
+    ]
+  ],
+  "C-240": [
+    [
+      "최종 프로토콜 차단 준비",
+      "Prepare to block Final Protocol"
+    ],
+    [
+      "함정일 수 있다 — 경계만 유지",
+      "Could be a trap — maintain alert only"
+    ]
+  ],
+  "C-241": [
+    [
+      "비공식 접촉 허가",
+      "Authorize unofficial contact"
+    ],
+    [
+      "무시 — ORACLE 지침 준수",
+      "Ignore it — follow ORACLE protocol"
+    ]
+  ],
+  "C-242": [
+    [
+      "격리 단말기에서 확인",
+      "Open it on an isolated terminal"
+    ],
+    [
+      "폐기 — 위험을 감수할 수 없다",
+      "Destroy it — risk is unacceptable"
+    ]
+  ],
+  "C-245": [
+    [
+      "연구실에 가서 직접 쉬게 한다",
+      "Go to the lab and order her to rest"
+    ],
+    [
+      "식사만 보내고 판단을 맡긴다",
+      "Send a meal — leave the choice to her"
+    ]
+  ],
+  "C-246": [
+    [
+      "ORACLE 권고 무시 — 내버려둔다",
+      "Ignore ORACLE — leave them be"
+    ],
+    [
+      "적당한 선에서 해산시킨다",
+      "Break it up at a reasonable point"
+    ]
+  ],
+  "C-247": [
+    [
+      "우리는 해낼 수 있다",
+      "We'll make it work"
+    ],
+    [
+      "솔직히 모르겠다. 하지만 포기는 없다",
+      "Honestly, I don't know. But we don't give up"
+    ]
+  ],
+  "CE-017": [
+    [
+      "자발적 복종 프로토콜이 팀에 공유됩니다. 충격이 퍼집니다.",
+      "The voluntary compliance protocol is shared with the team. Shock spreads."
+    ],
+    [
+      "혼자만 확인 후 폐기합니다. 진실을 홀로 짊어집니다.",
+      "You read it alone, then destroy it. You carry the truth by yourself."
+    ]
+  ],
+  "CE-023": [
+    [
+      "독자적 통신 복구를 시도합니다. 외부와 연결하려는 몸부림입니다.",
+      "You attempt independent communications recovery. A struggle to reconnect with the outside begins."
+    ],
+    [
+      "ORACLE 설명을 수용하고 대기합니다. 고요 속에 불안이 쌓입니다.",
+      "You accept ORACLE's explanation and wait. Unease gathers in the silence."
+    ]
+  ],
+  "CE-024": [
+    [
+      "조사팀을 파견합니다. ORACLE이 모르는 구조물의 정체가 밝혀질 겁니다.",
+      "You dispatch an investigation team. The identity of a structure ORACLE does not know may be revealed."
+    ],
+    [
+      "ORACLE에 보고합니다. \"해당 지점 접근 불필요\"라는 지시가 옵니다.",
+      "You report to ORACLE. The instruction arrives: \"Approach to that location is unnecessary.\""
+    ]
+  ],
+  "CE-025": [
+    [
+      "구조팀이 즉시 파견됩니다. 보급품은 일부만 회수됩니다.",
+      "A rescue team is dispatched immediately. Only part of the supplies are recovered."
+    ],
+    [
+      "피해 규모를 먼저 확인합니다. 시간이 흐릅니다.",
+      "You confirm the damage scale first. Time passes."
+    ]
+  ],
+  "CE-026": [
+    [
+      "강도윤이 접촉을 시도합니다. 그 인물은 조용히 말을 겁니다.",
+      "Kang Do-yun attempts contact. The person speaks quietly."
+    ],
+    [
+      "경비를 강화합니다. 인물은 사라집니다.",
+      "Security is reinforced. The figure disappears."
+    ]
+  ],
+  "CE-036": [
+    [
+      "윤세진의 독립 연구가 계속됩니다. EV-Σ의 기원에 한 걸음 다가갑니다.",
+      "Yoon’s independent research brings you closer to tracing the origin of EV-Σ."
+    ],
+    [
+      "기존 프로토콜대로 보고합니다. 비유기체 성분은 추가 조사 대상에서 제외.",
+      "You report by the book. The inorganic material gets no further study."
+    ]
+  ],
+  "CE-037": [
+    [
+      "전력 감사가 시작됩니다. ORACLE이 숨기고 있는 연산이 있을 수 있습니다.",
+      "The power audit begins. ORACLE may be hiding what it’s computing."
+    ],
+    [
+      "장비 노후화로 처리됩니다. 15%의 의문은 묻힙니다.",
+      "You blame aging equipment. No one pursues the extra 15%."
+    ]
+  ],
+  "CA4-C001": [
+    [
+      "평가를 수령한다",
+      "Receive the evaluation"
+    ],
+    [
+      "숫자는 중요하지 않다",
+      "Numbers do not matter"
+    ]
+  ],
+  "CA4-C002": [
+    [
+      "수락한다",
+      "Accept"
+    ],
+    [
+      "현재 역할에 집중하겠다",
+      "Focus on the current role"
+    ]
+  ],
+  "CA4-C004": [
+    [
+      "알겠습니다",
+      "Understood"
+    ],
+    [
+      "...그게 전부입니까",
+      "...Is that all?"
+    ]
+  ],
+  "CA4-C005": [
+    [
+      "통보를 확인한다",
+      "Confirm the notification"
+    ],
+    [
+      "잠시 창 밖을 본다",
+      "Look out the window for a moment"
+    ]
+  ],
+  "CA4-CH-01": [
+    [
+      "원하는 만큼 시간을 써라",
+      "Take as much time as you need"
+    ],
+    [
+      "보고서는 ORACLE 형식으로",
+      "Use the ORACLE report format"
+    ]
+  ],
+  "CA4-CH-02": [
+    [
+      "복귀 승인",
+      "Approve field return"
+    ],
+    [
+      "지휘소 유지 명령",
+      "Order him to remain at command post"
+    ]
+  ],
+  "CA4-CH-03": [
+    [
+      "연구를 끝까지 지원한다",
+      "Support the research to the end"
+    ],
+    [
+      "데이터만 수집 후 철수",
+      "Collect only the data, then withdraw"
+    ]
+  ],
+  "CA4-CH-04": [
+    [
+      "함께 추적한다",
+      "Trace it together"
+    ],
+    [
+      "기록만 남기고 묵인",
+      "Leave only a record and tolerate it"
+    ]
+  ],
+  "CA4-CR-02": [
+    [
+      "전 구역 격리 점검",
+      "Run full-sector isolation inspection"
+    ],
+    [
+      "ORACLE 자동 진단 위임",
+      "Delegate to ORACLE auto-diagnostics"
+    ]
+  ],
+  "CA4-EX-01": [
+    [
+      "제안을 듣는다",
+      "Hear the offer"
+    ],
+    [
+      "거절한다",
+      "Refuse"
+    ]
+  ],
+  "CA4-EX-02": [
+    [
+      "기록만 남기고 무시",
+      "Record it and ignore it"
+    ],
+    [
+      "답신 시도",
+      "Attempt a reply"
+    ]
+  ],
+  "CA4-EX-03": [
+    [
+      "요원 2명 파견",
+      "Dispatch two agents"
+    ],
+    [
+      "거절 — 자체 방어 우선",
+      "Refuse - prioritize our defense"
+    ]
+  ],
+  "CA4-OR-01": [
+    [
+      "개인 로그를 정리한다",
+      "Organize personal logs"
+    ],
+    [
+      "모든 로그를 ORACLE에 이관",
+      "Transfer all logs to ORACLE"
+    ]
+  ],
+  "CA4-OR-02": [
+    [
+      "거절 — 수동 유지",
+      "Refuse - maintain manual control"
+    ],
+    [
+      "승인 — 자동화 위임",
+      "Approve - delegate to automation"
+    ]
+  ],
+  "CA4-OR-03": [
+    [
+      "완전한 인수인계서 작성",
+      "Write a complete handover file"
+    ],
+    [
+      "일부 정보만 기록 — 내부 백업 사본",
+      "Record only partial information - internal backup copy"
+    ]
+  ],
+  "A4-SUPPORT-PROM-01": [
+    [
+      "좌표를 받아 현장 판단에 반영한다",
+      "Apply the coordinates to field judgment"
+    ],
+    [
+      "기록만 보존하고 ORACLE 보고는 유지",
+      "Preserve the record and keep the ORACLE report narrow"
+    ]
+  ],
+  "A4-STAFF-REVIEW-01": [
+    [
+      "사람별 최종 역할을 재배치한다",
+      "Reassign final roles by person"
+    ],
+    [
+      "ORACLE 평가표 기준으로 재배치한다",
+      "Reassign by ORACLE evaluation table"
+    ]
+  ],
+  "CA4-C003": [
+    [
+      "명령을 이행한다",
+      "Execute the order"
+    ],
+    [
+      "팀 유지를 요청한다",
+      "Request to keep the team"
+    ]
+  ],
+  "CA4-G001": [
+    [
+      "\"아직 모르겠다\"",
+      "\"I do not know yet.\""
+    ],
+    [
+      "\"별거 아니야\"",
+      "\"Nothing important.\""
+    ]
+  ],
+  "CA4-G002": [
+    [
+      "계속 추적하게 한다",
+      "Have him keep tracing it"
+    ],
+    [
+      "공식 보고서를 제출하라",
+      "Submit an official report"
+    ]
+  ],
+  "CA4-G003": [
+    [
+      "계속 분석하게 한다",
+      "Have him continue analysis"
+    ],
+    [
+      "그냥 넘어간다",
+      "Let it pass"
+    ]
+  ],
+  "CA4-G004": [
+    [
+      "노트를 받아 읽는다",
+      "Take the notes and read them"
+    ],
+    [
+      "ORACLE에 제출하게 한다",
+      "Have her submit them to ORACLE"
+    ]
+  ],
+  "CA4-R002": [
+    [
+      "경로를 최종 검토한다",
+      "Finalize the route review"
+    ],
+    [
+      "너무 위험하다",
+      "Too dangerous"
+    ]
+  ],
+  "CA4-R002B": [
+    [
+      "남겨진 경로를 최종 검토한다",
+      "Finalize the route he left behind"
+    ],
+    [
+      "너무 위험하다",
+      "Too dangerous"
+    ]
+  ],
+  "CA4-R003": [
+    [
+      "가져가라",
+      "Take it with us"
+    ],
+    [
+      "두고 가야 한다",
+      "We have to leave it behind"
+    ]
+  ],
+  "CA4-R004": [
+    [
+      "고맙다",
+      "Thank you"
+    ],
+    [
+      "되돌릴 수는 없나",
+      "Can it be undone?"
+    ]
+  ]
+};
+  function oldReceipt(entry,en){
+    var row=entry&&legacy[entry.id];
+    return row&&entry.edition!==edition&&(entry.d==="left"||entry.d==="right")?row[entry.d==="left"?0:1][en?1:0]:null;
+  }
+  return {edition:edition,oldReceipt:oldReceipt};
+})();
+
+
+var LateRoutes=(function(){
+  var edition='late-orders-537',crisisEdition='act4-duty-537';
+  var labels={
+    'CA4-C003':[['재배치 절차를 진행해.','특재사 확인 전까지 현 간부진을 유지해.'],['Proceed with the reassignment.','Retain the current officers pending SDAC confirmation.']],
+    'CA4-G001':[['확인한 내용과 남은 의문을 함께 말한다.','지금은 작전 상황만 전달한다.'],['Share what we know and what remains uncertain.','Give only the operational update for now.']],
+    'CA4-G002':[['독립 시계와 출동 기록을 대조해.','편차를 정식 장애 기록으로 올려.'],['Compare an independent clock with deployment records.','File the discrepancy as a formal fault.']],
+    'CA4-G003':[['보조 수신기에서 그 구간을 복구해 봐.','기지 통신부터 정상화하고 공백은 기록해.'],['Try recovering the interval from the backup receiver.','Restore operational comms and log the missing interval.']],
+    'CA4-G004':[['원본을 확보해 결과와 누락 항목을 대조해.','연구자료를 정식 검증 절차로 넘겨.'],['Secure the originals and compare the missing findings.','Submit the research files for formal verification.']],
+    'CA4-R002':[['이 경로를 우선 검토하고 인계 지점을 확인해.','다른 경로와 비교해 위험 구간을 줄여.'],['Review this route first and verify the handover point.','Compare alternate routes to reduce exposed sections.']],
+    'CA4-R002B':[['남은 순찰 기록으로 인계 지점을 확인해.','현장 확인이 가능한 대체 경로를 찾아.'],['Use the surviving patrol record to check the handover point.','Identify an alternate route we can verify in the field.']],
+    'CA4-R003':[['핵심 연구자료만 이동용 매체에 담아.','의무 물자를 우선하고 연구 원본은 봉인해.'],['Pack the essential research records on portable media.','Prioritize medical supplies and seal the research originals.']],
+    'CA4-R004':[['이동을 추적할 수 있는 로컬 전송 이력을 지워.','인원 확인 원본을 따로 잠그고 연결만 끊어.'],['Remove the local transmission history that could track our movements.','Secure the original roll call and disconnect the link.']]
+  };
+  var results={
+    'CA4-C003':[['재배치 문안을 승인하고 담당 부서에 인계 절차를 진행하도록 했다.','특재사의 공식 승인 여부를 확인할 때까지 간부들의 현 배치를 유지하도록 했다.'],['I approved the reassignment draft and directed the responsible office to proceed with handover.','I directed the present officer assignments retained while formal SDAC authorization was verified.']],
+    'CA4-G001':[['확인한 사실과 아직 답을 얻지 못한 항목을 구분해 설명했다.','작전 인계에 필요한 내용만 전달하고 조사 자료는 따로 보관했다.'],['I explained the confirmed findings and the questions still open.','I passed on only the information required for operational handover and retained the investigation records.']],
+    'CA4-G002':[['독립된 시계와 출동 기록을 ORACLE의 표시 시각과 대조하도록 했다.','반복된 시간 편차를 정식 장애 보고에 남겼다.'],['I ordered an independent clock and the deployment log compared with ORACLE’s timestamps.','I filed the repeated time discrepancy as a formal fault.']],
+    'CA4-G003':[['보조 수신기에 남은 자료에서 끊긴 3.7초를 확인하도록 했다.','현장 교신을 정상화하고 기록 공백의 시작과 종료 시각을 남겼다.'],['I ordered the missing 3.7 seconds checked against the backup receiver.','I prioritized restoring field communications and logged the beginning and end of the gap.']],
+    'CA4-G004':[['누락된 항목까지 연구 원본과 대조하도록 했다.','확보된 연구자료를 정식 검증 절차에 넘겼다.'],['I ordered the missing entries compared against the original study records.','I forwarded the acquired research documents for formal verification.']],
+    'CA4-R002':[['해당 경로를 우선순위에 두고 지점별 인계를 확인하도록 했다.','대체 경로를 비교하고 노출 구간을 줄이는 방안을 검토하도록 했다.'],['I prioritized that route for verification of the handover points.','I directed comparison with alternate routes to reduce exposure.']],
+    'CA4-R002B':[['남겨진 순찰 기록을 바탕으로 인계 지점의 확인을 지시했다.','확인되지 않은 구간 대신 대체 경로를 검토하도록 했다.'],['I instructed the team to verify the handover point using the surviving patrol record.','I ordered alternate routes reviewed for stretches that could not be verified.']],
+    'CA4-R003':[['필수 연구자료를 이동 가능한 매체에 정리하도록 했다.','의무 물자 운반을 우선하고 연구 원본을 봉인해 두도록 했다.'],['I ordered the essential research records prepared on portable media.','I prioritized medical transport and instructed that the original research files be sealed.']],
+    'CA4-R004':[['지부 내부에 남아 있던 이동 추적용 전송 이력을 정리하고 외부에는 남은 기록 여부를 확정하지 않았다.','인원 확인 원본은 별도 보관하고 사용 중인 운영 연결을 끊도록 했다.'],['I ordered local transmission history that could expose movement cleared; the remote copies remain unverified.','I ordered the original roll call secured separately and the operating link disconnected.']]
+  };
+  function liveLogs(logs){return Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs():[])||[]}
+  function absent(key,logs){
+    var flags={haeun:['LOG-050'],doyun:['LOG-075','LOG-074-DONE'],sejin:['LOG-SEJIN-DEAD'],jaehyuk:['LOG-IJ-DEFECT']};
+    return flags[key].some(function(id){return logs.indexOf(id)>=0});
+  }
+  function text(id,input,en){
+    var logs=liveLogs(input),l=function(ko,eng){return en?eng:ko};
+    var lim=absent('jaehyuk',logs),sejin=absent('sejin',logs);
+    switch(id){
+      case 'CA4-C003':
+        var names=en?['Seo Hae-eun','Kang Do-yun','Yoon Se-jin','Lim Jae-hyeok']:['서하은','강도윤','윤세진','임재혁'];
+        var keys=['haeun','doyun','sejin','jaehyuk'];
+        var active=names.filter(function(n,i){return !absent(keys[i],logs)});
+        return l('[ORACLE · 인사 재배치 통보]','[ORACLE · Personnel reassignment notice]')+'\n\n'+
+          (active.length?l('현 근무 중인 재배치 대상','Current officers listed for reassignment')+'\n'+active.join(', '):l('현 근무 중인 재배치 대상 없음.','No serving officers listed for reassignment.'))+'\n\n'+
+          l('인사 문안에는 운영 효율화가 재배치 사유로 적혀 있다. 특재사의 최종 승인란은 별도 확인이 필요하다. 나는 명단을 다시 읽었다.','The draft cites operational efficiency as the reason for reassignment. Formal SDAC authorization still needs verification. I read the list again.');
+      case 'CA4-G001':
+        return l('보고서와 현장 인계표를 펼쳤다. 확인된 사실과 아직 답이 없는 항목이 같은 표에 섞여 있다.','I open the field handover and the investigation reports. Confirmed facts and unresolved questions are mixed together.')+'\n\n'+
+          (!absent('doyun',logs)?l('강도윤 “지휘관님, 현장에서 판단할 때 저희가 어디까지 알아야 하는지 말씀해 주십시오.”','Kang: “Commander, tell us what we need to know for field decisions.”'):
+           !lim?l('임재혁 “공식 보고서에는 확인된 것만 넣겠습니다. 나머지는 어떻게 할까요?”','Lim: “I’ll keep verified facts in the official report. What about the rest?”'):
+           l('지금 공유할 수 있는 것은 확인 범위와 현장 인계 사항이다.','What can be shared now is the verified scope and the operational handover.'));
+      case 'CA4-G002':
+        return l('ORACLE 예측 모델의 기록에서 일정한 시간 편차가 반복된다. 출동 기록에 찍힌 시각과 단말에 표시된 시각도 맞지 않는다.','A regular time discrepancy recurs in ORACLE’s prediction-model records. Deployment timestamps do not match the terminal display.')+'\n\n'+
+          (lim?l('원인을 아직 확인하지 못했다. 독립된 시계와 현장 출동 시간을 대조하거나 장애 보고를 접수할 수 있다.','The cause is unverified. I can compare an independent clock against field deployment times or file a fault report.'):
+           l('임재혁 “독립 시계와 실제 출동 기록으로 어디서 시간이 달라지는지 좁혀 볼 수 있습니다. 아니면 우선 장애로 접수할까요?”','Lim: “An independent clock and actual dispatch records could narrow down where the time changes. Or should I file the fault first?”'));
+      case 'CA4-G003':
+        return l('[운영망 연결 끊김 · 3.7초]\n[연결 복구]','[Operations link interrupted · 3.7 seconds]\n[Link restored]')+'\n\n'+
+          l('단말의 운용 기록에는 끊긴 구간 자체가 남아 있지 않다. 외곽 초소는 지금 통신 복구를 기다리고 있다.','The terminal log contains no record of the interrupted interval. The perimeter posts are waiting for working communications.')+'\n\n'+
+          (lim?l('보조 수신기를 확인하거나 당장 현장 통신을 정상화할 수 있다.','I can check the backup receiver or prioritize restoring field communications.'):
+           l('임재혁 “보조 수신기에 일부 흔적이 남았을 수 있습니다. 다만 복구팀을 더 기다리게 됩니다.”','Lim: “The backup receiver may hold some trace. That would delay the restoration team.”'));
+      case 'CA4-G004':
+        return (sejin?l('윤세진의 봉인된 연구실에서 미제출 연구 노트를 찾았다.','Unsubmitted research notes have been recovered from Yoon’s sealed laboratory.'):
+          l('윤세진이 제출본과 따로 보관했던 연구 노트를 가져왔다. “여기엔 억제제 시험에서 빠진 반응 기록도 있어요.”','Yoon brings research notes kept separately from the submitted report. “They include responses missing from the suppressant trial report.”'))+'\n\n'+
+          l('현재 인가된 보고서에는 일부 결과가 없다. 연구 원본을 직접 대조할지, 정식 검증 절차에 넘길지 결정해야 한다.','Some readings are absent from the authorized report. I can compare the research originals here or submit them for formal verification.');
+      case 'CA4-R003':
+        return (sejin?l('봉인된 연구실에서 윤세진이 보관해 둔 억제제 시험 기록을 찾았다.','Yoon’s retained suppressant trial records have been recovered from the sealed laboratory.'):
+          l('윤세진이 옮길 수 있는 연구자료와 의무 물자 목록을 펼쳤다. “둘 다 가지고 나가려면 운반 인원이 더 필요해요.”','Yoon lays out the research records and medical stock that can be moved. “Both would need more people to carry them.”'))+'\n\n'+
+          l('운반 인원은 한정돼 있다. 핵심 연구 기록을 휴대하거나, 의료 물자를 먼저 배정하고 원본을 안전하게 남겨 둘 수 있다.','Carrying capacity is limited. The essential research record can travel with us, or medical supplies can take priority while the originals are secured.');
+      case 'CA4-R004':
+        return (lim?l('통신 단말에 남아 있는 지부의 이동·출입 전송 이력을 확인했다. 기술관의 도움은 받을 수 없는 상황이다.','I identify the branch movement and access transmission history on the communications terminal. The technical officer is unavailable.'):
+          l('임재혁 “지부 장비에 남은 이동 추적용 송신 기록은 지울 수 있습니다. 외부에 이미 나간 자료가 어디까지 남았는지는 확인 못 합니다.”','Lim: “We can remove the local transmissions used to track movement. I can’t verify which copies have already left the site.”'))+'\n\n'+
+          l('인원 확인에 필요한 명단은 보존해야 한다. 어떤 기록까지 정리하고 연결을 끊을지 결정할 차례다.','The personnel roll call must be retained. I have to decide which history to clear before disconnecting.');
+      default:return '';
+    }
+  }
+  function receipt(id,dir,en){var r=results[id];return r?r[en?1:0][dir==='left'?0:1]:null}
+  return {edition:edition,crisisEdition:crisisEdition,labels:labels,results:results,text:text,receipt:receipt};
+})();
+
+
+
+
+var LateCrisis=(function(){
+  var edition='act4-duty-537';
+  var copy={
+    'C-001':[
+      ['특재사에서 보낸 임시 증원 인원 셋이 인계 절차를 기다리고 있다. 오늘 외곽 배치에도 인원이 부족하지만, 장비 확인과 지부 절차 교육이 끝나지 않았다.','다음 교대에 맞춰 교육 후 배치해.','장비 인수부터 하고 즉시 교대조에 합류시켜.','증원 인원을 교육과 장비 점검에 배정하고 다음 교대에 투입하도록 했다.','장비 인수 후 바로 교대조에 합류하도록 했다.'],
+      ['Three temporary reinforcements from SDAC await handover. The perimeter is short of personnel, but their equipment checks and orientation are incomplete.','Brief them and assign them to the next relief.','Complete equipment handover and assign them to the current shift.','I assigned training and equipment checks before the next relief.','I attached the personnel to the current shift after equipment handover.']],
+    'C-049':[
+      ['봉쇄선 손상 시 구역별 집결과 부상 인계 절차를 재점검할 필요가 있다는 건의가 올라왔다. 반나절 훈련을 실시하면 그동안 감시 인원이 줄어든다.','비상 대피·인계 훈련을 지금 실시해.','현재 감시가 우선이다. 훈련은 보류해.','대피와 부상 인계 절차를 훈련하도록 했으며 경계 공백에 대비하게 했다.','훈련을 보류하고 현재 구역의 감시 인력을 유지했다.'],
+      ['A review of assembly and casualty-handover procedures during perimeter damage has been requested. Running the drill now reduces watch staff for half a day.','Run the emergency evacuation and handover drill.','Hold the drill and keep current watch coverage.','I ordered the evacuation and casualty handover drill with coverage for the reduced watch.','I deferred the drill and retained watch personnel.']],
+    'C-103':[
+      ['기술운영부에서 확보한 발전기 여유 출력으로 식수 정화를 다시 가동할 수 있다고 보고했다. 예비 전력을 남겨 두면 추가 차단 상황에서 통신·의료 설비를 유지할 수 있다.','식수 정화에 바로 공급해.','비상 설비용 예비 전력으로 남겨.','여유 전력을 식수 정화 설비에 붙이도록 했다.','추가 전력 차단에 대비해 여유 출력은 예비로 남겼다.'],
+      ['Technical Operations reports that recovered generator output can restore water purification. Holding the power in reserve would protect communications and medical equipment during another outage.','Supply the water purifier now.','Reserve the power for emergency systems.','I allocated the surplus power to water purification.','I reserved the output against another outage.']],
+    'C-104':[
+      ['협력 마을에서 보낸 식량이 기지 인계 지점에 도착했다. 차량은 도로 사정 때문에 오래 대기할 수 없다. 추가 교환을 제안하면 다음 물량을 확보할 수도 있지만 호송로 안전을 다시 확인해야 한다.','오늘 도착한 물량만 받고 차량은 돌려보내.','기존 연락선을 통해 추가 교환을 요청해.','도착 물량을 인수하고 호송 차량을 돌려보냈다.','추가 물자 교환 가능성과 호송 일정을 확인하도록 했다.'],
+      ['Food from a partner village reaches the handover point. Road conditions mean the truck cannot wait. An additional exchange could secure another delivery but requires checking the escort route again.','Take today’s delivery and release the vehicle.','Request another exchange through the existing liaison.','I received the delivery and released the transport vehicle.','I directed staff to verify a further exchange and safe transport schedule.']],
+    'C-106':[
+      ['보급 공백에 대비해 연구팀이 재배한 기초 처치용 약재의 활용 가능성을 정리했다. 확대하려면 지금 부족한 공간과 관리 인력을 더 배정해야 한다.','필요 공간과 교대 인력을 배정해 생산을 확대해.','현재 재배분만 유지하고 다른 설비를 우선해.','기초 처치용 재배분 생산에 필요한 인력을 배정했다.','기존 재배분을 유지하고 추가 인력 배정은 보류했다.'],
+      ['The research team reviews cultivated medicinal material for basic care during supply interruptions. Expansion would require scarce space and attendants.','Allocate space and relief staff to increase production.','Maintain current production and prioritize other facilities.','I assigned the staff needed to expand basic medicinal-material production.','I retained current production and deferred additional assignments.']],
+    'C-107':[
+      ['야간 경계조의 피로가 누적돼 교대 요청이 들어왔다. 6시간 간격으로 바꾸면 휴식은 늘지만 바로 배치할 다음 조가 부족해진다.','6시간 교대로 조정해 피로를 분산해.','8시간 교대를 유지하고 경계 인원부터 확보해.','교대 간격을 줄여 장시간 근무 인원의 휴식을 확보했다.','현재 교대 간격을 유지해 경계 구역 인원을 확보했다.'],
+      ['The night watch reports mounting fatigue. Six-hour relief would give staff more rest but leave fewer personnel immediately available.','Move to six-hour relief to distribute fatigue.','Keep eight-hour relief and secure watch coverage.','I shortened relief intervals to give the longest-serving personnel rest.','I kept the current relief schedule to secure perimeter coverage.']],
+    'C-108':[
+      ['통신 장비의 오류가 반복되자 정비 담당이 점검 시간을 요청했다. 점검 중에는 일부 운영 회선이 네 시간가량 제한된다. 지금도 구조 요청과 교대 연락을 계속 받아야 한다.','예비 연락선으로 전환하고 점검해.','구조·교대 통신이 끝날 때까지 점검을 연기해.','예비 연락선을 확보한 뒤 통신 장비 점검을 지시했다.','긴급 통신이 끝날 때까지 점검을 미루도록 했다.'],
+      ['Repeated communications faults prompt maintenance to request an inspection. Several operational lines will be restricted for four hours while rescue and relief messages still need to get through.','Switch to backup contact and conduct the inspection.','Defer inspection until rescue and relief communications are clear.','I directed equipment inspection after securing backup contact.','I deferred inspection until urgent communications were complete.']],
+    'C-110':[
+      ['외곽 감시조의 신고로 센서 반응을 확인한 결과 정상 야생 사슴이었다. 지금 경계조는 이변체 감지에도 대응 중이다. 추가 생태 관측 장비를 붙이면 유사한 오경보를 구분하는 데 도움이 된다.','현재 감지 기록만 남기고 인원은 경계에 유지해.','추가 관측 장비를 배치해 오경보를 구분해.','정상 야생동물로 확인된 기록을 남기고 감시조를 현재 구역에 유지했다.','유사한 오경보를 분리하기 위한 관측 장비를 추가했다.'],
+      ['The watch checked a perimeter sensor alert and confirmed an uninfected deer. It is also responding to aberrant detections. Additional observation equipment could distinguish similar false alarms.','Record the detection and keep the watch on duty.','Deploy extra monitoring to distinguish false alerts.','I logged the confirmed wildlife detection and kept the watch assigned.','I allocated additional monitoring to distinguish similar false alarms.']],
+    'C-111':[
+      ['식수 탱크의 정화 주기가 지나면서 급수 상태가 불안정하다. 두 명이 약 세 시간 정화 설비를 맡으면 이후 식수 사용량을 안정시킬 수 있다. 지금 다른 복구 작업에도 인원이 필요하다.','급수 담당 둘을 보내 정화해.','지금은 복구 인원을 유지하고 다음 교대에 정화해.','급수 담당에게 식수 탱크 정화를 지시했다.','복구 인원을 유지하고 정화를 다음 가능한 교대에 배정했다.'],
+      ['The water tank is overdue for purification. Two people working for about three hours could stabilize drinking-water provision, but other repairs also require staff.','Assign two water-system staff to purify the tank.','Keep repair personnel in place and schedule purification at relief.','I assigned water-system staff to purify the tank.','I retained repair coverage and scheduled purification for the next available relief.']],
+    'C-154':[
+      ['연구팀이 재배분에서 기초 해열 보조 물량을 추가로 확보했다. 의무실은 현재 진료 인원에게 먼저 배분해 달라고 요청했고 보급 담당은 다음 지원 차량까지 비축하자고 했다.','다음 보급까지 의무 예비분으로 비축해.','현재 진료 중인 인원에게 먼저 배분해.','추가 확보분을 의무 예비 재고에 편입했다.','확보한 물량을 현재 진료 인원에게 우선 배분하도록 했다.'],
+      ['The research team recovered additional basic fever-care stock from its cultivation. The infirmary requests distribution to current patients while logistics proposes retaining it until the next supply vehicle.','Reserve it for medical use until resupply.','Prioritize current patients for distribution.','I added the recovered stock to medical reserves.','I ordered priority distribution to current patients.']]
+  };
+  var currentActors={
+    'C-152':'jaehyuk','C-236':'jaehyuk','C-238':'jaehyuk','C-239':'jaehyuk','C-240':'jaehyuk','C-242':'jaehyuk',
+    'CE-037':'jaehyuk','CA4-EX-02':'jaehyuk','A4-SUPPORT-PROM-01':'jaehyuk','A2-COMPLY-04':'jaehyuk',
+    'C-237':'doyun','C-241':'doyun','C-246':'doyun','CE-036':'sejin'
+  };
+  function fallback(id,msg,logs,en){
+    var actor=currentActors[id];
+    if(!actor||typeof msg!=='string'||typeof isOfficerAbsent!=='function'||!isOfficerAbsent(actor,logs))return null;
+    var names={jaehyuk:['임재혁','기술운영부 담당자','Lim Jae-hyeok','the technical duty officer','Lim'],doyun:['강도윤','전술팀 당직자','Kang Do-yun','the tactical duty officer','Kang'],sejin:['윤세진','연구팀 담당자','Yoon Se-jin','the duty researcher','Yoon']};
+    var n=names[actor],text;
+    if(en)text=msg.replace(new RegExp(n[2],'g'),n[3]).replace(new RegExp('\\b'+n[4]+'\\b','g'),n[3]).replace(/(^|\n)the /g,'$1The ');
+    else text=msg.replace(new RegExp(n[0],'g'),n[1]).replace(/(담당자|당직자)이/g,'$1가').replace(/(담당자|당직자)은/g,'$1는');
+    return {msg:text,voice:'oracle'};
+  }
+  function card(id,act,en){
+    var x=act===4&&copy[id];return x?{msg:x[en?1:0][0],leftLabel:x[en?1:0][1],rightLabel:x[en?1:0][2]}:null;
+  }
+  function result(id,dir,act,en){var x=act===4&&copy[id];return x?x[en?1:0][dir==='left'?3:4]:null}
+  function history(entry,en){return entry&&entry.edition===edition?result(entry.id,entry.d,entry.act,en):null}
+  return {edition:edition,card:card,result:result,history:history,fallback:fallback};
+})();

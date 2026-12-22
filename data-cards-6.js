@@ -79,10 +79,10 @@ var CARDS_ACT2_DAILY = [
     msg: "[ORACLE: 정기 데이터 동기화 예정.]\n\n4시간 동안 처리 속도가 저하됩니다.",
     left: { label: "야간에 진행", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 },
     right: { label: "즉시 진행", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
-  { id: "C-129", act: [2], priority: "하", bg: "comms",
-    msg: "타 지부에서 봉쇄 운영 데이터 공유를 요청합니다.\n\n[ORACLE: 공유를 권장합니다.]",
-    left: { label: "데이터 공유", fx: { c: 0, r: 0, t: 0, o: 2 }, g: 2 },
-    right: { label: "보안상 거절", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -1 } },
+  { id: "C-129", choiceEdition:"late-orders-537", flow:"conspiracy", act: [2], priority: "하", bg: "comms",
+    msg: "특재사 예하 다른 격리시설에서 봉쇄 운영자료를 요청했다. 감시 장비의 오작동 유형을 비교하겠다는 것이다.\n\n[ORACLE] 운영자료 공유를 권고합니다.",
+    left: { label: "인가된 범위의 운영자료를 보내.", fx: { c: 0, r: 0, t: 0, o: 2 }, g: 2 , resultMsg:"요청 기관의 권한에 맞는 자료를 공식 연락선으로 전달하도록 했다." },
+    right: { label: "공유 승인을 보류하고 요청 범위를 확인해.", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -1 , resultMsg:"요청 범위와 인가를 확인할 때까지 자료 송신을 보류했다." } },
 
   // ═══ 훈련 / 대비 ═══
   { id: "C-130", act: [2], priority: "하", bg: "base",

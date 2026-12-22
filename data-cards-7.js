@@ -2,10 +2,10 @@
 
 var CARDS_ACT3_DAILY = [
   // ═══ 보급 / 자원 ═══
-  { id: "C-133", act: [3], priority: "하", bg: "supply",
-    msg: "보급 지연 통보. 예정보다 3일 늦습니다.\n\n[ORACLE: 타 지부 우선 배정. 양해 바랍니다.]",
-    left: { label: "비축분으로 버틴다", fx: { c: 0, r: -1, t: 1, o: 0 }, g: 0 },
-    right: { label: "ORACLE에 우선 배정 요청", fx: { c: 0, r: 1, t: 0, o: 1 }, g: 1 } },
+  { id: "C-133", choiceEdition:"late-orders-537", flow:"daily", act: [3], priority: "하", bg: "supply",
+    msg: "보급 담당이 사흘 지연된다는 통보를 가져왔다. 특재사 물자 배분표에서 다른 현장 수요가 먼저 반영됐다.\n\n“비축분을 풀면 이번 교대는 넘길 수 있습니다. 다음 보급이 또 밀리면 의무실까지 영향을 받습니다.”",
+    left: { label: "이번 교대는 비축분으로 버텨.", fx: { c: 0, r: -1, t: 1, o: 0 }, g: 0 , resultMsg:"비축분을 개방하고 다음 입고일까지의 사용량을 다시 계산하게 했다." },
+    right: { label: "부족 물자와 사용 기한을 적어 긴급 배정을 요청해.", fx: { c: 0, r: 1, t: 0, o: 1 }, g: 1 , resultMsg:"소진 예상 시각과 우선 품목을 적은 긴급 배정 요청을 올렸다." } },
   { id: "C-134", act: [3], priority: "하", bg: "supply",
     msg: "강도윤이 봉쇄선 외곽에서 사용 가능한 차량을 발견했습니다.\n\n\"연료가 절반. 수리하면 씁니다.\"",
     left: { label: "수리 + 활용", fx: { c: 0, r: 2, t: 0, o: 0 }, g: 0 },
@@ -28,10 +28,10 @@ var CARDS_ACT3_DAILY = [
     msg: "요원 두 명 사이에 마찰이 발생했습니다.\n\n순찰 구역 배정 문제.",
     left: { label: "직접 중재", fx: { c: 0, r: 0, t: 2, o: 0 }, g: 0 },
     right: { label: "강도윤에게 처리 지시", fx: { c: 0, r: 0, t: 1, o: 0 }, g: 0 } },
-  { id: "C-139", act: [3], priority: "하", bg: "base",
-    msg: "요원들이 기지 내 간이 게시판 설치를 요청합니다.\n\n\"정보 공유가 빨라집니다.\"",
-    left: { label: "설치 허가", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -1 },
-    right: { label: "보안상 불허", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
+  { id: "C-139", choiceEdition:"late-orders-537", flow:"ops", act: [3], priority: "하", bg: "base",
+    msg: "교대조가 바뀔 때마다 식사 시간과 대피 안내가 엇갈린다. 운영통제실에서 생활구역 게시판에 비기밀 근무 공지를 모아 두자고 제안했다.\n\n“명단이나 작전 좌표는 올리지 않겠습니다. 교대와 대피 공지만 적겠습니다.”",
+    left: { label: "운영통제실에서 공지를 확인한 뒤 게시해.", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -1 , resultMsg:"생활구역에 검토된 일반 공지를 게시하도록 했다." },
+    right: { label: "지금은 당직실의 공지 전달만 유지해.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 , resultMsg:"당직실을 통한 공지를 유지하고 별도 게시판 설치는 미뤘다." } },
 
   // ═══ 연구 / 의료 ═══
   { id: "C-140", act: [3], priority: "중", bg: "lab",
@@ -90,8 +90,8 @@ var CARDS_ACT3_DAILY = [
     msg: "ORACLE 긴급 보급 도착.\n\n[ORACLE: 현장 상황을 고려한 추가 물자입니다.]",
     left: { label: "전량 수령", fx: { c: 0, r: 2, t: 0, o: 1 }, g: 1 },
     right: { label: "필요분만 수령", fx: { c: 0, r: 2, t: 0, o: 0 }, g: 0 } },
-  { id: "C-152", act: [3], priority: "하", bg: "base", req: function(s){ return s.r <= 40 },
-    msg: "임재혁이 기지 물자 재고 정리를 완료했습니다.\n\n\"미사용 장비를 해체해서 자원으로 전환했습니다.\"",
-    left: { label: "잘했다", fx: { c: 0, r: 2, t: 1, o: 0 }, g: 0 },
-    right: { label: "다른 용도 검토", fx: { c: 1, r: 1, t: 0, o: 1 }, g: 1 } }
+  { id: "C-152", choiceEdition:"late-orders-537", flow:"ops", act: [3], priority: "하", bg: "base", req: function(s){ return s.r <= 40 },
+    msg: "임재혁이 사용하지 않는 장비에서 부품을 회수해 놓았다.\n\n“전부 예비 재고로 쓰면 여러 부서가 다음 보급까지 버틸 수 있습니다. 일부를 지금 센서 수리에 넣으면 외곽 감시를 회복할 수 있고요.”",
+    left: { label: "회수한 부품은 공용 예비 재고로 편입해.", fx: { c: 0, r: 2, t: 1, o: 0 }, g: 0 , resultMsg:"재사용 가능 부품을 공용 재고에 넣어 필요한 부서에서 사용할 수 있게 했다." },
+    right: { label: "수리팀이 요청한 부품부터 불출해.", fx: { c: 1, r: 1, t: 0, o: 1 }, g: 1 , resultMsg:"외곽 감시 수리에 필요한 부품을 먼저 불출하도록 했다." } }
 ];

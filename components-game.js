@@ -243,7 +243,7 @@ function MainMenu(p){
   // 메인 메뉴
   return h('div',{className:'main-terminal-menu'},
     h('div',{className:'main-terminal-crt', 'aria-hidden':true}),
-    h('main',{className:'main-terminal-frame','aria-label':'ORACLE Korea Branch terminal main menu'},
+    h('main',{className:'main-terminal-frame','aria-label':'KR-INIT-001 operations terminal main menu'},
       h('header',{className:'main-terminal-header'},
         h('div',{className:'main-terminal-header-main'},
           h('span',{className:'main-terminal-header-title'},'ORACLE //'),
@@ -265,7 +265,7 @@ function MainMenu(p){
           return h(ObservationGrid,{seed:(((_g&&_g.day)||1)*97+(p.sessions||0)*13+1),intensity:_int,observer:_end.indexOf('F')>=0||_end.indexOf('G')>=0});
         })(),
         h('div',{className:'main-terminal-feed-hud main-terminal-feed-top'},
-          h('span',null,tt('menu.feedTopLeft',null,'ORACLE KOREA BRANCH // INTERNAL USE ONLY')),
+          h('span',null,tt('menu.feedTopLeft',null,'KR-INIT-001 // INTERNAL USE ONLY')),
           h('span',null,tt('menu.securityLabel',null,'SECURITY LEVEL:'),' ',h('strong',null,tt('menu.securityOrange',null,'ORANGE')))),
         h('div',{className:'main-terminal-feed-hud main-terminal-feed-bottom'},
           h('span',{className:'main-terminal-live'},h('span',{className:'main-terminal-live-dot','aria-hidden':true}),tt('menu.feedLive',null,'FEED: LIVE')),
@@ -303,7 +303,7 @@ function MainMenu(p){
             h('span',{className:'main-terminal-button-action','aria-hidden':true},'>_')))})),
       h('footer',{className:'main-terminal-footer'},
         h('div',null,tt('menu.footerAuth',null,'AUTH: GUEST'),' | ',tt('menu.footerVersion',null,'VER: 1.11.7'),' | ',tt('menu.footerBuild',{build:(typeof BUILD_VER!=='undefined')?BUILD_VER:'?'},'BUILD: '+((typeof BUILD_VER!=='undefined')?BUILD_VER:'?'))),
-        h('div',null,h('span',{className:'main-terminal-footer-bar','aria-hidden':true}),tt('menu.footerInternal',null,'ORACLE KOREA BRANCH - INTERNAL'))),
+        h('div',null,h('span',{className:'main-terminal-footer-bar','aria-hidden':true}),tt('menu.footerInternal',null,'KR-INIT-001 - INTERNAL'))),
       showSnapshotSelect&&h('div',{className:'main-terminal-save-overlay',onClick:function(){setShowSnapshotSelect(false)}},
         h('section',{className:'main-terminal-save-modal','aria-label':tt('menu.savePicker.title',null,'SAVE SLOT SELECT'),onClick:function(e){e.stopPropagation()}},
           h('header',{className:'main-terminal-save-head'},
@@ -834,7 +834,12 @@ function CardC(p){
     var reportMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
     cardLoc=SDACOps.decorate(p,cardLoc,reportMessage);
   }
-  var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard);
+  var crisisCopy=LateCrisis.card(card.id,p.act,enCard);
+  if(crisisCopy)cardLoc=Object.assign({},cardLoc,crisisCopy);
+  var currentCopy=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
+  var dutyFallback=LateCrisis.fallback(card.id,currentCopy,p.logs||[],enCard);
+  if(dutyFallback)cardLoc=Object.assign({},cardLoc,dutyFallback);
+  var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard,p.logs||[]);
   if(incomingNote){
     var sceneMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
     if(typeof sceneMessage==='string')cardLoc=Object.assign({},cardLoc,{msg:sceneMessage+'\n\n'+incomingNote});
@@ -1336,7 +1341,7 @@ function GameOver(p){
     if(endView)narr=Object.assign({},narr||{},endView);
   }
   if(narr&&narr.run&&narr.narrative){
-    narr=Object.assign({},narr,{narrative:SDAC.ending(p.endId,sessionEndingLines(p.endId,narr.narrative,narr.run,getLocale()==='en'),narr.run.sdac)});
+    narr=Object.assign({},narr,{narrative:SDAC.ending(p.endId,sessionEndingLines(p.endId,narr.narrative,narr.run,getLocale()==='en'),narr.run.sdac,narr.run)});
   }
   var resultDay=(p.resultDay||(p.stats&&p.stats.day)||'?');
   // doGO has already counted a real session. Gallery previews do not increment it.
@@ -1438,7 +1443,7 @@ function GameOver(p){
 function Tutorial(p){
   var s1=useState(0),step=s1[0],setStep=s1[1];
   var koSteps=[
-    {lines:["ORACLE 인사 프로토콜을 개시합니다.","","환영합니다, PILEHEAD.","","당신은 ORACLE 한국 지부의","초대 지휘관으로 발령되었습니다.","","[검열됨] 전, 미지의 바이러스 EV-Σ가 출현했습니다.","감염체는 이변체로 변이하며,","전 세계 주요 도시가 봉쇄 중입니다."],choices:[{label:"계속",next:1}]},
+    {lines:["ORACLE 인사 프로토콜을 개시합니다.","","환영합니다, PILEHEAD.","","당신은 특재사 예하 KR-INIT-001의","첫 공식 지휘관으로 발령되었습니다.","","[검열됨] 전, 미지의 바이러스 EV-Σ가 출현했습니다.","감염체는 이변체로 변이하며,","전 세계 주요 도시가 봉쇄 중입니다."],choices:[{label:"계속",next:1}]},
     {lines:["[임무 브리핑]","","ORACLE은 프로메테우스를","적대 세력으로 분류하고 있습니다.","","당신의 임무:","▸ 봉쇄 구역 관리 및 이변체 대응","▸ 기지 운영 총괄","▸ ORACLE 지시 이행 및 외부 위협 감시","","간부진 4명이 당신을 보좌합니다."],choices:[{label:"계속",next:2}]},
     {lines:["4가지 핵심 지표를 관리합니다.","","{{icon-c}} 봉쇄 — 봉쇄선 유지도","{{icon-r}} 자원 — 식량, 의약품, 장비","{{icon-t}} 신뢰 — 기지 인원의 신뢰도","{{icon-o}} 평가 — ORACLE의 당신에 대한 평가","","어느 지표든 0이 되면 임무에 실패합니다.","봉쇄가 100에 도달해도 임무는 종료됩니다.","","← 왼쪽 / 오른쪽 →","카드를 밀어 선택하십시오.","카드를 끝까지 밀기 전에 기울이면, 지표 변동 예측이 표시됩니다."],choices:[{label:"게임 시작",next:-1}]}
   ];

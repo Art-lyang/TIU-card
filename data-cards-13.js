@@ -60,10 +60,10 @@ var CARDS_NEW_B = [
     left: { label: "복원 시도", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 },
     right: { label: "지금은 건드리지 마라", fx: { c: 0, r: 0, t: 0, o: 0 }, g: 0 } },
 
-  { id: "C-223", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], priority: "상", bg: "comms", img: "char_jaehyuk_sad",
-    msg: "임재혁이 숨을 죽이며 보고합니다.\n\n\"ORACLE이 외부와 통신하고 있습니다. 우리 기지만이 아니라 최소 3개 이상의 노드와.\"\n\n\"주파수가 일반 보급 채널이 아닙니다. 우리한테 알려지지 않은 별도 네트워크입니다.\"\n\n서하은: \"...이건 상부에 보고해야 하지 않습니까?\"",
-    left: { label: "독자적으로 추적 계속", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -4 },
-    right: { label: "상부 보고 — ORACLE 경유 없이", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -2 } },
+  { id: "C-223", choiceEdition:"late-orders-537", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], priority: "상", bg: "comms", img: "char_jaehyuk_sad",
+    msg: "임재혁이 송수신 기록을 띄웠다.\n\n\"ORACLE의 발신 기록에 미등록 중계 주소가 셋 있습니다. 인가된 보급 회선 목록에는 없습니다. 실제 수신 기관은 아직 확인하지 못했습니다.\"\n\n서하은: \"특재사 쪽에 등록된 주소인지 공식 회선으로 확인을 요청할 수 있겠습니다.\"",
+    left: { label: "발신 기록을 보관하고 송신 경로를 계속 추적해.", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -4, resultMsg:"수신 기관을 확인할 때까지 원본을 보관하고 추적하도록 했다." },
+    right: { label: "중계 주소를 특재사 공식 회선으로 보내 확인받아.", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -2, resultMsg:"미등록 중계 주소를 특재사 공식 회선으로 보내 등록 여부를 확인해 달라고 요청했다." } },
 
   { id: "C-224", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], once: true, priority: "상", bg: "comms",
     msg: "[ORACLE]\n\n\"최종 프로토콜 실행을 개시합니다. 카운트다운: 72시간.\"\n\n임재혁: \"최종 프로토콜이 뭔지 문서에 없습니다. ORACLE도 설명을 거부합니다.\"\n\n서하은: \"72시간 안에 뭔가 일어납니다. 우리가 모르는 무언가가.\"",

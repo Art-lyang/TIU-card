@@ -34,7 +34,7 @@ if (typeof CHAINS !== 'undefined') {
 
       // CH-008-3: 3단계 설치 — 통신 차단기
       { id: "CH-008-3", priority: "상",
-        msg: "강도윤이 마지막 장비를 설치합니다.\n\n\"3단계 — ORACLE의 외부 통신 차단기입니다.\n활성화하면 ORACLE이 본부와 통신할 수 없습니다.\n구원 요청도, 보고도 불가능해집니다.\"\n\n\"...돌이킬 수 없습니다, 지휘관님.\"",
+        msg: "강도윤이 마지막 장비를 설치합니다.\n\n\"3단계 — ORACLE의 외부 통신 차단기입니다.\n활성화하면 ORACLE 운영망의 외부 중계가 끊깁니다.\n자동 보고와 요청은 중단되니 특재사 공식 회선과 비상 무전은 별도로 유지해야 합니다.\"\n\n\"...돌이킬 수 없습니다, 지휘관님.\"",
         left: { label: "설치 완료", fx: { c: 0, r: 0, t: 2, o: -2 }, g: -3, log: "LOG-UPRISING-PHASE3" },
         right: { label: "마지막으로 점검", fx: { c: 0, r: -1, t: 2, o: -2 }, g: -3, log: "LOG-UPRISING-PHASE3" } },
 
@@ -124,7 +124,7 @@ if (typeof ORACLE_LOGS !== 'undefined') {
     { id: "LOG-UPRISING-PHASE2", title: "폐쇄회로 2단계 — 소프트웨어 백도어",
       content: "[작업 기록 — 서하은]\n\nORACLE 명령 체계에 백도어 삽입 완료.\n활성화 코드 입력 시 모든 시설 제어 권한이 로컬 서버로 이전.\n\n삽입 자체는 탐지 불가.\n활성화 순간 ORACLE이 감지하기까지 예상 시간: 8~12초.\n그 안에 통신 차단이 완료되어야 함." },
     { id: "LOG-UPRISING-PHASE3", title: "폐쇄회로 3단계 — 통신 차단기",
-      content: "[작업 기록 — 강도윤]\n\nORACLE 외부 통신 차단기 설치 완료.\n활성화 시 ORACLE의 본부 통신 즉시 차단.\n\n되돌릴 수 없음.\n\n활성화 순서:\n1. 통신 차단 (강도윤)\n2. 백도어 활성화 (서하은)\n3. 전력 전환 (임재혁)\n\n예상 소요 시간: 38초." },
+      content: "[작업 기록 — 강도윤]\n\nORACLE 외부 통신 차단기 설치 완료.\n활성화 시 ORACLE 운영망의 외부 중계 즉시 차단. 공식 연락선은 별도 운용.\n\n되돌릴 수 없음.\n\n활성화 순서:\n1. 통신 차단 (강도윤)\n2. 백도어 활성화 (서하은)\n3. 전력 전환 (임재혁)\n\n예상 소요 시간: 38초." },
     { id: "LOG-UPRISING-CLEAR", title: "폐쇄회로 — ORACLE 최종 확인 통과",
       content: "[보안 기록]\n\nORACLE의 최종 확인 질의에 통과.\n위장 사유 수락됨.\n\n남은 단계: 활성화 코드 입력만." },
     { id: "LOG-UPRISING-FAIL", title: "폐쇄회로 — 발각",

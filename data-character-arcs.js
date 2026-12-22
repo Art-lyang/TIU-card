@@ -27,7 +27,7 @@ function tiuMetaSessionCount(){
   function addCombo(combo){ if (!hasCombo(combo.id)) EVIDENCE_COMBOS.push(combo); }
 
   addLog({ id:'LOG-CHAR-HAEUN-PARALLAX', title:"서하은의 지시서 대조표",
-    content:"해외 지부가 받은 지시서와 우리 지부가 받은 지시서를 대조했습니다. 두 지부가 보고한 수치는 같은데 ORACLE의 지시가 서로 다릅니다.\n\n나중에 다시 확인하실 수 있도록 각 지시가 내려온 시각을 표시했습니다.\n서하은" });
+    content:"특재사에서 공유한 타 시설의 대응 사례와 우리 지부의 권고를 대조했습니다. 보고된 위험 수치는 같지만 현장에서 내려진 지시는 다릅니다.\n\n각 문안의 발령 시각과 적용 조건을 정리했습니다. 판단 기준에 어떤 차이가 있는지 추가 확인이 필요합니다.\n서하은" });
   addLog({ id:'LOG-CHAR-DOYUN-ANCHOR', title:"강도윤의 순찰 지도",
     content:"외곽 순찰 동선을 날짜별로 표시했습니다. ORACLE이 경로를 바꾼 사유는 매번 다릅니다. 그런데 지도를 겹쳐 보면 늘 같은 구역이 빠집니다.\n강도윤" });
   addLog({ id:'LOG-CHAR-SEJIN-KINDLE', title:"윤세진의 관찰 일지",
@@ -39,7 +39,7 @@ function tiuMetaSessionCount(){
   addLog({ id:'LOG-CHAR-B3-BRIDGE', title:'B2 후면 격벽 조사 기록',
     content:'간부들의 보고와 B2 후면 격벽에 관한 기록을 함께 검토했다. 도면에 없는 공간이 있다는 단서가 나왔다. 격벽 너머에 무엇이 있는지는 아직 확인하지 못했다.' });
 
-  addEvidence({ id:'EV-24', name:'서하은의 지시서 대조표', desc:'같은 수치를 보고한 두 지부에 내려온 서로 다른 지시', src:'LOG-CHAR-HAEUN-PARALLAX', cat:'internal' });
+  addEvidence({ id:'EV-24', name:'서하은의 지시서 대조표', desc:'특재사 공유 사례와 지부 권고의 판단 기준 차이', src:'LOG-CHAR-HAEUN-PARALLAX', cat:'internal' });
   addEvidence({ id:'EV-25', name:'강도윤의 순찰 지도', desc:'순찰 동선이 바뀔 때마다 빠지는 외곽 구역', src:'LOG-CHAR-DOYUN-ANCHOR', cat:'field' });
   addEvidence({ id:'EV-26', name:'윤세진의 관찰 일지', desc:'ORACLE 기준선 한쪽에 몰린 EV-Σ 측정값', src:'LOG-CHAR-SEJIN-KINDLE', cat:'field' });
   addEvidence({ id:'EV-27', name:'임재혁의 출력물', desc:'관리자도 열람할 수 없는 계층의 번호', src:'LOG-CHAR-JAEHYUK-VOIDWALK', cat:'oracle' });
@@ -58,7 +58,7 @@ function tiuMetaSessionCount(){
   EVENING_CHATS.push(
     { char:'서하은', act:[2,3], dayMin:8, dayMax:18, priority:'event', responseKey:'haeun_axis_parallax',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-HAEUN-PARALLAX')<0;},
-      lines:['지휘관님, 내일 올라갈 보고서에 지시서 두 장을 첨부했습니다.','한 장은 해외 지부가 받은 겁니다. 저희와 같은 수치를 보고했는데 지시는 달랐습니다.','처음엔 시간 차이 때문인 줄 알고 지시가 내려온 시각을 따로 표시해 뒀습니다.','정식으로 보고하기 전에 먼저 보시겠습니까?'] },
+      lines:['지휘관님, 내일 올릴 분석 보고서에 대응 문안 두 건을 첨부했습니다.','하나는 특재사에서 공유한 다른 시설의 사례입니다. 저희와 위험 수치는 같은데 내려진 지시가 다릅니다.','발령 시각이나 현장 조건에 차이가 있었는지 확인하고 있습니다.','정식으로 보고하기 전에 먼저 보시겠습니까?'] },
     { char:'강도윤', act:[2,3], dayMin:9, dayMax:19, priority:'event', responseKey:'doyun_axis_anchor',
       condFn:function(ctx){return ctx.logs.indexOf('LOG-CHAR-DOYUN-ANCHOR')<0;},
       lines:['지휘관님, 외곽 순찰 지도 좀 봐 주십시오.','날짜별로 동선을 겹쳐 봤습니다. 가운데 빈 곳이 보이십니까?','ORACLE이 경로를 바꿀 때마다 그 구역을 비켜 갔습니다.','변경 사유는 매번 달랐습니다. 그래서 저도 지도를 겹쳐 보기 전까진 몰랐습니다.'] },
@@ -100,9 +100,9 @@ function tiuMetaSessionCount(){
 var CARDS_CHARACTER_ARCS = [
   { id:'C-320', act:[3], priority:'상', bg:'base', img:'char_haeun_tense', once:true, flow:{type:'conspiracy',minAct:3,minDay:15},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-HAEUN-PARALLAX')<0;},
-    msg:'서하은이 지시서 두 장을 책상에 내려놓습니다.\n\n“한 장은 해외 지부에서 받은 겁니다. 보고한 수치는 저희와 같은데, ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 따로 남겨도 되겠습니까?”',
-    left:{label:'한 부 뽑고 USB에도 담아 둬.',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-HAEUN-PARALLAX'},
-    right:{label:'사본은 됐네. 정식으로 보고해.',fx:{c:0,r:0,t:-1,o:1},g:1} },
+    msg:'서하은이 대응 문안 두 건을 책상 위에 올려놓았다.\n\n“특재사에서 공유한 다른 시설의 대응 사례입니다. 저희와 위험 수치는 같은데 그쪽은 현장 대기 지시를 받았습니다. 저희 쪽에는 ORACLE이 즉시 투입을 권고했습니다. 적용 조건이 달랐는지 확인하고 싶습니다.”',
+    left:{label:'두 문안을 따로 보관하고 적용 기준을 대조해.',fx:{c:0,r:0,t:2,o:-2},g:-2,log:'LOG-CHAR-HAEUN-PARALLAX'},
+    right:{label:'현재 확인한 차이만 정식 보고서에 첨부해.',fx:{c:0,r:0,t:-1,o:1},g:1} },
   { id:'C-321', act:[3], priority:'상', bg:'forest', img:'char_doyun', once:true, flow:{type:'conspiracy',minAct:3,minDay:15},
     req:function(s,g,logs){return logs.indexOf('LOG-EV-UNLOCK')>=0 && logs.indexOf('LOG-CHAR-DOYUN-ANCHOR')<0;},
     msg:'강도윤이 순찰 지도 한가운데를 짚습니다.\n\n“날짜별로 순찰 동선을 겹쳐 봤습니다. ORACLE이 경로를 바꾼 이유는 매번 다른데, 이 구역만 계속 빠집니다. 제가 순찰조를 데리고 한번 다녀올까요?”',
@@ -209,8 +209,8 @@ var B3Briefing=(function(){
     if((id==='A3-B3-LINE-02'||id==='C-320'||id==='A2-FORESHADOW-02'||id==='A2-TRIAGE-01'||id==='CA-SEED-04')&&isOfficerAbsent('haeun',logs)){
       if(id==='A3-B3-LINE-02')return record('이전 정비표에 표시된 B2 후면 격벽을 현장반이 확인했습니다.\n\n벽체에 위장된 출입문을 찾았고, 안쪽 표찰에는 B3라고 적혀 있습니다. 도면에 없는 층이 하나 더 있습니다.',
         'The field team inspected the wall behind B2 listed on an old maintenance sheet.\n\nThey found a concealed entrance and a marker reading B3. There is another level missing from the plans.');
-      if(id==='C-320')return record('서하은의 서류철에 지시서 두 장이 나란히 꽂혀 있습니다.\n\n우리 지부와 해외 지부가 보고한 수치는 같은데 ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 남길 수 있습니다.',
-        'I find two orders in Seo’s files.\n\nAn overseas branch reported the same figures we did, yet ORACLE’s orders differ. I can keep a copy before filing a report.');
+      if(id==='C-320')return record('서하은이 남긴 서류철에 대응 문안 두 건이 나란히 꽂혀 있다.\n\n특재사에서 공유한 사례와 우리 지부의 위험 수치는 같지만 현장 대응 지시는 다르다. 발령 시각과 적용 조건을 함께 확인할 수 있다.',
+        'I find two operational documents in Seo’s files.\n\nA response case shared by SDAC reports the same risk figures as ours, but the field instructions differ. I can compare the issue times and operating conditions.');
       if(id==='A2-FORESHADOW-02')return record('서하은이 남긴 보고서 초안 옆에 외부 제보, 지부 기록, 순찰 보고가 따로 놓여 있다.\n\n출처를 부록에 첨부하면 확인 범위를 구분할 수 있다. 다만 외부 협조 경위까지 공식 기록에 남게 된다.',
         'Seo’s draft is accompanied by the outside tips, branch records and patrol reports.\n\nAn appendix identifying the sources would distinguish what has been verified, but it would also reveal the circumstances of outside assistance.');
       if(id==='A2-TRIAGE-01')return record('복귀 대장과 초소 교신 기록에 서하은이 표시해 둔 시각이 다르다. 복귀 처리 뒤에도 같은 조가 무전을 보냈다.\n\n암호화 통신망에 장애가 있어 비상 회선만 쓸 수 있다. 지금 호출하면 순찰조의 위치가 노출될 수 있다. 내일 새벽 교대조에게 현장에서 확인하게 하면 추가 송신은 피할 수 있지만 그때까지 안전을 확인할 수 없다.',
@@ -242,23 +242,23 @@ var B3Briefing=(function(){
     haeun_axis_parallax:{card:'C-320',
       ko:{
         lines:[
-          "지휘관님, 두 지시서는 말씀하신 대로 정식 보고서에 첨부했습니다.",
-          "그런데 접수된 요약본에는 두 지부가 보고한 수치만 나옵니다.",
-          "정작 두 지부가 서로 다른 지시를 받았다는 얘기는 빠져 있습니다.",
+          "지휘관님, 말씀하신 대로 비교 문안 두 건을 정식 보고서에 첨부했습니다.",
+          "그런데 접수된 요약본에는 위험 수치가 같았다는 내용만 나옵니다.",
+          "정작 현장 대응 지시가 달랐다는 부분이 빠져 있습니다.",
           "지금 원문을 띄워 드릴까요?"
         ],
         a:{label:"그래. 두 지시서를 나란히 띄워 줘.",reply:"네. 왼쪽이 저희가 받은 겁니다. 마지막 줄을 비교해 보십시오."},
-        b:{label:"접수 번호를 알려 주게. 직접 열어 보지.",reply:"지금 보내 드렸습니다. 두 번째 첨부 파일이 해외 지부에서 받은 지시서입니다."}
+        b:{label:"접수 번호를 알려 주게. 직접 열어 보지.",reply:"지금 보내 드렸습니다. 두 번째 첨부 파일이 특재사에서 받은 비교 자료입니다."}
       },
       en:{
         lines:[
-          "Commander, I filed the report with both orders attached, as you asked.",
-          "But the summary that came back lists only the figures we reported.",
-          "It leaves out the fact that the two branches received different orders.",
+          "Commander, I filed the report with both operational documents attached, as you asked.",
+          "But the submitted summary only mentions that the risk figures were identical.",
+          "It leaves out the difference in the field instructions.",
           "Shall I bring up the originals?"
         ],
         a:{label:"Yes. Put them side by side.",reply:"Ours is on the left. Compare the last lines."},
-        b:{label:"Send me the filing number. I’ll open it myself.",reply:"Just sent it. The second attachment is the order the overseas branch received."}
+        b:{label:"Send me the filing number. I’ll open it myself.",reply:"Just sent it. The second attachment is the reference document we received from SDAC."}
       }
     },
     doyun_axis_anchor:{card:'C-321',
