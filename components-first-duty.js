@@ -128,6 +128,50 @@ var FirstDuty = (function(){
     return missionReports(p,k).filter(function(r){return r.reportKey!==justRead&&used.indexOf(r.reportKey)<0});
   }
   function followup(p,k){return pendingReports(p,k)[0]||null}
+  // The original order is already in the session journal (or the ACT08 note).
+  // Bind its follow-up to the actual card and date, separate from a general call.
+  function orderRecords(p,k){
+    if(!p.duty||!allowed(k,p.logs||[]))return [];
+    var officer=officers[k],recall=k==='doyun'?'C-199':k==='haeun'?'C-201':null;
+    var cards=[officer.card,recall].filter(Boolean),entries=Journal.read(),lastDay=p.day-1;
+    var records={};
+    function add(id,day,dir){
+      if(!Number.isInteger(day)||day<1||day>lastDay||(dir!=='left'&&dir!=='right'))return;
+      var key='order-call:'+day+':'+id;
+      if(Object.prototype.hasOwnProperty.call(records,key)){
+        if(records[key]&&records[key].dir!==dir)records[key]=null;
+        return;
+      }
+      records[key]={key:key,card:id,day:day,dir:dir,contact:k,recall:id===recall};
+    }
+    entries.forEach(function(e){
+      if(e&&e.t==='card'&&e.act===1&&e.edition===e.id&&cards.indexOf(e.id)>=0)add(e.id,Number(e.day),e.d);
+    });
+    var note=recall&&p.notes&&p.notes[recall];
+    if(note)add(recall,note.day,note.dir);
+    return Object.values(records).filter(Boolean).sort(function(a,b){return a.day-b.day});
+  }
+  function restoreOrder(p,visit){
+    if(!visit||visit.orderFollowup||!visit.contact||!visit.duty)return visit;
+    var d=visit.duty,officer=officers[visit.contact];
+    if(!officer)return visit;
+    var card=d.recall?d.recall.id:d.side?officer.card:null,dir=d.recall?d.recall.dir:d.side;
+    var match=orderRecords(p,visit.contact).find(function(r){return r.day===p.day-1&&r.card===card&&r.dir===dir});
+    return match?Object.assign({},visit,{orderFollowup:match}):visit;
+  }
+  function pendingOrders(p,k){
+    var used=p.usedEvening||[],completed=restoreOrder(p,p.progress),justRead=completed&&completed.finished&&completed.orderFollowup;
+    return orderRecords(p,k).filter(function(r){return (!justRead||justRead.key!==r.key)&&used.indexOf(r.key)<0});
+  }
+  function orderDuty(order,trust){
+    var d={key:order.contact,tier:getTrustTier(trust,order.contact)};
+    if(order.recall)d.recall={id:order.card,dir:order.dir};
+    else d.side=order.dir;
+    return d;
+  }
+  function orderTitle(order){
+    return label('DAY '+order.day+' 지시 후속','DAY '+order.day+' · ORDER FOLLOW-UP');
+  }
   function result(id,dir){return id&&FIRST_DUTY_LINES[id]&&FIRST_DUTY_LINES[id][dir+'Result']?text(id,dir+'Result'):null}
   function contact(p,k,chat,used){
     if(k==='doyun'&&chat&&chat.responseKey==='doyun_gangwon_record'&&!used&&!isOfficerAbsent(k,p.logs))return {key:chat.responseKey};
@@ -188,7 +232,13 @@ var FirstDuty = (function(){
   }
   function evening(state,chatLines,resp){
     var a=state.report?[reportLine(state.report)]:[];
-    if(state.duty.recall)return a.concat(SDAC.conversation(state));
+    function linked(lines){
+      if(!state.orderFollowup)return lines;
+      return lines.map(function(item){
+        return item.reportTitle?item:Object.assign({},item,{reportTitle:orderTitle(state.orderFollowup)});
+      });
+    }
+    if(state.duty.recall)return linked(a.concat(SDAC.conversation(state)));
     var k=state.contact,copy=state.duty,s=copy.key,pick=state.choice;
     if(s==='doyun_gangwon_record'){
       a=a.concat(chatLines.map(function(text,i){return {scene:s,id:'line-'+i,who:k,bg:'comms',text:text}}));
@@ -201,7 +251,7 @@ var FirstDuty = (function(){
     add(a,s,ids,k,'comms');
     Object.assign(a[a.length-1],{options:[text(s,base?'baseA':'a'),text(s,base?'baseB':'b')],picked:pick==='a'?0:pick==='b'?1:null,field:'evening'});
     if(pick==='a'||pick==='b')a.push(line(s,base?(pick==='a'?'baseRA':'baseRB'):'r'+pick,k,'comms'));
-    return a;
+    return linked(a);
   }
   function choiceSpeaker(scene){
     return scene==='dlg_jaehyuk_01'?label('행동','Action'):name('lee');
@@ -216,7 +266,7 @@ var FirstDuty = (function(){
   }
   return {officers:officers,keys:keys,introIds:introIds,edition:edition,cardCopy:cardCopy,result:result,
     contact:contact,text:text,label:label,welcome:welcome,opening:opening,handover:handover,interview:interview,evening:evening,
-    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,choiceSpeaker:choiceSpeaker,summary:summary,reportTitle:reportTitle,reportLine:reportLine,followup:followup,pendingReports:pendingReports,restoreReport:restoreReport,name:name,allowed:allowed,decision:decision};
+    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,choiceSpeaker:choiceSpeaker,summary:summary,reportTitle:reportTitle,reportLine:reportLine,followup:followup,pendingReports:pendingReports,restoreReport:restoreReport,pendingOrders:pendingOrders,restoreOrder:restoreOrder,orderDuty:orderDuty,name:name,allowed:allowed,decision:decision};
 })();
 
 

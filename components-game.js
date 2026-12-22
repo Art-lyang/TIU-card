@@ -802,7 +802,7 @@ function CardC(p){
   var timerTotal=resolveVal(card.timer)||0;
   // 자동화 승인(LOG-AUTO-ON) 상태면 자체 타이머 없는 카드에도 자동 타이머 주입.
   var AUTO_TIMER=8;
-  var effTimer=timerTotal||(p.autoComply?AUTO_TIMER:0);
+  var effTimer=timerTotal||(p.autoComply&&!card.mailFollowup?AUTO_TIMER:0);
   var autoInjected=!timerTotal&&effTimer>0;
   // 만료 시 자동 스와이프 방향 — ORACLE 순응(=GI 이득 큰) 쪽.
   var complyDir=((card.right&&resolveVal(card.right.g))||0)>=((card.left&&resolveVal(card.left.g))||0)?'right':'left';
@@ -840,6 +840,8 @@ function CardC(p){
   var dutyFallback=LateCrisis.fallback(card.id,currentCopy,p.logs||[],enCard);
   if(dutyFallback)cardLoc=Object.assign({},cardLoc,dutyFallback);
   var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard,p.logs||[]);
+  var gapNote=SDACMail.contextLine(p.sdac,card.id,p.day,enCard,p.logs||[]);
+  if(gapNote)incomingNote=[incomingNote,gapNote].filter(Boolean).join('\n\n');
   if(incomingNote){
     var sceneMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
     if(typeof sceneMessage==='string')cardLoc=Object.assign({},cardLoc,{msg:sceneMessage+'\n\n'+incomingNote});
@@ -1523,7 +1525,7 @@ function RewardScreen(p){
     return pool;
   };
   var reserved=SDAC.reserved(p.sdac,p.stats.day);
-  var s0=useState(function(){var base=(Array.isArray(p.initialRewards)&&p.initialRewards.length>0)?p.initialRewards.slice():buildRewardPool();return SDAC.offer(applySafeOption(base),reserved)}),av=s0[0];var s1=useState(-1),sel=s1[0],setSel=s1[1];
+  var s0=useState(function(){var base=(Array.isArray(p.initialRewards)&&p.initialRewards.length>0)?p.initialRewards.slice():buildRewardPool();return SDACMail.offerRewards(SDAC.offer(applySafeOption(base),reserved),p.sdac)}),av=s0[0];var s1=useState(-1),sel=s1[0],setSel=s1[1];
   useEffect(function(){if(p.onRewardsReady)p.onRewardsReady(av)},[]);
   useEffect(function(){
     if(!reserved||sel<0||!_scrollRef.current)return;
@@ -1570,9 +1572,9 @@ function RewardScreen(p){
       scrollHint.bottom&&h('div',{style:{position:'absolute',bottom:0,left:0,right:0,zIndex:3,textAlign:'center',pointerEvents:'none',animation:'scrollArrowBlink 1.2s ease-in-out infinite'}},
         h('span',{style:{fontFamily:"var(--font-ui)",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▼  ▼  ▼')),
       h('div',{ref:_scrollRef,style:{height:'100%',overflowY:'auto',padding:'0 2px'}},
-      av.map(function(r,i){var pd=previewDelta(r);var fl=fxList(pd);var isSel=sel===i;var emptySupply=p.stats.r+previewValue(pd,'r')<=0;var rLoc=(typeof tc==='function')?tc('rewards',r.id,null):null;var rTitle=(rLoc&&rLoc.title)||r.title;var rDesc=(rLoc&&rLoc.desc)||r.desc;return h('div',{key:r.id,className:'oracle-card'+(isSel?' is-selected':''),onClick:function(){setSel(i)}},
+      av.map(function(r,i){var pd=previewDelta(r);var fl=fxList(pd);var isSel=sel===i;var emptySupply=p.stats.r+previewValue(pd,'r')<=0;var rLoc=(typeof tc==='function')?tc('rewards',r.id,null):null;var rTitle=(rLoc&&rLoc.title)||(getLocale()==='en'&&r.titleEn)||r.title;var rDesc=(rLoc&&rLoc.desc)||(getLocale()==='en'&&r.descEn)||r.desc;return h('div',{key:r.id,className:'oracle-card'+(isSel?' is-selected':''),onClick:function(){setSel(i)}},
         h('div',{className:'oracle-card__glow'}),
-        h('span',{className:'oracle-card__tag','data-offer':r.id},reserved===r.id?SDAC.l('정기보고 추천','REPORT OFFER'):r.feId?'FACILITY COMPLETE':'OPTION 0'+(i+1)),
+        h('span',{className:'oracle-card__tag','data-offer':r.id},r.mailReward?SDAC.l('특재사 추가 배정','SDAC ALLOCATION'):reserved===r.id?SDAC.l('정기보고 추천','REPORT OFFER'):r.feId?'FACILITY COMPLETE':'OPTION 0'+(i+1)),
         h('div',{className:'oracle-card__title'},rTitle),
         h('div',{className:'oracle-card__desc'},rDesc),
         h('div',{className:'oracle-card__effects'},

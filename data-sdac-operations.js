@@ -474,6 +474,14 @@ Object.assign(SDAC_INCOMING_TEXT,{
       coordination:{body:['강원 권역 대응 인원의 연락 지점을 수시 갱신하고 있다. 귀 시설은 비상 연락 수단과 부상자 인계 가능 지점을 확인하기 바란다.\n\n상황 변화로 기존 운영망 사용이 곤란하면 가능한 공식 대체 연락선을 이용할 것. 추가 현장 지원 필요 여부는 파악된 인원 현황에 따라 별도 조정한다.','Regional emergency contact points are being updated. Verify available emergency channels and potential casualty handover points at your facility.\n\nUse an available official alternate channel if your work network fails. Additional field support will be coordinated according to verified personnel status.'],thought:['운영망이 끊긴 뒤에도 상급 연락이 필요하다. 부상자와 고립 인원의 위치부터 정리해 둬야겠다.','We will still need official contact if the work network goes down. I should account for the wounded and isolated first.']}
     }
   },
+  'SDAC-NREM':{
+    title:['미회신 항목 조치 요청','Outstanding correspondence notice'],from:['특재사 상황실','SDAC Operations Room'],
+    reference:['지연 회신 확인','Overdue correspondence'],kind:'authority',
+    variants:{
+      report:{body:['정기보고 접수 기한이 3일 이상 경과했다. 현재까지 보고서가 접수되지 않았다.\n\n지휘관은 지연 사유와 확인 가능한 최신 현황을 회신할 것. 기존 지원 배정은 재검토 대상이다.','The regular reporting deadline has passed by at least three days with no report received.\n\nThe commander is to explain the delay and submit the latest verifiable status. Outstanding support allocations are subject to review.'],thought:['이번 보고가 늦어진 이유부터 밝혀야겠다. 현황이 달라졌다면 그 부분도 다시 정리해야 한다.','I need to explain the delay and update any information that has changed.']},
+      request:{body:['귀 시설에 발송한 확인 요청에 대한 답변이 3일 이상 지연되고 있다.\n\n최초 전문의 요청 사항과 지연 사유를 함께 회신할 것. 추가 지원은 회신 접수 후 재검토한다.','A reply to an inquiry sent to your facility is at least three days overdue.\n\nRespond to the original inquiry and explain the delay. Supplemental support will be reviewed after receipt.'],thought:['원래 요청 전문을 다시 확인하고 지연 사유와 함께 답변하면 된다.','I should check the original inquiry and answer it with an explanation for the delay.']}
+    }
+  },
   'SDAC-NACK':{
     title:['수시 회신 접수 확인','Interim report acknowledged'],from:['특재사 상황실','SDAC Operations Room'],
     reference:['별도 현황 회신','Interim reply'],kind:'staff',

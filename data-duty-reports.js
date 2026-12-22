@@ -98,11 +98,11 @@ var ACT08_COPY={
     ],
     "echo": [
       [
-        "어제 후방으로 돌린 신입 말입니다. 그 친구 몫까지 나눠서 순찰은 마쳤습니다.",
-        "어제 순찰에 남긴 신입도 복귀했습니다. 이번엔 제가 옆에서 서명까지 확인했습니다."
+        "후방으로 돌리라고 하셨던 신입 말입니다. 그 친구 몫까지 나눠서 순찰은 마쳤습니다.",
+        "순찰에 남기라고 하셨던 신입도 복귀했습니다. 이번엔 제가 옆에서 서명까지 확인했습니다."
       ],
       [
-        "About the recruit you reassigned yesterday. We split the route and finished the patrol without them.",
+        "About the recruit you reassigned. We split the route and finished the patrol without them.",
         "The recruit you kept on patrol made it back. This time I stayed to watch them sign in."
       ]
     ],
@@ -129,8 +129,8 @@ var ACT08_COPY={
         "Check how much rest the roster allowed."
       ],
       "ra": [
-        "예. 어제 근무를 마친 시각부터 확인하겠습니다.",
-        "I’ll start with the time they finished yesterday."
+        "예. 그날 근무를 마친 시각부터 확인하겠습니다.",
+        "I’ll start with the time they finished that shift."
       ],
       "b": [
         "그 친구한테 몸은 어떤지 먼저 물어봐.",
@@ -159,12 +159,12 @@ var ACT08_COPY={
     ],
     "echo": [
       [
-        "어제 회의에서 나온 의견을 정리했습니다. 누가 무슨 말을 했는지는 뺐습니다.",
-        "어제 회의에서 다루지 않은 투서 말입니다. 답변을 기다리는 분이 계실 겁니다."
+        "지난 회의에서 나온 의견을 정리했습니다. 누가 무슨 말을 했는지는 뺐습니다.",
+        "회의에서 다루지 않았던 투서 말입니다. 아직 답변을 기다리는 분이 계실 겁니다."
       ],
       [
-        "I’ve summarized yesterday’s discussion without identifying the speakers.",
-        "About the note we left off yesterday’s agenda. Someone will be waiting for an answer."
+        "I’ve summarized that discussion without identifying the speakers.",
+        "About the note we left off the meeting agenda. Someone may still be waiting for an answer."
       ]
     ],
     "target": "haeun_1_2-5",

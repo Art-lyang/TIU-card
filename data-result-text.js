@@ -52,6 +52,7 @@ function getResultText(cardId, dir, applied) {
   if (!card && typeof CARDS !== 'undefined') card = CARDS.find(function(c){return c.id===cardId});
   if (!card || !card[dir]) return null;
   var en = _rtLocale() === 'en';
+  if(card.mailFollowup&&typeof SDACMail!=='undefined')return SDACMail.cardCopy(card,en)[dir+'ResultMsg'];
   if (card.isFacilityProposal) {
     var fe = FACILITY_EXPANSIONS.find(function(item){return item.id===card.feId});
     var view = fe && getFacilityExpansionView(fe);

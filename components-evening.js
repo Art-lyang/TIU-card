@@ -67,13 +67,14 @@ function EveningIncomingButton(p){
   var selected=unread[0]||pending[0]||p.rows[p.rows.length-1];
   if(!selected)return null;
   return h('button',{type:'button',className:'sd-open sd-incoming-open','aria-haspopup':'dialog',
-      'data-state':(unread.length||pending.length)?'ready':'success',disabled:p.disabled,onClick:function(){p.onOpen(selected.id)}},
+      'data-state':(unread.length||pending.length)?'ready':'success',disabled:p.disabled,onClick:function(){p.onOpen(SDACOps.incomingKey(selected))}},
     h('svg',{className:'sd-document',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
       strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:'false'},
       h('path',{d:'M3 14v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M3 14h5l2 3h4l2-3h5M12 3v9m-4-4 4 4 4-4'})),
     h('span',{className:'sd-caption'},
       h('strong',null,l('특재사 수신 전문','SDAC received dispatch')),
-      h('small',null,unread.length?l('미열람 전문 '+unread.length+'건',unread.length+' unread dispatch'+(unread.length===1?'':'es')):
+      h('small',null,unread.length?l('미열람 '+unread.length+'건',unread.length+' unread')+
+        (pending.length>unread.length?l(' · 처리 대기 '+(pending.length-unread.length)+'건',' · '+(pending.length-unread.length)+' awaiting action'):''):
         pending.length?l('처리 대기 전문 '+pending.length+'건',pending.length+' dispatches awaiting action'):l('오늘 받은 전문','Today’s dispatch'))),
     h('span',{className:'sd-action-label'},unread.length?l('열람','Read'):pending.length?l('처리','Review'):l('다시 보기','Review'),
       h('svg',{viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.7,
@@ -271,8 +272,68 @@ function EveningChat(p){
     (noChat||done)&&(!resp||choiceDone)&&h('button',{className:'btn btn-amber',style:{display:'block',margin:'12px auto',padding:'10px 28px'},onClick:p.onDone},'[ '+tt('evening.proceedNextDay',null,tt('common.next',null,'다음'))+' ]'));
 }
 
+// Story calls are eligible on a particular night. Keep that opportunity until
+// the player takes the call, while still checking live personnel and prerequisites.
+var EveningStory=(function(){
+  var contacts=[{name:'서하은',key:'haeun',role:'부지휘관 / 데이터분석관'},{name:'강도윤',key:'doyun',role:'전술지휘관'},{name:'윤세진',key:'sejin',role:'연구원 / 의료관'},{name:'임재혁',key:'jaehyuk',role:'정보분석관 / 기술관'},{name:'마르쿠스 베버',key:'weber',role:'프로메테우스'},{name:'닉 포스터',key:'foster',role:'프로메테우스'},{name:'박소영',key:'soyoung',role:'분석관'}];
+  var intros={haeun:'LOG-INTRO-SH',doyun:'LOG-INTRO-KD',sejin:'LOG-INTRO-YS',jaehyuk:'LOG-INTRO-IJ'};
+  function available(c,p){
+    var logs=p.logs||[],intro=intros[c.key],has=function(id){return logs.indexOf(id)>=0};
+    if((intro&&!has(intro)&&p.act<2)||isOfficerAbsent(c.key,logs))return false;
+    if(c.key==='weber')return has('LOG-080')&&p.act>=4&&p.day>=29;
+    if(c.key==='foster')return p.day>=27&&p.act>=3&&(has('LOG-081')||has('LOG-080'));
+    if(c.key==='soyoung')return has('LOG-082')&&has('LOG-INTRO-SY')&&p.act>=4&&p.day>=29;
+    return true;
+  }
+  function baseKey(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax}
+  function key(ec){return ec.responseKey||baseKey(ec)+'_'+(ec.historyPrefix||String((ec.lines&&ec.lines[0])||'').slice(0,28))}
+  function used(ec,p){
+    if(ec.responseKey==='jaehyuk_2_5-99'&&(p.logs||[]).indexOf('LOG-EV-UNLOCK')<0)return false;
+    var list=p.usedEvening||[],base=baseKey(ec),id=key(ec);
+    if(p.progress&&p.progress.finished&&p.progress.chatKey===id)return true;
+    return list.indexOf(id)>=0||(list.indexOf(base)>=0&&EVENING_CHATS.filter(function(other){return baseKey(other)===base}).length===1);
+  }
+  function linked(ec){
+    var response=typeof getEveningResponse==='function'?getEveningResponse(ec):null;
+    return ec.priority==='urgent'||ec.priority==='event'||!!(response&&((response.a&&response.a.log)||(response.b&&response.b.log)));
+  }
+  function permitted(ec,p,origin){
+    var contact=contacts.find(function(c){return c.name===ec.char});
+    if(!contact||!available(contact,p)||used(ec,p))return false;
+    // The offer date established eligibility. Conditions on people, records,
+    // trust and facilities still use the current campaign state.
+    var context=origin?Object.assign({},p,{day:origin.day}):p;
+    try{
+      if(ec.condFn&&!ec.condFn(context))return false;
+      if(typeof sessionDeckEveningOk==='function'&&!sessionDeckEveningOk(ec,p))return false;
+    }catch(e){return false}
+    return true;
+  }
+  function collect(p){
+    var previous=p.pendingEvening||{},out={};
+    EVENING_CHATS.filter(linked).forEach(function(ec){
+      var id=key(ec),origin=previous[id];
+      if(used(ec,p))return;
+      if(origin&&Number.isInteger(origin.day)&&origin.day>=ec.dayMin&&origin.day<=ec.dayMax&&origin.day<=p.day&&ec.act.indexOf(origin.act)>=0){
+        out[id]=origin;
+      }else if(ec.act.indexOf(p.act)>=0&&p.day>=ec.dayMin&&p.day<=ec.dayMax&&permitted(ec,p,null)){
+        out[id]={day:p.day,act:p.act};
+      }
+    });
+    var ids=Object.keys(out);
+    return ids.length===Object.keys(previous).length&&ids.every(function(id){return out[id]===previous[id]})?previous:out;
+  }
+  function pending(p,queue,name){
+    function rank(ec){return ec.priority==='urgent'?0:ec.priority==='event'?1:2}
+    return EVENING_CHATS.filter(function(ec){
+      return (!name||ec.char===name)&&queue[key(ec)]&&permitted(ec,p,queue[key(ec)]);
+    }).sort(function(a,b){return rank(a)-rank(b)||queue[key(a)].day-queue[key(b)].day||a.dayMin-b.dayMin});
+  }
+  return {contacts:contacts,intros:intros,available:available,key:key,used:used,collect:collect,pending:pending};
+})();
+
 function EveningChat2(p){
-  var state=useState(function(){return FirstDuty.restoreReport(p,p.progress||{})}),visit=state[0],setVisit=state[1];
+  var state=useState(function(){return FirstDuty.restoreOrder(p,FirstDuty.restoreReport(p,p.progress||{}))}),visit=state[0],setVisit=state[1];
   var visitRef=useRef(visit);
   function record(next){
     visitRef.current=next;
@@ -284,35 +345,29 @@ function EveningChat2(p){
   var _skipC=useState(false),showSkipConfirm=_skipC[0],setShowSkipConfirm=_skipC[1];
   // 첫 도달 안내 — 연구/시설/조사 탭과 동일한 패턴 (ts_eveningHelpSeen, ? 버튼으로 재열람)
   var help=useRlabHelp('ts_eveningHelpSeen',false);
-  var reportOpen=useState(false),reportDay=p.day-1,hasReport=p.sdac&&p.sdac[reportDay];
-  var reportDue=p.onReport&&SDAC.days.indexOf(reportDay)>=0;
-  var incomingOpen=useState(null);
-  var incomingRows=SDACOps.eveningInbox(p.sdac,reportDay);
-  var openedIncoming=SDACOps.incoming(p.sdac).find(function(row){return row.id===incomingOpen[0]});
-  var hasUnreadIncoming=incomingRows.some(SDACOps.pendingIncoming);
-  var inputCovered=!!(p.modalActive||help.open||reportOpen[0]||openedIncoming);
+  var reportDay=p.day-1,commandSummary=SDACCommandSummary(p.sdac,reportDay,p.logs);
+  var hasUnreadIncoming=commandSummary.count>0;
+  var inputCovered=!!(p.modalActive||help.open);
   var _isEnH=(typeof window!=='undefined'&&window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');
   var LH=function(ko,en){return _isEnH?en:ko};
   var helpRows=[
     [LH('야간 통신','COMMS'),LH('하루의 판단이 끝난 밤, 간부 1인과 대화할 수 있습니다. 대화는 하루 한 번뿐입니다.','After the day\'s decisions, you may speak with one officer. One conversation per night.')],
-    [LH('특재사 수신 전문','SDAC DISPATCHES'),LH('정기보고일 외에도 사건에 대한 회신이나 수시 확인 요청을 받을 수 있습니다. 전문의 요지를 간부진과 공유하거나 지휘관만 보관할 수 있고, 필요한 경우 별도로 회신할 수 있습니다. 처리하지 않은 전문은 다음 비보고일에도 확인할 수 있습니다.','Command may send incident replies or independent inquiries on non-report nights. You may share the key points with officers, retain them in command, and reply when requested. Handling dispatches does not use your officer call. Pending dispatches remain available on later non-report nights.')],
+    [LH('지휘관 직통 단말','COMMAND TERMINAL'),LH('특재사 보고와 회신, 전문 공개 및 후속 협의는 간부와의 일일 대화 횟수에 포함되지 않습니다. 미회신 기록은 계속 남으며 기한이 지나면 지연 일수가 표시됩니다.','Reports, dispatch replies, disclosures and their briefings are separate from your daily officer call. Unanswered correspondence remains available and displays overdue days.')],
     [LH('신뢰','TRUST'),LH('응답 선택에 따라 그 간부의 신뢰가 오르내립니다. 신뢰는 인물 사건과 엔딩 분기에 영향을 줍니다.','Your replies raise or lower that officer\'s trust. Trust shapes personal arcs and ending branches.')],
     [LH('단서','LEADS'),LH('특정 대화에서 조사테이블·연구 콘솔이 해금되고, 새 기록과 증거가 열립니다.','Certain conversations unlock the evidence table and research console, plus new records.')],
     [LH('조합','COMBINE'),LH('증거 조합은 야간 통신에서만 가능합니다. 아래 [조사 테이블 — 증거 조합] 버튼을 눌러 [증거 조합] 탭에서 증거 여러 개를 선택해 교차 분석하세요. 보드/목록 보기 전환도 가능합니다.','Evidence can only be combined during night comms. Tap the EVIDENCE TABLE button below, then pick multiple records in the COMBINE tab for cross-analysis. Board/list views are toggleable.')],
     [LH('건너뛰기','SKIP'),LH('대화를 건너뛰면 다음 날로 넘어갑니다. 그날의 신뢰 기회는 사라집니다.','Skipping moves to the next day — that night\'s trust opportunity is lost.')]
   ];
-  var chars=[{name:'서하은',key:'haeun',role:'부지휘관 / 데이터분석관'},{name:'강도윤',key:'doyun',role:'전술지휘관'},{name:'윤세진',key:'sejin',role:'연구원 / 의료관'},{name:'임재혁',key:'jaehyuk',role:'정보분석관 / 기술관'},{name:'마르쿠스 베버',key:'weber',role:'프로메테우스'},{name:'닉 포스터',key:'foster',role:'프로메테우스'},{name:'박소영',key:'soyoung',role:'분석관'}];
-  var INTRO_LOG_BY_CONTACT_KEY={haeun:'LOG-INTRO-SH',doyun:'LOG-INTRO-KD',sejin:'LOG-INTRO-YS',jaehyuk:'LOG-INTRO-IJ'};
-  var available=chars.filter(function(c){var reqIntro=INTRO_LOG_BY_CONTACT_KEY[c.key];if(reqIntro&&p.logs.indexOf(reqIntro)<0&&p.act<2)return false;if(isEveningContactUnavailableByLogs(c,p.logs))return false;if(c.key==='haeun'&&p.logs.indexOf('LOG-050')>=0)return false;if(c.key==='doyun'&&p.logs.indexOf('LOG-075')>=0)return false;if(c.key==='weber'&&(p.logs.indexOf('LOG-080')<0||p.act<4||p.day<29))return false;if(c.key==='foster'&&(p.day<27||p.act<3||(p.logs.indexOf('LOG-081')<0&&p.logs.indexOf('LOG-080')<0)))return false;if(c.key==='soyoung'&&(p.logs.indexOf('LOG-082')<0||p.logs.indexOf('LOG-INTRO-SY')<0||p.act<4||p.day<29))return false;return true});
+  var chars=EveningStory.contacts,INTRO_LOG_BY_CONTACT_KEY=EveningStory.intros;
+  var available=chars.filter(function(c){return EveningStory.available(c,p)});
   var contact=chars.find(function(c){return c.key===visit.contact});
   var selChar=visit.finished?null:contact;
   var doneToday={};
   if(visit.finished&&contact)doneToday[contact.name]=true;
-  var usedEv=p.usedEvening||[];
-  var ecBaseKey=function(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax};
-  var _ecKeyCounts={};EVENING_CHATS.forEach(function(ec){var k=ecBaseKey(ec);_ecKeyCounts[k]=(_ecKeyCounts[k]||0)+1});
-  var ecKey=function(ec){var base=ecBaseKey(ec);return ec.responseKey||base+'_'+(ec.historyPrefix||String((ec.lines&&ec.lines[0])||'').slice(0,28))};
-  var ecUsed=function(ec){if(ec&&ec.responseKey==='jaehyuk_2_5-99'&&p.logs&&p.logs.indexOf('LOG-EV-UNLOCK')<0)return false;var base=ecBaseKey(ec);return usedEv.indexOf(ecKey(ec))>=0||((_ecKeyCounts[base]||0)<=1&&usedEv.indexOf(base)>=0)};
+  var ecKey=EveningStory.key,ecUsed=function(ec){return EveningStory.used(ec,p)};
+  var pendingStories=React.useMemo(function(){return EveningStory.collect(p)},
+    [p.pendingEvening,p.day,p.act,p.logs,p.trust,p.facility,p.gi,p.sessions,p.usedEvening]);
+  function storyCalls(c){return EveningStory.pending(p,pendingStories,c&&c.name)}
   var charKeyMap2={'서하은':'haeun','강도윤':'doyun','윤세진':'sejin','임재혁':'jaehyuk','마르쿠스 베버':'weber','닉 포스터':'foster','박소영':'soyoung'};
   var INTRO_LOG_MAP={'서하은':'LOG-INTRO-SH','강도윤':'LOG-INTRO-KD','윤세진':'LOG-INTRO-YS','임재혁':'LOG-INTRO-IJ'};
   function getChatI18nKey(ec){
@@ -403,6 +458,8 @@ function EveningChat2(p){
     return completed||locked;
   };
   function nextChat(c){
+    var pending=storyCalls(c);
+    if(pending.length)return pending[0];
     var ck2=charKeyMap2[c.name]||'';var tier2=(typeof getTrustTier==='function'&&ck2)?getTrustTier(p.trust,ck2):'mid';
     var dayCap2=({low:10,mid:24,high:99,bond:99})[tier2]||99;
     var sortD=function(a,b){return a.dayMin-b.dayMin};
@@ -433,6 +490,15 @@ function EveningChat2(p){
     var pending=FirstDuty.pendingReports(p,c.key);
     if(pending.length)return h('div',{className:'duty-signal'},(disabled?FirstDuty.label('임무 인계 대기','DEBRIEF PENDING'):FirstDuty.label('임무 인계','DEBRIEF'))+
       (pending.length>1?' · '+pending.length:''));
+    var stories=storyCalls(c);
+    if(stories.length){
+      var gangwon=stories[0].responseKey==='doyun_gangwon_record';
+      return h('div',{className:'duty-signal'},(gangwon?FirstDuty.label('작전 기록','OPERATION RECORD'):
+        FirstDuty.label('연계 대화','STORY CALL'))+(disabled?FirstDuty.label(' 대기',' PENDING'):'')+(stories.length>1?' · '+stories.length:''));
+    }
+    var orders=FirstDuty.pendingOrders(p,c.key);
+    if(orders.length)return h('div',{className:'duty-signal'},(disabled?FirstDuty.label('지시 후속 대기','ORDER FOLLOW-UP PENDING'):
+      FirstDuty.label('지시 후속','ORDER FOLLOW-UP'))+(orders.length>1?' · '+orders.length:''));
     if(disabled)return null;
     var chosen=nextChat(c);
     if(!chosen)return null;
@@ -445,12 +511,18 @@ function EveningChat2(p){
   var pickChar=function(c){
     if(inputCovered||showSkipConfirm||(visitRef.current.contact&&contact)||isEveningContactDisabled(c))return;
     var report=FirstDuty.followup(p,c.key),chosen=nextChat(c);
-    if(report&&chosen&&ecUsed(chosen))chosen=null;
+    var order=!storyCalls(c).length&&FirstDuty.pendingOrders(p,c.key)[0];
+    if(order){
+      var base=EVENING_CHATS.find(function(ec){return ec.char===c.name&&getEveningResponseKey(ec)===FirstDuty.officers[c.key].chat});
+      if(base)chosen=base;else order=null;
+    }
+    if(report&&chosen&&ecUsed(chosen)&&!order)chosen=null;
     commitScene(function(){
       record({contact:c.key,chatKey:chosen?ecKey(chosen):null,initialTrust:p.trust,line:0,read:false,
-        duty:SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,chosen&&ecUsed(chosen)),report),report:report});
-      // A standalone report does not replay an already completed conversation or award extra trust.
-      if(p.onChat&&!(report&&!chosen)&&(!p.relationshipV2||(chosen&&!ecUsed(chosen)&&!INTRO_LOG_MAP[c.name])))p.onChat(c.name);
+        duty:order?FirstDuty.orderDuty(order,p.trust):SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,chosen&&ecUsed(chosen)),report),
+        report:report,orderFollowup:order||null});
+      // A completed base call must not grant additional trust when a later order is reviewed.
+      if(p.onChat&&!(report&&!chosen)&&!(order&&ecUsed(chosen))&&(!p.relationshipV2||(chosen&&!ecUsed(chosen)&&!INTRO_LOG_MAP[c.name])))p.onChat(c.name);
     });
     setLi(0);setCi(0);setDone(false);
   };
@@ -460,7 +532,7 @@ function EveningChat2(p){
     commitScene(function(){
       record(Object.assign({},updated||visitRef.current,{choice:side,read:true}));
       var intro=chat.dayMin===1&&chat.act.indexOf(1)>=0&&INTRO_LOG_MAP[selChar.name];
-      if(p.onResponse&&(!p.relationshipV2||(!intro&&!ecUsed(chat)&&opt.trust)))p.onResponse(selChar.name,opt.trust||0);
+      if(p.onResponse&&!(visitRef.current.orderFollowup&&ecUsed(chat))&&(!p.relationshipV2||(!intro&&!ecUsed(chat)&&opt.trust)))p.onResponse(selChar.name,opt.trust||0);
       if(opt.log&&p.onLog)p.onLog(opt.log);
     });
   };
@@ -471,6 +543,7 @@ function EveningChat2(p){
       record(Object.assign({},visitRef.current,{finished:true}));
       if(chat&&p.onMarkEvening)p.onMarkEvening(ecKey(chat));
       if(report&&report.reportKey&&p.onMarkEvening)p.onMarkEvening(report.reportKey);
+      if(visitRef.current.orderFollowup&&p.onMarkEvening)p.onMarkEvening(visitRef.current.orderFollowup.key);
     });
     setShowSkipConfirm(false);
   };
@@ -504,6 +577,7 @@ function EveningChat2(p){
     return function(){window.removeEventListener('keydown',onKey)};
   },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,chat,visit.duty,visit.report,p.onDone]);
   var hasPendingDebrief=!selChar&&available.some(function(c){return FirstDuty.pendingReports(p,c.key).length>0});
+  var hasPendingStory=!selChar&&(storyCalls().length>0||available.some(function(c){return FirstDuty.pendingOrders(p,c.key).length>0}));
   var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
   // Rewards have advanced the counter. The evening still belongs to the previous day.
   var orders=React.useMemo(function(){
@@ -520,9 +594,7 @@ function EveningChat2(p){
       :(locale==='en'?'Closing this report will end your command.':'이 보고를 마감하면 지휘가 종료됩니다.');
   }
   if(!selChar)return h(React.Fragment,null,
-    reportOpen[0]&&h(SDACPanel,Object.assign({},p,{onClose:function(){reportOpen[1](false)}})),
-    openedIncoming&&h(SDACIncomingPanel,{record:openedIncoming,onRead:p.onReadIncoming,onDecision:p.onIncomingDecision,onReply:p.onIncomingReply,canShare:SDACOps.officers(p.logs,p.trust).length>0,onClose:function(){incomingOpen[1](null)}}),
-    h('div',{className:'screen',inert:reportOpen[0]||openedIncoming?'':undefined},
+    h('div',{className:'screen',inert:p.modalActive?'':undefined},
       h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
       h('span',{style:{position:'absolute',right:14,top:'max(10px, env(safe-area-inset-top))',zIndex:5}},h(RlabHelpButton,{onClick:help.show,title:LH('야간 통신 안내','Night comms guide')})),
       h(RlabHelpOverlay,{open:help.open,onClose:help.close,title:LH('야간 통신 안내','NIGHT COMMS'),ok:LH('확인','GOT IT'),rows:helpRows}),
@@ -532,10 +604,8 @@ function EveningChat2(p){
         h('span',null,note.indexOf('　')>=0?LH('교신 끝에','SIGN-OFF'):LH('이중철','LEE')),note),
       !showSkipConfirm&&h('button',{className:'btn',style:{display:'block',order:20,margin:'18px auto 0',fontSize:11,padding:'8px 20px',opacity:Object.keys(doneToday).length>0?0.85:0.5},onClick:function(){setShowSkipConfirm(true)}},'[ '+(Object.keys(doneToday).length>0?tt('evening.proceedNextDay',null,'다음 DAY 진행'):tt('evening.skip',null,'SKIP'))+' ]'),
       h(FactionRelationPanel,{logs:p.logs,gi:p.gi}),
-      reportDue&&h(EveningReportButton,{record:hasReport,disabled:!!(inputCovered||showSkipConfirm),
-        onOpen:function(){reportOpen[1](true)}}),
-      !reportDue&&incomingRows.length>0&&h(EveningIncomingButton,{rows:incomingRows,
-        disabled:!!(inputCovered||showSkipConfirm),onOpen:function(id){incomingOpen[1](id)}}),
+      p.onOpenTerminal&&h(SDACCommandButton,{day:reportDay,sdac:p.sdac,logs:p.logs,
+        disabled:!!(inputCovered||showSkipConfirm),onOpen:p.onOpenTerminal}),
       h('div',{className:'evening-select-grid'},
         available.map(function(c,idx){var portrait=CHAR_IMG[c.name]||null;var _emoP=(typeof resolveEveningEmotionImg==='function')?resolveEveningEmotionImg(c.key,{tier:(typeof getTrustTier==='function')?getTrustTier(p.trust,c.key):'mid',act:p.act,logs:p.logs}):null;if(_emoP)portrait=_emoP;var completed=!!doneToday[c.name];var locked=Object.keys(doneToday).length>0&&!completed;var disabled=isEveningContactDisabled(c);return h('div',{key:c.name,onClick:disabled?undefined:function(){pickChar(c)},className:'evening-contact-card'+(completed?' is-complete':'')+(locked?' is-locked':''),'aria-disabled':disabled?'true':undefined},
           h('span',{className:'evening-contact-index'},'0'+(idx+1)),
@@ -558,9 +628,10 @@ function EveningChat2(p){
       nightCue&&h('div',{className:'evening-final-cue'},nightCue),
       nightWarning&&h('div',{role:'alert',className:'evening-final-notice',style:{fontSize:14,color:'#ffc36b',lineHeight:1.6,marginBottom:10}},nightWarning),
       h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},
-        (reportDue||incomingRows.length||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
-      hasUnreadIncoming&&h('div',{className:'sd-unread-note'},LH('처리하지 않은 전문은 다음 비보고일에도 확인할 수 있습니다.','Pending dispatches will remain available on later non-report nights.')),
-      hasPendingDebrief&&h('div',{className:'sd-unread-note'},LH('미확인 임무 보고는 다음 야간 통신에도 남습니다.','Unread mission debriefs remain available on later nights.')),
+        (hasUnreadIncoming||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
+      hasUnreadIncoming&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('미처리 보고·전문 및 협의는 다음 근무일에도 직통 단말에 남습니다. 회신 기한은 계속 경과합니다.','Pending reports, dispatches and briefings remain in the command terminal. Reply deadlines continue to advance.')),
+      hasPendingDebrief&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('미확인 임무 보고는 다음 야간 통신에도 남습니다.','Unread mission debriefs remain available on later nights.')),
+      hasPendingStory&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('남은 연계 대화는 이후 조건이 유지되는 동안 확인할 수 있습니다.','Pending story calls stay available while their prerequisites still hold.')),
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'Cancel')),
         h('button',{className:'btn btn-amber',style:{fontSize:11,padding:'8px 20px'},onClick:p.onDone},tt('common.confirm',null,'Confirm')))));

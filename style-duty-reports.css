@@ -523,6 +523,12 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
 .sd-record-heading {font-size:14px;color:var(--sd-tone);margin:12px 0 8px;font-weight:600}
 .sd-read-log {width:100%;min-height:44px;font-size:13px}
 .sd-unread-note {font-size:12px;color:var(--sd-tone);line-height:1.5;margin:0 0 12px}
+.sd-deferred-note {width:100%;max-width:420px;box-sizing:border-box;text-align:center;margin:0 auto 8px}
+.sd-incoming-picker {position:relative;display:flex;flex-direction:column;gap:6px;margin:0 0 14px;color:var(--sd-tone);font-size:var(--text-sd-note)}
+.sd-incoming-picker select {-webkit-appearance:none;appearance:none;color-scheme:dark;min-height:44px;width:100%;padding:8px 30px 8px 10px;background:#0e1a20;border:1px solid var(--sd-rule);border-radius:4px;color:var(--sd-ink);font:inherit;font-size:max(16px,var(--text-sd-body))}
+.sd-incoming-picker::after {content:'▾';position:absolute;right:12px;bottom:12px;font-size:16px;line-height:20px;color:var(--sd-ink);pointer-events:none}
+.sd-incoming-picker option {color:var(--sd-ink);background:#0e1a20}
+.sd-incoming-picker select:focus-visible {outline:2px solid var(--sd-key);outline-offset:2px}
 
 .sd-incoming-actions { margin:12px 0;padding:12px 0;border-top:1px solid var(--sd-rule); }
 .sd-incoming-actions h3 { margin:0 0 6px;color:var(--sd-ink);font-size:15px;font-weight:600; }
@@ -533,3 +539,69 @@ html:has(.sd-overlay),body:has(.sd-overlay) {overflow-x:clip}
 .sd-officer-reaction:last-child { border-bottom:0;padding-bottom:0; }
 .sd-officer-reaction strong { display:block;color:var(--sd-ink);font-size:var(--text-sd-note); }
 .sd-officer-reaction p { margin:5px 0 0; }
+
+/* Independent command terminal. Keep the existing report document typography. */
+.sd-terminal-open {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.sd-terminal-open .sd-terminal-button-title {font-size:var(--text-sd-body);font-weight:700;color:var(--sd-ink)}
+.sd-terminal-button-sub {grid-row:2;grid-column:1;color:var(--sd-tone);font-size:var(--text-sd-note);line-height:1.4}
+.sd-terminal-open .sd-terminal-badge {grid-column:2;grid-row:1 / span 2}
+.sd-terminal-tag {display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.sd-terminal-badge {display:inline-grid;place-items:center;min-width:21px;min-height:21px;padding:0 4px;box-sizing:border-box;border:1px solid var(--sd-rule);border-radius:4px;color:var(--sd-key);font:600 11px var(--font-ui)}
+.sd-terminal-tag .sd-terminal-badge {min-width:14px;min-height:14px;padding:0 2px;font-size:10px;border:0}
+.sd-terminal-badge[data-overdue=true],.sd-mail-delay[data-overdue=true],.sd-mail-row-status[data-overdue=true] {color:#ffac92}
+.sd-terminal {max-width:520px}
+.sd-terminal header {position:sticky;top:calc(-1 * var(--space-sd-s));z-index:2;background:var(--sd-paper);padding-top:var(--space-sd-xs)}
+.sd-mail-detail-nav {display:flex;gap:6px;margin:6px 0 10px}
+.sd-terminal .sd-mail-detail-nav button {flex:1;min-height:40px;font-size:13px}
+.sd-terminal .sd-mail-detail-nav button[aria-pressed=true] {border-color:var(--sd-key);color:var(--sd-key)}
+.sd-terminal [data-mail-reply],.sd-terminal [data-mail-reply-action],.sd-terminal [data-mail-circulation] {scroll-margin-top:70px}
+.sd-terminal .sd-officer-reaction summary {min-height:38px;line-height:1.45;display:list-item;padding:9px 6px;font-size:13px}
+.sd-terminal .sd-mail-tabs,.sd-recipient-controls {display:flex;gap:6px;align-items:stretch}
+.sd-terminal .sd-mail-tabs button {flex:1;min-width:0;min-height:44px;font-size:13px;white-space:normal;padding:7px 5px}
+.sd-terminal .sd-mail-tabs button[aria-pressed=true] {color:var(--sd-key);border-color:var(--sd-key);background:var(--sd-action)}
+.sd-mail-list {margin:16px 0}
+.sd-mail-list h3,.sd-mail-discussion h3 {margin:8px 0;color:var(--sd-ink);font-size:14px}
+.sd-terminal .sd-mail-row {display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;white-space:normal;padding:12px;margin:6px 0;line-height:1.45;min-height:74px}
+.sd-mail-row strong {font-size:15px;color:var(--sd-ink);font-weight:600}
+.sd-mail-row-meta,.sd-terminal .sd-mail-meta,.sd-mail-meta {font-size:12px;color:var(--sd-tone)}
+.sd-mail-row-status {font-size:12px;color:var(--sd-key)}
+.sd-terminal .sd-mail-empty {padding:20px 4px;font-size:var(--text-sd-control);color:var(--sd-tone)}
+.sd-terminal .sd-mail-back {margin:9px 0 5px;padding:7px 12px;min-height:40px;font-size:13px}
+.sd-mail-delay,.sd-terminal .sd-mail-delay {font-weight:600;color:var(--sd-key)}
+.sd-mail-delay[data-overdue=true] {color:#ffac92}
+.sd-mail-reason {display:grid;gap:6px;margin:12px 0;font-size:13px;color:var(--sd-body)}
+.sd-mail-reason select {width:100%;min-height:44px;padding:8px;border:1px solid var(--sd-rule);background:var(--sd-paper);color:var(--sd-ink);color-scheme:dark;font:16px var(--font-ui);border-radius:4px}
+.sd-mail-reason select:focus-visible,.sd-mail-recipient input:focus-visible {outline:2px solid var(--sd-key);outline-offset:2px}
+.sd-terminal .sd-mail-draft {padding:12px;background:var(--sd-action);border:1px solid var(--sd-rule);color:var(--sd-ink);line-height:1.65}
+.sd-recipient-controls .sd-opt {flex:1;min-width:0;text-align:center;font-size:12px}
+.sd-recipient-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.sd-mail-recipient {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;padding:9px 8px;min-height:44px;border:1px solid var(--sd-rule);border-radius:4px;color:var(--sd-ink);font-size:13px;box-sizing:border-box;cursor:pointer}
+.sd-mail-recipient input {width:17px;height:17px;flex-shrink:0;accent-color:var(--ui)}
+.sd-mail-recipient:has(input:checked) {border-color:var(--sd-key);background:var(--sd-action)}
+.sd-mail-recipient small {font-size:11px;line-height:1}
+.sd-mail-discussion {margin:14px 0}
+.sd-mail-speaker {display:flex;align-items:center;gap:10px;color:var(--sd-ink);font-size:14px;flex-wrap:wrap}
+.sd-mail-portrait {width:56px;height:56px;object-fit:cover;border:1px solid var(--sd-rule);border-radius:3px}
+.sd-mail-discussion p {line-height:1.8}
+.sd-terminal .sd-mail-choice-effect {display:block;margin-top:4px;color:var(--sd-ok);font-size:12px}
+.sd-terminal .sd-mail-choice-effect[data-negative=true] {color:#ffac92}
+/* Correspondence decisions may contain both an extensive order and a trust indicator. */
+.sd-panel button {min-width:0;white-space:normal;overflow-wrap:anywhere}
+.sd-panel header > span {min-width:0;overflow-wrap:anywhere}
+.sd-panel .sd-x {flex:none}
+.sd-panel .sd-opt .sd-option-label {
+  flex:1 1 auto;min-width:0;max-width:100%;color:inherit;font-size:inherit;line-height:inherit;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.sd-panel .sd-opt .sd-option-label::after {content:none}
+.sd-panel .sd-opt .sd-option-destination {flex:none;white-space:nowrap}
+.sd-panel .sd-discussion-choice {
+  flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;
+}
+.sd-panel .sd-discussion-choice .sd-option-label {flex:none;width:100%}
+.sd-panel .sd-discussion-choice .sd-mail-choice-effect {margin-top:0;max-width:100%;white-space:normal}
+.sd-mail-reason select {min-width:0;max-width:100%}
+@media(max-width:360px) {
+  .sd-terminal .sd-mail-row {padding:10px}
+  .sd-mail-recipient {padding:7px 5px;font-size:12px}
+}

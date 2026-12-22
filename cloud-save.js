@@ -341,7 +341,9 @@
     buildDoc:function(keys,type){
       var data=readPack(keys,type==='current');
       if(type==='current'){
-        ['ts_sceneCheckpoint','ts_activeMission','ts_resumePhase','ts_resumeDialogueIndex','ts_onboardBriefDone'].forEach(function(k){
+        // Explicitly overwrite session values removed since the previous upload.
+        // Missing values in a new run must not retain the old journal or conversation history.
+        CURRENT_KEYS.forEach(function(k){
           if(data[k]===undefined)data[k]=null;
         });
       }
@@ -401,9 +403,10 @@
           self.isApplyingRemote=true;
           try{
             if(docs[0]&&docs[0].exists){
-              // Old remote saves predate scene checkpoints and may omit inactive phases.
+              // A legacy cloud save may omit any inactive session value.
+              // Restore the chosen campaign without borrowing local logs, calls or mission entries.
               var current=(docs[0].data()||{}).data||{};
-              ['ts_sceneCheckpoint','ts_activeMission','ts_resumePhase','ts_resumeDialogueIndex','ts_onboardBriefDone'].forEach(function(k){
+              CURRENT_KEYS.forEach(function(k){
                 if(current[k]===undefined)writeJson(k,null);
               });
               writeJson('ts_pendingSceneWrites',null);

@@ -30,13 +30,20 @@ var SDACOps=(function(){
   // The evening counter already advanced to the next morning. All receipt dates
   // here are the completed duty day, the same dates used by SDAC's reports.
   function reportNight(day){return Object.keys(schedule).some(function(k){return schedule[k]===day})}
+  function validDispatch(row){
+    var copy=row&&Object.prototype.hasOwnProperty.call(SDAC_INCOMING_TEXT,row.id)&&SDAC_INCOMING_TEXT[row.id];
+    return !!(copy&&Object.prototype.hasOwnProperty.call(copy.variants,row.variant));
+  }
   function incoming(sd){
     var rows=sd&&sd.incoming;
     return (Array.isArray(rows)?rows:[]).filter(function(row){
-      var copy=row&&Object.prototype.hasOwnProperty.call(SDAC_INCOMING_TEXT,row.id)&&SDAC_INCOMING_TEXT[row.id];
-      return copy&&Object.prototype.hasOwnProperty.call(copy.variants,row.variant)&&
-        Number.isInteger(row.day)&&row.day>=5&&row.day<=35&&!reportNight(row.day);
+      return validDispatch(row)&&Number.isInteger(row.day)&&row.day>=5&&row.day<=35&&(row.id==='SDAC-NREM'||!reportNight(row.day));
     });
+  }
+  // Acknowledgments use the existing message template but belong to separate outgoing replies.
+  function incomingKey(row){
+    if(row.id==='SDAC-NREM'&&row.parent)return row.id+':'+row.parent;
+    return row.id==='SDAC-NACK'&&row.replyFor?row.id+':'+row.replyFor:row.id;
   }
   function eveningInbox(sd,day){
     if(reportNight(day))return [];
@@ -67,18 +74,34 @@ var SDACOps=(function(){
     var seed=Number.isInteger(context.seed)?context.seed:Math.floor(Math.random()*4294967296);
     return Object.assign({},sd,{incomingSeed:seed>>>0});
   }
+  function acknowledgment(sd,day){
+    var rows=incoming(sd);
+    var sent=rows.filter(function(row){
+      return row.reply==='send'&&row.replyDay&&day>=row.replyDay+2&&
+        (SDAC_INCOMING_TEXT[row.id].request||(row.mailReply&&SDACMail.request(row)))&&!rows.some(function(ack){
+          return ack.id==='SDAC-NACK'&&(ack.replyFor===row.id||
+            (!ack.replyFor&&ack.sourceDay===row.replyDay));
+        });
+    }).map(function(row){return {row:row,day:row.replyDay,reference:row.id}});
+    if(sd&&sd.mailVersion)Object.keys(schedule).forEach(function(k){
+      var d=schedule[k],report=sd[d],ref='report:'+d;
+      if(report&&report.to==='out'&&report.submittedDay>d&&day>=report.submittedDay+2&&
+        !rows.some(function(row){return row.id==='SDAC-NACK'&&row.replyFor===ref}))
+        sent.push({report:report,day:report.submittedDay,reference:ref,reportDay:d});
+    });
+    sent=sent.sort(function(a,b){return a.day-b.day})[0];
+    if(!sent)return null;
+    var row=sent.row,rep=sent.report,kind=rep?(sent.reportDay<=10?'staff':sent.reportDay===31?'emergency':'evidence'):incomingKind(row);
+    var item={id:'SDAC-NACK',variant:kind==='staff'?'staff':kind==='emergency'?'emergency':'evidence',
+      sourceDay:sent.day,replyFor:sent.reference};
+    if(rep||row.mailReply){
+      item.mailAction=true;
+      item.delayDays=rep?rep.submittedDay-sent.reportDay:SDACMail.delay(row,sent.day);
+    }
+    return item;
+  }
   function unsolicited(sd,day,act,logs,entries,context,seen){
     if(!context||!sd||!Number.isInteger(sd.incomingSeed))return null;
-    if(!seen('SDAC-NACK')){
-      var sent=incoming(sd).find(function(row){
-        return row.reply==='send'&&row.replyDay&&day>=row.replyDay+2&&SDAC_INCOMING_TEXT[row.id].request;
-      });
-      if(sent){
-        var kind=incomingKind(sent);
-        return {id:'SDAC-NACK',variant:kind==='staff'?'staff':kind==='emergency'?'emergency':'evidence',
-          sourceDay:sent.replyDay,replyFor:sent.id};
-      }
-    }
     var win=dispatchWindows.find(function(w,i){
       return act===w.act&&w.days.indexOf(day)>=0&&day>=randomNight(sd.incomingSeed,i+1,w.days)&&!seen(w.id);
     });
@@ -116,6 +139,7 @@ var SDACOps=(function(){
     return data&&data.kind||'authority';
   }
   function requestPending(row){
+    if(typeof SDACMail!=='undefined'&&(row.mailRequestDay||row.mailReply||row.reply==='defer'&&row.deferDay))return SDACMail.pending(row);
     var copy=row&&SDAC_INCOMING_TEXT[row.id];
     return !!(copy&&copy.request&&copy.variants[row.variant]&&copy.variants[row.variant].request!==false&&!row.reply);
   }
@@ -128,7 +152,7 @@ var SDACOps=(function(){
     });
   }
   function decideIncoming(sd,id,day,mode,logs,trust){
-    var row=incoming(sd).find(function(r){return r.id===id});
+    var row=incoming(sd).find(function(r){return incomingKey(r)===id});
     if(!row||!Number.isInteger(day)||day<row.day||day>35||reportNight(day))return sd;
     if(mode!=='share'&&mode!=='hold')return sd;
     if(row.decision==='shared'||(row.decision==='private'&&mode==='hold'))return sd;
@@ -139,11 +163,21 @@ var SDACOps=(function(){
     if(mode==='share'){decision.sharedDay=day;decision.audience=audience}
     return Object.assign({},sd,{incoming:sd.incoming.map(function(r){return r===row?decision:r})});
   }
-  function replyIncoming(sd,id,day,choice){
-    var row=incoming(sd).find(function(r){return r.id===id});
-    if(!row||!requestPending(row)||!Number.isInteger(day)||day<row.day||day>35||reportNight(day))return sd;
+  function replyIncoming(sd,id,day,choice,reason){
+    var row=incoming(sd).find(function(r){return incomingKey(r)===id});
+    var modern=sd&&sd.mailVersion;
+    if(!row||!(modern?SDACMail.pending(row):requestPending(row))||!Number.isInteger(day)||day<row.day||day>35||(!modern&&reportNight(day)))return sd;
     if(choice!=='send'&&choice!=='defer')return sd;
+    if(modern){
+      if(choice==='defer'&&row.reply==='defer')return sd;
+      if(choice==='send'&&SDACMail.delay(row,day)>=3&&!SDACMail.reasonValid(reason))return sd;
+    }
     var record=Object.assign({},row,{readDay:row.readDay||day,reply:choice,replyDay:day});
+    if(modern){
+      record.mailReply=true;
+      if(choice==='defer')record.deferDay=day;
+      if(choice==='send')record.delayReason=SDACMail.delay(row,day)>=3?reason:null;
+    }
     return Object.assign({},sd,{incoming:sd.incoming.map(function(r){return r===row?record:r})});
   }
   function incomingReactions(row,en){
@@ -152,15 +186,20 @@ var SDACOps=(function(){
     var names={haeun:['서하은','Seo Hae-eun'],doyun:['강도윤','Kang Do-yun'],sejin:['윤세진','Yoon Se-jin'],jaehyuk:['임재혁','Lim Jae-hyeok']};
     var i=en?1:0;
     return row.audience.filter(function(a){return a&&names[a.key]&&kind[a.key]}).map(function(a){
-      return {key:a.key,name:names[a.key][i],text:kind[a.key][i]+(a.guarded?' '+SDAC_OFFICER_GUARDED[a.key][i]:'')};
+      var text=kind[a.key][i]+(a.guarded?' '+SDAC_OFFICER_GUARDED[a.key][i]:'');
+      if(a.sharedDay){
+        text=a.discussion?SDACMail.briefingView(row,a.key,a.discussion.act,a.discussion.tier,en).lines.join(' '):
+          (en?'Briefing discussion pending.':'공유 완료 · 후속 협의 대기');
+      }
+      return {key:a.key,name:names[a.key][i],text:text,sharedDay:a.sharedDay||row.sharedDay,discussion:a.discussion};
     });
   }
   function informed(row,key,day,logs){
     return row&&row.decision==='shared'&&row.sharedDay<=day&&Array.isArray(row.audience)&&
-      row.audience.some(function(a){return a&&a.key===key})&&!isOfficerAbsent(key,logs||[]);
+      row.audience.some(function(a){return a&&a.key===key&&(a.sharedDay||row.sharedDay)<=day})&&!isOfficerAbsent(key,logs||[]);
   }
   function receivedRows(sd,day){
-    return incoming(sd).filter(function(r){return r.readDay&&r.readDay<=day});
+    return incoming(sd).filter(function(r){return r.id!=='SDAC-NREM'&&r.readDay&&r.readDay<=day});
   }
 
 
@@ -168,7 +207,7 @@ var SDACOps=(function(){
     if(!Number.isInteger(day)||act<2||day<5||day>35||reportNight(day))return sd;
     sd=seedIncoming(sd,context);
     var saved=sd&&sd.incoming,raw=Array.isArray(saved)?saved:[],rows=incoming(sd);
-    if(rows.some(function(r){return r.day===day}))return sd;
+    if(rows.some(function(r){return r.day===day&&r.id!=='SDAC-NREM'}))return sd;
     var seen=function(id){return raw.some(function(r){return r&&r.id===id})};
     var cd=cooldowns||{},incident=entryBefore(entries,'mission','M-007',day),item=null;
     var returned=incident&&['assault','oracle_tactical','abort','report','betray','retreat_info'].indexOf(incident.node)>=0;
@@ -200,12 +239,27 @@ var SDACOps=(function(){
       item={id:'SDAC-I17',variant:r17.key,sourceDay:17,named:known};
     if(!item&&day>=26&&!seen('SDAC-I24')&&r24&&r24.to==='out'&&(r24.key==='sign'||r24.key==='auto'))
       item={id:'SDAC-I24',variant:r24.key,sourceDay:24,named:known};
-    if(!item)item=unsolicited(sd,day,act,logs,entries,context,seen);
+    // A scheduled inquiry can collide with an incident or another reply on its
+    // last eligible night. Save its original content and deliver it on the next
+    // free non-report night instead of losing the entire dispatch.
+    var queued=(Array.isArray(sd&&sd.incomingQueue)?sd.incomingQueue:[]).filter(function(q){
+      return validDispatch(q)&&!seen(q.id);
+    });
+    var planned=unsolicited(sd,day,act,logs,entries,context,function(id){
+      return seen(id)||queued.some(function(q){return q.id===id});
+    });
+    if(planned)queued.push(planned);
+    if(!item)item=acknowledgment(sd,day);
+    if(!item&&queued.length)item=queued.shift();
     if(!item)return sd;
-    return Object.assign({},sd,{incoming:raw.concat([Object.assign(item,{day:day})])});
+    var delivered=Object.assign({},item,{day:day});
+    if(sd&&sd.mailVersion&&['SDAC-I01','SDAC-I02','SDAC-I07'].indexOf(delivered.id)>=0)delivered.mailRequestDay=day;
+    var result=Object.assign({},sd,{incoming:raw.concat([delivered])});
+    if(queued.length||(sd&&sd.incomingQueue))result.incomingQueue=queued;
+    return result;
   }
   function readIncoming(sd,id,day){
-    var row=incoming(sd).find(function(r){return r.id===id});
+    var row=incoming(sd).find(function(r){return incomingKey(r)===id});
     if(!Number.isInteger(day)||!row||row.readDay||row.day>day)return sd;
     return Object.assign({},sd,{incoming:sd.incoming.map(function(r){
       return r===row?Object.assign({},r,{readDay:day}):r;
@@ -215,9 +269,16 @@ var SDACOps=(function(){
     var text=row&&SDAC_INCOMING_TEXT[row.id],variant=text&&text.variants[row.variant];
     if(!variant)return null;
     var i=en?1:0;
+    var req=typeof SDACMail!=='undefined'?SDACMail.request(row):null;
+    var extra=typeof SDACMail!=='undefined'?SDACMail.acknowledgmentCopy(row,en)||SDACMail.reminderView(row,en):'';
+    var modernAck=row.id==='SDAC-NACK'&&row.mailAction;
+    var thought=modernAck?(row.delayDays>=3?(en?'The current allocation is closed. The delay has had a concrete cost.':'이번 지원 배정은 끝났다. 회신이 늦어진 대가가 생겼다.'):
+      row.delayDays?(en?'The late reply reduced the supplies available for the branch.':'회신이 늦어서 인수할 수 있는 물자가 줄었다.'):
+      (en?'The verified reply gave Command a basis for additional support.':'제때 보낸 현황을 근거로 추가 지원이 배정됐다.')):variant.thought[i];
     return {title:text.title[i],from:text.from[i],reference:text.reference[i],
-      body:variant.body[i]+(row.named&&text.named?'\n\n'+text.named[i]:''),thought:variant.thought[i],
-      request:variant.request===false?null:text.request&&text.request[i],replyText:text.reply&&text.reply[i]};
+      body:modernAck?extra:variant.body[i]+(row.named&&text.named?'\n\n'+text.named[i]:'')+(extra?'\n\n'+extra:''),thought:thought,
+      request:req?req.prompt[i]:(variant.request===false?null:text.request&&text.request[i]),
+      replyText:req?req.reply[i]:text.reply&&text.reply[i]};
   }
 
   function incomingStory(sd,cardId,day,en,logs){
@@ -330,6 +391,7 @@ var SDACOps=(function(){
     if(!line)return lines;
     var extra=[line];
     if(rows.some(function(r){return r.id==='SDAC-NACK'}))extra.push(l('내가 직접 보낸 별도 회신의 접수 기록도 남아 있다.','The acknowledgment of my own interim reply remains in the file.'));
+    if(typeof SDACMail!=='undefined'){var note=SDACMail.endingNote(id,sd,en);if(note)extra.push(note);}
     return lines.length?lines.slice(0,-1).concat([''],extra,['',lines[lines.length-1]]):extra;
   }
 
@@ -338,6 +400,9 @@ var SDACOps=(function(){
     var reportDay=schedule[stats.day];
     if(!reportDay||cycle(sd,reportDay))return null;
     var report=sd&&sd[reportDay],key=report&&report.key,reply=null;
+    if(sd&&sd.mailVersion&&(!report||report.submittedDay>reportDay)){
+      return {state:setCycle(sd,reportDay,{day:stats.day,reply:null,orders:{},status:report?'late-filed':'awaiting-report'}),card:null};
+    }
     var priorMisses=reportDay===17&&!!cycle(sd,3)&&!!cycle(sd,10)&&!wasReceived(sd,3)&&!wasReceived(sd,10);
     if(reportDay===3&&act===1){
       reply='SDAC-04-'+(key==='regular'?'REG':key==='field'?'FIELD':key==='local'?'LOCAL':'LATE');
@@ -363,6 +428,7 @@ var SDACOps=(function(){
     return {state:setCycle(sd,reportDay,record),card:reply?getDefinedCard(reply):null};
   }
   function choose(sd,card,dir,day,logs){
+    if(card&&card.mailFollowup)return SDACMail.chooseCard(sd,card,dir,day);
     var id=card&&card.id,reportDay=cycleDay(id);
     if(id==='RH-06'){
       var quiet=cycle(sd,24);
@@ -444,6 +510,7 @@ var SDACOps=(function(){
   function decorate(p,loc,msg){
     var card=p.card,id=card.id,sd=p.sdac||{},logs=p.logs||[],en=getLocale()==='en',lines=[];
     var l=function(ko,eng){return en?eng:ko};
+    if(card.mailFollowup)return SDACMail.cardCopy(card,en);
     var record=cycle(sd,cycleDay(id));
     if(id==='SDAC-04-FIELD'&&!isOfficerAbsent('haeun',logs)){
       lines.push(l('서하은이 수정 근무표를 가져왔다. “야간 인계까지 지원조를 붙일 수 있습니다. 연속 근무한 조부터 쉬게 할 수도 있고요.”',
@@ -481,7 +548,9 @@ var SDACOps=(function(){
     if(!report)rows.push(c.corrected?l('지연 보완 보고 접수','Late supplementary report received'):c.explained?l('지연 사유 회신 · 현황 보완 대기','Delay explained · Updated status outstanding'):l('지정일 미접수','Scheduled report outstanding'));
     if(report&&report.to==='in')rows.push(l('지부 내부 보관','Filed locally'));
     if(c.reply&&!Object.keys(c.orders||{}).length)rows.push(l('회신 · 처리 대기','Response awaiting action'));
-    if(!c.reply)rows.push(l('별도 추가 배정 없음','No additional allocation'));
+    if(!c.reply&&c.status==='awaiting-report'&&!report)rows.push(l('직통 단말에서 보고 제출 대기','Outstanding in command terminal'));
+    else if(!c.reply&&report&&report.submittedDay>day)rows.push(l('지연 보고 접수 · 특재사 회신 대기','Late report filed · Awaiting SDAC response'));
+    else if(!c.reply)rows.push(l('별도 추가 배정 없음','No additional allocation'));
     Object.keys(c.orders||{}).forEach(function(id){
       var card=getDefinedCard(id),dir=c.orders[id],branch=card&&card[dir],loc=typeof tc==='function'?tc('cards',id,null):null;
       if(branch)rows.push(loc&&loc[dir+'ResultMsg']||branch.resultMsg||loc&&loc[dir+'Label']||branch.label);
@@ -520,7 +589,7 @@ var SDACOps=(function(){
     responseDay:responseDay,isMission:isMission,morning:morning,choose:choose,missionFinished:missionFinished,
     quietGuide:quietGuide,followAfterChoice:followAfterChoice,priorityCard:priorityCard,
     decorate:decorate,reportStatus:reportStatus,endingLines:endingLines,
-    incoming:incoming,eveningInbox:eveningInbox,receiveEvening:receiveEvening,readIncoming:readIncoming,
-    incomingView:incomingView,incomingStory:incomingStory,incomingEnding:incomingEnding,pendingIncoming:pendingIncoming,requestPending:requestPending,
+    incoming:incoming,incomingKey:incomingKey,eveningInbox:eveningInbox,receiveEvening:receiveEvening,readIncoming:readIncoming,
+    incomingView:incomingView,incomingStory:incomingStory,incomingEnding:incomingEnding,pendingIncoming:pendingIncoming,requestPending:requestPending,incomingKind:incomingKind,
     decideIncoming:decideIncoming,replyIncoming:replyIncoming,incomingReactions:incomingReactions,officers:officers};
 })();

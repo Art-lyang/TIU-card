@@ -393,6 +393,18 @@ function getAct4RouteFromState(game){
   var g=(game&&typeof game.gi==='number')?game.gi:0;
   return g>=10?'A4_COMPLY':g>=-15?'A4_GREY':g>=-30?'A4_RESIST':'A4_OBSERVER';
 }
+// A legacy cloud save or slot can omit the separate resume key even when the
+// campaign has a valid phase or a matching scene checkpoint.
+function savedResumePhase(game,phase,scene){
+  if(phase||!game||!game.stats)return phase||'';
+  var day=game.stats.day,act=game.act;
+  var kinds=['arrival','onboard','dialogue','mission','evening'];
+  if(scene&&scene.version===1&&scene.day===day&&kinds.indexOf(scene.kind)>=0){
+    var boundary=scene.kind==='evening'&&scene.act===getMaxActForDay(day-1)&&act===getMaxActForDay(day);
+    if((scene.act===act||boundary)&&(scene.kind!=='evening'||(!game.ct&&!game.currentCard)))return scene.kind;
+  }
+  return kinds.concat(['game','news','reward','briefing','escape_game']).indexOf(game.phase)>=0?game.phase:'';
+}
 // The reward already advanced the date. The evening still belongs to yesterday's Act.
 function isTransitionEvening(game){
   if(!game||game.phase!=='evening'||!game.stats)return false;
@@ -425,7 +437,7 @@ function normalizeGameSave(game){
   // Saves without this opt-in keep the previous scoring for the remainder of the campaign.
   if(af.relationshipV2===true)game.actFlags.relationshipV2=true;
   if(af.duty&&typeof af.duty==='object'&&!Array.isArray(af.duty))game.actFlags.duty=af.duty;
-  ['sdac','fieldNotes','heldOrder'].forEach(function(k){
+  ['sdac','fieldNotes','heldOrder','eveningPending'].forEach(function(k){
     if(af[k]&&typeof af[k]==='object'&&!Array.isArray(af[k]))game.actFlags[k]=af[k];
   });
   // 로드/클라우드 복원 입력 방어: 스탯·GI를 유효 범위로 클램프.
@@ -604,6 +616,7 @@ function recoverInterruptedCardDay(game,phase,mission,logs){
   var card=unpackCard(game.currentCard);
   if(!isPendingStoryCard(card)||queuedCardConsumed(card,game.cooldowns,logs)||(game.cooldowns||{})[card.id]===((game.stats||{}).day))card=null;
   tail=mergeCardTail(tail,pendingDirectStory(game.stats,game.gi||0,logs||[],game.cooldowns,game.act||1).filter(function(c){return !card||c.id!==card.id}));
+  if(typeof SDACMail!=='undefined')tail=mergeCardTail(tail,SDACMail.dueCards(game.actFlags&&game.actFlags.sdac,game.stats.day,game.act||1).filter(function(c){return (!card||c.id!==card.id)&&!queuedCardConsumed(c,game.cooldowns,logs)}));
   if(!card&&!tail.length)return phase;
   Save.setCardPosition(card,tail,game.recentCards,'game');
   game.currentCard=packCard(card);game.chainQueue=tail.map(packCard);game.phase='game';
@@ -644,6 +657,7 @@ function restoreCardPosition(game,logs,slot,holdQueue){
     // Old autosaves may retain the triggering decision without an explicit tail.
     // Preserve an already displayed card, then finish its outstanding story.
     queue=mergeCardTail(queue,pendingDirectStory(game.stats,game.gi||0,logs||[],game.cooldowns,game.act||1).filter(function(c){return !card||c.id!==card.id}));
+    if(typeof SDACMail!=='undefined')queue=mergeCardTail(queue,SDACMail.dueCards(game.actFlags&&game.actFlags.sdac,game.stats.day,game.act||1).filter(function(c){return (!card||c.id!==card.id)&&!queuedCardConsumed(c,game.cooldowns,logs)}));
   }
   if(!card&&!holdQueue&&queue.length)card=queue.shift();
   return {card:card,queue:queue};
@@ -867,7 +881,12 @@ var Save={
     });
     if(pack.game){
       var resume=pack.resume||{};
-      var fixedGame=normalizeGameSave(restoreTransitionEvening(pack.game,resume.ts_resumePhase,resume.ts_sceneCheckpoint,pack.logs));
+      var phase=savedResumePhase(pack.game,resume.ts_resumePhase,resume.ts_sceneCheckpoint);
+      if(phase&&!resume.ts_resumePhase){
+        resume=Object.assign({},resume,{ts_resumePhase:phase});
+        pack.resume=resume;Save.set('ts_resumePhase',phase);
+      }
+      var fixedGame=normalizeGameSave(restoreTransitionEvening(pack.game,phase,resume.ts_sceneCheckpoint,pack.logs));
       var normalized=!!(fixedGame&&fixedGame.__normalized===true);
       pack.game=cleanGameSaveMeta(fixedGame);
       if(normalized){pack.currentCardId=null;pack.currentCard=null;if(Object.prototype.hasOwnProperty.call(pack.game,'currentCard'))pack.game.currentCard=null}

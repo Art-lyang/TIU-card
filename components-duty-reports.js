@@ -74,7 +74,7 @@ var SDAC=(function(){
     if(choice==='a'||choice==='b')a.push(line('r'+choice,tr('r'+choice)));
     return a;
   }
-  function reserved(sd,day){return day===11&&sd&&sd[10]&&!sd.picked?options[sd[10].key]:null}
+  function reserved(sd,day){return day===11&&sd&&sd[10]&&(!sd[10].submittedDay||sd[10].submittedDay===10)&&!sd.picked?options[sd[10].key]:null}
   function offer(pool,id){
     if(!id||pool.some(function(r){return r.id===id}))return pool;
     var extra=REWARDS.find(function(r){return r.id===id});
@@ -309,15 +309,24 @@ var SDAC=(function(){
     return gov==='attached'?l('합동상황실 제출본에 검토 근거를 붙였다.','Review attached to the joint response.'):
       l('합동상황실 질의 때 검토했으나 첨부하지 않았다.','Reviewed but omitted from the joint response.');
   }
-  function file(sd,day,key,to,logs,trust,stats){
+  function file(sd,day,key,to,logs,trust,stats,today,reason){
     sd=sd||{};
-    if(days.indexOf(day)<0||sd[day]||(to!=='out'&&to!=='in'))return null;
+    var previous=sd[day],sendDraft=!!(today!=null&&previous&&previous.to==='in'&&previous.submittedDay&&to==='out');
+    if(days.indexOf(day)<0||previous&&!sendDraft||(to!=='out'&&to!=='in'))return null;
+    if(today!=null&&(!SDACMail.canFile(sd,day,today)||(to==='out'&&today-day>=3&&!SDACMail.reasonValid(reason))))return null;
     var a=snapshot(day,sd,logs,trust,stats);
     var valid=content(day,a,day===24?to:null).rows.some(function(o){return o.key===key&&o.to===to});
     if(!valid)return null;
     var next=Object.assign({},sd);
     next[day]={key:key,to:to,context:a,format:3};
-    return {state:next,delta:day===24?(key==='sign'?-2:2):0};
+    if(today!=null){
+      next[day].submittedDay=today;
+      if(to==='out'&&today-day>=3)next[day].delayReason=reason;
+      if(sendDraft)next[day].localDraft=previous;
+      var cycle=SDACOps.cycle(sd,day);
+      if(cycle&&!cycle.reply&&today>day&&to==='out')next=Object.assign({},next,{cycles:Object.assign({},sd.cycles,{[day]:Object.assign({},cycle,{status:'late-filed'})})});
+    }
+    return {state:next,delta:day===24?(key==='sign'?-2:2)-(sendDraft?(previous.key==='sign'?-2:2):0):0};
   }
   function review(sd,logs){
     if(!sd||!sd[17]||sd.gov)return null;
@@ -384,14 +393,19 @@ function SDACReceipt(p){
       h('small',null,l('이전 기록','Earlier entry')),h('strong',null,r.label),
       h('details',null,h('summary',null,l('당시 상황 보기','View original briefing')),h('p',null,c.text))):
       h(React.Fragment,null,h(SDACAddress,{to:f.to}),h('p',{className:'sd-body'},r.message)),
-    h('div',{className:'sd-response'},h('small',null,l('처리 결과','Outcome')),h('p',null,r.reply)),
+    f.submittedDay&&h('p',{className:'sd-mail-meta'},l('처리일','Filed')+' DAY '+f.submittedDay+(f.submittedDay>day?' · '+SDACMail.labelDelay(f.submittedDay-day,getLocale()==='en'):'')),
+    f.delayReason&&h('p',{className:'sd-body'},SDACMail.reasonText(f.delayReason,getLocale()==='en')),
+    f.localDraft&&h('details',null,h('summary',null,l('이전 지부 보관본','Previous locally filed draft')+' · DAY '+f.localDraft.submittedDay),
+      (function(){var draft=SDAC.content(day,f.localDraft.context||{},'in',f.localDraft.format).rows.find(function(o){return o.key===f.localDraft.key});return draft&&h('p',{className:'sd-body'},draft.message)})()),
+    h('div',{className:'sd-response'},h('small',null,l('처리 결과','Outcome')),h('p',null,f.to==='out'&&f.submittedDay>day?
+      l('지연 보고를 송신했다. 추가 지원은 특재사 회신을 기다려야 한다.','The late report was transmitted. Further support is subject to SDAC’s response.'):r.reply)),
     reserve&&h('small',null,reserve+' · '+r.hint+' / '+(!sd.picked?l('배정 대기','Pending'):sd.picked===reserve?l('수령 완료','Collected'):l('미수령 · 선택 ','Passed · Chose ')+sd.picked)),
     day===17&&sd.reviewed&&h('small',null,sd.gov?'DAY '+sd.govDay+' · '+SDAC.govLine(sd.gov):l('질의 검토 중','Review in progress')),
     h(SDACFollowupStatus,{sdac:sd,day:day,scheduled:f.format===3}));
 }
 function SDACFollowupStatus(p){
   var l=SDAC.l,rows=SDACOps.reportStatus(p.sdac,p.day);
-  if(!rows&&p.scheduled)rows=[l('후속 회신 예정 · DAY ','Response scheduled · DAY ')+(p.day===10?12:p.day+1)];
+  if(!rows&&p.scheduled){var report=p.sdac&&p.sdac[p.day];rows=[report&&report.submittedDay>p.day?l('지연 보고 접수 · 특재사 회신 대기','Late report filed · Awaiting SDAC response'):l('후속 회신 예정 · DAY ','Response scheduled · DAY ')+(p.day===10?12:p.day+1)];}
   if(!rows||!rows.length)return null;
   return h('div',{className:'sd-response sd-followup-status'},
     h('small',null,l('회신 및 이행 기록','Response and action record')),
@@ -406,27 +420,39 @@ function SDACIncomingDocument(p){
     !p.inside&&h('div',{className:'sd-outcome'},h('span',null,row.id),
       h('span',null,row.readDay?l('열람 완료','Read'):l('미열람','Unread'))),
     !p.hideTitle&&h('h3',null,view.title),
+    p.inside&&!p.hideTitle&&h('p',{className:'sd-mail-meta'},l('수신','Received')+' DAY '+row.day+' · '+row.id),
     h('dl',{className:'sd-address'},
       h('dt',null,l('발신','From')),h('dd',null,view.from),
       h('dt',null,l('수신','To')),h('dd',null,l('KR-INIT-001 지휘관 이중철','Lee Jung-cheol, KR-INIT-001 Commander')),
       h('dt',null,l('관련 기록','Reference')),
       h('dd',null,view.reference+(row.sourceDay?' · DAY '+row.sourceDay:'')),
-      h('dt',null,l('배포','Circulation')),h('dd',null,l('지휘관 한정','Commander only'))),
+      h('dt',null,l('원문 수신 권한','Original circulation')),h('dd',null,l('지휘관 한정','Commander only')),
+      row.decision==='shared'&&h(React.Fragment,null,h('dt',null,l('공개 대상','Disclosed to')),h('dd',null,reactions.map(function(r){return r.name}).join(', ')))),
     h('small',null,l('수신 전문','Received dispatch')),
     h('p',{className:'sd-body'},view.body),
     view.request&&h('div',{className:'sd-request'},h('small',null,l('요청 사항','Requested information')),h('p',null,view.request)),
     h('div',{className:'sd-response'},h('small',null,l('이중철','Lee Jung-cheol')),h('p',null,view.thought)),
     row.decision==='private'&&h('div',{className:'sd-disposition-status'},l('지휘관 보관 · DAY ','Retained in command · DAY ')+row.decisionDay),
+    row.reply&&h('div',{className:'sd-disposition-status','data-mail-reply':'true'},h('small',null,(row.reply==='send'?l('특재사 회신 작성·송신 · DAY ','Interim reply sent · DAY '):l('회신 보류 · DAY ','Reply deferred · DAY '))+row.replyDay),
+      row.reply==='send'&&h('p',null,row.mailReply?SDACMail.outgoing(row,en):view.replyText),
+      row.reply==='send'&&row.mailReply&&h('small',null,SDACMail.delay(row,row.replyDay)?SDACMail.labelDelay(SDACMail.delay(row,row.replyDay),en):l('기한 내 회신','Replied on time')),
+      row.deferDay&&row.reply==='send'&&h('small',null,l('이전 회신 보류 · DAY ','Previously deferred · DAY ')+row.deferDay)),
     row.decision==='shared'&&h('section',{className:'sd-disposition-status'},
-      h('small',null,l('간부진에게 요지 공유 · DAY ','Summary shared with officers · DAY ')+row.sharedDay),
-      reactions.map(function(r){return h('div',{className:'sd-officer-reaction',key:r.key},h('strong',null,r.name),h('p',null,r.text))})),
-    row.reply&&h('div',{className:'sd-disposition-status'},h('small',null,(row.reply==='send'?l('특재사 회신 작성·송신 · DAY ','Interim reply sent · DAY '):l('회신 보류 · DAY ','Reply deferred · DAY '))+row.replyDay),
-      row.reply==='send'&&h('p',null,view.replyText)));
+      h('small',null,l('공개 및 협의 기록','Disclosure and briefing history')),
+      reactions.map(function(r){
+        var choice=r.discussion&&SDACMail.briefingView(row,r.key,r.discussion.act,r.discussion.tier,en).choices.find(function(c){return c.key===r.discussion.choice});
+        return h('details',{className:'sd-officer-reaction',key:r.key},h('summary',null,r.name+' · DAY '+r.sharedDay+(r.discussion?' · '+l('협의 완료','Briefed'):'')),h('p',null,r.text),
+          choice&&h(React.Fragment,null,h('small',null,l('이중철','Lee Jung-cheol')),h('p',null,choice.label),h('small',null,r.name),h('p',null,choice.reply)),
+          r.discussion&&h('small',null,l('협의 완료 · DAY ','Briefing complete · DAY ')+r.discussion.day));
+      })));
 
 }
 function SDACIncomingPanel(p){
-  var l=SDAC.l,row=p.record,view=SDACOps.incomingView(row,getLocale()==='en');
+  var l=SDAC.l,row=p.record,en=getLocale()==='en',view=SDACOps.incomingView(row,en);
+  var id=SDACOps.incomingKey(row),rows=p.rows||[];
+  if(!rows.some(function(r){return SDACOps.incomingKey(r)===id}))rows=[row].concat(rows);
   var ref=React.useRef(null),error=useState(false);
+  useEffect(function(){error[1](false)},[id]);
   useEffect(function(){
     var opener=document.activeElement;
     if(ref.current)ref.current.focus({preventScroll:true});
@@ -441,22 +467,22 @@ function SDACIncomingPanel(p){
     e.stopPropagation();
     if(e.key==='Escape'){e.preventDefault();p.onClose();return}
     if(e.key==='Tab'&&ref.current){
-      var buttons=ref.current.querySelectorAll('button:enabled'),first=buttons[0],last=buttons[buttons.length-1];
+      var buttons=ref.current.querySelectorAll('button:enabled,select:enabled'),first=buttons[0],last=buttons[buttons.length-1];
       if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
     }
   }
   function acknowledge(){
     if(row.readDay){p.onClose();return}
-    if(p.onRead&&p.onRead(row.id)){p.onClose();return}
+    if(p.onRead&&p.onRead(id)){p.onClose();return}
     error[1](true);
   }
   function decide(mode){
-    if(p.onDecision&&p.onDecision(row.id,mode)){error[1](false);return}
+    if(p.onDecision&&p.onDecision(id,mode)){error[1](false);return}
     error[1](true);
   }
   function reply(mode){
-    if(p.onReply&&p.onReply(row.id,mode)){error[1](false);return}
+    if(p.onReply&&p.onReply(id,mode)){error[1](false);return}
     error[1](true);
   }
   if(!view)return null;
@@ -465,6 +491,13 @@ function SDACIncomingPanel(p){
       tabIndex:-1,ref:ref,onKeyDown:key,onClick:function(e){e.stopPropagation()}},
       h('header',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+'　/　'+row.id),
         h('button',{className:'sd-x',type:'button',onClick:p.onClose,'aria-label':l('닫기','Close')},'×')),
+      rows.length>1&&p.onSelect&&h('label',{className:'sd-incoming-picker'},
+        h('span',null,l('전문 선택','Select dispatch')),
+        h('select',{value:id,onChange:function(e){p.onSelect(e.target.value)}},rows.map(function(r){
+          var value=SDACOps.incomingKey(r),copy=SDACOps.incomingView(r,en);
+          var status=!r.readDay?l('미열람','Unread'):SDACOps.pendingIncoming(r)?l('처리 대기','Pending'):l('처리 완료','Complete');
+          return h('option',{key:value,value:value},'DAY '+r.day+' · '+status+' · '+copy.title);
+        }))),
       h(SDACIncomingDocument,{record:row,inside:true}),
       p.onDecision&&row.decision!=='shared'&&h('section',{className:'sd-incoming-actions','aria-label':l('공유 범위 결정','Decide circulation')},
         h('h3',null,l('공유 범위','Circulation')),
@@ -498,12 +531,12 @@ function SDACRecords(p){
     inbox.length>0&&h('h3',{className:'sd-record-heading'},l('수신 전문','Received dispatches')),
     inbox.map(function(row){
       var view=SDACOps.incomingView(row,getLocale()==='en');
-      return h('details',{className:'sd-slip sd-incoming-record',key:row.id},
+      return h('details',{className:'sd-slip sd-incoming-record',key:SDACOps.incomingKey(row)},
         h('summary',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+' · '+view.title),
           h('small',null,!row.readDay?l('미열람','Unread'):row.decision==='shared'?l('열람 · 공유','Read · Shared'):row.decision==='private'?l('열람 · 지휘관 보관','Read · Retained'):l('열람 완료','Read'))),
         h(SDACIncomingDocument,{record:row,inside:true,hideTitle:true}),
         !row.readDay&&p.onReadIncoming&&h('button',{className:'btn sd-read-log',type:'button',
-          onClick:function(){p.onReadIncoming(row.id)}},l('열람 완료','Mark as read')));
+          onClick:function(){p.onReadIncoming(SDACOps.incomingKey(row))}},l('열람 완료','Mark as read')));
     }),
     inbox.length>0&&hasReports&&h('h3',{className:'sd-record-heading'},l('정기보고 및 회신','Filed reports and responses')),
     reports,
@@ -511,10 +544,12 @@ function SDACRecords(p){
 }
 
 function SDACPanel(p){
-  var d=p.day-1,l=SDAC.l,sd=p.sdac||{},f=sd[d];
+  var d=p.reportDay||p.day-1,l=SDAC.l,sd=p.sdac||{},saved=sd[d],today=p.today||d,overdue=today-d>=3;
+  var compose=useState(false),f=compose[0]&&saved&&saved.to==='in'?null:saved;
   var a=SDAC.snapshot(d,sd,p.logs,p.trust,p.stats);
-  var dest=useState(a.last||'out'),pick=useState(null),ref=React.useRef(null);
-  var c=SDAC.content(d,a,d===24?dest[0]:null);
+  var dest=useState(a.last||'out'),pick=useState(null),ref=React.useRef(null),reason=useState('');
+  var c=SDAC.content(d,a,d===24?(compose[0]?'out':dest[0]):null);
+  if(compose[0])c=Object.assign({},c,{rows:c.rows.filter(function(row){return row.to==='out'})});
   var choice=c.rows.find(function(row){return row.key===pick[0]});
   var phase=useState('ready'),busy=phase[0]==='loading',error=phase[0]==='error';
   var locked=React.useRef(false),returnTo=React.useRef(null);
@@ -535,13 +570,15 @@ function SDACPanel(p){
   },[f,pick[0]]);
   function back(){
     if(busy&&!f)return;
-    if(choice&&!f){pick[1](null);phase[1]('ready')}else p.onClose();
+    if(choice&&!f){pick[1](null);phase[1]('ready')}
+    else if(compose[0]&&!f){compose[1](false);phase[1]('ready')}
+    else p.onClose();
   }
   function key(e){
     e.stopPropagation();
     if(e.key==='Escape'){e.preventDefault();back()}
     if(e.key==='Tab'){
-      var b=ref.current.querySelectorAll('button:enabled,summary'),first=b[0],last=b[b.length-1];
+      var b=ref.current.querySelectorAll('button:enabled,select:enabled,summary'),first=b[0],last=b[b.length-1];
       if(!first){e.preventDefault();return}
       if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
@@ -552,7 +589,7 @@ function SDACPanel(p){
     locked.current=true;
     phase[1]('loading');
     try{
-      if(p.onReport(d,choice.key,choice.to))return;
+      if(p.onReport(d,choice.key,choice.to,reason[0]))return;
     }catch(err){
       console.error('SDAC',err);
     }finally{
@@ -560,15 +597,17 @@ function SDACPanel(p){
     }
     phase[1]('error');
   }
-  var separate=d===24,onlyLocal=c.rows.every(function(row){return row.to==='in'});
+  var separate=d===24&&!compose[0],onlyLocal=c.rows.every(function(row){return row.to==='in'});
   var currentTo=choice?choice.to:(onlyLocal?'in':'out');
   return h('div',{className:'sd-overlay',onClick:p.onClose},
     h('section',{className:'sd-panel',role:'dialog','aria-modal':true,'aria-label':SDAC.title(d),tabIndex:-1,
       ref:ref,onKeyDown:key,onClick:function(e){e.stopPropagation()}},
       h('header',null,h('span',null,'DAY '+String(d).padStart(2,'0')+'　/　'+(f?l('처리 기록','Record'):SDAC.code(d))),
         h('button',{className:'sd-x',type:'button',onClick:p.onClose,'aria-label':l('닫기','Close')},'×')),
-      f?h(SDACReceipt,{day:d,sdac:sd}):h(React.Fragment,null,
+      f?h(React.Fragment,null,h(SDACReceipt,{day:d,sdac:sd}),
+        f.to==='in'&&f.submittedDay&&p.onReport&&SDACMail.canFile(sd,d,today)&&(today>d||p.evening)&&h('button',{className:'sd-apply',type:'button',onClick:function(){compose[1](true);pick[1](null);dest[1]('out');reason[1]('');phase[1]('ready')}},l('특재사에 추가 보고 작성','Prepare a report for SDAC'))):h(React.Fragment,null,
         h('h2',null,SDAC.title(d)),
+        today>d&&h('p',{className:'sd-mail-delay','data-overdue':overdue},SDACMail.labelDelay(today-d,getLocale()==='en')),
         h(SDACAddress,{to:currentTo}),
         !choice&&h(React.Fragment,null,
           c.lead&&h('div',{className:'sd-lead'},h('small',null,l('이중철 · 보고 초안','Lee Jung-cheol · Draft')),h('p',null,c.lead)),
@@ -583,15 +622,18 @@ function SDACPanel(p){
           c.rows.map(function(row){
             return h('button',{className:'sd-opt',key:row.key,'data-report':row.key,'data-route':row.to,
               onClick:function(){returnTo.current=row.key;pick[1](row.key)}},
-              row.label,h('span',null,row.to==='in'?l('내부','Local'):l('특재사','SDAC')));
+              h('span',{className:'sd-option-label'},row.label),h('span',{className:'sd-option-destination'},row.to==='in'?l('내부','Local'):l('특재사','SDAC')));
           }),
           c.note&&h('p',{className:'sd-note'},c.note)),
         choice&&h('div',{className:'sd-confirm',tabIndex:-1},
           h('small',null,choice.to==='out'?l('보고 전문','Outgoing report'):l('지휘일지','Command log')),
           h('p',{className:'sd-body'},choice.message),
-          choice.hint&&h('p',{className:'sd-note'},(d===10?l('DAY 11 추천 · ','DAY 11 offer · '):'')+choice.hint),
+          overdue&&choice.to==='out'&&h('label',{className:'sd-mail-reason'},l('지연 사유를 함께 회신합니다','Include the reason for your delay'),
+            h('select',{value:reason[0],onChange:function(e){reason[1](e.target.value)}},h('option',{value:''},l('사유 선택','Select a reason')),
+              Object.keys(SDACMail.reasons).map(function(k){return h('option',{key:k,value:k},SDACMail.reasonText(k,getLocale()==='en'))}))),
+          choice.hint&&today===d&&h('p',{className:'sd-note'},(d===10?l('DAY 11 추천 · ','DAY 11 offer · '):'')+choice.hint),
           error&&h('p',{className:'sd-error',role:'alert'},l('처리되지 않았습니다. 문안을 확인하고 다시 시도하세요.','Not filed. Check the text and try again.')),
-          h('button',{className:'sd-apply',onClick:confirm,disabled:busy,'aria-busy':busy,'aria-invalid':error,'data-state':phase[0]},
+          h('button',{className:'sd-apply',onClick:confirm,disabled:busy||overdue&&choice.to==='out'&&!reason[0],'aria-busy':busy,'aria-invalid':error,'data-state':phase[0]},
             busy?l('처리 중','Filing…'):choice.to==='out'?l('특재사에 보고','Send to SDAC'):l('지휘일지에만 기록','File locally only')))),
       h('button',{className:'sd-back',onClick:back,disabled:busy&&!f},
         f?l('통신으로 돌아가기','Return to comms'):choice?l('다시 선택','Change decision'):l('작성하지 않고 닫기','Close without filing'))));
