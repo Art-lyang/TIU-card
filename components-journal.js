@@ -117,9 +117,14 @@ var Journal={
     if(!e||!e.t)return;
     try{
       var a=this.read();
-      // 중복 방지: 같은 날 같은 이벤트(t+id+day+d)는 1회만 — 이브닝 유대 누적·같은 카드 재등장 라인 중복 차단
-      var ek=e.t+'|'+(e.id||'')+'|'+(e.day||0)+'|'+(e.d||'');
-      for(var i=a.length-1;i>=0;i--){var x=a[i];if(x&&(x.t+'|'+(x.id||'')+'|'+(x.day||0)+'|'+(x.d||''))===ek)return;}
+      // Personal mission handoffs from different card turns may share a mission ID and day.
+      // Replaying the same committed turn must still be idempotent.
+      function eventKey(x){
+        var key=x.t+'|'+(x.id||'')+'|'+(x.day||0)+'|'+(x.d||'');
+        return x.t==='mission'&&Number.isInteger(x.reportTurn)?key+'|'+x.reportTurn:key;
+      }
+      var ek=eventKey(e);
+      for(var i=a.length-1;i>=0;i--){var x=a[i];if(x&&eventKey(x)===ek)return;}
       a.push(e);
       if(a.length>this._cap)a=a.slice(a.length-this._cap);
       Save.set('ts_journal',a);

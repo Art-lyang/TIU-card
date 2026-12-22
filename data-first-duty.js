@@ -267,8 +267,8 @@ var DUTY_SHELL_HANDOVER = {
   b:['내가 들은 내용도 진술로 첨부해 줘.','Attach my account separately as well.'],
   r0:['네. 우선 확인된 녹음과 현장 관측 결과부터 정리할게요.','Of course. I’ll start with the confirmed recordings and field observations.'],
   r1:['네. 직접 알아들으신 목소리는 분석 결과와 구분해서 남기겠습니다.','Of course. I’ll file the voices you recognized separately from the analysis.'],
-  night0:['어제 말씀대로 확인된 발성 내용부터 정리했어요. 당시 자료를 찾으면 대조할 수 있게요.','I organized the verified voice records as you asked yesterday, so we can compare them with the old documents.'],
-  night1:['어제 말씀해 주신 내용도 별도로 남겼어요. 소리로 확인된 것과 지휘관님이 기억하시는 내용을 구분해 뒀어요.','I filed your statement separately yesterday. Your recollections and what the audio establishes are clearly marked.']
+  night0:['인계 때 말씀하신 대로 확인된 발성 기록부터 정리했어요. 당시 자료를 찾으면 대조할 수 있게요.','As you asked during handover, I organized the verified voice records so we can compare them with the old documents.'],
+  night1:['인계 때 말씀해 주신 내용도 별도로 남겼어요. 소리로 확인된 것과 지휘관님이 기억하시는 내용을 구분해 뒀어요.','I filed your statement separately as well. Your recollections and what the audio establishes are clearly marked.']
 };
 var DUTY_HANDOVER = {
   haeun:{
@@ -280,8 +280,8 @@ var DUTY_HANDOVER = {
     b:['마지막까지 남는 사람은 나한테 들르라고 해.','Send whoever leaves last to see me.'],
     r0:['예. 퇴실할 때 본인이 적게 하겠습니다.','Yes. I’ll have each person sign out.'],
     r1:['그럼 제가 가야겠네요. 대원들부터 보내고 찾아뵙겠습니다.','That’ll be me. I’ll see you after I’ve sent the crew home.'],
-    night0:['어제 인계를 마친 시각은 다 적었습니다. 마지막으로 나간 제 시간까지요.','Everyone recorded when they finished yesterday, including me. I was last.'],
-    night1:['어제 마지막까지 남은 사람, 저였습니다. 불러 주신 덕분에 저도 제시간에 퇴근했습니다.','I was the last one there yesterday. You called me in and made sure I got home on time too.']
+    night0:['인계를 마친 시각은 전부 기록했습니다. 마지막으로 나간 제 시간까지요.','Everyone recorded when they finished handover, including me. I was last.'],
+    night1:['그날 마지막까지 남은 사람은 저였습니다. 불러 주신 덕분에 저도 제시간에 퇴근했습니다.','I was the last one there that day. You called me in and made sure I got home on time too.']
   },
   doyun:{
     left:['밤에 둘씩 서게 된 뒤로는 한 사람이 둘 몫을 대답할 때가 있습니다. 오늘은 제가 직접 복귀 인원을 확인하겠습니다.','With two guards to a post, one sometimes answers for both. I’ll check the team in myself.'],
@@ -292,8 +292,8 @@ var DUTY_HANDOVER = {
     b:['명단은 내가 볼 테니 자네도 좀 쉬어.','Give me the list. Take a break yourself.'],
     r0:['예. 한 사람씩 직접 대답을 듣겠습니다.','I’ll get an answer from each of them.'],
     r1: ["예. 제 이름도 복귀 명단에 올려 주십시오.", "Yes, sir. Please mark me back as well."],
-    night0:['어제 점호 때 맨 마지막에 신입이 제 이름을 불렀습니다. 저도 대답했습니다.','The new recruit called my name at the end of roll call yesterday. I answered too.'],
-    night1:['어제 명단을 맡아 주신 덕에 저도 대원들하고 같이 들어갔습니다.','Since you took the list yesterday, I got to go back with the crew.']
+    night0:['복귀 점호 때 마지막으로 신입이 제 이름을 불렀습니다. 저도 대답했습니다.','The new recruit called my name at the end of the roll call. I answered too.'],
+    night1:['복귀 명단을 맡아 주신 덕에 저도 대원들과 같이 들어갔습니다.','Since you took the return roster, I got to go back with the crew.']
   },
   sejin:{
     left:['지난번처럼 시각을 맞춰 보려는데, 이번엔 현장 기록에 시작 시각이 없어요.','I tried to match the times like last time, but the field notes don’t say when it started.'],
@@ -304,8 +304,8 @@ var DUTY_HANDOVER = {
     b:['시각 대신 현장에선 뭐가 들렸는지 적어 줘.','Describe what you heard instead.'],
     r0:['네. 나중에 봐도 못 잰 건지 깜빡한 건지 알 수 있겠네요.','Good. That’ll show we couldn’t time it, not that we forgot.'],
     r1:['네. 제가 직접 들은 소리라고 밝혀 둘게요.','I’ll make clear it’s what I heard myself.'],
-    night0:['어제 ‘확인 불가’라고 쓴 걸 보고 다른 분들도 시간을 못 잰 부분을 표시해 주셨어요.','After I marked that time unknown yesterday, the others flagged gaps in their own notes too.'],
-    night1:['어제 들은 소리를 적었어요. 제 숨소리가 제일 컸다는 것까지요.','I wrote down what I heard yesterday, including how loud my own breathing was.']
+    night0:['‘확인 불가’라고 표시한 뒤 다른 분들도 시각을 확인하지 못한 부분을 표시해 주셨어요.','After I marked that time unknown, the others flagged gaps in their own notes too.'],
+    night1:['그때 들은 소리를 일지에 적었어요. 제 숨소리가 제일 컸다는 것까지요.','I wrote down what I heard in the field, including how loud my own breathing was.']
   },
   jaehyuk:{
     left:['지난번에 수리한 회선으로 복귀 무전이 들어왔습니다. 이번엔 끝까지 들립니다.','The return call came over the line we repaired. We heard all of it.'],
@@ -317,7 +317,7 @@ var DUTY_HANDOVER = {
     r0:['예. 요약본과 분리하겠습니다.','Understood. I’ll keep it separate from the summary.'],
     r1:['녹음을 멈췄습니다. 지금 말씀하시면 됩니다.','Recording stopped. Go ahead.'],
     night0:['따로 둔 음성, 다시 들었습니다. 마지막은 ‘수고했다’였습니다.','I replayed the message we kept. The last words were “Good work.”'],
-    night1:['어제 직접 답해 주신 무전 말입니다. 복귀한 대원들이 잘 들었다고 전해 달랍니다.','The returning crew asked me to tell you they heard your reply loud and clear yesterday.']
+    night1:['복귀 무전에 직접 답해 주셨잖습니까. 복귀한 대원들이 잘 들었다고 전해 달랍니다.','The returning crew asked me to tell you they heard your reply loud and clear.']
   }
 };
 var DUTY_LIFE = {
@@ -334,23 +334,23 @@ var DUTY_ALTERNATE_ORDERS = {
     b:['이번엔 내가 직접 보고받겠다. 자넨 대원들부터 보내.','I’ll take the report myself. Send the crew home.'],
     r0:['예. 근무가 겹치는 이름에 표시해 두겠습니다.','I’ll mark everyone on consecutive shifts.'],
     r1:['네. 그럼 대원들은 지금 퇴근시키고 제가 직접 보고드리겠습니다.','I’ll dismiss the crew now and brief you myself.'],
-    night0:['어제 교대표에서 연달아 근무한 사람이 셋이었습니다. 저도 그중 하나였습니다.','Three of us worked back to back yesterday. I was one of them.'],
-    night1:['어제 직접 보고받아 주셔서 대원들이 다음 근무 전에 눈을 좀 붙였습니다.','Taking my report in person gave the crew time to sleep before their next shift.']
+    night0:['그날 교대표에는 연달아 근무한 사람이 셋이었습니다. 저도 그중 하나였습니다.','Three of us worked back to back that day. I was one of them.'],
+    night1:['직접 인계 보고를 받아 주신 덕에 대원들이 다음 근무 전에 쉴 수 있었습니다.','Taking my report in person gave the crew time to sleep before their next shift.']
   },
   doyun:{
     a: ["현장에 도착하면 보고해. 이후에는 한 시간 간격으로.", "Report when you arrive, then every hour."],
     b: ["야간조 배치는 나도 현장에서 확인하지.", "I’ll come along to check the night assignments."],
     r0:['예. 도착하는 대로 보고드리겠습니다.','I’ll call as soon as I get there.'],
     r1: ["예. 교대 전에 도착하려면 지금 출발해야 합니다.", "Yes, sir. We’ll need to leave now to get there before the shift change."],
-    night0: ["어제 마지막 정시 보고는 야간조 막내가 직접 했습니다. 혼자 초소를 맡은 건 처음이랍니다.", "The newest guard made last night’s final scheduled call. It was his first time holding a post alone."],
-    night1: ["어제 초소에서 말씀을 들어 주셔서 감사하다고 야간조가 전해 왔습니다.", "The night shift asked me to thank you for hearing them out at the post yesterday."]
+    night0: ["마지막 정시 보고는 야간조 막내가 직접 했습니다. 혼자 초소를 맡은 건 처음이랍니다.", "The newest guard made the final scheduled call of that shift. It was his first time holding a post alone."],
+    night1: ["초소에서 말씀을 들어 주셔서 감사하다고 야간조가 전해 왔습니다.", "The night shift asked me to thank you for hearing them out at the post."]
   },
   sejin:{
     a:['두 기록에 공통으로 남은 내용부터 찾아봐.','Start with what the two accounts agree on.'],
     b:['따로 보관해. 다음엔 나도 직접 기록해 보지.','Keep them separate. I’ll take my own notes next time.'],
     r0:['네. 같은 장면을 어떻게 적었는지부터 볼게요.','I’ll see how they describe the same moment.'],
     r1:['그럼 기록지 한 장은 지휘관님 거예요.','Then one sheet has your name on it.'],
-    night0:['어제 두 기록을 대조해 봤어요. 둘 다 같은 소리를 적었는데 시각이 달라요.','I compared the records yesterday. They describe the same sound at different times.'],
+    night0:['두 기록을 대조해 봤어요. 둘 다 같은 소리를 적었는데 시각이 달라요.','I compared the two records. They describe the same sound at different times.'],
     night1:['다음에 직접 적어 보신다고 하셨죠. 지휘관님 몫으로 기록지 한 장 챙겼어요.','You said you’d take notes next time. I saved you a sheet.']
   },
   jaehyuk:{

@@ -272,7 +272,7 @@ function EveningChat(p){
 }
 
 function EveningChat2(p){
-  var state=useState(function(){return p.progress||{}}),visit=state[0],setVisit=state[1];
+  var state=useState(function(){return FirstDuty.restoreReport(p,p.progress||{})}),visit=state[0],setVisit=state[1];
   var visitRef=useRef(visit);
   function record(next){
     visitRef.current=next;
@@ -430,25 +430,27 @@ function EveningChat2(p){
     return chosen;
   }
   function signal(c,disabled){
+    var pending=FirstDuty.pendingReports(p,c.key);
+    if(pending.length)return h('div',{className:'duty-signal'},(disabled?FirstDuty.label('임무 인계 대기','DEBRIEF PENDING'):FirstDuty.label('임무 인계','DEBRIEF'))+
+      (pending.length>1?' · '+pending.length:''));
     if(disabled)return null;
     var chosen=nextChat(c);
     if(!chosen)return null;
     if(chosen.responseKey==='doyun_gangwon_record')return h('div',{className:'duty-signal'},FirstDuty.label('작전 기록','OPERATION RECORD'));
     if(!p.duty||!FirstDuty.allowed(c.key,p.logs))return null;
-    var direct=FirstDuty.followup(p,c.key,chosen);
-    var duty=FirstDuty.contact(p,c.key,chosen,ecUsed(chosen));
-    duty=SDAC.contact(p,c.key,duty,direct);
-    if(!direct&&!(duty&&(duty.side||duty.recall)))return null;
-    return h('div',{className:'duty-signal'},direct?FirstDuty.label('임무 인계','DEBRIEF'):FirstDuty.label('오늘 지시','ORDERS'));
+    var duty=SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,ecUsed(chosen)),null);
+    if(!(duty&&(duty.side||duty.recall)))return null;
+    return h('div',{className:'duty-signal'},FirstDuty.label('오늘 지시','ORDERS'));
   }
   var pickChar=function(c){
     if(inputCovered||showSkipConfirm||(visitRef.current.contact&&contact)||isEveningContactDisabled(c))return;
-    var chosen=nextChat(c);
+    var report=FirstDuty.followup(p,c.key),chosen=nextChat(c);
+    if(report&&chosen&&ecUsed(chosen))chosen=null;
     commitScene(function(){
       record({contact:c.key,chatKey:chosen?ecKey(chosen):null,initialTrust:p.trust,line:0,read:false,
-        duty:SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,chosen&&ecUsed(chosen)),FirstDuty.followup(p,c.key,chosen)),report:FirstDuty.followup(p,c.key,chosen)});
-      // Officers earn trust for the reply. Late contacts retain their first-visit point.
-      if(p.onChat&&(!p.relationshipV2||(chosen&&!ecUsed(chosen)&&!INTRO_LOG_MAP[c.name])))p.onChat(c.name);
+        duty:SDAC.contact(p,c.key,FirstDuty.contact(p,c.key,chosen,chosen&&ecUsed(chosen)),report),report:report});
+      // A standalone report does not replay an already completed conversation or award extra trust.
+      if(p.onChat&&!(report&&!chosen)&&(!p.relationshipV2||(chosen&&!ecUsed(chosen)&&!INTRO_LOG_MAP[c.name])))p.onChat(c.name);
     });
     setLi(0);setCi(0);setDone(false);
   };
@@ -465,14 +467,16 @@ function EveningChat2(p){
   var returnToEvening=function(){
     if(!selChar||visitRef.current.finished)return;
     commitScene(function(){
+      var report=visitRef.current.report;
       record(Object.assign({},visitRef.current,{finished:true}));
       if(chat&&p.onMarkEvening)p.onMarkEvening(ecKey(chat));
+      if(report&&report.reportKey&&p.onMarkEvening)p.onMarkEvening(report.reportKey);
     });
     setShowSkipConfirm(false);
   };
   useEffect(function(){
     var onKey=function(e){
-      if(inputCovered||(selChar&&visit.duty)||(e.target.closest&&e.target.closest('.sd-open')))return;
+      if(inputCovered||(selChar&&(visit.duty||(visit.report&&!chat)))||(e.target.closest&&e.target.closest('.sd-open')))return;
       if(!selChar){
         if(showSkipConfirm){
           if(e.key==='Enter'||e.key===' '||e.key==='2'||e.code==='Numpad2'){e.preventDefault();p.onDone();return}
@@ -498,7 +502,8 @@ function EveningChat2(p){
     };
     window.addEventListener('keydown',onKey);
     return function(){window.removeEventListener('keydown',onKey)};
-  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,p.onDone]);
+  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,chat,visit.duty,visit.report,p.onDone]);
+  var hasPendingDebrief=!selChar&&available.some(function(c){return FirstDuty.pendingReports(p,c.key).length>0});
   var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
   // Rewards have advanced the counter. The evening still belongs to the previous day.
   var orders=React.useMemo(function(){
@@ -555,9 +560,15 @@ function EveningChat2(p){
       h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},
         (reportDue||incomingRows.length||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
       hasUnreadIncoming&&h('div',{className:'sd-unread-note'},LH('처리하지 않은 전문은 다음 비보고일에도 확인할 수 있습니다.','Pending dispatches will remain available on later non-report nights.')),
+      hasPendingDebrief&&h('div',{className:'sd-unread-note'},LH('미확인 임무 보고는 다음 야간 통신에도 남습니다.','Unread mission debriefs remain available on later nights.')),
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'Cancel')),
         h('button',{className:'btn btn-amber',style:{fontSize:11,padding:'8px 20px'},onClick:p.onDone},tt('common.confirm',null,'Confirm')))));
+  if(visit.report&&!chat)return h(DutyReader,{
+    key:visit.report.reportKey||visit.report.mission,day:reportDay,night:true,blocked:inputCovered,progress:visit,
+    build:function(state){return [FirstDuty.reportLine(state.report)]},
+    exitLabel:FirstDuty.label('통신 종료','End call'),save:record,finish:returnToEvening
+  });
   if(visit.duty&&chat&&resp)return h(DutyReader,{
     key:visit.chatKey,day:Math.max(1,p.day-1),night:true,blocked:inputCovered,progress:visit,
     build:function(state){return FirstDuty.evening(state,chatLines,resp)},exitLabel:FirstDuty.label('통신 종료','End call'),
@@ -574,6 +585,7 @@ function EveningChat2(p){
     h('div',{className:'oracle-card dialogue-card'},
       h('div',{className:'oracle-card__glow'}),
       h('div',{className:'dialogue-scroll',ref:textRef},
+      visit.report&&h('div',{className:'evening-report-date'},FirstDuty.reportTitle(visit.report)),
       chatLines.length>0?h(React.Fragment,null,
         chatLines.slice(0,li).map(function(l,i){return h('div',{key:i,className:'dialogue-line'},l)}),
         li<chatLines.length&&h('div',{key:'typing-'+li,className:'dialogue-line'},chatLines[li].substring(0,done?undefined:ci),!done&&h('span',{style:{color:'var(--ui)',animation:'blink 1s infinite',marginLeft:1}},'_')),

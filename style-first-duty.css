@@ -86,6 +86,7 @@
 
 
 .duty-signal{font-size:12px;line-height:1.35;color:#ffbc6a;margin-top:5px;font-weight:600;letter-spacing:.06em}
+.evening-report-date{font-size:var(--text-compact);line-height:1.5;color:rgba(var(--ui-rgb),.75);font-weight:600;margin-bottom:8px}
 @media(max-height:900px),(max-width:640px){
   .card-panel.duty-card .card-speaker-visual{width:76px}
   .card-panel.duty-card .card-speaker-row{margin-bottom:8px}

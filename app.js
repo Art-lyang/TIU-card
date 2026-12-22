@@ -968,7 +968,7 @@ function App(launch){
       try{if(Array.isArray(o.log))o.log.forEach(function(l){tryUnlock(l)});else tryUnlock(o.log)}
       finally{window.__ts_muteLogSfx=false}
     }
-    try{if(typeof Journal!=='undefined')Journal.push({t:'mission',id:curMission,day:stats.day,act:act,node:o.returnNode,returnChoice:o.returnChoice,handoff:o.handoff,field:o.field})}catch(_j3){}
+    try{if(typeof Journal!=='undefined')Journal.push({t:'mission',id:curMission,day:stats.day,act:act,node:o.returnNode,returnChoice:o.returnChoice,handoff:o.handoff,reportTurn:o.handoff?ct:undefined,field:o.field})}catch(_j3){}
     var missionLogs=getLiveLogs(logs);
     var nextQueue=mergeCardTail(chainTail.current,pendingDirectStory(ns,ng,missionLogs,cooldowns,act));
     var nextActFlags=updateActFlags(null,curMission,false);
@@ -1136,8 +1136,16 @@ function App(launch){
     nightResult=result;
     return result;
   }
+  function markEveningUsed(key){
+    if(!key)return;
+    var list=Save.getUsedEvening();
+    if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}
+  }
   var hEvening=function(){
-    var visit=Save.readScene('evening',stats.day,act);
+    var visit=FirstDuty.restoreReport({day:stats.day,duty:actFlags.duty},Save.readScene('evening',stats.day,act));
+    // An upgraded save may be on the list with its previous call already completed.
+    // Persist that acknowledgment before discarding the evening checkpoint.
+    if(visit&&visit.finished&&visit.report)markEveningUsed(visit.report.reportKey);
     var result=resolveEvening(),liveLogs=result.logs,trans=result.transition,se=result.ending;
     // An existing ending takes priority over an administrative response.
     var scheduled=!result.go&&!se&&SDACOps.morning(actFlags.sdac,stats,liveLogs,cooldowns,act);
@@ -1560,7 +1568,7 @@ function App(launch){
   if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){playTab.decide(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
   if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,onReadIncoming:readSDACIncoming,onIncomingDecision:function(id,mode){return actOnSDACIncoming(id,'decision',mode)},onIncomingReply:function(id,reply){return actOnSDACIncoming(id,'reply',reply)},duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
       Save.writeScene('evening',stats.day,act,state);
-    },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:function(key){var list=Save.getUsedEvening();if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}},onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
+    },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:markEveningUsed,onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
     showEvidence&&typeof EvidencePanel==='function'&&h(EvidencePanel,{logs:getLiveLogs(logs),canCombine:true,onTrust:function(ck,v){modTrust(ck,v)},onGi:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onClose:function(){setShowEvidence(false)}})))};
   if(phase==='dialogue'&&curDlg&&actFlags.duty&&FirstDuty.introIds.indexOf(curDlg.id)>=0){
     return h(DutyReader,{key:curDlg.id,day:stats.day,progress:Save.readScene('dialogue',stats.day,act),

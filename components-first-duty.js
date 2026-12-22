@@ -85,12 +85,49 @@ var FirstDuty = (function(){
     return a;
   }
   function summary(report){return local(orders(report)['night'+report.choice])}
-  function followup(p,k,chat){
-    if(!p.duty||!chat||chat.priority==='urgent'||chat.priority==='event'||!allowed(k,p.logs))return null;
-    var events=Journal.read().filter(function(e){return e&&e.t==='mission'&&e.day===p.day-1&&e.handoff&&e.handoff.key===k&&
-      (e.handoff.choice===0||e.handoff.choice===1)});
-    return events.length?events[events.length-1].handoff:null;
+  function reportTitle(report){
+    return report.reportDay?label('DAY '+report.reportDay+' 임무 보고','DAY '+report.reportDay+' · FIELD DEBRIEF'):label('임무 보고','FIELD DEBRIEF');
   }
+  function reportLine(report){
+    return {scene:'FIELD.'+report.mission,id:'night'+report.choice,who:report.key,bg:'comms',reportTitle:reportTitle(report),text:summary(report)};
+  }
+  // Mission results and acknowledgments already travel together in session saves and snapshots.
+  // Old journals have at most one record per mission/day; newer entries also identify the card turn.
+  function missionReports(p,k){
+    if(!p.duty||!officers[k])return [];
+    var reports=[],seen=Object.create(null),lastDay=p.day-1;
+    Journal.read().forEach(function(e){
+      var h=e&&e.handoff,day=e&&Number(e.day);
+      if(!h||e.t!=='mission'||e.id!==officers[k].mission||h.mission!==e.id||h.key!==k||
+        !Number.isInteger(day)||day<1||day>lastDay||(h.choice!==0&&h.choice!==1)||
+        ['left','right','first','second'].indexOf(h.source)<0||
+        !DUTY_RETURNS[h.mission]||!DUTY_RETURNS[h.mission][h.returnNode])return;
+      var turn=Number.isInteger(e.reportTurn)?e.reportTurn:'legacy';
+      var id='field-debrief:'+day+':'+e.id+':'+turn;
+      if(seen[id])return;
+      seen[id]=true;
+      reports.push(Object.assign({},h,{reportDay:day,reportKey:id}));
+    });
+    return reports.sort(function(a,b){return a.reportDay-b.reportDay});
+  }
+  function restoreReport(p,visit){
+    var old=visit&&visit.report;
+    if(!old||old.reportKey)return visit;
+    // BUILD 538 stored the selected report in the current scene, but not its independent read identity.
+    var match=missionReports(p,old.key).filter(function(r){
+      return r.reportDay===p.day-1&&r.mission===old.mission&&r.returnNode===old.returnNode&&
+        r.source===old.source&&r.choice===old.choice;
+    }).pop();
+    return match?Object.assign({},visit,{report:match}):visit;
+  }
+  function pendingReports(p,k){
+    var officer=officers[k],logs=p.logs||[];
+    if(!officer||logs.indexOf(officer.log)<0||isOfficerAbsent(k,logs))return [];
+    var used=p.usedEvening||[],completed=restoreReport(p,p.progress);
+    var justRead=completed&&completed.finished&&completed.report&&completed.report.reportKey;
+    return missionReports(p,k).filter(function(r){return r.reportKey!==justRead&&used.indexOf(r.reportKey)<0});
+  }
+  function followup(p,k){return pendingReports(p,k)[0]||null}
   function result(id,dir){return id&&FIRST_DUTY_LINES[id]&&FIRST_DUTY_LINES[id][dir+'Result']?text(id,dir+'Result'):null}
   function contact(p,k,chat,used){
     if(k==='doyun'&&chat&&chat.responseKey==='doyun_gangwon_record'&&!used&&!isOfficerAbsent(k,p.logs))return {key:chat.responseKey};
@@ -150,15 +187,15 @@ var FirstDuty = (function(){
     return a;
   }
   function evening(state,chatLines,resp){
-    if(state.duty.recall)return SDAC.conversation(state);
-    var k=state.contact,copy=state.duty,s=copy.key,a=[],pick=state.choice;
+    var a=state.report?[reportLine(state.report)]:[];
+    if(state.duty.recall)return a.concat(SDAC.conversation(state));
+    var k=state.contact,copy=state.duty,s=copy.key,pick=state.choice;
     if(s==='doyun_gangwon_record'){
-      a=chatLines.map(function(text,i){return {scene:s,id:'line-'+i,who:k,bg:'comms',text:text}});
+      a=a.concat(chatLines.map(function(text,i){return {scene:s,id:'line-'+i,who:k,bg:'comms',text:text}}));
       Object.assign(a[a.length-1],{options:[resp.a.label,resp.b.label],picked:pick==='a'?0:pick==='b'?1:null,field:'evening'});
       if(pick==='a'||pick==='b')a.push({scene:s,id:'reply-'+pick,who:k,bg:'comms',text:resp[pick].reply});
       return a;
     }
-    if(state.report)a.push({scene:'FIELD.'+state.report.mission,id:'night'+state.report.choice,who:k,bg:'comms',text:summary(state.report)});
     var late=s==='doyun_g1_2',base=!copy.side&&!late;
     var ids=late?['line1','line2','line3','line4']:base?['base1','base2','base3']:[copy.side,copy.tier,'last'];
     add(a,s,ids,k,'comms');
@@ -179,7 +216,7 @@ var FirstDuty = (function(){
   }
   return {officers:officers,keys:keys,introIds:introIds,edition:edition,cardCopy:cardCopy,result:result,
     contact:contact,text:text,label:label,welcome:welcome,opening:opening,handover:handover,interview:interview,evening:evening,
-    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,choiceSpeaker:choiceSpeaker,summary:summary,followup:followup,name:name,allowed:allowed,decision:decision};
+    recordedOrder:recordedOrder,fieldLink:fieldLink,field:field,choiceSpeaker:choiceSpeaker,summary:summary,reportTitle:reportTitle,reportLine:reportLine,followup:followup,pendingReports:pendingReports,restoreReport:restoreReport,name:name,allowed:allowed,decision:decision};
 })();
 
 
@@ -208,7 +245,7 @@ function DutyReader(p){
   var pic=custom?custom.face:officer?CHAR_IMG[officer.name]:cur.who==='lee'?CHAR_IMG['이중철']:null;
   var heading=p.heading||(cur.id.endsWith('Result')?L('지시 결과','ORDER RESULT'):p.field?L('현장 인계','FIELD DEBRIEF'):p.night?L('야간 통신','NIGHT COMMS'):scene==='VN07.BRIEF'?L('인계 완료','HANDOVER'):officer&&cur.who!=='deputy'?L('간부 면담','INTERVIEW'):L('첫 인계','FIRST HANDOVER'));
   var handover=cur.bg==='handover';
-  var room=p.location||(handover?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE'));
+  var room=p.location||cur.reportTitle||(handover?L('1F  의료 인계 전실','1F  MEDICAL HANDOVER'):p.field||p.night?L('전용 회선','DIRECT LINE'):L('1F  지휘관실','1F  COMMAND OFFICE'));
   var panel=custom?custom.panel:officer&&typeof CHAR_PANEL_IMG!=='undefined'&&CHAR_PANEL_IMG[officer.name];
   // Keep the saved 'corridor' node. Only the 1F walk uses these two stills.
   var bg=IMG.bg_control_room;

@@ -3,7 +3,7 @@
 > Reigns식 카드 지휘, Suzerain식 압박, 한국 SF 감시 디스토피아를 섞은 정적 HTML 카드 게임.
 >
 > **장르**: 카드 스와이프 지휘 시뮬레이션 + 텍스트 어드벤처 + 현장임무 미니게임
-> **현재 빌드**: `BUILD_VER=538` (실측은 index.html — tools/stamp-cache.js 로 일괄 스탬프)
+> **현재 빌드**: `BUILD_VER=539` (실측은 index.html — tools/stamp-cache.js 로 일괄 스탬프)
 > **최종 검증일**: 2026-07-02
 > **배포 주소**: https://art-lyang.github.io/TIU-card/
 
@@ -209,4 +209,4 @@ All rights reserved.
 
 ---
 
-*최종 업데이트: 2026-07-02 / BUILD_VER=538*
+*최종 업데이트: 2026-07-02 / BUILD_VER=539*
