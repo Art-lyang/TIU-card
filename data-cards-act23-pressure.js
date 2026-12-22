@@ -1,9 +1,189 @@
 // data-cards-act23-pressure.js
 // Flow/balance cards for spreading information pressure and turning Act4 collapse
 // pressure into relationship/evidence-based choices.
+// Saved decisions keep their original meaning when a card's options are revised.
+// Follow-up scheduling and records use the existing commander journal.
+var Act2Orders=(function(){
+  var edition='act2-orders-535';
+  var legacy={
+    "A2-FORESHADOW-01":[["통신 일지에 수신 시각과 중계기 주소를 남깁니다. 추적은 여기서 멈춥니다.","I note the time and relay address in the log and leave the trail there."],["통신실에 남은 수신 기록부터 대조합니다. 정식 추적 요청은 올리지 않습니다.","We start with the records in the comms room without filing a formal trace request."]],
+    "A2-FORESHADOW-02":[["각 항목 옆에 출처가 붙습니다. 현장 대원이 직접 확인한 내용이 눈에 들어옵니다.","Each entry now has a source. I can pick out what the patrol saw firsthand."],["세 부에 흩어져 있던 내용이 ORACLE 보고서 한 장에 들어갑니다.","All three documents fit on a single ORACLE report."]],
+    "A2-TRIAGE-01":[["복귀 대장과 초소 교신 기록에 표시를 해 둡니다. 원본을 찾으면 두 시각부터 대조할 겁니다.","I flag the return log and the radio traffic for a second check."],["ORACLE 요약본을 결재합니다. 복귀 시각은 더 확인하지 않기로 합니다.","I sign off on ORACLE’s summary without requesting another check of the return time."]],
+    "CA-016":[["같은 행을 짚고 다시 읽습니다. “지휘관님도 다르게 보이시죠?”","We read the same row again. “You see two different numbers too, Commander?”"],["서하은이 원본 창을 닫고 요약본의 숫자를 보고서에 옮깁니다.","Seo closes the source file and copies the figure from the summary into her report."]],
+    "C-008":[["독자 조사 허가","Authorize independent investigation"],["ORACLE에 분석 위임","Delegate analysis to ORACLE"]],
+    "C-011":[["신호 추적","Trace the signal"],["ORACLE 분석 의뢰","Request ORACLE analysis"]],
+    "C-032":[["새 주파수 추적","Track the new frequency"],["ORACLE에 역추적 요청","Request reverse-tracing from ORACLE"]],
+    "C-206":[["내부에서 해독 시도","Attempt decryption in-house"],["ORACLE에 분석 의뢰","Request ORACLE analysis"]],
+    "C-166":[["개별 기록 허용","Allow independent recordkeeping"],["ORACLE 보고만","Report to ORACLE only"]],
+    "C-326":[["보정하기 전 영상이 별도로 남습니다. 화면 가장자리의 0.7초도 그대로입니다.","The raw footage is saved separately, including the 0.7 seconds at the edge of the frame."],["보정본으로 검토를 마칩니다. 그 0.7초는 화면에서 구분되지 않습니다.","The review closes on the corrected footage. Those 0.7 seconds blend into the rest."]],
+    "C-327":[["파장별 반응 테스트 승인","Approve wavelength response testing"],["현장 기록으로만 보관","Keep it as a field record only"]],
+    "C-214":[["강도윤 판단을 따른다","Follow Kang Do-yun's judgment"],["ORACLE 권고를 따른다","Follow ORACLE's recommendation"]],
+    "CT-003":[["절단 지점 주변을 수색하라고 지시했다.","I ordered a search around the cut."],["절단 흔적을 ORACLE에 보고했다.","I reported the cut to ORACLE."]],
+    "RH-02":[["그렇게 기록해 둬라","Record it that way"],["ORACLE 지침대로 전체 기록","Record everything by ORACLE protocol"]],
+    "RH-03":[["보관해라. 형식은 정식대로","Keep them. Maintain the official format"],["ORACLE 분류를 따른다","Follow ORACLE classification"]],
+    "RH-04":[["분석 계속","Continue the analysis"],["정식 승인 후에 해라","Do it after formal approval"]],
+    "GOV-ORC-01":[["현장 기록을 지방청에 공유","Share field records with the local agency"],["ORACLE 요약본만 전달","Send only the ORACLE summary"]],
+    "GOV-ORC-04":[["현장 언어로 브리핑 초안 작성","Draft the briefing in field language"],["본부 표준 문안만 제출","Submit only headquarters-standard wording"]],
+    "CH-001-1":[["서하은의 독자적 조사가 시작됩니다. ORACLE 모르게.","Seo Hae-eun's independent investigation begins, outside ORACLE's view."],["조사를 중단시킵니다. 서하은이 입술을 깨뭅니다.","The investigation is stopped. Seo Hae-eun bites her lip."]],
+    "CA-014":[["임재혁이 02시 17분 전후의 기록을 잘라 원본과 함께 저장합니다.","Lim saves the stretch around 02:17 alongside the original log."],["임재혁이 ‘정상’을 선택합니다. 0.8초 지연 건이 점검 목록에서 사라집니다.","Lim selects “Normal.” The 0.8-second delay drops off the review list."]],
+    "CA-015":[["근무 일지에 두 시각이 나란히 적힙니다. 그 사이에 강도윤의 무전이 들어갑니다.","The watch log shows both times, with Kang’s call between them."],["서쪽 경보가 목록에서 지워지고 순찰 무전이 이어집니다.","The western alert clears from the list. Patrol traffic resumes."]],
+    "CA-017":[["임재혁이 직접 잰 온도를 보정값 옆에 적습니다. 두 값이 일치합니다.","Lim writes his reading beside the corrected value. They match."],["보정값이 야간 점검표에 들어갑니다. 임재혁이 온도계를 내려놓습니다.","The corrected value goes into the night log. Lim puts down the thermometer."]],
+    "CA-SEED-01":[["당직 일지의 해당 항목에 ‘기록 오류’라고 적습니다.","I mark the entry in the duty log as a logging error."],["일지와 시간표를 함께 철하고 두 시 사십칠 분에 밑줄을 긋습니다.","I file the two pages together so I can check for another test at the same hour."]],
+    "C-007":[["허가","Approve"],["ORACLE 판단 요청","Request ORACLE judgment"]],
+    "CH-001-2":[["조사 결과가 확보됩니다. ORACLE 데이터와 다른 진실이 보입니다.","The trace is secured. A truth different from ORACLE data becomes visible."],["결과를 ORACLE에 보고합니다. 조사 파일이 아카이브됩니다.","The result is reported to ORACLE. The investigation file is archived."]]
+  };
+  function legacyReceipt(entry,en){
+    var row=entry&&legacy[entry.id];
+    return row&&entry.edition!==edition&&(entry.d==='left'||entry.d==='right')?row[entry.d==='left'?0:1][en?1:0]:null;
+  }
+  function auditBody(en){
+    var n=typeof Save!=='undefined'&&typeof Save.getSessions==='function'?Save.getSessions():0;
+    var body=en?"Seo Hae-eun lays out the records from before and after transmission.\n\n“Some entries change between the two. Reproducing the transmission could show where it happens. We could also open a formal fault report and keep the reporting schedule running.”":"서하은이 데이터 전송 전후의 기록을 나란히 놓았다.\n\n“일부 항목에서 전송 전과 후의 값이 다릅니다. 전송 과정을 재현하면 어느 구간에서 값이 바뀌는지 확인할 수 있을 것 같습니다. 정식 장애 신고를 접수하고 운영은 그대로 이어갈 수도 있습니다.”";
+    if(n>=5)return en?body.replace('Some entries','The same entries in several days of reports'):body.replace('일부 항목','여러 날짜의 같은 항목');
+    if(n>=2)return en?body.replace('Some entries','Several recurring entries'):body.replace('일부 항목','반복해서 나타난 항목');
+    return body;
+  }
+  function latest(id,day,entries){
+    var rows=entries||((typeof Journal!=='undefined')?Journal.read():[]);
+    for(var i=rows.length-1;i>=0;i--){
+      var e=rows[i];
+      if(e&&e.t==='card'&&e.id===id&&e.edition===edition&&(e.d==='left'||e.d==='right')&&
+        (!day||e.day<=day))return e;
+    }
+    return null;
+  }
+  function patrolState(day,entries){
+    var rows=entries||((typeof Journal!=='undefined')?Journal.read():[]);
+    var first=latest('A2-TRIAGE-01',day,rows);
+    if(!first)return null;
+    var reply=latest(first.d==='left'?'A2-TRIAGE-02A':'A2-TRIAGE-02B',day,rows);
+    return {route:first.d,reply:reply&&reply.day>=first.day?reply.d:null};
+  }
+  function patrolNote(en,day,entries){
+    var p=patrolState(day,entries);
+    if(!p)return '';
+    if(p.route==='left'){
+      if(!p.reply)return en?'The post was ordered to account for the patrol immediately by radio. The personnel check and return order will be filed with the follow-up report.':'초소에 즉시 무전해 순찰조의 안전을 확인하라고 지시했다. 인원 확인 결과와 복귀 조치는 후속 보고에 기록한다.';
+      return (en?'The post confirmed every member of the delayed patrol by radio. The recorded return was premature. ':
+        '초소 당직자가 무전으로 순찰조 전원의 안전을 확인했다. 복귀 대장은 실제보다 먼저 처리돼 있었다. ')+
+        (p.reply==='left'?(en?'A support team escorted them back.':'지원조를 보내 초소에서 인계했다.'):(en?'They stayed at the post to return with the relief team.':'초소에서 교대조와 합류해 복귀하도록 했다.'));
+    }
+    if(!p.reply)return en?'The channel was kept quiet. The relief shift was told to verify the patrol in person.':'추가 송신을 보류하고 교대조에 현장 인원 확인을 지시했다.';
+    return (en?'The next shift confirmed that all returned, eighteen minutes after the recorded time. ':
+      '교대조가 순찰조 전원 복귀를 확인했다. 실제 복귀 시각은 대장보다 18분 늦었다. ')+
+      (p.reply==='left'?(en?'Relief departures now require a signed return check.':'이후에는 복귀 인원 확인 서명 뒤 다음 조가 출발하도록 정했다.'):(en?'Scheduled relief remains, with additional headcounts at the posts.':'교대 일정은 유지하고 초소마다 인수 인원을 별도로 확인하도록 했다.'));
+  }
+  function patrolObjective(en,day){
+    var p=patrolState(day);
+    if(p&&!p.reply)return p.route==='left'?
+      (en?'Review the post’s personnel check and return order.':'초소의 인원 확인 보고와 복귀 조치를 검토하세요.'):
+      (en?'Review the relief team’s verification and handover.':'교대조의 확인 보고와 인계 절차를 검토하세요.');
+    return en?'Review complete. Continue base operations.':'자료 검토를 마쳤습니다. 기지 운영을 계속하세요.';
+  }
+  function cardCopy(id,logs,en,day,baseMsg,entries){
+    var prev,msg,lead;
+    function t(ko,english){return en?english:ko}
+    function withLead(text){return typeof baseMsg==='string'&&baseMsg.indexOf('\n\n')>=0?text+baseMsg.slice(baseMsg.indexOf('\n\n')):text+'\n\n'+baseMsg;}
+    if(id==='C-008'){
+      prev=latest('CA-014',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('지연 상황에 대비해 야간에 예비 단말을 준비해 뒀다. 이번엔 응답 시각과 별개로 전달되는 값 자체가 달라졌다는 보고다.',
+        'We prepared a spare terminal to handle overnight response delays. This report concerns a different problem: changes to the transmitted data itself.'):
+        t('기존 단말의 응답 지연은 경보로 감시하기로 했다. 이번 보고에서는 전송 전후의 값이 다르다는 문제가 새로 확인됐다.',
+        'We kept the terminal under latency monitoring. The new report identifies a different problem: the transmitted value itself changes.');
+      return {msg:lead+'\n\n'+auditBody(en),voice:'haeun'};
+    }
+    if(id==='CH-001-1'){
+      prev=latest('CA-SEED-01',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('정비실에 확인을 요청했던 02시 47분 자가 진단 항목에도 등록된 작업 번호가 없었다.',
+        'Maintenance found no registered work order for the 02:47 self-test we asked about.'):
+        t('야간 당직자에게 자가 진단 시각을 따로 기록하라고 했던 지시서도 함께 펼쳐 둔다.',
+        'I lay out the order I gave the night watch to record self-test times separately.');
+      return {msg:lead+'\n\n'+baseMsg,voice:'haeun'};
+    }
+    if(id==='C-032'){
+      prev=latest('C-011',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('지난번 식별 요청을 보냈던 주파수에서도 신호가 잡힌다. 임재혁이 새로 확인된 주파수의 기록을 함께 가져왔다.',
+        'The frequency we sent the identification query on is still active. Lim Jae-hyeok brings the records from a newly detected frequency as well.'):
+        t('수신 전용으로 두었던 회선에서 짧은 신호가 반복된다. 임재혁이 새로 확인된 주파수의 기록도 가져왔다.',
+        'Short bursts repeat on the channel we left receive-only. Lim Jae-hyeok also brings the records from a newly detected frequency.');
+      return {msg:withLead(lead),voice:'jaehyuk'};
+    }
+    if(id==='C-206'){
+      prev=latest('C-032',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('새 주파수로 옮긴 수신기에서 군용 암호 형식과 유사한 전문을 확보했다. 발신 조직은 확인되지 않았다.',
+        'The receiver we moved to the new frequency captured a message resembling military encryption. The sending organization is unconfirmed.'):
+        t('감시를 유지하던 기존 회선에서 암호화된 전문을 확보했다. 발신 조직은 확인되지 않았다.',
+        'The old channel we kept monitoring yielded an encrypted message. The sending organization is unconfirmed.');
+      return {msg:withLead(lead),voice:'jaehyuk'};
+    }
+    if(id==='CH-001-2'){
+      prev=latest('CH-001-1',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('서하은이 통신실 보조 수신기의 원시 기록을 가져왔다.\n\n02시 47분. 약 0.3초간 회선 반응이 남아 있다. 같은 시각의 ORACLE 로그에는 해당 접속이 없다.',
+        'Seo brings the raw backup-receiver record from the communications room.\n\n02:47. A line response lasting roughly 0.3 seconds. No corresponding connection appears in ORACLE’s log.'):
+        t('서하은이 당시 당직자와 면담한 내용을 전해 왔다.\n\n“새벽 02시 47분쯤 화면이 잠깐 깜빡였습니다. 오류인 줄 알고 지나갔습니다.”\n\n그 시각의 ORACLE 로그에는 이상 기록이 없다. 실제로 통신이 있었는지는 아직 확인하지 못했다.',
+        'Seo relays the account of the officer who was on duty.\n\n“The screen flickered briefly around 02:47. I thought it was a glitch and carried on.”\n\nORACLE’s log for that time contains no anomaly. We have yet to establish whether a transmission occurred.');
+      return {msg:lead+'\n\n'+t('서하은 “이 시각을 기준으로 연결 기록을 더 찾아볼 수 있습니다. 다만 추가 조회를 하면 우리 조사 이력도 남습니다.”',
+        'Seo: “We can investigate the connection records around that time. Further queries will leave a record of our own investigation, though.”'),voice:'haeun'};
+    }
+    if(id==='CT-004'){
+      prev=latest('CT-003',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('외곽 수색조가 절단면 사진과 주변의 이동 흔적을 가져왔다. 정보분석실에서 기존 장비 자료와 대조했다.',
+        'The search team returned photographs of the cut and movement traces nearby. Intelligence analysis compared them with known equipment.'):
+        t('절단 구역을 통제한 뒤 초소 영상과 절단면 사진을 대조했다. 외부에서 사용한 장비의 유형을 좁혔다.',
+        'With the damaged sector secured, intelligence compared post footage with photographs of the cut and narrowed down the type of equipment used.');
+      return {msg:lead+'\n\n'+t('“프로메테우스 장비에 나타나는 특징과 유사합니다. 누가 직접 절단했는지는 아직 확인되지 않았습니다.”',
+        '“The marks resemble equipment used by Prometheus. We have not established who actually cut the fence.”')};
+    }
+    if(id==='A3-B3-LINE-01'&&!isOfficerAbsent('jaehyuk',logs)){
+      prev=latest('A2-FORESHADOW-01',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('임재혁이 차단했던 외부 중계 경로의 보관 기록을 다시 띄웠다.','Lim reopens the retained records of the outside relay route we blocked.'):
+        t('임재혁이 감시를 붙여 둔 미등록 회선에서 확보한 수신 기록을 띄웠다.','Lim opens the reception records collected from the unregistered line we left under monitoring.');
+      if(logs.indexOf('ONCE-C-325')>=0&&logs.indexOf('LOG-CHAR-B3-BRIDGE')<0)
+        lead+=' '+t('보류했던 격벽 조사를 재개한 것은 아니고 통신 점검 중 발견한 기록이라고 한다.',
+          'He explains that the entry came up during routine communications checks, while the bulkhead inquiry remained on hold.');
+      return {msg:lead+'\n\n'+t('“신호가 B2 후면 관리통로 쪽에서 한 번 더 중계된 흔적이 있습니다. 그런데 도면에는 중계 장비가 없습니다. 당시 전력 기록과 대조하면 작동 시각을 좁힐 수 있습니다.”',
+        '“There is evidence the signal passed through another relay near the B2 rear service corridor. No relay equipment is marked on the plans. Power records could narrow down when it operated.”'),voice:'jaehyuk'};
+    }
+    if(id==='GOV-ORC-02'){
+      prev=latest('GOV-ORC-01',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('지방청에 공유했던 감지 시각과 이동 경로에 관해 국방부 합동상황실이 추가 자료를 요청했다.',
+        'Following the times and movement route we shared with the local agency, the joint situation room requests further material.'):
+        t('초기 공식 회신을 받은 국방부 합동상황실이 이번에는 센서 원본의 열람 범위를 서면으로 요청했다.',
+        'Following our initial official reply, the joint situation room now requests access to the relevant original sensor records in writing.');
+      return {msg:withLead(lead)};
+    }
+    if(id==='GOV-ORC-05'){
+      prev=latest('GOV-ORC-04',day,entries);
+      if(!prev)return null;
+      lead=prev.d==='left'?t('대피소 운영 브리핑에서 연락관에게 접수된 질의를 확인하던 중 지방청이 CCTV 자료를 보냈다.',
+        'While we review the questions our liaison received at the shelter briefing, the local agency sends CCTV footage.'):
+        t('대피소 안내문의 정식 연락 창구로 후속 질의가 접수됐다. 지방청이 관련 CCTV 일부를 함께 보냈다.',
+        'A follow-up query arrives through the shelter guidance contact channel, with a CCTV excerpt from the local agency.');
+      return {msg:withLead(lead)};
+    }
+    if(id==='A4-STAFF-REVIEW-01'){
+      var patrol=patrolState(day,entries);
+      if(!patrol||!patrol.reply)return null;
+      var last=baseMsg.lastIndexOf('\n\n');
+      var review=t('예전에 복귀 대장과 실제 순찰 인원이 일치하지 않았던 날의 기록도 펼쳤다.','I also open the record from the day the patrol roster failed to match the actual return.')+' '+patrolNote(en,day,entries);
+      return {msg:baseMsg.slice(0,last)+'\n\n'+review+baseMsg.slice(last)};
+    }
+    return null;
+  }
+  return {edition:edition,legacyReceipt:legacyReceipt,auditBody:auditBody,latest:latest,patrolState:patrolState,patrolNote:patrolNote,patrolObjective:patrolObjective,cardCopy:cardCopy};
+})();
+
 var CARDS_ACT23_PRESSURE = [
   {
-    id: "A2-FORESHADOW-01",
+    id: "A2-FORESHADOW-01", choiceEdition:"act2-orders-535",
     act: [2],
     tag: "act2-foreshadow",
     priority: "중",
@@ -11,12 +191,12 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "ops", minAct: 2, maxAct: 2, minDay: 7 },
     cond: function(s,g,logs){ return logs.indexOf("LOG-A2-FORESHADOW-01") < 0; },
     bg: "comms",
-    msg: "임재혁이 새벽에 들어온 통신의 수신 기록을 보여 줍니다.\n\n“이 신호가 들어올 때 외부 중계기를 한 번 거쳤습니다. 그런데 ORACLE 기록에는 그 중계기가 없습니다. 누가 보낸 건지는 아직 모릅니다.”",
-    left: { label: "경로만 기록해 두게.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-01" },
-    right: { label: "자네가 따로 추적해 봐.", fx: { c:0,r:-1,t:1,o:-1 }, g:-1, log:"LOG-A2-FORESHADOW-01" }
+    msg: "임재혁이 새벽 수신 기록을 띄웠다.\n\n“ORACLE 수신 목록에 없는 외부 중계기를 거친 신호입니다. 발신지는 확인되지 않았습니다. 이 경로를 차단하면 더 들어오는 신호는 막을 수 있지만, 누가 같은 회선을 쓰는지 확인하기는 어려워집니다.”",
+    left: { label: "미등록 경로를 차단하고 기록을 남겨.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-01", resultMsg: "미등록 중계 경로를 차단했다. 수신 시각과 중계기 주소는 통신 일지에 보관했다." },
+    right: { label: "회선은 열어 두고 수신만 감시해.", fx: { c:0,r:-1,t:1,o:-1 }, g:-1, log:"LOG-A2-FORESHADOW-01", resultMsg: "송신은 금지하고 해당 회선에 수신 감시를 붙였다. 같은 경로를 다시 쓰는 신호를 기록하도록 했다." }
   },
   {
-    id: "A2-FORESHADOW-02",
+    id: "A2-FORESHADOW-02", choiceEdition:"act2-orders-535",
     act: [2],
     tag: "act2-foreshadow",
     priority: "중",
@@ -24,12 +204,12 @@ var CARDS_ACT23_PRESSURE = [
     flow: { type: "ops", minAct: 2, maxAct: 2, minDay: 9 },
     cond: function(s,g,logs){ return logs.indexOf("LOG-EV-UNLOCK") >= 0 && logs.indexOf("LOG-A2-FORESHADOW-02") < 0; },
     bg: "restricted",
-    msg: "서하은이 보고서 초안 옆에 원본 세 부를 펼칩니다.\n\n“요약만 보시면 어느 대목이 현장 보고인지 구분하기 어렵습니다. 외부에서 받은 자료와 지부 기록, 현장 보고를 나눠서 올릴까요?”",
-    left: { label: "그래. 출처별로 나눠 줘.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-02" },
-    right: { label: "ORACLE 양식대로 요약하게.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-FORESHADOW-02" }
+    msg: "서하은이 보고서 초안 옆에 외부 제보, 지부 기록, 순찰 보고를 각각 펼쳤다.\n\n“작성한 부서와 제보 경로를 명시하면 어떤 내용을 직접 확인했는지 구분할 수 있습니다. 다만 외부에서 협조한 경위까지 공식 보고에 남게 됩니다. 어디까지 첨부할까요?”",
+    left: { label: "출처와 확인 범위를 부록에 첨부해.", fx: { c:0,r:0,t:1,o:0 }, g:0, log:"LOG-A2-FORESHADOW-02", resultMsg: "세 자료의 출처와 확인 범위를 구분해 공식 보고서 부록에 첨부했다." },
+    right: { label: "외부 제보 경로는 지부에서만 보관해.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-FORESHADOW-02", resultMsg: "공식 보고에는 확인된 내용만 올리고 외부 제보 경로와 원본 목록은 정보분석실에 따로 보관했다." }
   },
   {
-    id: "A2-TRIAGE-01",
+    id: "A2-TRIAGE-01", choiceEdition:"act2-orders-535",
     act: [2],
     tag: "act2-triage",
     priority: "중",
@@ -41,9 +221,21 @@ var CARDS_ACT23_PRESSURE = [
         logs.indexOf("LOG-A2-TRIAGE-01") < 0;
     },
     bg: "restricted",
-    msg: "서하은이 순찰조 복귀 대장과 초소 교신 기록을 펼칩니다.\n\n“대장대로라면 이때 이미 순찰조가 복귀했어야 합니다. 그런데 그 뒤에도 같은 조가 초소에서 무전을 보냈습니다. 원본을 찾아서 시간을 다시 맞춰 볼까요?”",
-    left: { label: "그래. 실제 복귀 시각을 확인해.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-A2-TRIAGE-01" },
-    right: { label: "이번엔 요약본만 남겨 두게.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-TRIAGE-01" }
+    msg: "서하은이 순찰조 복귀 대장과 초소 교신 기록을 나란히 놓았다.\n\n“복귀 처리된 시각 이후에도 같은 조가 초소에 무전을 보냈습니다. 아직 전원이 돌아왔는지 확인되지 않았습니다.”\n\n암호화 통신망에 장애가 있어 지금은 비상 회선만 사용할 수 있다. 이 회선으로 호출하면 순찰조의 위치가 노출될 수 있다. 내일 새벽 교대조에게 직접 확인하도록 지시하면 추가 송신은 피할 수 있지만 그때까지 안전을 확인할 수 없다.",
+    left: { label: "지금 초소에 무전해 인원부터 확인해.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, log:"LOG-A2-TRIAGE-01", resultMsg: "초소에 순찰조의 상태를 즉시 확인하라고 지시했다. 응답에는 꼭 필요한 위치와 인원 정보만 요구했다." },
+    right: { label: "회선은 쓰지 마. 교대조에게 직접 확인하게 해.", fx: { c:0,r:0,t:-1,o:1 }, g:1, log:"LOG-A2-TRIAGE-01", resultMsg: "현재 복귀 판정은 보류했다. 비상 회선에 위치를 알리지 않고 다음 교대조가 현장에서 인원을 확인하도록 했다." }
+  },
+  {
+    id:"A2-TRIAGE-02A", choiceEdition:"act2-orders-535", flow:"ops", act:[2,3,4], priority:"중", bg:"comms", speaker:"jungchul", scheduledOnly:true,
+    msg:"초소에서 바로 응답이 왔다. 당직자가 순찰조의 인원을 직접 확인했다. 전원 안전하다.\n\n“복귀 경로에 낙석이 발생했습니다. 순찰조는 현재 초소에 있습니다. 내일 새벽 교대조와 함께 복귀하거나 지원조를 보내 인계할 수 있습니다.”\n\n복귀 대장은 예정 시각에 맞춰 먼저 처리돼 있었다. 비상 회선에 순찰조의 위치 확인 기록도 남았다.",
+    left:{label:"지원조를 보내 순찰조를 인계받아.",fx:{ c:0,r:-1,t:1,o:0 },g:0,resultMsg:"지원조와 복귀 장비를 보냈다. 현장 인원 확인을 마친 뒤 순찰조를 인계했다."},
+    right:{label:"초소에서 교대조와 합류해 복귀하게 해.",fx:{ c:0,r:0,t:0,o:0 },g:0,resultMsg:"별도 지원조는 보내지 않았다. 순찰조를 초소에 대기시켜 교대조와 합류한 뒤 복귀하도록 했다."}
+  },
+  {
+    id:"A2-TRIAGE-02B", choiceEdition:"act2-orders-535", flow:"ops", act:[2,3,4], priority:"중", bg:"comms", speaker:"jungchul", scheduledOnly:true,
+    msg:"새벽 교대조가 초소에서 인원과 전날 복귀 기록을 직접 확인했다. 순찰조 전원 무사 복귀. 실제 복귀 시각은 대장에 적힌 것보다 18분 늦었다.\n\n그 사이에는 다음 순찰조가 이미 해당 구간에 배치된 것으로 처리돼 있었다. 실제로는 교대를 기다리는 시간이 생겼다.\n\n이런 일이 반복되지 않도록 교대 절차를 정할 필요가 있다. 복귀 서명이 끝난 뒤 다음 조를 출발시키면 인원을 확실히 확인할 수 있지만, 순찰 간격이 늘어날 수 있다.",
+    left:{label:"복귀 서명 후에 다음 조를 출발시켜.",fx:{ c:-1,r:0,t:1,o:0 },g:0,resultMsg:"복귀 확인 서명이 끝나야 다음 조가 출발하도록 교대 절차를 정했다. 해당 구간의 순찰 간격은 일시적으로 늘었다."},
+    right:{label:"교대 일정은 유지하고 초소별 인원 확인을 추가해.",fx:{ c:1,r:-1,t:0,o:0 },g:0,resultMsg:"교대 일정은 유지하되 초소마다 인수 인원을 별도로 확인하기 위해 경계 인력을 추가 배정했다."}
   },
   {
     id: "A4-SUPPORT-DG-01", flow: "daily",
@@ -122,7 +314,7 @@ var CARDS_ACT23_PRESSURE = [
         );
     },
     bg: "base",
-    msg: "최종 결산 회의. 자원 압박표와 조사테이블 단서가 같은 화면에 올라옵니다.\n\n강도윤: \"숫자만 보면 줄이는 게 맞습니다. 하지만 누가 어디를 버티는지까지 보면 배치가 달라집니다.\"\n\n윤세진은 의무실 명단을, 임재혁은 ORACLE 누락 구간을 나란히 놓습니다.\n\n이번에는 손실을 견디는 카드가 아니라, 남은 사람을 어디에 세울지 정하는 카드입니다.",
+    msg: "최종 결산 회의. 자원 압박표와 조사테이블 단서가 같은 화면에 올라옵니다.\n\n강도윤: \"숫자만 보면 줄이는 게 맞습니다. 하지만 누가 어디를 버티는지까지 보면 배치가 달라집니다.\"\n\n윤세진은 의무실 명단을, 임재혁은 ORACLE 누락 구간을 나란히 놓습니다.\n\n남은 인원과 장비로 어느 구역까지 지킬 수 있을지 결정해야 한다.",
     left: { label: "사람별 최종 역할을 재배치한다", fx: { c:1,r:1,t:2,o:-1 }, g:-2, log:"LOG-A4-STAFF-REVIEW" },
     right: { label: "ORACLE 평가표 기준으로 재배치한다", fx: { c:1,r:1,t:-1,o:1 }, g:1, log:"LOG-A4-STAFF-REVIEW" }
   },
@@ -369,7 +561,7 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id:"LOG-A4-COMPLY-02", title:"공동 서명 체계", content:"봉쇄 명령권이 ORACLE 공동 서명 체계로 전환되었다. 단독 명령은 승인 대기열을 거친다." },
     { id:"LOG-A4-COMPLY-03", title:"시스템의 연장", content:"지휘관이 최종 기록에 서명했다. 강원지부의 결정은 지휘관과 ORACLE의 구분 없이 집행된다." },
     { id:"LOG-A2-FORESHADOW-01", title:"새벽 통신 기록", content:"수신 장비에는 외부 중계기 주소가 남아 있다. 같은 시각의 ORACLE 기록에는 이 중계기를 거쳤다는 내용이 없다. 발신지는 확인되지 않았다." },
-    { id:"LOG-A2-FORESHADOW-02", title:"보고서 초안과 원본", content:"서하은이 외부에서 받은 자료, 지부 기록, 현장 보고를 구분해 놓았다. 요약본에서는 세 자료의 출처를 구별하기 어렵다." },
+    { id:"LOG-A2-FORESHADOW-02", title:"보고서 초안과 원본", content:"외부 제보, 지부 기록, 현장 보고는 같은 사건에 관한 자료다. 공식 보고에 어떤 출처를 첨부했고 지부에 어떤 자료를 따로 보관했는지는 당시 지시를 확인한다." },
     { id:"LOG-A2-TRIAGE-01", title:"순찰조 복귀 시각", content:"복귀 대장에 적힌 시각이 지난 뒤에도 같은 순찰조가 초소에서 무전을 보냈다. 두 기록만으로는 실제 복귀 시각을 알 수 없다." },
     { id:"LOG-A4-DG-SUPPORT", title:"DG 긴급 물자 인수", content:"DG가 운영 위기 중 긴급 지원 물자를 제공했다. 인수 범위와 처리 방식은 당시 결정 기록을 확인한다." },
     { id:"LOG-A4-MD-SUPPORT", title:"메리디언 관측 지원", content:"메리디언이 봉쇄선 북동쪽 관측 자료의 이용을 제안했다. 해당 좌표를 현장 배치에 참고했다. 원자료 교환 여부와 회신 조건은 당시 결정 기록을 확인한다." },

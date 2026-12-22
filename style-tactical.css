@@ -14,9 +14,9 @@
   transition:left 1.8s ease,top 1.8s ease}
 .tf-hostile{position:absolute;transform:translate(-50%,-50%);color:#ff5a48;font-size:12px;text-shadow:0 0 7px rgba(255,68,68,.6);animation:tfBlink .9s steps(2) infinite;
   transition:left 1.8s ease,top 1.8s ease}
-.tf-head{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1.6px;color:rgba(var(--ui-rgb),.85);pointer-events:none}
+.tf-head{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;font-family:var(--font-ui);font-size:9px;letter-spacing:1.6px;color:rgba(var(--ui-rgb),.85);pointer-events:none}
 .tf-live{color:#ff5a48;animation:tfBlink 1.2s steps(2) infinite}
-.tf-status{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;padding:4px 8px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;color:rgba(var(--ui-rgb),.8);background:linear-gradient(0deg,rgba(3,7,8,.85),transparent)}
+.tf-status{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;padding:4px 8px;font-family:var(--font-ui);font-size:9px;letter-spacing:1px;color:rgba(var(--ui-rgb),.8);background:linear-gradient(0deg,rgba(3,7,8,.85),transparent)}
 .tf-vital{color:var(--ui);animation:tfPulse 1.6s ease-in-out infinite}
 .tf-status.is-high .tf-vital{color:#f0a030;animation-duration:1s}
 .tf-status.is-vhigh .tf-vital{color:#ff4444;animation-duration:.55s}

@@ -51,7 +51,7 @@ var FirstDuty = (function(){
     }
     return {msg:prefix+body,leftLabel:text(id,'left'),rightLabel:text(id,'right')};
   }
-  function fieldLink(p,node){
+  function fieldLink(p,node,field){
     var id=p.missionId;
     if(!p.duty||!DUTY_RETURNS[id]||!DUTY_RETURNS[id][node])return null;
     var k=keys.find(function(k){return officers[k].mission===id});
@@ -60,18 +60,27 @@ var FirstDuty = (function(){
     var side=day<=p.day&&decision(card,day,p.cooldowns);
     var intro=p.duty['dlg_'+k+'_01'];
     if(!side&&intro!==0&&intro!==1)return null;
-    return {key:k,source:side||(intro===0?'first':'second'),mission:id,returnNode:node};
+    var link={key:k,source:side||(intro===0?'first':'second'),mission:id,returnNode:node};
+    if(id==='M-002'&&field&&field.gangwonEncounter){link.gangwonEncounter=true;link.rank=field.rank;}
+    return link;
   }
   function orders(state){
+    if(state.mission==='M-002'&&state.gangwonEncounter)return DUTY_SHELL_HANDOVER;
     return (state.source==='right'||state.source==='second'?DUTY_ALTERNATE_ORDERS:DUTY_HANDOVER)[state.key];
   }
   function recordedOrder(report){return local(orders(report)[report.choice===0?'a':'b'])}
   function field(state){
     var k=state.key,lines=orders(state),s='FIELD.'+state.mission,n=state.choice;
     function row(id,pair){return {scene:s,id:id,bg:'comms',who:k,text:local(pair)}}
-    var prompt=row(state.source,DUTY_HANDOVER[k][state.source]);
+    var shell=state.mission==='M-002'&&state.gangwonEncounter,returnCopy=DUTY_RETURNS[state.mission][state.returnNode];
+    if(shell){
+      var good=state.rank==='great'||state.rank==='success';
+      var key=good&&state.returnNode==='analyze'?'analyzeGood':good&&state.returnNode==='sejin_decoy'?'sejinGood':state.returnNode;
+      returnCopy=DUTY_SHELL_HANDOVER.returns[key];
+    }
+    var prompt=row(state.source,shell?DUTY_SHELL_HANDOVER.prompt:DUTY_HANDOVER[k][state.source]);
     prompt.options=[local(lines.a),local(lines.b)];prompt.field='choice';prompt.picked=n;
-    var a=[row(state.returnNode,DUTY_RETURNS[state.mission][state.returnNode]),prompt];
+    var a=[row(state.returnNode,returnCopy),prompt];
     if(n===0||n===1)a.push(row('reply'+n,lines['r'+n]));
     return a;
   }
@@ -84,6 +93,7 @@ var FirstDuty = (function(){
   }
   function result(id,dir){return id&&FIRST_DUTY_LINES[id]&&FIRST_DUTY_LINES[id][dir+'Result']?text(id,dir+'Result'):null}
   function contact(p,k,chat,used){
+    if(k==='doyun'&&chat&&chat.responseKey==='doyun_gangwon_record'&&!used&&!isOfficerAbsent(k,p.logs))return {key:chat.responseKey};
     if(!p.duty||!chat||used||!allowed(k,p.logs)||chat.priority==='event'||chat.priority==='urgent')return null;
     var info=officers[k],rk=getEveningResponseKey(chat);
     if(!getEveningResponse(chat,p.trust))return null;
@@ -105,7 +115,7 @@ var FirstDuty = (function(){
     if(!k)return null;
     return {id:'dlg_'+k+'_01',card:({haeun:null,jaehyuk:'CA-003',doyun:'CA-004',sejin:'CA-005'})[k]};
   }
-  function opening(){var a=[];add(a,'VN07.OPEN',['folder','pen']);return a}
+  function opening(){var a=[];add(a,'VN07.OPEN',['folder','pen','permission']);return a}
   function handover(){return [line('VN07.BRIEF','handover')]}
   function interview(d,progress,duty){
     var a=[],k=keys[introIds.indexOf(d.id)],pre=progress.prelude,route=duty.route;
@@ -139,9 +149,15 @@ var FirstDuty = (function(){
     if(n===0||n===1)a.push(line(d.id,sh&&route==='right'&&n===0?'right0':'reply'+n,k));
     return a;
   }
-  function evening(state){
+  function evening(state,chatLines,resp){
     if(state.duty.recall)return SDAC.conversation(state);
     var k=state.contact,copy=state.duty,s=copy.key,a=[],pick=state.choice;
+    if(s==='doyun_gangwon_record'){
+      a=chatLines.map(function(text,i){return {scene:s,id:'line-'+i,who:k,bg:'comms',text:text}});
+      Object.assign(a[a.length-1],{options:[resp.a.label,resp.b.label],picked:pick==='a'?0:pick==='b'?1:null,field:'evening'});
+      if(pick==='a'||pick==='b')a.push({scene:s,id:'reply-'+pick,who:k,bg:'comms',text:resp[pick].reply});
+      return a;
+    }
     if(state.report)a.push({scene:'FIELD.'+state.report.mission,id:'night'+state.report.choice,who:k,bg:'comms',text:summary(state.report)});
     var late=s==='doyun_g1_2',base=!copy.side&&!late;
     var ids=late?['line1','line2','line3','line4']:base?['base1','base2','base3']:[copy.side,copy.tier,'last'];

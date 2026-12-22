@@ -563,11 +563,36 @@
     return (locale==='en'?en:ko)[ch]||'';
   }
 
+  function shellCard(card,field,copy){
+    card.id='FMF-SHELL-'+field.id+'-'+field.node.toUpperCase();
+    card.scheduledOnly=true;
+    card.once=true;
+    card.field=field;
+    card.speaker='jungchul';
+    card.msg=copy.msg;
+    ['left','right'].forEach(function(side){
+      card[side].label=copy[side+'Label'];
+      card[side].log=copy[side+'Log'];
+      card[side].resultMsg=copy[side+'ResultMsg'];
+    });
+    return card;
+  }
+
   window.createFieldMiniGameFollowupCard = function(meta,field){
-    if(!meta||!meta.type)return null;
+    var shell=field&&field.gangwonEncounter;
+    var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en')?'en':'ko';
+    if(!meta||!meta.type){
+      if(!shell)return null;
+      var emptyCopy=FieldReports.follow(field,locale==='en');
+      if(!emptyCopy)return null;
+      return shellCard({
+        priority:'중',
+        left:{fx:{c:0,r:0,t:0,o:0},g:0},
+        right:{fx:{c:0,r:0,t:0,o:0},g:0}
+      },field,emptyCopy);
+    }
     var tpl=FOLLOWUP_TEMPLATES[meta.type];
     if(!tpl)return null;
-    var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en')?'en':'ko';
     var text=tpl[locale];
     var assist=trustAssistText(locale,meta);
     var stamp=(Date.now()%1000000).toString(36);
@@ -592,6 +617,7 @@
       field=field||FieldReports.record(meta.missionId,meta.nodeId,null,meta);
       var copy=FieldReports.follow(field,locale==='en');
       if(copy){
+        if(shell)return shellCard(card,field,copy);
         card.field=field;
         card.speaker='jungchul';
         card.msg=copy.msg;

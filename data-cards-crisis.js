@@ -43,11 +43,11 @@ var CARDS_CRISIS = [
 
   // ═══ Act 2 미스터리 씨앗 (개선안 #2A) ═══
 
-  { id: "CA-SEED-01", act: [2], priority: "중", once: true,
+  { id: "CA-SEED-01", choiceEdition:"act2-orders-535", flow:"ops", act: [2], priority: "중", once: true,
     req: function(s){ return s.day >= 5 && s.day <= 9; },
-    msg: "야간 당직 일지에서 한 줄이 눈에 띕니다.\n\n“02:47　시스템 자가 진단”\n\n담당자 칸은 비어 있습니다. 운영 매뉴얼에도 그 시각에 예정된 자가 진단은 없습니다.",
-    left: { label: "기록 오류로 처리한다", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 },
-    right: { label: "시간표와 함께 보관한다", fx: { c: 0, r: 0, t: 1, o: -1 }, g: -2 } },
+    msg: "야간 당직 일지에 낯선 항목이 있다.\n\n“02:47　시스템 자가 진단”\n\n담당자 칸은 비어 있고 정비 일정에도 해당 작업이 없다. 자동으로 실행된 진단일 수 있다. 정비실에 확인을 요청하거나 다음 야간 근무부터 자가 진단 시각을 별도로 기록하게 할 수 있다.",
+    left: { label: "정비실에 작업 번호를 확인하도록 해.", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1, resultMsg: "정비실에 작업 번호를 확인하도록 했다. 등록된 작업 번호는 없어 자동 진단으로 분류하고 확인 요청을 남겼다." },
+    right: { label: "다음 야간부터 자가 진단 시각을 따로 기록해.", fx: { c: 0, r: 0, t: 1, o: -1 }, g: -2, resultMsg: "당직자에게 자가 진단이 실행된 시각과 단말 상태를 별도로 적도록 했다. 일지의 기존 항목은 수정하지 않았다." } },
 
   { id: "CA-SEED-02", act: [2,3], priority: "중", once: true, flow: "conspiracy",
     req: function(s){ return s.day >= 6 && s.day <= 14; },

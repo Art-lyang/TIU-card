@@ -26,6 +26,98 @@ var SDACOps=(function(){
   }
   function responseDay(day){return Object.prototype.hasOwnProperty.call(schedule,day)}
   function isMission(id){return id==='M-SDAC-01'||id==='M-SDAC-02'}
+
+  // The evening counter already advanced to the next morning. All receipt dates
+  // here are the completed duty day, the same dates used by SDAC's reports.
+  function reportNight(day){return Object.keys(schedule).some(function(k){return schedule[k]===day})}
+  function incoming(sd){
+    var rows=sd&&sd.incoming;
+    return (Array.isArray(rows)?rows:[]).filter(function(row){
+      var copy=row&&Object.prototype.hasOwnProperty.call(SDAC_INCOMING_TEXT,row.id)&&SDAC_INCOMING_TEXT[row.id];
+      return copy&&Object.prototype.hasOwnProperty.call(copy.variants,row.variant)&&
+        Number.isInteger(row.day)&&row.day>=5&&row.day<=35&&!reportNight(row.day);
+    });
+  }
+  function eveningInbox(sd,day){
+    if(reportNight(day))return [];
+    return incoming(sd).filter(function(row){return row.day<=day&&(!row.readDay||row.day===day)});
+  }
+  function entryBefore(entries,type,id,day){
+    return (entries||[]).find(function(e){
+      return e&&e.t===type&&e.id===id&&Number(e.day)>0&&Number(e.day)<=day&&
+        (type!=='card'||e.d==='left'||e.d==='right');
+    });
+  }
+  function receiveEvening(sd,day,act,logs,cooldowns,entries){
+    if(!Number.isInteger(day)||act<2||day<5||day>35||reportNight(day))return sd;
+    var saved=sd&&sd.incoming,raw=Array.isArray(saved)?saved:[],rows=incoming(sd);
+    if(rows.some(function(r){return r.day===day}))return sd;
+    var seen=function(id){return raw.some(function(r){return r&&r.id===id})};
+    var cd=cooldowns||{},incident=entryBefore(entries,'mission','M-007',day),item=null;
+    var returned=incident&&['assault','oracle_tactical','abort','report','betray','retreat_info'].indexOf(incident.node)>=0;
+    function sourceDate(e,id){
+      var n=Number(e&&e.day||cd[id]);
+      return Number.isInteger(n)&&n>0&&n<=day?n:null;
+    }
+    if(returned&&!seen('SDAC-I07')){
+      // LOG-016 is shared by multiple events; only a completed M-007 node
+      // establishes whether the branch struck, halted or merely observed.
+      var operation=incident.node==='assault'?'assault':incident.node==='oracle_tactical'?'precision':incident.node==='abort'?'abort':'recon';
+      item={id:'SDAC-I07',variant:operation,sourceDay:Number(incident.day)};
+    }
+    if(!item&&!seen('SDAC-I07')&&!seen('SDAC-I01')&&has(logs,'LOG-003')){
+      var contact=entryBefore(entries,'card','C-006',day);
+      item={id:'SDAC-I01',variant:contact?(contact.d==='left'?'watch':'deploy'):'record',sourceDay:sourceDate(contact,'C-006')};
+    }
+    if(!item&&!seen('SDAC-I07')&&!seen('SDAC-I02')&&has(logs,'LOG-033')){
+      var breach=entryBefore(entries,'card','CT-004',day);
+      var search=entryBefore(entries,'card','CT-003',sourceDate(breach,'CT-004')||day);
+      // Earlier editions did not always carry a field team or camera review order.
+      var method=search&&search.edition==='act2-orders-535'?(search.d==='left'?'search':'camera'):'record';
+      item={id:'SDAC-I02',variant:method,sourceDay:sourceDate(breach,'CT-004')};
+    }
+    var known=has(logs,'LOG-003')||has(logs,'LOG-033')||has(logs,'LOG-080')||
+      has(logs,'LOG-LJC-PROM-01')||!!returned;
+    var r17=sd&&sd[17],r24=sd&&sd[24];
+    if(!item&&day>=19&&!seen('SDAC-I17')&&r17&&r17.to==='out'&&(r17.key==='regular'||r17.key==='field'))
+      item={id:'SDAC-I17',variant:r17.key,sourceDay:17,named:known};
+    if(!item&&day>=26&&!seen('SDAC-I24')&&r24&&r24.to==='out'&&(r24.key==='sign'||r24.key==='auto'))
+      item={id:'SDAC-I24',variant:r24.key,sourceDay:24,named:known};
+    if(!item)return sd;
+    return Object.assign({},sd,{incoming:raw.concat([Object.assign(item,{day:day})])});
+  }
+  function readIncoming(sd,id,day){
+    var row=incoming(sd).find(function(r){return r.id===id});
+    if(!Number.isInteger(day)||!row||row.readDay||row.day>day)return sd;
+    return Object.assign({},sd,{incoming:sd.incoming.map(function(r){
+      return r===row?Object.assign({},r,{readDay:day}):r;
+    })});
+  }
+  function incomingView(row,en){
+    var text=row&&SDAC_INCOMING_TEXT[row.id],variant=text&&text.variants[row.variant];
+    if(!variant)return null;
+    var i=en?1:0;
+    return {title:text.title[i],from:text.from[i],reference:text.reference[i],
+      body:variant.body[i]+(row.named&&text.named?'\n\n'+text.named[i]:''),thought:variant.thought[i]};
+  }
+  function incomingStory(sd,cardId,day,en){
+    if(['LJC-PROM-01','C-034','C-089'].indexOf(cardId)<0)return '';
+    var known=incoming(sd).some(function(r){
+      return r.readDay&&r.readDay<=day&&
+        (r.id==='SDAC-I01'||r.id==='SDAC-I02'||r.id==='SDAC-I07'||r.named===true);
+    });
+    if(!known)return '';
+    if(cardId==='LJC-PROM-01')return en?
+      'The restricted dispatch from SDAC said the branch’s hostile classification did not match Command’s records. If this sender really has the recording from that day, how much of the report ORACLE let me read was left out?':
+      '특재사의 전문에는 지부의 적성 분류와 사령부의 지정 기록이 일치하지 않는다고 적혀 있었다. 발신처에 정말 그날의 교신 기록이 있다면, ORACLE이 보여 준 보고서에서 무엇이 빠졌는지도 확인할 수 있지 않을까.';
+    if(cardId==='C-034')return en?
+      'Command’s restricted dispatch put the branch’s hostile classification in question. The identity of this particular sender remains unverified.':
+      '특재사에서 받은 전문에는 지부의 적성 분류가 사령부의 지정 기록과 다르다고 적혀 있었다. 지금 연락해 온 사람이 실제로 그 조직 소속인지는 아직 확인할 수 없다.';
+    return en?
+      'SDAC’s restricted dispatch had made clear that the branch’s threat assessment and Command’s approved engagement targets were separate. I look for the authority approving this strike.':
+      '전에 받은 특재사의 전문에는 지부의 적성 판정과 사령부의 교전 승인 기록을 구분하라고 적혀 있었다. 이번 선제 타격은 누구의 승인을 받은 것인지부터 확인해야겠다.';
+  }
+
   function morning(sd,stats,logs,cooldowns,act){
     var reportDay=schedule[stats.day];
     if(!reportDay||cycle(sd,reportDay))return null;
@@ -211,5 +303,7 @@ var SDACOps=(function(){
   return {cycle:cycle,cycleDay:cycleDay,reportFacts:reportFacts,wasReceived:wasReceived,
     responseDay:responseDay,isMission:isMission,morning:morning,choose:choose,missionFinished:missionFinished,
     quietGuide:quietGuide,followAfterChoice:followAfterChoice,priorityCard:priorityCard,
-    decorate:decorate,reportStatus:reportStatus,endingLines:endingLines};
+    decorate:decorate,reportStatus:reportStatus,endingLines:endingLines,
+    incoming:incoming,eveningInbox:eveningInbox,receiveEvening:receiveEvening,readIncoming:readIncoming,
+    incomingView:incomingView,incomingStory:incomingStory};
 })();

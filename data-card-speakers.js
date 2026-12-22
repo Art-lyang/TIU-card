@@ -85,6 +85,8 @@
     if(!key) key = 'oracle';
     if(key==='doyun'&&(card.id==='C-254'||card.id==='C-257')&&
        typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs))key='oracle';
+    if((card.id==='LJC-REC-02B'||card.id==='LJC-REC-03B')&&
+       typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs))key='jungchul';
 
     if(PERSONS[key]){
       var p = PERSONS[key], img = null;

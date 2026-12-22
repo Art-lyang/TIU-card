@@ -27,14 +27,14 @@
           border:'1px solid ' + (has ? 'rgba(var(--ui-rgb),.4)' : 'rgba(var(--ui-rgb),.13)'), borderRadius:4,
           background: has ? 'rgba(var(--ui-rgb),.05)' : 'rgba(3,7,8,.6)', opacity: has ? 1 : 0.72 } },
         h('div', { style:{ flexShrink:0, width:26, height:26, borderRadius:'50%', display:'flex', alignItems:'center',
-          justifyContent:'center', fontFamily:"'Share Tech Mono',monospace", fontSize:12,
+          justifyContent:'center', fontFamily:"var(--font-ui)", fontSize:12,
           color: has ? '#7affc6' : 'rgba(var(--ui-rgb),.4)', border:'1px solid ' + (has ? '#7affc6' : 'rgba(var(--ui-rgb),.25)') } }, has ? '✓' : '🔒'),
         h('div', { style:{ flex:1, minWidth:0 } },
           h('div', { style:{ display:'flex', justifyContent:'space-between', gap:8, alignItems:'baseline' } },
             h('span', { style:{ fontSize:13, fontWeight:'bold', color: has ? 'var(--ui)' : 'rgba(var(--ui-rgb),.55)' } }, name),
-            h('span', { style:{ fontFamily:"'Share Tech Mono',monospace", fontSize:9, letterSpacing:1, color:'rgba(var(--ui-rgb),.4)' } }, '#' + ('0' + (i+1)).slice(-2))),
+            h('span', { style:{ fontFamily:"var(--font-ui)", fontSize:9, letterSpacing:1, color:'rgba(var(--ui-rgb),.4)' } }, '#' + ('0' + (i+1)).slice(-2))),
           h('div', { style:{ fontSize:11, lineHeight:1.5, color: has ? 'var(--ui-dim)' : 'rgba(var(--ui-rgb),.4)', marginTop:3 } }, desc),
-          h('div', { style:{ fontFamily:"'Share Tech Mono',monospace", fontSize:9, letterSpacing:1.5, marginTop:5,
+          h('div', { style:{ fontFamily:"var(--font-ui)", fontSize:9, letterSpacing:1.5, marginTop:5,
             color: has ? '#7affc6' : 'rgba(var(--ui-rgb),.35)' } }, has ? (isKo ? '달성' : 'UNLOCKED') : (isKo ? '미달성' : 'LOCKED')))
       );
     });
@@ -43,7 +43,7 @@
 
     return h('div', { className:'screen' },
       h('div', { style:{ width:'100%', maxWidth:520, padding:'20px 12px', flex:1, overflowY:'auto' } },
-        h('div', { style:{ fontFamily:"'Share Tech Mono',monospace", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:6 } },
+        h('div', { style:{ fontFamily:"var(--font-ui)", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:6 } },
           T('achievements.title', isKo ? '업적 — ACHIEVEMENTS' : 'ACHIEVEMENTS')),
         h('div', { style:{ fontSize:12, color:'#888', textAlign:'center', marginBottom:12 } },
           (isKo ? '해금: ' : 'Unlocked: ') + uc + ' / ' + total + ' (' + progress + '%)'),
@@ -51,9 +51,9 @@
           h('div', { style:{ width:progress + '%', height:'100%', background:'linear-gradient(90deg,#f0a030,#7affc6)' } })),
         h('div', { style:{ display:'flex', flexDirection:'column', gap:8 } }, rows),
         pageCount > 1 ? h('div', { style:{ display:'flex', justifyContent:'center', alignItems:'center', gap:14, marginTop:16 } },
-          h('button', { onClick:function(){ if(curPage>0) setPage(curPage-1); }, style:{ background:'none', border:'1px solid rgba(var(--ui-rgb),.3)', color:'var(--ui)', fontFamily:"'Share Tech Mono',monospace", fontSize:14, width:30, height:26, cursor:curPage===0?'default':'pointer', opacity:curPage===0?0.3:1, borderRadius:3 } }, '‹'),
-          h('span', { style:{ fontFamily:"'Share Tech Mono',monospace", fontSize:11, letterSpacing:1.5, color:'var(--ui-dim)', minWidth:54, textAlign:'center' } }, (curPage+1) + ' / ' + pageCount),
-          h('button', { onClick:function(){ if(curPage<pageCount-1) setPage(curPage+1); }, style:{ background:'none', border:'1px solid rgba(var(--ui-rgb),.3)', color:'var(--ui)', fontFamily:"'Share Tech Mono',monospace", fontSize:14, width:30, height:26, cursor:curPage===pageCount-1?'default':'pointer', opacity:curPage===pageCount-1?0.3:1, borderRadius:3 } }, '›')
+          h('button', { onClick:function(){ if(curPage>0) setPage(curPage-1); }, style:{ background:'none', border:'1px solid rgba(var(--ui-rgb),.3)', color:'var(--ui)', fontFamily:"var(--font-ui)", fontSize:14, width:30, height:26, cursor:curPage===0?'default':'pointer', opacity:curPage===0?0.3:1, borderRadius:3 } }, '‹'),
+          h('span', { style:{ fontFamily:"var(--font-ui)", fontSize:11, letterSpacing:1.5, color:'var(--ui-dim)', minWidth:54, textAlign:'center' } }, (curPage+1) + ' / ' + pageCount),
+          h('button', { onClick:function(){ if(curPage<pageCount-1) setPage(curPage+1); }, style:{ background:'none', border:'1px solid rgba(var(--ui-rgb),.3)', color:'var(--ui)', fontFamily:"var(--font-ui)", fontSize:14, width:30, height:26, cursor:curPage===pageCount-1?'default':'pointer', opacity:curPage===pageCount-1?0.3:1, borderRadius:3 } }, '›')
         ) : null,
         h('button', { className:'btn btn-amber', style:{ display:'block', margin:'24px auto 8px', fontSize:12, padding:'8px 20px' }, onClick:p.onClose },
           isKo ? '닫기' : 'Close')

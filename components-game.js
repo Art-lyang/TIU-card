@@ -136,7 +136,7 @@ function MainMenu(p){
   var getMenuLocale=function(){return (window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())||'ko'};
   var _loc=useState(getMenuLocale()),locale=_loc[0],setLocale=_loc[1];
   var switchLocale=function(next){if(next===locale)return;if(window.TS_I18N&&window.TS_I18N.setLocale)window.TS_I18N.setLocale(next);setLocale(next)};
-  var mono={fontFamily:"'Share Tech Mono',monospace"};
+  var mono={fontFamily:"var(--font-ui)"};
   var _sub=useState(null),sub=_sub[0],setSub=_sub[1];
   var _sel=useState(null),selectedIndex=_sel[0],setSelectedIndex=_sel[1];
   var _gl=useState(''),glitchKey=_gl[0],setGlitchKey=_gl[1];
@@ -623,7 +623,7 @@ function DayObjectiveLegacy(p){
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')<0&&(logs.indexOf('LOG-A2-FORESHADOW-02')>=0||day>=11)){
     sub=isEn?'Check branch records against the field reports.':'지부 기록과 현장 보고가 일치하는지 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')>=0){
-    sub=isEn?'Review complete. Continue base operations.':'자료 검토를 마쳤습니다. 기지 운영을 계속하세요.';
+    sub=Act2Orders.patrolObjective(isEn,day);
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')<0){
     sub=isEn?'Speak with Lim about the investigation table.':'임재혁과 대화해 조사테이블을 확인하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0&&typeof getCollectedEvidence==='function'){
@@ -702,7 +702,7 @@ function DayObjective(p){
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')<0&&(logs.indexOf('LOG-A2-FORESHADOW-02')>=0||day>=11)){
     sub=isEn?'Check branch records against the field reports.':'지부 기록과 현장 보고가 일치하는지 확인하세요.';
   }else if(act===2&&logs.indexOf('LOG-A2-TRIAGE-01')>=0){
-    sub=isEn?'Review complete. Continue base operations.':'자료 검토를 마쳤습니다. 기지 운영을 계속하세요.';
+    sub=Act2Orders.patrolObjective(isEn,day);
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')<0){
     sub=isEn?'Speak with Lim about the investigation table.':'임재혁과 대화해 조사테이블을 확인하세요.';
   }else if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0){
@@ -817,6 +817,8 @@ function CardC(p){
   if(briefing)cardLoc=Object.assign({},cardLoc,briefing);
   var factionBrief=FactionBriefing.card(card.id,p.logs||[],enCard,p.cooldowns,function(){return Journal.read()},(cardLoc&&cardLoc.msg)||card.msg);
   if(factionBrief)cardLoc=Object.assign({},cardLoc,factionBrief);
+  var investigation=Act2Orders.cardCopy(card.id,p.logs||[],enCard,p.day,(cardLoc&&cardLoc.msg)||card.msg);
+  if(investigation)cardLoc=Object.assign({},cardLoc,investigation);
   var orderScene=React.useMemo(function(){
     return FinalOrders.card(card.id,p.logs||[],p.day,enCard);
   },[card.id,p.logs,p.day,enCard]);
@@ -831,6 +833,11 @@ function CardC(p){
   if(card.scheduledOnly||card.id==='CA4-G001'){
     var reportMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
     cardLoc=SDACOps.decorate(p,cardLoc,reportMessage);
+  }
+  var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard);
+  if(incomingNote){
+    var sceneMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
+    if(typeof sceneMessage==='string')cardLoc=Object.assign({},cardLoc,{msg:sceneMessage+'\n\n'+incomingNote});
   }
   var leftLabel=resolveVal((cardLoc&&cardLoc.leftLabel!=null)?cardLoc.leftLabel:(card.left&&card.left.label))||'';
   var rightLabel=resolveVal((cardLoc&&cardLoc.rightLabel!=null)?cardLoc.rightLabel:(card.right&&card.right.label))||'';
@@ -1022,18 +1029,19 @@ function CardC(p){
       if(id==='MD-04')add(enCard?'RESTRICT ACCESS':'자료 접근 제한','#d8b45a');
       if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add(enCard?'MERIDIAN SUPPORT':'메리디언 지원','#55c8d8');
       if(id==='C-058')add('PROMETHEUS OPEN','#f0a030');
-      if(id.indexOf('LJC-PROM-')===0)add('PROMETHEUS RECORD','#f0a030');
+      if(id.indexOf('LJC-PROM-')===0)add(enCard?'PROMETHEUS RECORD':'프로메테우스 기록','#f0a030');
     }else{
       if(id==='MD-03')add(enCard?'ENTRY DEFERRED':'파견 보류','#ff8d61');
       if(id==='SUP-DM-01'||id==='SUP-DM-02'||id==='SUP-DM-03')add(enCard?'DG SUPPORT':'DG 지원','#d8b45a');
       if(id==='C-058')add('ORACLE +','#66aaff');
-      if(id.indexOf('LJC-PROM-')===0)add('PROMETHEUS RECORD','#f0a030');
+      if(id.indexOf('LJC-PROM-')===0)add(enCard?'PROMETHEUS RECORD':'프로메테우스 기록','#f0a030');
     }
     return tags.length?tags:null;
   };
   var showFxHints=card.showFxHint!==false&&card.hideFxHint!==true;
   var leftFx=showFxHints?fxHint(card.left.fx):null,rightFx=showFxHints?fxHint(card.right.fx):null;
-  var leftTrace=choiceTrace('left'),rightTrace=choiceTrace('right');
+  var commonTrace=card.id.indexOf('LJC-PROM-')===0?choiceTrace('left'):null;
+  var leftTrace=commonTrace?null:choiceTrace('left'),rightTrace=commonTrace?null:choiceTrace('right');
   var cueClass=(choiceCue==='left'?' is-cue-left':choiceCue==='right'?' is-cue-right':'')+(chosen==='left'?' is-commit-left':chosen==='right'?' is-commit-right':'');
   // dense: 210+ chars or 6+ paragraphs -> card-msg--dense (overflow guard)
   var _mLen=String((cardLoc&&cardLoc.msg!=null?resolveVal(cardLoc.msg):(typeof card.msg==='function'?card.msg():(card.msg||'')))||'');
@@ -1069,8 +1077,8 @@ function CardC(p){
   return h('div',{className:'card-stage'},
     h('div',{className:'card-stack-dummy','aria-hidden':true}),
     (flashOn&&flashSrc)?h('div',{className:'card-flash'+(_fxMode==='reduced'?' card-flash--reduced':''),onClick:dismissFlash},h('div',{className:'card-flash-img',style:{backgroundImage:'url('+flashSrc+')'}})):null,
-    h('div',{ref:leftDragRef,style:{position:'absolute',top:'50%',left:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',pointerEvents:'none',zIndex:2}},'← '+leftLabel),
-    h('div',{ref:rightDragRef,style:{position:'absolute',top:'50%',right:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"'Share Tech Mono',monospace",transform:'translateY(-50%)',textAlign:'right',pointerEvents:'none',zIndex:2}},rightLabel+' →'),
+    h('div',{ref:leftDragRef,style:{position:'absolute',top:'50%',left:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"var(--font-ui)",transform:'translateY(-50%)',pointerEvents:'none',zIndex:2}},'← '+leftLabel),
+    h('div',{ref:rightDragRef,style:{position:'absolute',top:'50%',right:4,fontSize:11,color:'var(--ui)',opacity:0,transition:'opacity 0.1s',fontFamily:"var(--font-ui)",transform:'translateY(-50%)',textAlign:'right',pointerEvents:'none',zIndex:2}},rightLabel+' →'),
     h('div',{ref:cardRef,className:'card-panel'+(p.dutyEdition?' duty-card':'')+pcClass+cueClass+(entering?' is-entering':'')+(dragging?' is-dragging':''),style:{transform:shaking?'none':(chosen?('translateX('+(chosen==='left'?-480:480)+'px) rotate('+(chosen==='left'?-14:14)+'deg)'):'translateX(0px) rotate(0deg)'),animation:shaking?'oracleShake 0.6s ease':undefined,transition:dragging||shaking?'none':'transform 0.32s cubic-bezier(0.4,0,0.6,1), opacity 0.3s ease',opacity:chosen?0:1,touchAction:'pan-y',WebkitUserSelect:'none',userSelect:'none',pointerEvents:p.disabled?'none':'auto'},
       onMouseDown:function(e){hS(e.clientX)},onMouseMove:function(e){hM(e.clientX)},onMouseUp:hE,onMouseLeave:function(){if(dragging)hE()},
       onTouchStart:function(e){hS(e.touches[0].clientX)},onTouchMove:function(e){hM(e.touches[0].clientX)},onTouchEnd:hE,onTouchCancel:function(){clearHoldPreview();clearChoiceCue();setChoiceCue(null);dragActiveRef.current=false;setDragging(false);setDx(0);if(p.onPreview)p.onPreview(null)}},
@@ -1079,9 +1087,9 @@ function CardC(p){
       h('span',{className:'card-corner-node card-corner-node--bl','aria-hidden':true}),
       h('span',{className:'card-corner-node card-corner-node--br','aria-hidden':true}),
       specBg?h('div',{className:'card-img-bg'+(bgFeature?' is-feature':''),style:{backgroundImage:'url('+specBg+')'}}):h('div',{className:'card-default-wm','aria-hidden':true}),
-      glitchOn&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid rgba(255,60,60,.25)',padding:'3px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:9,color:'#ff4444',letterSpacing:2,textAlign:'center',marginBottom:4,textTransform:'uppercase',animation:'glitchText 0.15s ease 3'}},'SYSTEM ERROR — UNREGISTERED PROTOCOL'),
+      glitchOn&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid rgba(255,60,60,.25)',padding:'3px 8px',fontFamily:"var(--font-ui)",fontSize:9,color:'#ff4444',letterSpacing:2,textAlign:'center',marginBottom:4,textTransform:'uppercase',animation:'glitchText 0.15s ease 3'}},'SYSTEM ERROR — UNREGISTERED PROTOCOL'),
       h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):card.scheduledOnly?(card.speaker==='sdac'?SDAC.l('특재사 회신','SDAC RESPONSE'):SDAC.l('지부 운영 기록','BRANCH RECORD')):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
-      effTimer>0&&!chosen&&h('div',{className:'card-timer',style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
+      effTimer>0&&!chosen&&h('div',{className:'card-timer',style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"var(--font-ui)",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
         h('span',{style:{flexShrink:0}},autoInjected?((window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en'?'⚙ AUTO-COMPLY':'⚙ 자동 순응'):'⚠ AUTO-OVERRIDE'),
         h('span',{className:'card-timer-side'},complyDir==='left'?(enCard?'← LEFT':'← 왼쪽'):(enCard?'RIGHT →':'오른쪽 →')),
         h('div',{style:{flex:1,height:6,background:'rgba(0,0,0,.4)',borderRadius:2,overflow:'hidden'}},
@@ -1091,7 +1099,7 @@ function CardC(p){
       effTimer>0&&!chosen&&(function(){
         var isEnT=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en';
         var clbl=(complyDir==='right'?rightLabel:leftLabel)||'';
-        return h('div',{className:'card-timer-hint',style:{color:'#ff4444',fontFamily:"'Share Tech Mono',monospace",fontSize:9.5,letterSpacing:0.5,textAlign:'center',marginBottom:6,lineHeight:1.4,textShadow:'0 0 6px rgba(255,68,68,.4)'}},
+        return h('div',{className:'card-timer-hint',style:{color:'#ff4444',fontFamily:"var(--font-ui)",fontSize:9.5,letterSpacing:0.5,textAlign:'center',marginBottom:6,lineHeight:1.4,textShadow:'0 0 6px rgba(255,68,68,.4)'}},
           '\u26a0 '+(isEnT?('No response \u2192 ORACLE auto-approves: "'+clbl+'"'):('\ubbf8\uc120\ud0dd \uc2dc ORACLE\uc774 \uc790\ub3d9 \uc2b9\uc778\ud569\ub2c8\ub2e4 \u2192 "'+clbl+'"')));
       })(),
       h('div',{className:'card-msg'+(msgDense?' card-msg--dense':''),ref:msgRef,onScroll:updateMsgMore,
@@ -1106,9 +1114,9 @@ function CardC(p){
             lines.map(function(line,li){
               var s=line.trim();if(!s)return null;
               // [ORACLE ...] 대괄호 스타일
-              if(s.match(/^\[ORACLE[\s:：]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:12,padding:'6px 10px',margin:'4px 0',background:'rgba(var(--ui-rgb),.06)',borderRadius:2}},s);
+              if(s.match(/^\[ORACLE[\s:：]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:12,padding:'6px 10px',margin:'4px 0',background:'rgba(var(--ui-rgb),.06)',borderRadius:2}},s);
               // ORACLE 분석/권고/통신 등 (대괄호 없는 ORACLE 라인)
-              if(s.match(/^ORACLE[\s]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:12,padding:'4px 0',margin:'2px 0'}},s);
+              if(s.match(/^ORACLE[\s]/))return h('div',{key:li,style:{color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:12,padding:'4px 0',margin:'2px 0'}},s);
               // 캐릭터 대사 — 이름(+직책/수식어) + 콜론
               if(s.match(/^(서하은|강도윤|윤세진|임재혁|박소영|마르쿠스 베버|닉 포스터|포스터)([\s\u00A0][\uAC00-\uD7A3A-Za-z\s]*)?[：:]/))return h('div',{key:li,style:{color:'#7ec8e3',padding:'3px 0',margin:'2px 0'}},s);
               // "인용문" — 쌍따옴표로 시작하는 독립 대사
@@ -1118,7 +1126,7 @@ function CardC(p){
             }));
         };
         var sp=null;
-        var voice=fieldCopy?'jungchul':(briefing&&briefing.voice)||(factionBrief&&factionBrief.voice);
+        var voice=fieldCopy?(fieldCopy.voice||'jungchul'):(investigation&&investigation.voice)||(briefing&&briefing.voice)||(factionBrief&&factionBrief.voice);
         if(alternateText){
           if(orderScene)voice=orderScene.voice;
           else if(card.id==='CA4-ESCAPE-OFFER')voice='weber';
@@ -1150,24 +1158,25 @@ function CardC(p){
           paras.map(function(para,pi){return renderPara(para,pi,pi===paras.length-1)})
         ];
       })(),
-      inlineCardHint&&h('div',{style:{marginTop:8,padding:'6px 10px',background:'rgba(var(--ui-rgb),.06)',fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:'var(--ui)',letterSpacing:0.5}},inlineCardHint),
-      card.isFacilityProposal&&h('div',{style:{marginTop:'auto',padding:'7px 10px',background:'rgba(var(--ui-rgb),.055)',border:'1px solid rgba(var(--ui-rgb),.28)',fontFamily:"'Share Tech Mono',monospace",color:'var(--ui)',letterSpacing:1.2,textTransform:'uppercase'}},
+      inlineCardHint&&h('div',{style:{marginTop:8,padding:'6px 10px',background:'rgba(var(--ui-rgb),.06)',fontFamily:"var(--font-ui)",fontSize:11,color:'var(--ui)',letterSpacing:0.5}},inlineCardHint),
+      card.isFacilityProposal&&h('div',{style:{marginTop:'auto',padding:'7px 10px',background:'rgba(var(--ui-rgb),.055)',border:'1px solid rgba(var(--ui-rgb),.28)',fontFamily:"var(--font-ui)",color:'var(--ui)',letterSpacing:1.2,textTransform:'uppercase'}},
         h('div',{style:{fontSize:9,letterSpacing:2,textAlign:'center'}},'FACILITY PROPOSAL'),
         facilityCardHint&&h('div',{style:{fontSize:10,lineHeight:1.5,letterSpacing:.3,color:'rgba(var(--ui-rgb),.72)',textAlign:'center',marginTop:4,textTransform:'none'}},facilityCardHint))),
       p.wideRecord&&p.photo&&h('div',{className:'card-record'+(_fxMode==='full'?' can-fade':''),'aria-hidden':true},
         h('img',{src:p.photo.src,alt:'',style:p.photo.position?{objectPosition:p.photo.position}:null,draggable:false,onError:function(){artFailed.current=true;p.onWideRecord(null)}}))),
       h('div',{className:'card-decisions'+(msgMore?' has-more':'')},
       (leftFx||rightFx)&&h('div',{className:'card-deltas'},
-        h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',fontFamily:"'Share Tech Mono',monospace",fontSize:'var(--fs-fx)',columnGap:10,rowGap:3,alignItems:'center'}},
+        h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',fontFamily:"var(--font-ui)",fontSize:'var(--fs-fx)',columnGap:10,rowGap:3,alignItems:'center'}},
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-start',textAlign:'left',opacity:0.86}},h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'←'),leftFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—')),
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-end',textAlign:'right',opacity:0.86}},rightFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—'),h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'→')))),
       h('div',{className:'card-choices'},
         h('div',{style:{minWidth:0,textAlign:'left'}},
           h('span',{style:{color:choiceCue==='left'?'var(--ui)':'var(--ink)',textShadow:choiceCue==='left'?'0 0 8px var(--ui-glow)':'none',display:'block',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},'← '+leftLabel),
-          leftTrace&&h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginTop:7,opacity:.72}},leftTrace)),
+          leftTrace&&h('div',{className:'card-trace'},leftTrace)),
         h('div',{style:{minWidth:0,textAlign:'right'}},
           h('span',{style:{color:choiceCue==='right'?'var(--ui)':'var(--ink)',textShadow:choiceCue==='right'?'0 0 8px var(--ui-glow)':'none',display:'block',width:'100%',justifySelf:'end',lineHeight:1.55,transition:'color 0.12s,text-shadow 0.12s'}},rightLabel+' →'),
-          rightTrace&&h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginTop:7,justifyContent:'flex-end',opacity:.72}},rightTrace))))
+          rightTrace&&h('div',{className:'card-trace card-trace--right'},rightTrace))),
+      commonTrace&&h('div',{className:'card-trace card-trace--common'},commonTrace))
     ));
 }
 function NewsReport3(p){
@@ -1216,8 +1225,7 @@ function NewsReport3(p){
     return{tag:fu?'FOLLOW-UP':'INTEL-01',text:body,gl:false,fu:fu};
   };
   var st=p.stats||{};var gi=p.gi||0;var act=p.act||1;
-  var reportMono="'Share Tech Mono','Noto Sans KR',monospace";
-  var reportBody={fontFamily:reportMono,fontSize:11,lineHeight:1.65,color:'rgba(var(--ui-rgb),.84)',letterSpacing:.15};
+  var reportBody={fontFamily:"var(--font-ui)",fontSize:"var(--text-compact)",lineHeight:1.65,color:'rgba(var(--ui-rgb),.84)',letterSpacing:.15};
   var AP={
     h:[tt('news.assess.high1',null,'Operational efficiency stable. Maintain current directive.'),tt('news.assess.high2',null,'High compliance with ORACLE advisories. Korea Branch performance remains above average.'),tt('news.assess.high3',null,'Commander trust index elevated. Expanded authority under review.'),tt('news.assess.high4',null,'Branch stability reconfirmed. Additional clearance being considered.')],
     m:[tt('news.assess.mid1',null,'Operations stable. Minor nonstandard signals detected.'),tt('news.assess.mid2',null,'Overall conditions nominal. Decision variance among personnel has slightly increased.'),tt('news.assess.mid3',null,'Branch remains within normal bounds. Select indicators under observation.'),tt('news.assess.mid4',null,'Average ORACLE compliance rate. Continued monitoring advised.')],
@@ -1233,11 +1241,11 @@ function NewsReport3(p){
   }
   var statBar=function(k,v,nm){
     var d=v<=20;
-    return h('div',{key:k,style:{display:'grid',gridTemplateColumns:'96px minmax(0,1fr) 32px',alignItems:'center',columnGap:10,fontFamily:"'Share Tech Mono',monospace",fontSize:10,lineHeight:1.2}},
+    return h('div',{key:k,style:{display:'grid',gridTemplateColumns:'96px minmax(0,1fr) 32px',alignItems:'center',columnGap:10,fontFamily:"var(--font-ui)",fontSize:'var(--text-caption)',lineHeight:1.2}},
       h('span',{style:{color:'rgba(var(--ui-rgb),.72)',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',paddingRight:2}},nm),
       h('div',{style:{position:'relative',minWidth:0,height:7,background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.2)',borderRadius:2,overflow:'hidden'}},
         h('div',{style:{position:'absolute',top:0,bottom:0,left:0,width:v+'%',background:d?'rgba(255,68,68,.65)':'rgba(var(--ui-rgb),.55)',transition:'width 0.4s'}})),
-      h('span',{style:{color:d?'#ff4444':'rgba(var(--ui-rgb),.78)',width:32,textAlign:'right',fontSize:9}},v)
+      h('span',{style:{color:d?'#ff4444':'rgba(var(--ui-rgb),.78)',width:32,textAlign:'right',fontSize:'var(--text-caption)'}},v)
     );
   };
   var facilitySection=(function(){
@@ -1267,7 +1275,7 @@ function NewsReport3(p){
       if(!lines.length)return null;
     }
     return h('div',{style:{marginBottom:12,padding:'8px 0',borderBottom:'1px solid rgba(var(--ui-rgb),.13)'}},
-      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionFacility',null,'[FACILITY STATUS]')),
+      h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionFacility',null,'[FACILITY STATUS]')),
       lines.map(function(line,i){
         return h('div',{key:'fac-'+i,style:Object.assign({},reportBody,{color:cm[line.color]||'rgba(var(--ui-rgb),.78)',padding:'2px 0',animation:line.blink?'blink 1s infinite':'fadeIn 0.4s ease'})},'▸ '+line.text)
       })
@@ -1276,33 +1284,33 @@ function NewsReport3(p){
   return h('div',{className:'oracle-card',style:{width:'100%',maxWidth:440,padding:'20px 22px 16px',cursor:'default',marginTop:'auto',marginBottom:'auto',display:'flex',flexDirection:'column',maxHeight:'calc(100vh - 60px)',overflow:'hidden'}},
     h('div',{className:'oracle-card__glow'}),
     h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:6}},
-      h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:12,color:'var(--ui)',letterSpacing:1}},tt('news.header',null,'[ORACLE // DAILY REPORT]')),
-      h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'ACT '+act)),
-    h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'rgba(var(--ui-rgb),.9)',fontWeight:'bold',marginBottom:10,letterSpacing:1,borderBottom:'1px solid rgba(var(--ui-rgb),.15)',paddingBottom:8,flexShrink:0}},tt('news.dayReport',{day:(p.day||'?')},'DAY '+(p.day||'?')+' REPORT')),
+      h('span',{style:{fontFamily:"var(--font-ui)",fontSize:12,color:'var(--ui)',letterSpacing:1}},tt('news.header',null,'[ORACLE // DAILY REPORT]')),
+      h('span',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'ACT '+act)),
+    h('div',{style:{fontFamily:"var(--font-ui)",fontSize:16,color:'rgba(var(--ui-rgb),.9)',fontWeight:'bold',marginBottom:10,letterSpacing:1,borderBottom:'1px solid rgba(var(--ui-rgb),.15)',paddingBottom:8,flexShrink:0}},tt('news.dayReport',{day:(p.day||'?')},'DAY '+(p.day||'?')+' REPORT')),
     h('div',{style:{flex:1,overflowY:'auto',minHeight:0}},
       h('div',{style:{marginBottom:12,padding:'8px 0',borderBottom:'1px solid rgba(var(--ui-rgb),.13)'}},
-        h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionStatus',null,'[STATUS OVERVIEW]')),
+        h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionStatus',null,'[STATUS OVERVIEW]')),
         h('div',{style:{display:'flex',flexDirection:'column',gap:6}},
           statBar('c',(st.c==null?50:st.c),tt('stats.c',null,'Containment')),
           statBar('r',(st.r==null?60:st.r),tt('stats.r',null,'Resources')),
           statBar('t',(st.t==null?50:st.t),tt('stats.t',null,'Trust')),
           statBar('o',(st.o==null?40:st.o),tt('stats.o',null,'Evaluation'))),
-        h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:gi<0?'#f0a030':'rgba(var(--ui-rgb),.55)',marginTop:8,fontStyle:'italic'}},assess)),
+        h('div',{style:{fontFamily:"var(--font-ui)",fontSize:'var(--text-caption)',color:gi<0?'#f0a030':'rgba(var(--ui-rgb),.55)',marginTop:8,fontStyle:'italic'}},assess)),
       (function(){
         var sitLines=typeof getSituationLines==='function'?getSituationLines(st,p.prevStats||null,act):[];
         if(sitLines.length===0)return null;
         return h('div',{style:{marginBottom:12,padding:'8px 0',borderBottom:'1px solid rgba(var(--ui-rgb),.13)'}},
-          h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionSituation',null,'[SITUATION REPORT]')),
+          h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionSituation',null,'[SITUATION REPORT]')),
           sitLines.map(function(line,i){
             var isWarn=line.indexOf('경고')>=0||line.indexOf('warning')>=0||line.indexOf('CRITICAL')>=0;
             return h('div',{key:'sit-'+i,style:Object.assign({},reportBody,{color:isWarn?'#ff8844':'rgba(var(--ui-rgb),.82)',padding:'2px 0',animation:'fadeIn 0.4s ease'})},line)
           }))
       })(),
-      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionIntel',null,'[INTEL BRIEFING]')),
+      h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.62)',letterSpacing:1,marginBottom:6}},tt('news.sectionIntel',null,'[INTEL BRIEFING]')),
       headlines.slice(0,shown).map(function(l,i){
         var hl=parseHL(l);
         return h('div',{key:i,style:{padding:'6px 0',borderBottom:'1px solid rgba(var(--ui-rgb),.13)',animation:'fadeIn 0.4s ease'}},
-          h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:hl.gl?'#ff6644':hl.fu?'#f0a030':'rgba(var(--ui-rgb),.55)',letterSpacing:1,marginBottom:2}},'['+hl.tag+']'+(hl.fu?' ▸':'')),
+          h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:hl.gl?'#ff6644':hl.fu?'#f0a030':'rgba(var(--ui-rgb),.55)',letterSpacing:1,marginBottom:2}},'['+hl.tag+']'+(hl.fu?' ▸':'')),
           h('div',{style:Object.assign({},reportBody,{color:hl.gl?'#ff6644':'rgba(var(--ui-rgb),.86)'})},hl.text))
       }),
       shown>=headlines.length&&facilitySection),
@@ -1450,7 +1458,7 @@ function Tutorial(p){
     h('div',{className:'bf-wrap',style:{maxWidth:440}},
       h('div',{className:'bf-panel tut-panel'},
         h('div',{className:'bf-panel-h'},'// ORACLE BRIEFING',h('span',null,(step+1)+' / '+steps.length)),
-        h('div',{className:'tut-lines'},st.lines.slice(0,shown).map(function(l,i){var txt=String(l||' ');var isHeader=txt.indexOf('[')===0;var isIcon=txt.indexOf('{{icon-')>=0;var isList=txt.indexOf('▸')===0;var isLeft=txt.indexOf('←')===0&&txt.indexOf('→')<0;var isRight=txt.indexOf('→')===0;var isBothArrow=txt.indexOf('←')>=0&&txt.indexOf('→')>=0;var isCtrl=isLeft||isRight||isBothArrow;var col=isHeader?'#f0a030':isIcon?'#f0a030':isList?uiC:isCtrl?uiC:'#ccddcc';var sz=isHeader?12:isIcon?13:14;var al=isLeft?'left':isRight?'right':'center';return h('div',{key:step+'-'+i,style:{fontSize:sz,lineHeight:1.7,color:col,textAlign:al,fontFamily:(isHeader||isCtrl)?"'Share Tech Mono',monospace":'inherit',letterSpacing:isHeader?1:0,padding:isCtrl?'0 40px':0,animation:'fadeIn 0.3s ease'}},hilite(txt))})),
+        h('div',{className:'tut-lines'},st.lines.slice(0,shown).map(function(l,i){var txt=String(l||' ');var isHeader=txt.indexOf('[')===0;var isIcon=txt.indexOf('{{icon-')>=0;var isList=txt.indexOf('▸')===0;var isLeft=txt.indexOf('←')===0&&txt.indexOf('→')<0;var isRight=txt.indexOf('→')===0;var isBothArrow=txt.indexOf('←')>=0&&txt.indexOf('→')>=0;var isCtrl=isLeft||isRight||isBothArrow;var col=isHeader?'#f0a030':isIcon?'#f0a030':isList?uiC:isCtrl?uiC:'#ccddcc';var sz=isHeader?12:isIcon?13:14;var al=isLeft?'left':isRight?'right':'center';return h('div',{key:step+'-'+i,style:{fontSize:sz,lineHeight:1.7,color:col,textAlign:al,fontFamily:(isHeader||isCtrl)?"var(--font-ui)":'inherit',letterSpacing:isHeader?1:0,padding:isCtrl?'0 40px':0,animation:'fadeIn 0.3s ease'}},hilite(txt))})),
         h('span',{className:'bf-corner tl'}),h('span',{className:'bf-corner tr'}),h('span',{className:'bf-corner bl'}),h('span',{className:'bf-corner br'})),
       bv&&h('div',{className:'tut-actions'},st.choices.map(function(c,i){return h('button',{key:i,className:'btn bf-enter',onClick:function(){if(c.next===-1)p.onDone();else setStep(c.next)}},c.label)}),p.canSkip&&step===0&&h('button',{className:'btn tut-skip',onClick:p.onSkip},tt('tutorial.skip',null,'[ 튜토리얼 건너뛰기 ]')))));
 }
@@ -1532,7 +1540,7 @@ function RewardScreen(p){
   var fxList=function(fx){var pos=[],neg=[];['c','r','t','o'].forEach(function(k){var v=previewValue(fx,k);if(v>0)pos.push({k:k,v:v});if(v<0)neg.push({k:k,v:v})});return{pos:pos,neg:neg}};
   var miniBar=function(fx){return h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:4,marginTop:8}},
     ['c','r','t','o'].map(function(k){var cur=p.stats[k];var chg=previewValue(fx,k);var nxt=Math.max(0,Math.min(100,cur+chg));var isPos=chg>0;var isNeg=chg<0;
-      return h('div',{key:k,style:{fontSize:9,fontFamily:"'Share Tech Mono',monospace"}},
+      return h('div',{key:k,style:{fontSize:9,fontFamily:"var(--font-ui)"}},
         h('div',{style:{color:'rgba(var(--ui-rgb),.5)',marginBottom:2,textAlign:'center'}},SN[k]),
         h('div',{style:{height:4,background:'rgba(255,255,255,.06)',position:'relative',overflow:'hidden'}},
           h('div',{style:{position:'absolute',left:0,top:0,height:'100%',width:cur+'%',background:'rgba(var(--ui-rgb),.15)'}}),
@@ -1543,9 +1551,9 @@ function RewardScreen(p){
   return h('div',{className:'screen'},
     h('div',{className:'title-frame'},h('span',null,'ORACLE // RESOURCE DIRECTIVE')),
     h('div',{style:{width:'100%',maxWidth:440,display:'flex',justifyContent:'center',gap:12,margin:'4px 0',flexShrink:0,flexWrap:'wrap'}},
-      ['c','r','t','o'].map(function(k){var v=p.stats[k];var nm={c:tt('stats.c',null,'봉쇄'),r:tt('stats.r',null,'자원'),t:tt('stats.t',null,'신뢰'),o:tt('stats.o',null,'평가')};var d=v<=20;return h('span',{key:k,style:{fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:d?'#ff4444':'rgba(var(--ui-rgb),.7)',letterSpacing:1}},nm[k]+':'+v)})),
+      ['c','r','t','o'].map(function(k){var v=p.stats[k];var nm={c:tt('stats.c',null,'봉쇄'),r:tt('stats.r',null,'자원'),t:tt('stats.t',null,'신뢰'),o:tt('stats.o',null,'평가')};var d=v<=20;return h('span',{key:k,style:{fontFamily:"var(--font-ui)",fontSize:11,color:d?'#ff4444':'rgba(var(--ui-rgb),.7)',letterSpacing:1}},nm[k]+':'+v)})),
     h('div',{style:{fontSize:13,color:'var(--ui-text)',textAlign:'center',margin:'4px 0 8px'}},tt('reward.pickCount',{count:av.length},av.length+'개 중 선택')+(reserved?SDAC.l(' · 정기보고 추천 포함',' · Report offer included'):'')),
-    dangerC&&h('div',{style:{background:'rgba(var(--ui-rgb),.05)',border:'1px solid rgba(var(--ui-rgb),.22)',borderRadius:3,padding:'8px 12px',margin:'0 0 8px',maxWidth:440,width:'100%',fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.8)',letterSpacing:.5,lineHeight:1.7,boxSizing:'border-box'}},
+    dangerC&&h('div',{style:{background:'rgba(var(--ui-rgb),.05)',border:'1px solid rgba(var(--ui-rgb),.22)',borderRadius:3,padding:'8px 12px',margin:'0 0 8px',maxWidth:440,width:'100%',fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.8)',letterSpacing:.5,lineHeight:1.7,boxSizing:'border-box'}},
       h('div',{style:{color:'rgba(var(--ui-rgb),.4)',fontSize:9,marginBottom:4,letterSpacing:1}},tt('news.headlineAlert',null,'[ ORACLE // 운영 상태 경보 ]')),
       h('div',null,tt('news.headlineWarn1',null,'KR-INIT-001 봉쇄 완전성 임계 도달 예측.')),
       h('div',null,tt('news.headlineWarn2',null,'한국지부 안정화 100% — 임시 운영 권한 자동 만료 절차 개시.')),
@@ -1553,9 +1561,9 @@ function RewardScreen(p){
     ),
     h('div',{style:{flex:1,width:'100%',maxWidth:440,position:'relative',minHeight:0}},
       scrollHint.top&&h('div',{style:{position:'absolute',top:0,left:0,right:0,zIndex:3,textAlign:'center',pointerEvents:'none',animation:'scrollArrowBlink 1.2s ease-in-out infinite'}},
-        h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▲  ▲  ▲')),
+        h('span',{style:{fontFamily:"var(--font-ui)",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▲  ▲  ▲')),
       scrollHint.bottom&&h('div',{style:{position:'absolute',bottom:0,left:0,right:0,zIndex:3,textAlign:'center',pointerEvents:'none',animation:'scrollArrowBlink 1.2s ease-in-out infinite'}},
-        h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▼  ▼  ▼')),
+        h('span',{style:{fontFamily:"var(--font-ui)",fontSize:16,color:'var(--ui)',textShadow:'0 0 8px var(--ui)',letterSpacing:4}},'▼  ▼  ▼')),
       h('div',{ref:_scrollRef,style:{height:'100%',overflowY:'auto',padding:'0 2px'}},
       av.map(function(r,i){var pd=previewDelta(r);var fl=fxList(pd);var isSel=sel===i;var emptySupply=p.stats.r+previewValue(pd,'r')<=0;var rLoc=(typeof tc==='function')?tc('rewards',r.id,null):null;var rTitle=(rLoc&&rLoc.title)||r.title;var rDesc=(rLoc&&rLoc.desc)||r.desc;return h('div',{key:r.id,className:'oracle-card'+(isSel?' is-selected':''),onClick:function(){setSel(i)}},
         h('div',{className:'oracle-card__glow'}),

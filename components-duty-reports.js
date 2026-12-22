@@ -393,9 +393,65 @@ function SDACFollowupStatus(p){
     h('small',null,l('회신 및 이행 기록','Response and action record')),
     h('ul',{className:'sd-followup-results'},rows.map(function(row,i){return h('li',{key:i},row)})));
 }
+
+function SDACIncomingDocument(p){
+  var row=p.record,l=SDAC.l,view=SDACOps.incomingView(row,getLocale()==='en');
+  if(!view)return null;
+  return h('article',{className:'sd-slip sd-incoming-document'},
+    !p.inside&&h('div',{className:'sd-outcome'},h('span',null,row.id),
+      h('span',null,row.readDay?l('열람 완료','Read'):l('미열람','Unread'))),
+    !p.hideTitle&&h('h3',null,view.title),
+    h('dl',{className:'sd-address'},
+      h('dt',null,l('발신','From')),h('dd',null,view.from),
+      h('dt',null,l('수신','To')),h('dd',null,l('KR-INIT-001 지휘관 이중철','Lee Jung-cheol, KR-INIT-001 Commander')),
+      h('dt',null,l('관련 기록','Reference')),
+      h('dd',null,view.reference+(row.sourceDay?' · DAY '+row.sourceDay:'')),
+      h('dt',null,l('배포','Circulation')),h('dd',null,l('지휘관 한정','Commander only'))),
+    h('small',null,l('수신 전문','Received dispatch')),
+    h('p',{className:'sd-body'},view.body),
+    h('div',{className:'sd-response'},h('small',null,l('이중철','Lee Jung-cheol')),h('p',null,view.thought)));
+}
+function SDACIncomingPanel(p){
+  var l=SDAC.l,row=p.record,view=SDACOps.incomingView(row,getLocale()==='en');
+  var ref=React.useRef(null),error=useState(false);
+  useEffect(function(){
+    var opener=document.activeElement;
+    if(ref.current)ref.current.focus({preventScroll:true});
+    return function(){
+      var next=document.querySelector('.sd-incoming-open');
+      if(!next&&opener&&opener!==document.body&&opener.isConnected)next=opener;
+      if(!next)next=document.querySelector('.evening-evidence-open,.screen .btn');
+      if(next&&next.focus)next.focus({preventScroll:true});
+    };
+  },[]);
+  function key(e){
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();p.onClose();return}
+    if(e.key==='Tab'&&ref.current){
+      var buttons=ref.current.querySelectorAll('button:enabled'),first=buttons[0],last=buttons[buttons.length-1];
+      if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  }
+  function acknowledge(){
+    if(row.readDay){p.onClose();return}
+    if(p.onRead&&p.onRead(row.id)){p.onClose();return}
+    error[1](true);
+  }
+  if(!view)return null;
+  return h('div',{className:'sd-overlay',onClick:p.onClose},
+    h('section',{className:'sd-panel sd-incoming-panel',role:'dialog','aria-modal':true,'aria-label':view.title,
+      tabIndex:-1,ref:ref,onKeyDown:key,onClick:function(e){e.stopPropagation()}},
+      h('header',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+'　/　'+row.id),
+        h('button',{className:'sd-x',type:'button',onClick:p.onClose,'aria-label':l('닫기','Close')},'×')),
+      h(SDACIncomingDocument,{record:row,inside:true}),
+      error[0]&&h('p',{className:'sd-error',role:'alert'},l('열람 상태를 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the read status. Please try again.')),
+      h('button',{type:'button',className:'sd-apply sd-read-incoming',onClick:acknowledge},row.readDay?l('닫기','Close'):l('열람 완료','Mark as read'))));
+}
+
 function SDACRecords(p){
-  var sd=p.sdac||{},l=SDAC.l;
-  return h('div',{className:'sd-records'},SDAC.days.slice().reverse().map(function(d){
+  var sd=p.sdac||{},l=SDAC.l,inbox=SDACOps.incoming(sd).slice().reverse();
+  var reports=SDAC.days.slice().reverse().map(function(d){
     if(sd[d])return h(SDACReceipt,{key:d,day:d,sdac:sd});
     var c=SDACOps.cycle(sd,d);
     if(!c)return null;
@@ -404,7 +460,22 @@ function SDACRecords(p){
         h('span',{role:'status'},c.corrected?l('보완 회신 완료','Supplementary reply sent'):l('지정일 미보고','No report on scheduled date'))),
       h('h3',null,SDAC.title(d)),
       h(SDACFollowupStatus,{sdac:sd,day:d}));
-  }));
+  });
+  var hasReports=reports.some(Boolean);
+  return h('div',{className:'sd-records'},
+    inbox.length>0&&h('h3',{className:'sd-record-heading'},l('수신 전문','Received dispatches')),
+    inbox.map(function(row){
+      var view=SDACOps.incomingView(row,getLocale()==='en');
+      return h('details',{className:'sd-slip sd-incoming-record',key:row.id},
+        h('summary',null,h('span',null,'DAY '+String(row.day).padStart(2,'0')+' · '+view.title),
+          h('small',null,row.readDay?l('열람 완료','Read'):l('미열람','Unread'))),
+        h(SDACIncomingDocument,{record:row,inside:true,hideTitle:true}),
+        !row.readDay&&p.onReadIncoming&&h('button',{className:'btn sd-read-log',type:'button',
+          onClick:function(){p.onReadIncoming(row.id)}},l('열람 완료','Mark as read')));
+    }),
+    inbox.length>0&&hasReports&&h('h3',{className:'sd-record-heading'},l('정기보고 및 회신','Filed reports and responses')),
+    reports,
+    !inbox.length&&!hasReports&&h('p',{className:'vw-note'},l('아직 특재사 통신 기록이 없습니다.','No SDAC correspondence has been filed yet.')));
 }
 
 function SDACPanel(p){

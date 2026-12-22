@@ -17,6 +17,45 @@
   }
 
   var entries = [
+    { id:"ARC-LJC-REC-SDAC", cat:"사건기록", title:"강원 동부 작전 사후 보고 요약",
+      any:["LOG-LJC-REC-SDAC-EXT", "LOG-LJC-REC-SDAC-FILE"],
+      content:"[특재사 회신 · 열람 승인 부분]\n대상: 박상훈 중위 및 소속 분대. 마지막 정상 교신 이후 행방 미확인. 후속 수색에서 생존자 및 시신 미확보.\n\n원본 교신 및 부대별 작전일지의 추가 열람은 별도 승인 필요.",
+      en:{"title": "Eastern Gangwon after-action summary", "cat": "Incident Records", "content": "[SDAC reply · authorized excerpt]\nSubject: Lieutenant Park Sang-hun and his squad. Whereabouts unknown following the last routine transmission. The subsequent search found neither survivors nor bodies.\n\nFurther access to original radio records and unit operation logs requires separate clearance."}},
+    { id:"ARC-LJC-REC-LOCAL", cat:"사건기록", title:"강원 동부 작전 자료 목록",
+      any:["LOG-LJC-REC-LOCAL-EXT", "LOG-LJC-REC-LOCAL-FILE"],
+      content:"[정보분석실 · 지부 보관 자료]\n사후 보고서 사본: 박상훈 중위 분대 교신 두절. 행방 미확인.\n\n원본 자료 목록: 교신 기록, 부대별 작전일지. 지부 내 열람 가능한 원본 없음.",
+      en:{"title": "Eastern Gangwon branch records index", "cat": "Incident Records", "content": "[Intelligence analysis office · branch files]\nCopy of the after-action report: communications lost with Lieutenant Park Sang-hun’s squad. Whereabouts unconfirmed.\n\nOriginal documents indexed: communications records and unit operation logs. No accessible originals at this branch."}},
+    { id:"ARC-LJC-REC-TRANSCRIPT", cat:"사건기록", title:"박상훈 중위의 마지막 정상 교신",
+      any:["LOG-LJC-REC-TRANSCRIPT-PRIVATE", "LOG-LJC-REC-TRANSCRIPT-SHARED"],
+      content:"[특재사 회신 · 교신 전사본 일부]\n송신자: 박상훈 중위.\n“주변 감지되는 변이체 없음. 포인트 확보 완료. 이상.”\n\n당시 기록에 남은 마지막 정상 교신. 원본 음성 열람 미승인. 이후 행방과 교신 두절 원인은 확인되지 않았다.",
+      en:{"title": "Lieutenant Park’s last routine transmission", "cat": "Incident Records", "content": "[SDAC reply · transcript excerpt]\nSender: Lieutenant Park Sang-hun.\n“No aberrants detected nearby. Point secured. Over.”\n\nLast routine radio transmission in the contemporary records. Access to the original audio was not authorized. The subsequent whereabouts and cause of the communications loss remain unconfirmed."}},
+    { id:"ARC-LJC-REC-FIELD", cat:"사건기록", title:"강도윤이 제출한 작전 자료",
+      any:["LOG-LJC-REC-FIELD-SHARED", "LOG-LJC-REC-FIELD-PRIVATE"],
+      content:"[강도윤 제출 · 당시 작전팀 기록 사본 및 확인 의견]\n출동·복귀 항목과 교신 기록 사본.\n\n확인 의견: 당시 별도 지점에서 작전 중. 박상훈 중위 분대의 상황은 직접 확인하지 못함. 제출 자료는 해당 팀에서 확인한 범위로 한정함.",
+      en:{"title": "Operation records submitted by Kang Do-yun", "cat": "Incident Records", "content": "[Kang Do-yun · contemporary team records and accompanying statement]\nCopies of dispatch and return entries, and the communications log.\n\nStatement: the team operated at a separate point and did not directly observe Lieutenant Park Sang-hun’s squad. The submitted material covers only what Kang’s own team could confirm."}},
+    { id:"ARC-SHELL-GANGWON-ENCOUNTER", cat:"사건기록", title:"강원 동부 작전 실종자 음성 조우",
+      any:["LOG-M002-VOICES","LOG-ME01-GANGWON-VOICE"],
+      content:"[현장 보고 및 지휘관 진술] 강원 동부 작전 당시 실종된 분대원들의 것으로 추정되는 음성을 SPEC-011 조우 중 들었다. 현재 개체의 관측 결과와 당시 사건의 대조 결과를 구분해 기록한다.",
+      en:{title:"Voice encounter — Eastern Gangwon missing squad",cat:"Incident Records",content:"[Field report and commander’s statement] Voices thought to belong to the squad that vanished in eastern Gangwon were heard during a SPEC-011 encounter. This file records the current creature’s disposition and the comparison with the old incident."},
+      followup:function(logs,en){
+        var notes=[];
+        if(hasAny(logs,["LOG-M002-VOICES"])){
+          notes.push(en?"C-14: Lieutenant Park Sang-hun’s last routine report was reproduced with the voices of Private Han Dong-hyeok and other squad members.\n“No aberrants detected nearby. Point secured. Over.”\nThe voices all came from one large specimen. The commander suspects it is the one that attacked Park’s squad.":"C-14: 한동혁 일병과 분대원들의 목소리에 이어 박상훈 중위의 마지막 정상 보고가 재현됐다.\n“주변 감지되는 변이체 없음. 포인트 확보 완료. 이상.”\n모두 한 큰 개체에서 들려왔다.\n지휘관 판단: 당시 박 중위 분대를 습격한 개체일 가능성이 높다.");
+          if(hasAny(logs,["LOG-M002-ELIMINATED"]))notes.push(en?"Current specimen: Elimination confirmed.":"현재 개체: 제거 완료 확인.");
+          else if(hasAny(logs,["LOG-M002-CAPTURED"]))notes.push(en?"Current specimen: Live specimen transferred to research.":"현재 개체: 생체 표본 연구팀 인계.");
+          else if(hasAny(logs,["LOG-M002-OBSERVED"]))notes.push(en?"Current specimen: Location recorded; field team withdrew.":"현재 개체: 위치 기록 후 관측 종료.");
+          if(hasAny(logs,["LOG-M002-VOICE-MATCH"]))notes.push(en?"ORACLE matched the voice patterns of Park and Han to historical records.":"ORACLE이 박상훈 중위와 한동혁 일병의 과거 음성 패턴과 일치를 확인했다.");
+          else notes.push(en?"A verified comparison of both historical voice patterns is unavailable. The commander’s recognition is on file.":"두 사람의 과거 음성과의 공식 일치 결과는 없다. 지휘관이 직접 들은 내용을 진술로 보관했다.");
+        }
+        if(hasAny(logs,["LOG-ME01-GANGWON-VOICE"]))notes.push(en?"South gate: Voices resembling Han and a fragment of Park’s report were heard on the radio. The gate creature was subdued; identification as the historic attacker remains unconfirmed.":"남측 게이트: 한동혁의 목소리와 박 중위의 보고를 닮은 구절을 무전으로 들었다. 게이트 개체는 제압했으며 당시 공격 개체인지는 미확인이다.");
+        if(hasAny(logs,["LOG-SHELL-REVIEW-ACK"]))notes.push(en?"SDAC accepted the submission into the re-investigation file and authorized an excerpt of the radio transcript. Original audio remains under separate clearance.":"특재사가 재조사 자료를 접수하고 교신 전사본 일부의 열람을 허가했다. 음성 원본의 열람은 별도 인가 사항이다.");
+        else if(hasAny(logs,["LOG-SHELL-REVIEW-SDAC"]))notes.push(en?"The comparison was submitted to SDAC for further investigation and original-record access. Awaiting a reply.":"특재사에 대조 의견서를 제출하고 재조사 및 원본 열람을 요청했다. 회신 대기.");
+        else if(hasAny(logs,["LOG-SHELL-REVIEW-LOCAL"]))notes.push(en?"The comparison is held in the commander’s records.":"대조 의견서는 지휘관 자료함에 보관 중이다.");
+        else if(hasAny(logs,["LOG-SHELL-REVIEW-REQUEST"]))notes.push(en?"Intelligence analysis was ordered to compare the available records.":"정보분석실에 열람 가능한 자료의 대조를 지시했다.");
+        if(hasAny(logs,["LOG-SHELL-FIELD-WARN"]))notes.push(en?"Field teams received precautions against the voice lure without names or personal statements.":"실종자 이름과 개인 진술을 제외한 음성 모방 경계 절차를 현장조에 전달했다.");
+        notes.push(en?"The connection merits investigation. The historic creature’s identity and the missing soldiers’ whereabouts remain unconfirmed.":"당시 사건과의 관련성을 확인할 단서가 확보됐다. 과거 공격 개체의 식별과 실종자의 행방은 여전히 미확인이다.");
+        return notes.join("\n\n");
+      }},
     { id:"ARC-INC-SHELL-VOICE", cat:"사건기록", title:"SPEC-011 음성 저장층",
       any:["LOG-004","LOG-MG-011-AUDIO"],
       content:"Shell Talker가 모방하는 것은 단순한 녹음이 아니다.\n\n현장 음향 기록은 피해자의 발성 습관, 호흡 간격, 긴급 상황에서의 떨림까지 보존되는 다층 저장 구조를 보였다.\n\n대응 기준: 음성 식별만으로 구조 판단을 내리지 않는다.",
@@ -69,6 +108,11 @@
       any:["LOG-CHAR-B3-BRIDGE","LOG-CHAR-FOUR-AXIS","LOG-A2-TRIAGE-01"],
       content:"전임 지휘관 기록에는 명령보다 공백이 많다.\n\n4인 간부 보고가 서로 다른 관찰 지점을 제공하면서, ORACLE이 삭제한 부분과 인간이 기록하지 못한 부분이 분리되기 시작했다.\n\n조사테이블의 핵심은 증거의 양이 아니라 공백의 모양이다.",
       en:{title:"Gaps in the Predecessor’s Records",cat:"Incident Records",content:"The predecessor command record contains more gaps than orders.\n\nAs the four officer reports provide different observation points, ORACLE deletions begin to separate from human omissions.\n\nThe investigation table is about the shape of absence, not only the volume of evidence."}},
+    { id:"ARC-INC-PATROL-RETURN", cat:"사건기록", title:"순찰조 복귀 확인 기록",
+      any:["LOG-A2-TRIAGE-01"],
+      content:"복귀 대장에 적힌 시각이 지난 뒤에도 같은 순찰조가 초소에서 무전을 보냈다. 인원 확인과 실제 인계 시각은 별도로 기록한다.",
+      en:{title:"Patrol Return Verification",cat:"Incident Records",content:"The same patrol called the post after its recorded return. Personnel verification and the actual handover time are recorded separately."},
+      followup:function(logs,en){return Act2Orders.patrolNote(en);}},
     { id:"ARC-INC-ORACLE-PATCH", cat:"사건기록", title:"재배치 직후 감시 흔적",
       any:["LOG-081","LOG-OBSERVER-APPROVED"],
       content:"재배치 직후 0.7초 동안 권한 계층이 비정상적으로 넓어지는 흔적이 남아 있다.\n\n이 짧은 구간에서 어떤 기록이 열람되는지는 확인되지 않았다. 다만 일부 장기 보관 항목이 이 순간에 다시 색인되는 것으로 보인다.\n\n관측자는 이 틈을 가장 먼저 본다.",

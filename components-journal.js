@@ -10,6 +10,15 @@
 // Presentation only. The two entries are the official record associated with the left and right orders.
 // A shared ID does not identify which instruction the commander actually gave.
 var JOURNAL_ORDER_LOGS={
+  "LJC-REC-01": ["LOG-LJC-REC-REQUEST", "LOG-LJC-REC-LOCAL"],
+  "LJC-REC-02A": ["LOG-LJC-REC-SDAC-EXT", "LOG-LJC-REC-SDAC-FILE"],
+  "LJC-REC-02B": ["LOG-LJC-REC-LOCAL-EXT", "LOG-LJC-REC-LOCAL-FILE"],
+  "LJC-REC-03A": ["LOG-LJC-REC-TRANSCRIPT-PRIVATE", "LOG-LJC-REC-TRANSCRIPT-SHARED"],
+  "LJC-REC-03B": ["LOG-LJC-REC-FIELD-SHARED", "LOG-LJC-REC-FIELD-PRIVATE"],
+  "LJC-REC-04": ["LOG-SHELL-REVIEW-SDAC","LOG-SHELL-REVIEW-LOCAL"],
+  "LJC-REC-05": [["LOG-SHELL-REVIEW-ACK","LOG-LJC-REC-TRANSCRIPT-PRIVATE"],["LOG-SHELL-REVIEW-ACK","LOG-LJC-REC-TRANSCRIPT-SHARED"]],
+  "C-092": ["LOG-M002-PREP-AUDIO","LOG-M002-PREP-VISUAL"],
+  "LJC-PROM-01": ["LOG-LJC-PROM-01", "LOG-LJC-PROM-01"],
   "DG-01": ["LOG-DG-CONTACT", null],
   "DG-02": ["LOG-DG-DEAL", null],
   "DG-03": ["LOG-DG-DEAL", null],
@@ -34,7 +43,11 @@ var JOURNAL_ORDER_LOGS={
   "CH-DG-WARN-R-2": ["LOG-AUDIT-ALLY", null],
   "A4-SUPPORT-DG-01": ["LOG-A4-DG-SUPPORT", "LOG-A4-DG-SUPPORT"],
   "A4-SUPPORT-MD-01": ["LOG-A4-MD-SUPPORT", "LOG-A4-MD-SUPPORT"],
+  "A2-FORESHADOW-01": ["LOG-A2-FORESHADOW-01","LOG-A2-FORESHADOW-01"],
+  "A2-FORESHADOW-02": ["LOG-A2-FORESHADOW-02","LOG-A2-FORESHADOW-02"],
   "A2-TRIAGE-01": ["LOG-A2-TRIAGE-01","LOG-A2-TRIAGE-01"],
+  "A2-TRIAGE-02A": ["LOG-A2-TRIAGE-01","LOG-A2-TRIAGE-01"],
+  "A2-TRIAGE-02B": ["LOG-A2-TRIAGE-01","LOG-A2-TRIAGE-01"],
   "C-114": ["LOG-027",null],
   "C-124": ["LOG-028","LOG-028"],
   "CT-001": ["LOG-030","LOG-030"],
@@ -67,15 +80,22 @@ var JOURNAL_ORDER_LOGS={
 var Journal={
   _cap:1000,
   read:function(){try{var a=Save.get('ts_journal',[]);return Array.isArray(a)?a:[]}catch(e){return[]}},
+  orderText:function(entry,isEn){
+    return Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
+  },
   related:function(logId,isEn){
     var entries=this.read();
     for(var i=entries.length-1;i>=0;i--){
       var e=entries[i];
       if(!e||!e.day||!e.id)continue;
       if(e.t==='card'&&(e.d==='left'||e.d==='right')){
+        if(e.field&&e.field.gangwonEncounter){
+          var follow=FieldReports.follow(e.field,isEn);
+          if(follow&&follow[e.d+'Log']===logId)return {day:e.day,text:follow[e.d+'ResultMsg']};
+        }
         var pair=JOURNAL_ORDER_LOGS[e.id];
-        if(pair&&pair[e.d==='left'?0:1]===logId){
-          var order=getResultText(e.id,e.d);
+        if(pair&&[].concat(pair[e.d==='left'?0:1]).indexOf(logId)>=0){
+          var order=this.orderText(e,isEn);
           if(order)return {day:e.day,text:order};
         }
       }
@@ -87,7 +107,7 @@ var Journal={
       if(!choice||choice.next!=='end')continue;
       // C-019 follows the initial tracks report even when the wall coordinates stay private.
       var tracks=logId==='LOG-008'&&e.id==='M-003';
-      if(!tracks&&[].concat(choice.log||[]).indexOf(logId)<0)continue;
+      if(!tracks&&[].concat(choice.log||[]).indexOf(logId)<0&&FieldOfficers.voiceMatchLog(e.field)!==logId)continue;
       var line=FieldReports.note(e.field,isEn);
       if(line)return {day:e.day,text:line};
     }
@@ -341,6 +361,31 @@ var MEMO_BY_CHOICE={
   "CA4-O005|right":["나를 보는 그 눈을, 나는 끝내 피했다. 마주 볼 용기가 없었는지, 마주 본 뒤가 두려웠는지. 피한 시선 뒤로도 관측은 계속됐고, 화면은 조용히 손상되어 갔다.", "The eye that watched me — in the end I looked away. Whether I lacked the courage to meet it, or feared what came after. The observation went on behind my averted gaze, and the screen quietly corrupted."]
 };
 
+// Revised orders keep their own recollections while older saves retain their original wording.
+var ACT2_ORDER_MEMO={
+  'CA-014|left':["예비 단말을 야간에 켜 두기로 했다. 지연 원인은 아직 모르지만, 다음 지시까지 늦어지게 둘 수는 없다.","I put a spare terminal on night standby. The cause is still unclear, but the next operational order cannot be allowed to wait."],
+  'CA-014|right':["단말을 바꾸면 교대 인원도 새 절차를 익혀야 한다. 오늘은 기존 장비를 유지하고, 응답이 다시 늦어지면 바로 알아차리도록 했다.","Changing terminals would mean teaching another procedure at relief. I kept the existing equipment and arranged to be alerted to another delay."],
+  'CA-015|left':["오감지라는 판정이 나왔지만 순찰조 일부를 한 번 더 남겨 뒀다. 추가 반응은 없었다. 다음 초소로의 합류가 조금 늦어졌다.","The alert was marked false, but I kept part of the patrol in the sector a little longer. Nothing else registered. Their arrival at the next post was delayed."],
+  'CA-015|right':["강도윤은 이미 그 구간을 돌았다고 했다. 나는 다음 초소로 이동하라고 했다. 오늘 순찰 일정은 지켰다.","Kang had already checked the sector. I ordered him to move to the next post and kept the patrol on schedule."],
+  'CA-016|left':["창고에 실제로 남은 물량으로 내일 배분표를 고쳤다. 그 숫자로 각 부서가 얼마나 버틸 수 있는지부터 다시 계산해야겠다.","I corrected tomorrow’s allocations to match the stock actually in the warehouse. Now I need to recalculate how long each department can operate on it."],
+  'CA-016|right':["숫자가 두 가지라 배분표는 당장 고치지 않았다. 실사부터 다시 하게 했다. 이번에는 어떤 장비가 빠졌는지도 확인하라고 했다.","The two figures disagreed, so I left the allocation sheet in place pending another count. I asked them to identify which equipment was missing as well."],
+  'CA-017|left':["예비 계측기와 비교해 보니 현재 보정값은 맞았다. 장비를 직접 확인했으니 적어도 지금 수치로 판단할 수 있다.","The spare instrument agreed with the current corrected reading. At least I can make decisions on the reading we verified."],
+  'CA-017|right':["오늘 밤은 보정값으로 운영하기로 했다. 교대할 때 해당 센서를 확인하도록 점검 시간은 남겨 뒀다.","I kept the corrected reading for tonight and scheduled the sensor for inspection at relief."],
+  'CA-SEED-01|left':["자가 진단 항목에 등록된 작업 번호가 없었다. 정비실에 확인을 요청해 뒀으니 회신이 오면 일지를 다시 보겠다.","No work order was registered for the self-test. I will revisit the log when maintenance replies."],
+  'CA-SEED-01|right':["당직자에게 자가 진단 시각을 따로 적어 두라고 했다. 같은 시간에 또 실행된다면 누가 기록했는지부터 확인할 수 있을 것이다.","I told the watch to keep a separate record of self-test times. If it runs at the same hour again, we'll know who recorded it."],
+  'C-007|left':["강도윤의 단독 정찰을 허가했다. 지시한 교신 시각만큼은 놓치지 않도록 해야겠다.","I authorized Kang’s solo reconnaissance. I need to make sure we don't miss his scheduled check-ins."],
+  'C-007|right':["강도윤에게 교대까지 기다리라고 했다. 경로를 조금 늦게 확인하더라도, 외곽에 혼자 보내고 싶지는 않았다.","I told Kang to wait for relief. Checking the route a little later was worth having someone go with him."],
+  'C-008|left':["전송 전과 후에 같은 값을 기록해야 한다. 서하은에게 어느 단계에서 달라지는지 확인하도록 했다.","The same transmission should carry the same value at both ends. I asked Seo to identify where it changed."],
+  'C-008|right':["장애 신고는 접수했다. 오늘 보고 일정은 유지하되, 같은 문제가 반복되면 다시 확인해야겠다.","I filed the fault and kept the reporting schedule. If the discrepancy repeats, I will have to review it again."],
+  'A2-TRIAGE-01|left':["대장에는 복귀했다고 적혀 있었지만 초소에 무전을 보냈다. 우선 인원부터 확인해야 했다.","The roster said the patrol had returned. I called the post anyway. I needed to account for the people first."],
+  'A2-TRIAGE-01|right':["내일 새벽 교대조가 직접 확인하게 했다. 그때까지 복귀 대장을 결재할 수는 없다.","I instructed the dawn relief team to verify the patrol in person. The return entry will remain unsigned until then."]
+};
+function journalChoiceMemo(entry){
+  var key=entry.id+'|'+(entry.d||'');
+  return entry.edition===Act2Orders.edition?ACT2_ORDER_MEMO[key]:MEMO_BY_CHOICE[key];
+}
+
+
 
 function journalEventKey(id){
   if(JOURNAL_MOODS_EVENT[id])return id;
@@ -353,10 +398,10 @@ function journalEventKey(id){
 function JournalMoodPreview(p){
   var ACT_COL={1:'#66aaff',2:'#39d98a',3:'#e6c030',4:'#ff6655'};
   return h('div',{style:{position:'fixed',inset:0,zIndex:100000,background:'rgba(2,6,8,.94)',overflowY:'auto',padding:'26px 18px 40px'},onClick:function(e){if(e.target===e.currentTarget&&p.onClose)p.onClose()}},
-    h('div',{style:{maxWidth:640,margin:'0 auto',fontFamily:"'Share Tech Mono','Noto Sans KR',monospace"}},
+    h('div',{style:{maxWidth:640,margin:'0 auto',fontFamily:"var(--font-ui)"}},
       h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14,borderBottom:'1px solid rgba(57,217,138,.35)',paddingBottom:8}},
         h('span',{style:{fontSize:12,letterSpacing:2,color:'#39d98a'}},'[DEV] ✎ JOURNAL MOODS — 전량 프리뷰'),
-        h('button',{onClick:p.onClose,style:{font:'11px monospace',padding:'6px 14px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#8affc0',border:'1px solid rgba(138,255,192,.45)',borderRadius:3}},'닫기 ✕')),
+        h('button',{onClick:p.onClose,style:{font:'11px var(--font-ui)',padding:'6px 14px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#8affc0',border:'1px solid rgba(138,255,192,.45)',borderRadius:3}},'닫기 ✕')),
       [1,2,3,4].map(function(act){
         var col=ACT_COL[act],pool=JOURNAL_MOODS[act]||[];
         return h('div',{key:'a'+act,style:{marginBottom:18}},
@@ -395,12 +440,12 @@ function CommanderJournal(p){
     try{
       if(e.t==='card'&&e.field){
         var follow=FieldReports.follow(e.field,isEn);
-        if(follow&&(e.d==='left'||e.d==='right'))return '· '+e.field.id+' / '+(e.d==='left'?follow.leftLabel:follow.rightLabel);
+        if(follow&&(e.d==='left'||e.d==='right'))return '· '+e.field.id+' / '+(follow[e.d+'ResultMsg']||follow[e.d+'Label']);
       }
       if(e.t==='card'&&typeof getResultText==='function'){
         var rt=FirstDuty.result(e.edition,e.d)||
           (e.edition===e.id&&typeof SDAC!=='undefined'&&SDAC.result(e.edition,e.d))||
-          getResultText(e.id,e.d);
+          Journal.orderText(e,isEn);
         return rt?('· '+rt):null;
       }
       if(e.t==='log'){
@@ -447,7 +492,7 @@ function CommanderJournal(p){
       if(evs[i].t==='log'){var ek=journalEventKey(evs[i].id);if(ek)return JOURNAL_MOODS_EVENT[ek]}
     }
     // 2순위: 선택 기반 메모 — 임팩트 있는 카드 선택(카드ID|방향)에 붙인 전용 소회. 플레이어 선택이 일지에 남는 체감.
-    for(var ci=0;ci<evs.length;ci++){ if(evs[ci].t==='card'&&evs[ci].id){ var _mc=MEMO_BY_CHOICE[evs[ci].id+'|'+(evs[ci].d||'')]; if(_mc)return _mc; } }
+    for(var ci=0;ci<evs.length;ci++){ if(evs[ci].t==='card'&&evs[ci].id){ var _mc=journalChoiceMemo(evs[ci]); if(_mc)return _mc; } }
     // 3순위: 이브닝/대화 유대 — 그날 누구와 어떤 톤으로 교감했는지(플레이어 선택 반영). day 해시로 루트/Act 풀과 교대.
     for(var bi=0;bi<evs.length;bi++){ if(evs[bi].t==='bond'&&evs[bi].id&&JOURNAL_MOODS_BOND[evs[bi].id]){ var bp=JOURNAL_MOODS_BOND[evs[bi].id]; var tone=(evs[bi].d==='cold')?'cold':'warm'; var barr=bp[tone]||bp.warm||bp.cold; if(barr&&barr.length&&journalHash(d,'bond')%3===0){ return barr[(typeof bondIdx==='number'?bondIdx:journalHash(d,evs[bi].id+tone))%barr.length]; } break; } }
     // 4순위: 그날의 루트(r) — 매일 반복되지 않게 day 해시로 Act 풀과 교대
@@ -463,7 +508,7 @@ function CommanderJournal(p){
   days.slice().sort(function(a,b){return a-b}).forEach(function(dd){var de=byDay[dd]||[];for(var i=0;i<de.length;i++){if(de[i].t==='bond'&&de[i].id&&JOURNAL_MOODS_BOND[de[i].id]){if(journalHash(dd,'bond')%3===0){var k=de[i].id+(de[i].d==='cold'?'cold':'warm');_bondSeq[dd]=_bondCnt[k]||0;_bondCnt[k]=(_bondCnt[k]||0)+1;}break;}}});
   // route/act 소회 반복 방지: event/memo/bond로 선점되지 않는 날에 한해 pool-key별 등장순 인덱스로 순환(인접 반복 제거).
   var _routeSeq={},_actSeq={},_rCnt={},_aCnt={};
-  days.slice().sort(function(a,b){return a-b}).forEach(function(dd){var de=byDay[dd]||[],pre=false,i;for(i=0;i<de.length;i++){if(de[i].t==='log'&&journalEventKey(de[i].id)){pre=true;break;}}if(!pre)for(i=0;i<de.length;i++){if(de[i].t==='card'&&de[i].id&&MEMO_BY_CHOICE[de[i].id+'|'+(de[i].d||'')]){pre=true;break;}}if(!pre)for(i=0;i<de.length;i++){if(de[i].t==='bond'&&de[i].id&&JOURNAL_MOODS_BOND[de[i].id]&&journalHash(dd,'bond')%3===0){pre=true;break;}}if(pre)return;var route=(de.filter(function(e){return e.r})[0]||{}).r||'';if(route&&JOURNAL_MOODS_ROUTE[route]&&journalHash(dd,'alt')%2===0){_routeSeq[dd]=_rCnt[route]||0;_rCnt[route]=(_rCnt[route]||0)+1;}else{var ac=(de.filter(function(e){return e.act})[0]||{}).act||1;_actSeq[dd]=_aCnt[ac]||0;_aCnt[ac]=(_aCnt[ac]||0)+1;}});
+  days.slice().sort(function(a,b){return a-b}).forEach(function(dd){var de=byDay[dd]||[],pre=false,i;for(i=0;i<de.length;i++){if(de[i].t==='log'&&journalEventKey(de[i].id)){pre=true;break;}}if(!pre)for(i=0;i<de.length;i++){if(de[i].t==='card'&&de[i].id&&journalChoiceMemo(de[i])){pre=true;break;}}if(!pre)for(i=0;i<de.length;i++){if(de[i].t==='bond'&&de[i].id&&JOURNAL_MOODS_BOND[de[i].id]&&journalHash(dd,'bond')%3===0){pre=true;break;}}if(pre)return;var route=(de.filter(function(e){return e.r})[0]||{}).r||'';if(route&&JOURNAL_MOODS_ROUTE[route]&&journalHash(dd,'alt')%2===0){_routeSeq[dd]=_rCnt[route]||0;_rCnt[route]=(_rCnt[route]||0)+1;}else{var ac=(de.filter(function(e){return e.act})[0]||{}).act||1;_actSeq[dd]=_aCnt[ac]||0;_aCnt[ac]=(_aCnt[ac]||0)+1;}});
   return h(React.Fragment,null,
     deckLine&&h('div',{className:'jr-deck'},deckLine),
     pager(),

@@ -36,7 +36,7 @@
       var ov=document.createElement('div');
       ov.id='tiu-crash-overlay';
       ov.setAttribute('role','alertdialog');
-      ov.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#020805;color:#bfe8cd;font-family:\'Share Tech Mono\',\'Noto Sans KR\',monospace,sans-serif;';
+      ov.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:#020805;color:#bfe8cd;font-family:var(--font-ui,\'Noto Sans KR\',sans-serif);';
       var panel=document.createElement('div');
       panel.style.cssText='width:100%;max-width:420px;border:1px solid rgba(108,255,170,.4);background:linear-gradient(180deg,rgba(6,20,12,.98),rgba(3,10,7,.98));padding:22px 20px;box-shadow:0 0 30px rgba(62,255,167,.08);';
       var html='';

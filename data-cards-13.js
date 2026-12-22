@@ -10,10 +10,10 @@ var CARDS_NEW_B = [
     left: { label: "거부 — 사생활은 보장한다", fx: { c: 0, r: 0, t: 2, o: -1 }, g: -2 },
     right: { label: "승인 — 보안이 우선이다", fx: { c: 0, r: 0, t: -1, o: 2 }, g: 2 } },
 
-  { id: "C-214", act: [2], priority: "중", bg: "comms", img: "char_doyun",
-    msg: "봉쇄선 외곽 이동체 감지. ORACLE은 무시를 권고합니다.\n\n강도윤: \"소규모지만 확인해야 합니다. 무시하면 후회합니다.\"\n\n[ORACLE: 현 자원 배분상 대응 불필요. 권고: 무시.]\n\n현장 판단과 ORACLE 권고가 정면으로 충돌합니다.",
-    left: { label: "강도윤 판단을 따른다", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1 },
-    right: { label: "ORACLE 권고를 따른다", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
+  { id: "C-214", choiceEdition:"act2-orders-535", act: [2], priority: "중", bg: "comms", img: "char_doyun",
+    msg: "봉쇄선 밖에서 소규모 열원이 이동하고 있다. ORACLE은 현재 감시 태세를 유지하라고 권고했다.\n\n강도윤 “지금 정찰조를 보내면 이동 방향은 확인할 수 있습니다. 다만 그 시간 동안 외곽 초소로 갈 예비 인력을 일부 빼야 합니다.”",
+    left: { label: "정찰조를 보내 이동 방향을 확인해.", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1, resultMsg: "정찰조를 파견해 열원의 이동 경로를 확인하도록 했다. 초소 예비 인원 일부를 투입했다." },
+    right: { label: "인원은 초소에 남겨. 감시를 유지하자.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, resultMsg: "예비 인력을 초소에 남겨 기존 감시선을 유지했다. 외곽 접촉 확인은 보류했다." } },
 
   { id: "C-215", act: [2], priority: "중", bg: "comms",
     cond: function(s,g,logs){ return !logs.includes("LOG-077") },

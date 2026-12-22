@@ -15,30 +15,32 @@
 .duty-top{padding:14px 0;border-bottom:1px solid #85b2c47a;text-shadow:0 1px 4px #000}
 .duty-top span:first-child{color:var(--signal)}
 .duty-place{margin-top:auto;background:#030b10dd;padding:7px 15px;color:#d1e7ee}
-.duty-place span+span{font-family:monospace;color:var(--signal)}
+.duty-place span+span{font-family:var(--font-ui);color:var(--signal)}
 .duty-message,.duty-history{background:linear-gradient(120deg,#071116fa,#06131bee);border:1px solid var(--edge);padding:clamp(16px,3vw,28px);box-shadow:0 8px 34px #0007}
 .duty-message{overflow-y:auto;min-height:110px}
 .duty-person{justify-content:flex-start;margin-bottom:16px}
 .duty-face{width:76px;height:76px;object-fit:cover;object-position:center 32%;border:1px solid var(--edge);border-radius:3px}
-.duty-person strong,.duty-log b{color:var(--ice);font-size:18px;letter-spacing:.09em}
-.duty-meter{margin-left:auto;opacity:.64}
-#root .duty-screen .duty-text{font-size:clamp(18px,2.1vw,22px);line-height:1.75;min-height:3.5em;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere;color:#eef6fa;margin:0;animation:duty-in .21s ease-out}
+.duty-person strong,.duty-log b{color:var(--ice);font-size:var(--text-title);letter-spacing:.04em}
+.duty-person strong{min-width:0;flex:1 1 auto;word-break:keep-all;overflow-wrap:anywhere}
+.duty-meter{margin-left:auto;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;opacity:.64}
+@media(max-width:430px){.duty-meter{display:none}}
+#root .duty-screen .duty-text{font-size:var(--text-dialogue);line-height:1.75;min-height:3.5em;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere;color:#eef6fa;margin:0;animation:duty-in .21s ease-out}
 .duty-actions{display:grid;gap:8px}
 #root .duty-screen button{
   cursor:pointer;border-radius:3px;padding:11px 18px;
   border:1px solid #537c8c;background:#102632;color:#dff7ff;min-height:48px;
-  font:inherit;font-size:17px;line-height:1.5;text-align:left;white-space:normal;
+  font:inherit;font-size:var(--text-dialogue-choice);line-height:1.5;text-align:left;white-space:normal;
   touch-action:manipulation;transition:background .12s,border-color .12s;margin:0;
 }
 #root .duty-screen .duty-answer{justify-content:flex-start}
 #root .duty-screen .duty-next{color:#ffe0af;background:#302314;border-color:#be8645}
-.duty-answer span,.duty-next span{font-family:monospace;color:var(--signal)}
-#root .duty-tools button{justify-content:center;padding:6px 10px;font-size:14px;color:#bbd9e3;border-color:#395461;background:#071217;min-height:44px}
+.duty-answer span,.duty-next span{font-family:var(--font-ui);color:var(--signal)}
+#root .duty-tools button{justify-content:center;padding:6px 10px;font-size:var(--text-choice);color:#bbd9e3;border-color:#395461;background:#071217;min-height:44px}
 #root .duty-screen button:disabled{cursor:default;opacity:.55}
 #root .duty-screen button:focus-visible{outline:2px solid #ffe4af;outline-offset:2px}
 @media(hover:hover){#root .duty-screen button:enabled:hover{color:#fff;border-color:#a4ddef;background:#23414f}}
 .duty-history{position:absolute;inset:0;margin:auto;height:min(88%,760px);width:min(92%,650px);box-shadow:0 0 0 100vmax #000c;background:#071318}
-.duty-log{overflow:auto;flex:1;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+.duty-log{overflow:auto;flex:1;font-size:var(--text-body);line-height:1.7;overflow-wrap:anywhere}
 .duty-log b{display:block;margin-bottom:4px;font-size:15px}
 .duty-log p{border-bottom:1px solid var(--edge);margin:0 0 13px;padding:0 0 12px}
 @keyframes duty-in{from{opacity:.45}to{opacity:1}}
@@ -65,8 +67,8 @@
  .duty-message{padding:11px 14px}
  .duty-face{width:40px;height:40px}
  .duty-person{margin-bottom:6px}
- #root .duty-screen .duty-text{font-size:16px;line-height:1.5;min-height:0}
- #root .duty-screen button{font-size:15px;padding:5px 10px;min-height:44px}
+ #root .duty-screen .duty-text{font-size:var(--text-dialogue-choice);line-height:1.55;min-height:0}
+ #root .duty-screen button{font-size:var(--text-choice);padding:5px 10px;min-height:44px}
 }
 #root:is(.fx-off,.fx-reduced) .duty-screen *{animation:none;transition:none}
 @media(prefers-reduced-motion:reduce){#root .duty-screen *{animation:none!important;transition:none!important}}
@@ -99,9 +101,9 @@
 }
 
 /* Show the order and its reply in the same scrollable transcript. */
-.commander-line{color:#e0edf1;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;margin:10px 0}
+.commander-line{color:#e0edf1;font-size:var(--text-body);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;margin:10px 0}
 .commander-line strong{display:inline-block;color:#ffbd70;font-weight:600;margin-right:.7em}
 .duty-message .commander-line{margin-top:0;padding-bottom:9px;border-bottom:1px solid var(--edge)}
-@media(max-width:360px){.commander-line{font-size:14px}}
-.dialogue-screen .dialogue-scroll .dialogue-reply{font-size:15px;font-style:normal;line-height:1.6;color:#deeff6;background:transparent;padding:0;word-break:keep-all}
+
+.dialogue-screen .dialogue-scroll .dialogue-reply{font-size:var(--text-body);font-style:normal;line-height:1.6;color:#deeff6;background:transparent;padding:0;word-break:keep-all}
 .reply-speaker{display:inline-block;font-weight:600;color:#8dd7ec;margin-right:.7em}

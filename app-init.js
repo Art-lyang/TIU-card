@@ -240,20 +240,27 @@ var getRouteSafeguardCard=function(stats,gi,logs,tRoute){
   return getOracleSafeguardCard(stats,gi,logs,tRoute);
 };
 // Reports that were directly unlocked by a prior story decision.
-var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192','C-249','C-250'];
+var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192','C-249','C-250','LJC-REC-01','LJC-REC-04'];
 // Card-specific continuations. A delayed report becomes due on the indicated day.
 var CHOICE_STORY_LINKS=[
-  {source:'CA-005',card:'CA-012',days:1,act:1},
-  {source:'C-254',card:'C-257',days:0,act:3,dir:'left'}
+  {source:'CA-005',card:'CA-012',days:1,act:1,maxAct:1,maxDay:4},
+  {source:'C-254',card:'C-257',days:0,act:3,dir:'left'},
+  {source:'LJC-REC-01',card:'LJC-REC-02A',days:1,act:1,log:'LOG-LJC-REC-REQUEST'},
+  {source:'LJC-REC-01',card:'LJC-REC-02B',days:1,act:1,log:'LOG-LJC-REC-LOCAL'},
+  {source:'LJC-REC-02A',card:'LJC-REC-03A',days:2,act:2,log:'LOG-LJC-REC-SDAC-EXT'},
+  {source:'LJC-REC-02B',card:'LJC-REC-03B',days:2,act:2,log:'LOG-LJC-REC-LOCAL-EXT'},
+  {source:'LJC-REC-04',card:'LJC-REC-05',days:1,act:2,log:'LOG-SHELL-REVIEW-SDAC'},
+  {source:'A2-TRIAGE-01',card:'A2-TRIAGE-02A',days:0,act:2,dir:'left',edition:Act2Orders.edition,log:'LOG-A2-TRIAGE-01'},
+  {source:'A2-TRIAGE-01',card:'A2-TRIAGE-02B',days:1,act:2,dir:'right',edition:Act2Orders.edition,log:'LOG-A2-TRIAGE-01'}
 ];
 function isDirectStoryCard(id){
   return DIRECT_STORY_CARDS.indexOf(id)>=0||CHOICE_STORY_LINKS.some(function(link){return link.card===id});
 }
-function recordedCardDirection(id,day){
+function recordedCardDirection(id,day,edition){
   day=Number(day);
   if(!day||typeof Journal==='undefined')return null;
   var choices=Journal.read().filter(function(e){
-    return e&&e.t==='card'&&e.id===id&&Number(e.day)===day&&(e.d==='left'||e.d==='right');
+    return e&&e.t==='card'&&e.id===id&&Number(e.day)===day&&(!edition||e.edition===edition)&&(e.d==='left'||e.d==='right');
   });
   return choices.length===1?choices[0].d:null;
 }
@@ -270,11 +277,13 @@ function pendingDirectStory(stats,gi,logs,cooldowns,act,chosen){
   CHOICE_STORY_LINKS.forEach(function(link){
     var day=Number(cd[link.source]),card=getDefinedCard(link.card);
     if(!card||!day||stats.day<day+link.days||cd[link.card]||logs.indexOf('ONCE-'+link.card)>=0)return;
-    // The first-duty report belongs to Act I. An overdue patrol report can survive an Act boundary.
-    if(act<link.act||(link.act===1&&(act!==1||stats.day>=5)))return;
+    // A report may cross an Act boundary once requested. Keep explicit expiry rules where needed.
+    if(act<link.act||(link.maxAct&&act>link.maxAct)||(link.maxDay&&stats.day>link.maxDay))return;
+    if(link.log&&logs.indexOf(link.log)<0)return;
     if(!introOk(card,logs,stats,gi))return;
     if(link.dir){
-      var dir=chosen&&chosen.id===link.source&&day===stats.day?chosen.dir:recordedCardDirection(link.source,day);
+      var currentChoice=chosen&&chosen.id===link.source&&day===stats.day&&(!link.edition||chosen.edition===link.edition);
+      var dir=currentChoice?chosen.dir:recordedCardDirection(link.source,day,link.edition);
       if(dir!==link.dir)return;
     }
     // A directed search can find the observation post before its independent Day 17 draw window.
@@ -555,7 +564,7 @@ var clearLocalStoragePrefix=function(prefix){
 
 // 저장 실패 가시화: localStorage 차단/쿼터 초과 시 조용히 유실되는 대신 1회 배너로 알린다 (TWA/웹뷰 대비)
 var __tsSaveFailShown=false;
-var notifySaveFailure=function(){if(__tsSaveFailShown)return;__tsSaveFailShown=true;try{var en=(typeof window!=='undefined'&&window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');var d=document.createElement('div');d.id='ts-save-fail';d.textContent=en?'⚠ SAVE FAILED — progress may not persist on this device':'⚠ 저장 실패 — 이 기기에 진행 상황이 보존되지 않을 수 있습니다';d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(60,8,8,.96);color:#ffb0a8;border:1px solid rgba(255,90,72,.6);padding:8px 14px;font:12px sans-serif;border-radius:4px;max-width:92vw;text-align:center';document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}__tsSaveFailShown=false},9000)}catch(e){}};
+var notifySaveFailure=function(){if(__tsSaveFailShown)return;__tsSaveFailShown=true;try{var en=(typeof window!=='undefined'&&window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale()==='en');var d=document.createElement('div');d.id='ts-save-fail';d.textContent=en?'⚠ SAVE FAILED — progress may not persist on this device':'⚠ 저장 실패 — 이 기기에 진행 상황이 보존되지 않을 수 있습니다';d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(60,8,8,.96);color:#ffb0a8;border:1px solid rgba(255,90,72,.6);padding:8px 14px;font:12px var(--font-ui);border-radius:4px;max-width:92vw;text-align:center';document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}__tsSaveFailShown=false},9000)}catch(e){}};
 // 손상 세이브 방어: 배열 키가 비배열로 파싱되면 기본값으로 대체 (크래시 루프 차단)
 var arrOr=function(v,def){return Array.isArray(v)?v:def};
 // A card position contains the displayed card and only the cards that follow it.

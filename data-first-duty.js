@@ -3,6 +3,7 @@ var FIRST_DUTY_LINES = {
   "VN07.OPEN": {
     folder: ["부임 제안을 받던 날, 인사 담당자에게 물었다.", "The day I was offered the post, I asked the personnel officer a question."],
     pen: ["“제가 부임하면 강원 동부 작전 기록도 볼 수 있습니까?”", "“If I take the post, will I be able to read the records of the eastern Gangwon operation?”"],
+    permission: ["부임 후 정식 절차를 거쳐 열람을 신청할 수 있다는 답을 받았다. 그 답을 듣고 부임 제안을 받아들였다.", "I was told that once I took command, I could apply through the proper channels to read the records. After hearing that, I accepted the offer."],
   },
   "VN07.REPORT": {
     roster: ["교대표를 펼쳤다. 야간 순찰조 마지막 대원의 교신 시각은 적혀 있는데 복귀 시각은 비어 있었다.", "I opened the duty roster. The last guard on the night patrol had radioed in, but his return time was blank."],
@@ -251,6 +252,23 @@ var DUTY_RETURNS = {
     m5_cover:['작업 종료 보고와 인원표를 함께 올렸습니다.','I’ve attached the roster to the completion report.'],
     m5_retreat_fight:['철수 보고는 받았습니다. 교대표도 같이 보시겠습니까?','I have the withdrawal report. Would you like the duty roster too?']
   }
+};
+var DUTY_SHELL_HANDOVER = {
+  returns:{
+    eliminate:['개체가 제거됐다는 보고를 받았어요. 지휘관님이 아시는 분들의 목소리를 들으셨다고요?','I received the elimination report. You recognized some of the voices, Commander?'],
+    capture:['표본은 인계받았어요. 격리 용기 안에서도 지휘관님이 아시는 목소리가 계속 나왔다면서요?','We received the specimen. I heard it was still mimicking voices from your old squad in the case.'],
+    analyze:['음향 분석표를 확인했어요. 지휘관님이 알아들으신 목소리와 분석 결과는 구분해서 기록할게요.','I’ve seen the comparison report. I’ll keep your account of the voices separate from the analysis result.'],
+    analyzeGood:['ORACLE이 박상훈 중위와 한동혁 일병의 음성 패턴이 일치한다고 판정했어요. 이번에 확보한 현장 녹음도 같이 보관할게요.','ORACLE matched the voice patterns to Lieutenant Park and Private Han. I’ll archive the field recording from this encounter as well.'],
+    sejin_decoy:['개체는 인계받았어요. 격리 용기에 남은 발성을 나중에 다시 확인해 볼게요.','The specimen is with us. I’ll review the voices recorded from the case later.'],
+    sejinGood:['유인에 쓴 제 녹음과 개체의 발성을 분리했어요. 두 분의 옛 음성과 대조하는 일은 따로 해야 해요.','We separated my lure recording from the creature’s voice. Comparing it with the two men’s old voices is a separate task.']
+  },
+  prompt:['지휘관님이 직접 들으신 내용도 보고서에 첨부할까요? 음성 자료와 별도로 진술을 남길 수 있어요.','Would you like to attach what you heard yourself? I can keep your statement separate from the audio records.'],
+  a:['확인된 발성 기록부터 정리해 줘.','Start with the confirmed voice records.'],
+  b:['내가 들은 내용도 진술로 첨부해 줘.','Attach my account separately as well.'],
+  r0:['네. 우선 확인된 녹음과 현장 관측 결과부터 정리할게요.','Of course. I’ll start with the confirmed recordings and field observations.'],
+  r1:['네. 직접 알아들으신 목소리는 분석 결과와 구분해서 남기겠습니다.','Of course. I’ll file the voices you recognized separately from the analysis.'],
+  night0:['어제 말씀대로 확인된 발성 내용부터 정리했어요. 당시 자료를 찾으면 대조할 수 있게요.','I organized the verified voice records as you asked yesterday, so we can compare them with the old documents.'],
+  night1:['어제 말씀해 주신 내용도 별도로 남겼어요. 소리로 확인된 것과 지휘관님이 기억하시는 내용을 구분해 뒀어요.','I filed your statement separately yesterday. Your recollections and what the audio establishes are clearly marked.']
 };
 var DUTY_HANDOVER = {
   haeun:{

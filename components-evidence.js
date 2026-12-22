@@ -53,7 +53,7 @@ function renderEvidenceInsights(unlocked, compact) {
   if (!unlocked || !unlocked.length) return null;
   return h('div', { style: { marginTop: compact ? 10 : 14, paddingTop: compact ? 8 : 10,
     borderTop: '1px solid rgba(var(--ui-rgb),.08)' } },
-    h('div', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: compact ? 9 : 10,
+    h('div', { style: { fontFamily: "var(--font-ui)", fontSize: compact ? 9 : 10,
       color: 'rgba(var(--ui-rgb),.42)', letterSpacing: 1, marginBottom: 6 } },
       evidenceText('통찰: ', 'INSIGHTS: ') + unlocked.length + '/' + EVIDENCE_COMBOS.length),
     unlocked.map(function(cid) {
@@ -196,10 +196,10 @@ function EvidenceTable(p) {
 
   if (collected.length < 2) return h('div', outerProps,
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-      h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+      h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'rgba(var(--ui-rgb),.55)', letterSpacing: 2 } },
         evidenceText('조사테이블 대기', 'EVIDENCE TABLE STANDBY')),
-      h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+      h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'rgba(240,160,48,.65)', letterSpacing: 1 } },
         collected.length + '/2 · ' + evidenceText('수집 ', 'COL ') + allCollected.length)),
     h('div', { style: { fontSize: 11, color: 'rgba(var(--ui-rgb),.45)',
@@ -211,14 +211,14 @@ function EvidenceTable(p) {
   // 접힌 상태
   if (!show && !p.forceOpen) return h('div', outerProps,
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-      h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+      h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'rgba(var(--ui-rgb),.5)', letterSpacing: 2 } },
         evidenceText('조사테이블 (' + collected.length + '/' + allCollected.length + ')',
           'EVIDENCE TABLE (' + collected.length + '/' + allCollected.length + ')')),
       h('div', { onClick: function() { setShow(true) }, style: { cursor: 'pointer',
         padding: '4px 12px', border: '1px solid rgba(var(--ui-rgb),.25)',
         borderRadius: 2, background: 'rgba(var(--ui-rgb),.04)',
-        fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+        fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'var(--ui)', letterSpacing: 1 } }, '\u25BC ' + evidenceText('열기', 'OPEN'))),
     h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, opacity: 0.4 } },
       collected.slice(0, 4).map(function(ev) {
@@ -228,28 +228,28 @@ function EvidenceTable(p) {
           h('div', { style: { fontSize: 10, color: 'var(--ui-text)', lineHeight: 1.3 } }, ev.name));
       })),
     collected.length > 4 && h('div', { style: { fontSize: 9, color: 'rgba(var(--ui-rgb),.25)',
-      textAlign: 'center', marginTop: 4, fontFamily: "'Share Tech Mono',monospace" } },
+      textAlign: 'center', marginTop: 4, fontFamily: "var(--font-ui)" } },
       evidenceText('+ ' + (collected.length - 4) + '건 더 있음', '+ ' + (collected.length - 4) + ' more')),
     unlocked.length > 0 && h('div', { style: { fontSize: 9, color: 'rgba(240,160,48,.42)',
-      marginTop: 6, fontFamily: "'Share Tech Mono',monospace" } },
+      marginTop: 6, fontFamily: "var(--font-ui)" } },
       evidenceText('분석 완료 ', 'ANALYZED ') + unlocked.length));
 
   // 열린 상태: 같은 외부 사이즈, 내부 스크롤
   return h('div', outerProps,
     // 헤더
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 } },
-      h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+      h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'var(--ui)', letterSpacing: 2 } }, evidenceText('조사테이블 ', 'EVIDENCE TABLE ') + '(' + collected.length + '/' + allCollected.length + ')'),
       h('div', { style: { display: 'flex', gap: 6 } },
         h('div', { onClick: function() { var nm = viewMode === 'board' ? 'list' : 'board'; setViewMode(nm); try { localStorage.setItem('ts_evidenceView', nm) } catch (e) {} }, style: { cursor: 'pointer',
           padding: '4px 10px', border: '1px solid rgba(var(--ui-rgb),.25)',
           borderRadius: 2, background: 'rgba(var(--ui-rgb),.04)',
-          fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+          fontFamily: "var(--font-ui)", fontSize: 10,
           color: 'var(--ui)', letterSpacing: 1 } }, viewMode === 'board' ? evidenceText('목록', 'LIST') : evidenceText('보드', 'BOARD')),
         h('div', { onClick: function() { setShow(false) }, style: { cursor: 'pointer',
         padding: '4px 12px', border: '1px solid rgba(var(--ui-rgb),.25)',
         borderRadius: 2, background: 'rgba(var(--ui-rgb),.04)',
-        fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+        fontFamily: "var(--font-ui)", fontSize: 10,
         color: 'rgba(var(--ui-rgb),.6)', letterSpacing: 1 } }, '\u25B2 ' + evidenceText('닫기', 'CLOSE')))),
 
     // 스크롤 영역 (증거 카드 + 결과)
@@ -270,7 +270,7 @@ function EvidenceTable(p) {
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 } },
               h('span', { style: { width: 6, height: 6, borderRadius: '50%',
                 background: isSel ? cc : 'rgba(var(--ui-rgb),.2)', flexShrink: 0 } }),
-              h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 8,
+              h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 8,
                 color: cc, letterSpacing: 0.5 } }, catName[ev.cat] || '')),
             h('div', { style: { fontSize: 11, color: isSel ? 'var(--ui)' : 'var(--ui-text)',
               lineHeight: 1.4 } }, ev.name),
@@ -287,7 +287,7 @@ function EvidenceTable(p) {
                 border: '1px dashed rgba(var(--ui-rgb),.12)', borderRadius: 2 } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 } },
                 h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: 'rgba(var(--ui-rgb),.2)', flexShrink: 0 } }),
-                h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 8, color: cc, letterSpacing: 0.5 } }, (catName[ev.cat] || '') + ' ✓')),
+                h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 8, color: cc, letterSpacing: 0.5 } }, (catName[ev.cat] || '') + ' ✓')),
               h('div', { style: { fontSize: 11, color: 'var(--ui-text)', lineHeight: 1.4 } }, ev.name));
           });
         })()),
@@ -295,21 +295,21 @@ function EvidenceTable(p) {
       // 결과 표시
       result && result.success && h('div', { style: { marginTop: 4, padding: '10px 12px',
         background: 'rgba(var(--ui-rgb),.045)' } },
-        h('div', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 9,
+        h('div', { style: { fontFamily: "var(--font-ui)", fontSize: 9,
           color: 'var(--ui)', letterSpacing: 1, marginBottom: 4 } },
           '\u25B8 ' + result.combo.name),
         h('div', { style: { fontSize: 12, color: 'var(--ui-text)',
           lineHeight: 1.6 } }, result.combo.result),
         result.wasNew &&
           h('div', { style: { fontSize: 9, color: 'var(--ui)', marginTop: 6,
-            fontFamily: "'Share Tech Mono',monospace" } }, '+ NEW INSIGHT UNLOCKED'),
+            fontFamily: "var(--font-ui)" } }, '+ NEW INSIGHT UNLOCKED'),
         h('div', { style: { fontSize: 9, color: 'rgba(var(--ui-rgb),.42)', marginTop: 6,
-          fontFamily: "'Share Tech Mono',monospace" } },
+          fontFamily: "var(--font-ui)" } },
           evidenceText('사용한 자료는 활성 목록에서 정리되고, 원본은 로그 탭에 보존됩니다.',
             'Used records are removed from the active list; source logs remain in Logs.')),
         h('div', { onClick: reset, style: { marginTop: 8, fontSize: 10,
           color: 'rgba(var(--ui-rgb),.4)', cursor: 'pointer',
-          fontFamily: "'Share Tech Mono',monospace" } }, '[ RESET ]')),
+          fontFamily: "var(--font-ui)" } }, '[ RESET ]')),
 
       result && !result.success && h('div', { style: { marginTop: 4, padding: '8px 12px',
         background: 'rgba(255,68,68,.03)' } },
@@ -317,7 +317,7 @@ function EvidenceTable(p) {
           lineHeight: 1.5 } }, evidenceFailText(selected)),
         h('div', { onClick: reset, style: { marginTop: 6, fontSize: 10,
           color: 'rgba(var(--ui-rgb),.4)', cursor: 'pointer',
-          fontFamily: "'Share Tech Mono',monospace" } }, '[ RESET ]')),
+          fontFamily: "var(--font-ui)" } }, '[ RESET ]')),
 
       // 해금된 조합 목록
       renderEvidenceInsights(unlocked, true)),
@@ -327,12 +327,12 @@ function EvidenceTable(p) {
       justifyContent: 'space-between', marginTop: 8, paddingTop: 6,
       borderTop: '1px solid rgba(var(--ui-rgb),.08)' } },
       h('span', { style: { fontSize: 10, color: 'rgba(var(--ui-rgb),.4)',
-        fontFamily: "'Share Tech Mono',monospace" } },
+        fontFamily: "var(--font-ui)" } },
         evidenceText('선택: ', 'SELECTED: ') + selected.length + '/' + maxSel),
       selected.length >= 2 && h('div', { onClick: submit,
         style: { padding: '6px 14px', cursor: 'pointer',
           border: '1px solid rgba(var(--ui-rgb),.3)', background: 'rgba(var(--ui-rgb),.05)',
-          fontFamily: "'Share Tech Mono',monospace", fontSize: 10,
+          fontFamily: "var(--font-ui)", fontSize: 10,
           color: 'var(--ui)', letterSpacing: 1 } }, evidenceText('분석', 'ANALYZE')))
   );
 }

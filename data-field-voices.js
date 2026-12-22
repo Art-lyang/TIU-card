@@ -379,17 +379,20 @@ var FieldVoices=(function(){
   function emergency(f,t,say){
     var n=f.node;
     if(f.id==='M-E01'){
-      if(n==='start')return t('남측 게이트에서 무전이 왔다. 근무조가 입을 떼기도 전에 누군가 수화기에 바짝 붙어 속삭인다.\n\n“열어 줘. 나야. 추워.”\n\n','A call from the south gate. Before the watch can speak, someone whispers right into the handset.\n\n“Open up. It’s me. I’m cold.”\n\n')+
-        say('doyun','지휘관님, 근무조가 아는 목소리랍니다. 아직 얼굴을 본 사람은 없습니다.','Commander, the watch knows the voice. Nobody’s seen a face yet.',
-          '[게이트 초소] 음성 수신. 인원 식별 불가.','[Gate post] Voice received. No visual identification.');
-      if(n==='suppress')return t('조명탄 아래서 목에 구멍이 뚫린 외골격이 드러난다. 사격이 끝나고도 5초 동안 목소리가 이어진다.\n\n난간을 잡고 주저앉은 대원이 입술을 달싹인다. “우리 형 목소리였습니다.”\n\n이중철 “교대해 줘. 내가 옆에 있겠다.”',
-        'A flare reveals a hole in the creature’s armoured throat. The voice keeps speaking for five seconds after the shots stop.\n\nA guard sinks against the rail. “That was my brother’s voice.”\n\nLee “Relieve him. I’ll sit here with him.”');
+      if(n==='start')return t('남측 게이트 근무조에서 무전이 왔다. 그 너머로 여러 사람의 목소리가 들려온다.\n\n“열어 줘. 나야. 추워.”\n\n“대위님, 들리십니까?”\n“...포인트 확보 완료. 이상.”\n\n한동혁의 목소리와 박상훈 중위의 보고가 떠올랐다. 무전 너머의 목소리는 그들과 닮아 있었다.\n\n',
+        'The south gate watch calls in. Several voices filter through the radio.\n\n“Open up. It’s me. I’m cold.”\n\n“Captain, do you read me?”\n“…Point secured. Over.”\n\nI remember Han’s voice and Lieutenant Park’s report. The voices on the radio sound like theirs.\n\n')+
+        say('doyun','지휘관님, 근무조도 아는 목소리를 들었다고 합니다. 아직 게이트 밖 인원은 확인되지 않았습니다.','Commander, the watch recognized voices too. No one outside the gate has been identified.',
+          '[게이트 초소] 음성 수신. 인원 식별 불가.','[Gate post] Voice received. No visual identification.')+
+        t('\n이중철 “게이트는 열지 마. 대원 위치부터 확인해.”','\nLee “Keep the gate closed. Account for our people.”');
+      if(n==='suppress')return t('조명탄 아래서 목에 구멍이 뚫린 외골격이 드러난다. 사격이 끝나고도 5초 동안 목소리가 이어진다.\n\n난간을 붙잡은 대원이 고개를 숙인다. “제 형 목소리였습니다.”\n\n이중철 “교대해 줘. 내가 옆에 있겠다.”\n\n박 중위의 보고처럼 들렸던 구절도 현장 진술에 남긴다.',
+        'A flare reveals a hole in the creature’s armoured throat. The voices continue for five seconds after the shots stop.\n\nA guard grips the rail and lowers his head. “That was my brother’s voice.”\n\nLee “Relieve him. I’ll stay with him.”\n\nI include what sounded like part of Park’s report in my field statement.');
       if(n==='contain')return t('근무조가 빠지자 스피커에서 잡음이 쏟아진다. 목소리가 묻힌 순간, 게이트 옆으로 몸을 빼던 개체가 포위망에 걸린다.\n\n',
         'The watch pulls back. Static pours from the speakers. As the voices fade, the creature slips sideways into our cordon.\n\n')+
-        say('haeun','근무조 전원 확인했습니다. 한 명씩 이름을 대는 것까지 직접 들었습니다.','The whole watch is accounted for. I heard each person answer to their own name.',
-          '[근무 일지] 근무조 전원 복귀. 추가 부상 없음.','[Watch log] All staff back. No further injuries.');
-      return t('[ORACLE: 실종자 명부와 일치하는 음성 다수. 차단벽을 올리십시오.]\n\n벽 너머에서 사격이 끝나자 대조표가 뜬다. 이름 옆에 붙은 건 음성 일치율뿐이다.\n\n이중철 “실종자 명부는 그대로 둬.”',
-        '[ORACLE: Multiple voice matches on the missing list. Raise the barrier.]\n\nWhen the firing stops beyond the wall, a table appears. Beside each name, only a voice match score.\n\nLee “Leave the missing list as it is.”');
+        say('haeun','근무조 전원 확인했습니다. 다친 대원은 없습니다.','The whole watch is accounted for. Nobody was hurt.',
+          '[근무 일지] 근무조 전원 복귀. 추가 부상 없음.','[Watch log] All staff back. No further injuries.')+
+        t('\n\n잡음을 틀기 전에 들은 박 중위의 보고와 비슷한 구절을 따로 적어 두었다.','\n\nI make a separate note of the fragment that sounded like Park’s report before the static began.');
+      return t('[ORACLE: 인근 실종자 명부와 일치하는 음성 다수. 강원 동부 작전 기록과 유사한 구간이 확인되었습니다. 차단벽을 올리십시오.]\n\n원거리에서 제압한 뒤 대조표가 도착한다. 박 중위의 보고처럼 들렸던 구절에 표시가 돼 있었다. 당시 공격 개체를 식별할 자료는 없었다.\n\n이중철 “실종자 명부는 그대로 둬. 당시 교신과 닮은 구간도 기록해.”',
+        '[ORACLE: Multiple voice matches on the nearby missing list. One passage resembles eastern Gangwon records. Raise the barrier.]\n\nAfter neutralization at range, the comparison table arrives. The fragment that sounded like Park’s report is marked. The old attacker remains unidentified.\n\nLee “Leave the missing list as it is. Mark the passage that resembles the old call.”');
     }
     if(f.id==='M-E02'){
       if(n==='start')return t('흡입구 격자가 하층 통로 바닥에 떨어져 있다. 볼트가 빠진 자리에 물이 뚝뚝 떨어진다.\n\n',

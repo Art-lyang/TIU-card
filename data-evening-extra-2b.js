@@ -133,3 +133,20 @@ EVENING_CHATS.push(
       "지휘관님께는 한번 보여 드리고 싶어요."
     ] }
 );
+
+// The old operation can be discussed only after Kang's team records have been obtained.
+EVENING_CHATS.push({
+  char:'강도윤', act:[2,3], dayMin:6, dayMax:24,
+  responseKey:'doyun_gangwon_record', priority:'event',
+  condFn:function(ctx){
+    var logs=ctx.logs||[];
+    return ctx.day<=24&&!isOfficerAbsent('doyun',logs)&&
+      (logs.indexOf('LOG-LJC-REC-FIELD-SHARED')>=0||logs.indexOf('LOG-LJC-REC-FIELD-PRIVATE')>=0)&&
+      logs.indexOf('LOG-LJC-REC-TALK')<0&&logs.indexOf('LOG-LJC-REC-CLOSE')<0;
+  },
+  lines:["지휘관님, 전에 드린 강원도 작전 기록 말입니다.", "제가 확인한 건 저희 팀 상황뿐이라 박 중위 분대가 어떻게 됐는지는 모르겠습니다.", "그때부터 계속 실종된 대원들을 찾고 계셨습니까?"]
+});
+EVENING_RESPONSES['doyun_gangwon_record']={
+  a:{"label": "그래. 그날 사라진 대원들한테 무슨 일이 있었는지 알고 싶네.", "trust": 5, "reply": "예. 당시 기록으로 확인한 내용과 제 기억은 구분해 두겠습니다.", "log": "LOG-LJC-REC-TALK"},
+  b:{"label": "오늘은 여기까지 하지. 자료는 고맙네.", "trust": 1, "reply": "예. 다시 필요하시면 말씀해 주십시오.", "log": "LOG-LJC-REC-CLOSE"}
+};

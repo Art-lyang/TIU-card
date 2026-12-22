@@ -27,25 +27,25 @@ var CARDS_RESIST_HINT = [
     right: { label: "본부 보고대로 올려라", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
 
   // RH-02: 강도윤 비공식 파견 (GI 감소 + t·o 동시 유지)
-  { id: "RH-02", act: [2,3], priority: "중", tag: "resist-balance",
+  { id: "RH-02", choiceEdition:"act2-orders-535", flow:"conspiracy", act: [2,3], priority: "중", tag: "resist-balance",
     req: function(s,g,logs){ return s.day >= 10 && g <= 35 },
-    msg: "강도윤이 비공식 루트로 보고합니다.\n\n\"외곽 순찰 중에 — ORACLE 카메라가 닿지 않는 구역을 발견했습니다.\n보고서에는 정상 코스로 넣겠습니다.\"\n\n\"그렇게 해두면, 필요할 때 블라인드 포인트로 쓸 수 있습니다.\"",
-    left:  { label: "그렇게 기록해 둬라", fx: { c: 1, r: 0, t: 1, o: 0 }, g: -3, log: "LOG-RH-BLINDSPOT" },
-    right: { label: "ORACLE 지침대로 전체 기록", fx: { c: 0, r: 0, t: -1, o: 2 }, g: 2 } },
+    msg: "강도윤이 순찰 지도에서 외곽의 한 구간을 짚었다.\n\n“이쪽은 중앙 감시 카메라가 닿지 않습니다. 현장조가 직접 경계할 수는 있습니다. 중앙 감시 목록에 등록해서 장비를 보강할 수도 있지만, 그러면 이쪽으로 이동하는 인원도 계속 기록됩니다.”",
+    left:  { label: "현장조가 직접 경계해. 지부 지도에만 표시하게.", fx: { c: 1, r: 0, t: 1, o: 0 }, g: -3, log: "LOG-RH-BLINDSPOT", resultMsg: "현장조에 해당 구간의 경계를 맡기고 카메라 사각지대를 지부 순찰 지도에만 표시했다." },
+    right: { label: "중앙 감시에 등록하고 장비 보강을 요청해.", fx: { c: 0, r: 0, t: -1, o: 2 }, g: 2, resultMsg: "사각지대를 중앙 감시망 관리 항목에 추가해 장비 보강을 요청했다." } },
 
   // RH-03: 윤세진 의료 기록 이중화 (t 상승 + o 유지)
-  { id: "RH-03", act: [2,3], priority: "중", tag: "resist-balance",
+  { id: "RH-03", choiceEdition:"act2-orders-535", flow:"conspiracy", act: [2,3], priority: "중", tag: "resist-balance",
     req: function(s,g,logs){ return s.day >= 9 && g <= 35 },
-    msg: "윤세진이 진료 기록을 정리하며 말합니다.\n\n\"공식 기록 외에 — 제가 개인적으로 보관하는 케이스가 있어요.\n ORACLE은 '정상 범위'라고 분류했지만, 저는 패턴이 보입니다.\"\n\n\"정식 보고와 별개로 남겨둘까요?\"",
-    left:  { label: "보관해라. 형식은 정식대로", fx: { c: 0, r: 0, t: 2, o: 0 }, g: -2, log: "LOG-RH-MEDICAL" },
-    right: { label: "ORACLE 분류를 따른다", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1 } },
+    msg: "윤세진이 진료 기록 두 장을 보여 준다.\n\n“ORACLE에서는 정상 범위라고 판정했는데 같은 증상을 호소하며 다시 온 대원들이 있어요. 의무실에서 재진 명단을 따로 관리하면 계속 경과를 볼 수 있습니다. 중앙에 진료 자료 전체를 넘기면 추가 진단 지원은 받기 쉽겠지만, 개인 기록도 함께 넘어가요.”",
+    left:  { label: "의무실에서 재진 명단을 따로 관리해.", fx: { c: 0, r: 0, t: 2, o: 0 }, g: -2, log: "LOG-RH-MEDICAL", resultMsg: "의무실에 해당 대원들의 재진 명단과 경과 관찰 기록을 별도로 보관하도록 지시했다." },
+    right: { label: "중앙 의료망에 자료를 보내 추가 진단을 받아.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, resultMsg: "추가 진단을 위해 해당 진료 자료를 중앙 의료망에 제공하도록 승인했다." } },
 
   // RH-04: 임재혁 시스템 모니터링 (o 상승 + GI 감소 — 지식형 저항)
-  { id: "RH-04", act: [2,3], priority: "중", tag: "resist-balance",
+  { id: "RH-04", choiceEdition:"act2-orders-535", flow:"conspiracy", act: [2,3], priority: "중", tag: "resist-balance",
     req: function(s,g,logs){ return s.day >= 12 && g <= 35 },
-    msg: "임재혁이 콘솔에서 고개를 듭니다.\n\n\"ORACLE 쿼리 패턴을 역분석해두고 있습니다.\n\n당국에 걸릴 걸 최소화하면서 — 시스템 내부를 더 볼 수 있어요.\"\n\n\"이건 운영자로서 해야 할 일이기도 합니다.\"",
-    left:  { label: "분석 계속", fx: { c: 0, r: 0, t: 1, o: 1 }, g: -3, log: "LOG-RH-QUERYMAP" },
-    right: { label: "정식 승인 후에 해라", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
+    msg: "임재혁이 ORACLE에 같은 질의를 보낸 두 기록을 보여 준다.\n\n“응답이 돌아오는 경로가 다릅니다. 이 질의 경로를 유지하면 서버가 어떤 순서로 답을 내리는지 더 살펴볼 수 있습니다. 지금 차단하면 업무망은 보호할 수 있지만 비교할 기록은 끊깁니다.”",
+    left:  { label: "경로를 유지하고 질의·응답 시각을 기록해.", fx: { c: 0, r: 0, t: 1, o: 1 }, g: -3, log: "LOG-RH-QUERYMAP", resultMsg: "업무망에 직접 개입하지 않고 요청과 응답의 경로 및 시각을 별도로 기록하도록 했다." },
+    right: { label: "해당 경로를 차단하고 정식 점검을 요청해.", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1, resultMsg: "확인되지 않은 질의 경로를 차단하고 정식 점검을 요청했다. 해당 회선의 비공식 분석은 종료했다." } },
 
   // RH-05: ORACLE 자체 오류 보고 (o 대폭 상승 + GI 감소)
   { id: "RH-05", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], priority: "상", tag: "resist-balance",

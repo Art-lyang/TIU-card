@@ -24,7 +24,7 @@ var CARDS_SESSION_PACKS = [
     right: { label: "ORACLE 격리 프로토콜로 인계", fx: { c: 1, r: 0, t: -1, o: 2 }, g: 2, log: "LOG-MS-WITNESS-ORACLE" }
   },
   {
-    id: "GOV-ORC-01", act: [2, 3], priority: "상", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "comms",
+    id: "GOV-ORC-01", choiceEdition:"act2-orders-535", act: [2, 3], priority: "상", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "comms",
     req: function(s,g,logs){
       return s.day >= 16 ||
         (s.day >= 12 && (
@@ -35,9 +35,9 @@ var CARDS_SESSION_PACKS = [
           logs.includes("LOG-KR-HOSPITAL-FAMILY")
         ));
     },
-    msg: "기지 주변 마을에서 야간 습격 보고가 들어왔습니다.\n\n가해 세력은 스스로를 '해진회'라고 불렀습니다. 방벽을 열어야 한다며 주민 대피소를 습격했고, 일부는 통신 중계기를 먼저 부쉈습니다.\n\n지방청은 한국지부가 사전에 징후를 감지했는지 질의합니다.\n\n서하은: \"이건 민간 치안 사건이지만, 우리 봉쇄선과 붙어 있습니다. 정부가 우리 기록을 요구할 겁니다.\"",
-    left: { label: "현장 기록을 지방청에 공유", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1, log: "LOG-GOV-HAEJIN-LOCAL" },
-    right: { label: "ORACLE 요약본만 전달", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, log: "LOG-GOV-HAEJIN-ORACLE" }
+    msg: "기지 주변 마을에서 스스로를 해진회라 부르는 집단이 방벽 개방을 요구하며 주민 대피소를 습격했다는 보고가 들어왔다. 통신 중계기 일부도 파손됐다.\n\n지방청은 한국지부가 사전에 징후를 감지했는지 질의했다.\n\n서하은 “피해 확산을 막으려면 이동 방향과 감지 시각은 바로 알려 주는 게 좋겠습니다. 하지만 초소 위치나 대원 이름까지 넘길 수는 없습니다. 우선 확인된 내용만 공식 회신하고 상세 자료는 정식 요청을 기다릴 수도 있습니다.”",
+    left: { label: "민감 항목을 가리고 시각과 이동 경로를 보내.", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1, log: "LOG-GOV-HAEJIN-LOCAL", resultMsg: "초소의 세부 위치와 대원 신원을 가리고, 수사에 필요한 현장 감지 시각과 이동 방향을 지방청에 전달했다." },
+    right: { label: "확인된 사실만 먼저 공식 회신해.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, log: "LOG-GOV-HAEJIN-ORACLE", resultMsg: "현재 확인된 피해 및 감지 범위를 ORACLE 공식 요약으로 회신했다. 상세 기록의 제출은 정식 자료 요청을 기다리기로 했다." }
   },
   {
     id: "GOV-ORC-02", act: [3], priority: "상", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "restricted",
@@ -54,11 +54,11 @@ var CARDS_SESSION_PACKS = [
     right: { label: "ORACLE 지휘체계로 답변 통일", fx: { c: 0, r: 0, t: -1, o: 2 }, g: 2, log: "LOG-GOV-BRANCH-ORACLE" }
   },
   {
-    id: "GOV-ORC-04", act: [2, 3], priority: "중", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "comms",
+    id: "GOV-ORC-04", choiceEdition:"act2-orders-535", act: [2, 3], priority: "중", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "comms",
     req: function(s,g,logs){ return s.day >= 13 && !logs.includes("LOG-GOV-BRIEF-LOCAL") && !logs.includes("LOG-GOV-BRIEF-ORACLE") },
-    msg: "지자체 합동 브리핑 요청이 들어왔습니다.\n\n주제는 방벽 인근 대피소 운영 지침입니다. 표면적으로는 민간 안내문이지만, 질문지는 한국지부가 어느 선까지 현장 판단을 하는지 묻고 있습니다.\n\n서하은: \"대피소 안내문처럼 보이지만, 사실상 권한 확인입니다. 너무 본부 표준안처럼 쓰면 주민들이 이해하지 못하고, 너무 현장식으로 쓰면 본부가 싫어할 겁니다.\"",
-    left: { label: "현장 언어로 브리핑 초안 작성", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1, log: "LOG-GOV-BRIEF-LOCAL" },
-    right: { label: "본부 표준 문안만 제출", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, log: "LOG-GOV-BRIEF-ORACLE" }
+    msg: "지자체에서 방벽 인근 대피소 운영 지침에 관해 합동 브리핑을 요청했다.\n\n서하은 “주민들이 실제 대피 경로와 출입 제한 구간을 묻고 있습니다. 담당관을 보내 직접 설명하면 질문에 답할 수 있지만, 답변을 어느 선까지 할지 미리 정해야 합니다. 승인된 안내문과 신고 창구만 먼저 전달하는 방법도 있습니다.”",
+    left: { label: "담당관을 보내 직접 설명하고 질문받게.", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -1, log: "LOG-GOV-BRIEF-LOCAL", resultMsg: "지자체 브리핑에 담당관을 파견했다. 대피 절차 위주로 설명하고 기지 세부 운영 정보는 답변에서 제외하도록 했다." },
+    right: { label: "승인된 안내문과 신고 연락망을 보내.", fx: { c: 0, r: 0, t: -1, o: 1 }, g: 1, log: "LOG-GOV-BRIEF-ORACLE", resultMsg: "본부에서 승인한 대피 안내문과 신고 연락망을 지자체에 전달했다. 추가 질의는 정식 연락 창구로 접수하도록 했다." }
   },
   {
     id: "GOV-ORC-05", act: [3], priority: "중", once: true, tag: "gov-oracle-suspicion", sessionPack: "GOV_ORACLE_SUSPICION", bg: "restricted",
@@ -90,8 +90,8 @@ if (typeof ORACLE_LOGS !== "undefined") {
     { id: "LOG-GOV-AUDIT-ORACLE", title: "국방부 질의 ORACLE 라인 통일", content: "국방부 질의 회신을 ORACLE 지휘 라인으로 통일했다. 평가 안정성은 유지되었으나 정부 측 의심은 해소되지 않았다." },
     { id: "LOG-GOV-BRANCH-LOCAL", title: "한국 비상시설 권한 명시", content: "정부 연락관에게 한국지부가 한국 비상시설로서 현장 판단 권한을 가진다고 명시했다. ORACLE 지휘체계와의 긴장이 공식 기록에 남았다." },
     { id: "LOG-GOV-BRANCH-ORACLE", title: "ORACLE 현장 노드 답변", content: "정부 연락관 질의에 ORACLE 지휘체계를 우선한다는 답변을 제출했다. 본부 평가는 안정되었지만 한국 정부 라인의 정기 점검 가능성이 높아졌다." },
-    { id: "LOG-GOV-BRIEF-LOCAL", title: "지자체 브리핑 현장 초안", content: "방벽 인근 대피소 운영 지침을 주민이 이해할 수 있는 현장 언어로 작성했다. 신뢰는 보강되었지만 본부 표준 문안과의 차이가 남았다." },
-    { id: "LOG-GOV-BRIEF-ORACLE", title: "지자체 브리핑 표준 문안", content: "지자체 합동 브리핑에 본부 표준 문안을 제출했다. 본부 평가는 안정되었지만 현장과 주민에게는 설명 부족으로 남았다." },
+    { id: "LOG-GOV-BRIEF-LOCAL", title: "지자체 대피 안내 및 현장 협의", content: "방벽 인근 대피소 운영 지침을 주민이 이해할 수 있도록 지역 기관과 협의했다. 전달 방식은 해당 지시 기록을 확인한다." },
+    { id: "LOG-GOV-BRIEF-ORACLE", title: "지자체 대피 안내문 전달", content: "지자체에 본부 표준 대피 안내를 전달했다. 안내 범위와 연락 방식은 해당 지시 기록을 확인한다." },
     { id: "LOG-GOV-SHELTER-RAW", title: "대피소 CCTV와 센서 공백 제출", content: "방벽 인근 대피소 CCTV 시간대와 한국지부 센서 공백 기록을 함께 제출했다. 정부 라인은 사건을 한국지부의 감지 책임과 연결하기 시작했다." },
     { id: "LOG-GOV-SHELTER-ORACLE", title: "대피소 드론 항적 별도 격리", content: "대피소 상공의 미식별 드론 항적을 ORACLE 분류 체계 안에서 별도 격리했다. 공식 노출은 줄었지만 원본 대조 요구 가능성이 남았다." },
     { id: "LOG-GOV-INSPECT-LIMITED", title: "합동 점검 제한 허용", content: "합동 점검반에 제한 구역을 나눈 현장 점검을 허용했다. 신뢰 회복 가능성이 생겼으나 환자 기록과 격리 기록 보호 부담이 커졌다." },

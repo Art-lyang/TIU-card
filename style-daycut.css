@@ -5,7 +5,7 @@
    탭: 리포트 전=리포트로 속행 / 리포트=닫기 — 느긋한 자동 진행은 탭 스킵 전제.
    튜닝 지점: 홀드=dcOut delay(7.85s)+app.js 타이머(8600ms), 단계 전환=stage 타이머(1400/4200ms). */
 .daycut{position:fixed;inset:0;z-index:220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;
-  background:rgba(3,7,8,.94);font-family:'Share Tech Mono',monospace;
+  background:rgba(3,7,8,.94);font-family:var(--font-ui);
   animation:dcIn .25s ease both,dcOut .45s ease 7.85s both}
 /* ── 1·2단계: 업무 종료 + 리포트 생성 로딩 ── */
 .daycut-pre{display:flex;flex-direction:column;align-items:center;gap:10px}

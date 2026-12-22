@@ -211,10 +211,10 @@ var B3Briefing=(function(){
         'The field team inspected the wall behind B2 listed on an old maintenance sheet.\n\nThey found a concealed entrance and a marker reading B3. There is another level missing from the plans.');
       if(id==='C-320')return record('서하은의 서류철에 지시서 두 장이 나란히 꽂혀 있습니다.\n\n우리 지부와 해외 지부가 보고한 수치는 같은데 ORACLE이 내린 지시는 다릅니다. 정식으로 보고하기 전에 사본을 남길 수 있습니다.',
         'I find two orders in Seo’s files.\n\nAn overseas branch reported the same figures we did, yet ORACLE’s orders differ. I can keep a copy before filing a report.');
-      if(id==='A2-FORESHADOW-02')return record('서하은이 보고서 초안에 원본 세 부를 첨부해 뒀습니다.\n\n요약만 봐서는 외부 자료와 지부 기록, 현장 보고를 구분하기 어렵습니다.',
-        'Seo attached three sources to her draft.\n\nThe summary makes it hard to tell incoming messages, branch records and field reports apart.');
-      if(id==='A2-TRIAGE-01')return record('서하은이 표시해 둔 복귀 시각이 눈에 띕니다.\n\n이 시각 이후에도 같은 순찰조가 초소에서 무전을 보냈습니다. 실제 복귀 시각을 확인하려면 원본을 찾아봐야 합니다.',
-        'Seo marked the patrol’s return time.\n\nThere were calls from the same patrol at the post after that time. Only the original records can settle the discrepancy.');
+      if(id==='A2-FORESHADOW-02')return record('서하은이 남긴 보고서 초안 옆에 외부 제보, 지부 기록, 순찰 보고가 따로 놓여 있다.\n\n출처를 부록에 첨부하면 확인 범위를 구분할 수 있다. 다만 외부 협조 경위까지 공식 기록에 남게 된다.',
+        'Seo’s draft is accompanied by the outside tips, branch records and patrol reports.\n\nAn appendix identifying the sources would distinguish what has been verified, but it would also reveal the circumstances of outside assistance.');
+      if(id==='A2-TRIAGE-01')return record('복귀 대장과 초소 교신 기록에 서하은이 표시해 둔 시각이 다르다. 복귀 처리 뒤에도 같은 조가 무전을 보냈다.\n\n암호화 통신망에 장애가 있어 비상 회선만 쓸 수 있다. 지금 호출하면 순찰조의 위치가 노출될 수 있다. 내일 새벽 교대조에게 현장에서 확인하게 하면 추가 송신은 피할 수 있지만 그때까지 안전을 확인할 수 없다.',
+        'Seo marked a discrepancy between the return roster and radio traffic from the post. The same patrol called after its reported return.\n\nThe encrypted communications network is down, leaving only the emergency channel. Calling now could disclose the patrol’s position. The relief team can verify them in person at dawn tomorrow, but their safety will remain unconfirmed until then.');
       return record('서하은이 작성한 일일 보고서에 밑줄이 그어져 있습니다.\n\nORACLE 기록이 몇 밀리초씩 끊긴 곳이 여럿입니다. 업무에는 지장이 없었습니다.',
         'Seo underlined several gaps in ORACLE’s log.\n\nEach lasted a few milliseconds. None affected operations.');
     }
@@ -229,8 +229,8 @@ var B3Briefing=(function(){
         'The incoming signal passed through another relay near the rear service corridor on B2.\n\nPower readings could help establish when it was active.');
       if(id==='A4-B3-LINE-01')return record('오늘 밤 바뀐 배치를 현장에 전달하려던 중 미등록 회선에서 응답이 왔습니다.\n\n교대 전에 배치표를 보낼 수 있는 예비 회선입니다. ORACLE 등록 목록에는 없는 회선입니다.',
         'An unregistered backup line answers as we try to reach the field teams.\n\nWe can send tonight’s assignments before the shift change, but the line isn’t registered with ORACLE.');
-      if(id==='A2-FORESHADOW-01')return record('새벽에 수신한 통신 한 건이 외부 중계기를 거쳤습니다.\n\nORACLE 기록에는 이 중계기가 없습니다. 발신지는 아직 확인되지 않았습니다.',
-        'One transmission before dawn passed through an outside relay.\n\nThe relay is missing from ORACLE’s log. The sender is unknown.');
+      if(id==='A2-FORESHADOW-01')return record('새벽 수신 기록에 ORACLE 목록에 없는 외부 중계기가 있다. 발신지는 확인되지 않았다.\n\n경로를 차단하면 추가 신호를 막을 수 있다. 다만 같은 경로를 다시 쓰는 송신자는 확인하기 어려워진다.',
+        'A transmission before dawn passed through a relay absent from ORACLE’s list. The sender is unknown.\n\nBlocking the route would stop further signals, but it would make it harder to identify anyone using the same route.');
       return record('단말기 점검 기록에 펌웨어 버전 번호가 적혀 있습니다.\n\n공식 배포 이력에 없는 버전입니다.',
         'The terminal inspection lists a firmware version missing from the release history.');
     }

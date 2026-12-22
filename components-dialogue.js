@@ -80,6 +80,7 @@ function ConnectingGate(p){
 function Dialogue(p){
   var d=p.dialogue,overlay=getDialogueOverlay(d);
   var lines=(overlay&&overlay.lines)||d.lines;
+  if(d.id==='dlg_sejin_04')lines=FieldOfficers.signalDialogue(p.logs||[],getLocale()==='en')||lines;
   var choices=d.choices;
   if(overlay&&Array.isArray(overlay.choices)){
     choices=d.choices.map(function(base,i){
@@ -143,6 +144,7 @@ function LogViewer(p){
   var help=useRlabHelp('ts_journalHelpSeen',false);
   var LJ=function(ko,en){return isEn?en:ko};
   var helpRows=[
+    [LJ('특재사 통신','SDAC COMMS'),LJ('이번 회차에 제출한 보고, 후속 회신 및 수신 전문을 확인할 수 있습니다.','Review this session’s filed reports, responses and received dispatches.')],
     [LJ('공식 기록','DATABASE'),LJ('ORACLE 데이터베이스에 동기화된 공식 기록입니다. 해금된 LOG를 열람합니다.','Official records synced to the ORACLE database. Browse unlocked logs here.')],
     [LJ('지휘관 메모','JOURNAL'),LJ('ORACLE에 동기화되지 않는 사적 일지입니다. 선택·기록 갱신·현장 대응이 DAY별로 쌓이고, 하루 끝에 짧은 소회가 남습니다.','A private journal never synced to ORACLE. Choices, record updates, and field responses stack by day, each closed with a short note.')],
     [LJ('관련 메모','RELATED NOTES'),LJ('공식 기록 아래에서 이번 회차에 내린 지시나 현장 결과를 따로 확인할 수 있습니다. 새 회차를 시작하면 지휘관 메모도 새로 시작합니다.','Some records have a separate note with your order or the field outcome. The journal starts fresh each run.')]
@@ -198,7 +200,7 @@ function LogViewer(p){
   }
   var isJr=vmode==='journal'&&typeof CommanderJournal==='function';
   var modeTabs=h('div',{className:'vw-tabs',style:{marginBottom:6,alignItems:'center'}},
-    p.sdac&&h('button',{className:'vw-tab sd-tab'+(vmode==='sdac'?' active':''),onClick:function(){setVmode('sdac')}},isEn?'SDAC':'정기보고'),
+    p.sdac&&h('button',{className:'vw-tab sd-tab'+(vmode==='sdac'?' active':''),onClick:function(){setVmode('sdac')}},isEn?'SDAC COMMS':'특재사 통신'),
     h('button',{className:'vw-tab'+(vmode==='db'?' active':''),onClick:function(){setVmode('db')}},isEn?'ORACLE DATABASE':'공식 기록'),
     h('button',{className:'vw-tab'+(vmode==='journal'?' active':''),onClick:function(){setVmode('journal')}},isEn?'COMMANDER\'S JOURNAL':'지휘관 메모'),
     h('span',{style:{marginLeft:'auto'}},h(RlabHelpButton,{onClick:help.show,title:LJ('기록 화면 안내','Records guide')})));
@@ -209,7 +211,7 @@ function LogViewer(p){
       h('div',{className:'vw-panel'},
         h('div',{className:'vw-panel-h'},vmode==='sdac'?'// SDAC':isJr?'// PRIVATE MEMO — L4 CLEARANCE':'// ORACLE DATABASE',h('span',null,vmode==='sdac'?(isEn?'THIS SESSION':'이번 회차'):isJr?(isEn?'NOT SYNCED TO ORACLE':'ORACLE 미동기화'):(ulAll.length+'/'+vLogs.length+(isEn?' UNLOCKED':' 해금')))),
         modeTabs,
-        vmode==='sdac'?h(SDACRecords,{sdac:p.sdac}):isJr?h(CommanderJournal,{}):h(React.Fragment,null,
+        vmode==='sdac'?h(SDACRecords,{sdac:p.sdac,onReadIncoming:p.onReadIncoming}):isJr?h(CommanderJournal,{}):h(React.Fragment,null,
           h('div',{className:'vw-tabs'},LOG_TOPICS.filter(function(tp){return tp.k==='all'||topicCount(tp.k)>0;}).map(function(tp){var c=topicCount(tp.k);return h('button',{key:tp.k,className:'vw-tab'+(topic===tp.k?' active':''),onClick:function(){setTopic(tp.k);setPage(0);}},(isEn?tp.en:tp.ko)+(c>0?(' '+c):''))})),
           pager(),
           pageLogs.map(function(l){var text=getLogText(l);return h('button',{key:l.id,type:'button',className:'vw-row vw-row-entry',onClick:function(){setSel(l.id)}},

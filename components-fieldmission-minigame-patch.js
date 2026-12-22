@@ -49,7 +49,9 @@ function FieldMission(p){
     setProgress(next);
   }
   // 미니게임 진입 시 화면을 상단으로 스냅 — 절대배치 오버레이가 직전 스크롤 위치에 가려지지 않게(몰입도)
-  useEffect(function(){ if(activeMiniGame&&rootRef.current){ rootRef.current.scrollTop=0; } },[activeMiniGame]);
+  useEffect(function(){
+    if(rootRef.current&&(activeMiniGame||(field&&field.gangwonEncounter)))rootRef.current.scrollTop=0;
+  },[activeMiniGame,nodeId]);
   // 이변체(SPEC 연계) 미션 진입 시 앰비언트 베드 재생, 이탈(언마운트) 시 정지
   useEffect(function(){
     if(mission&&mission.spec&&typeof SFX!=='undefined'&&SFX.playLoop){
@@ -180,7 +182,7 @@ function FieldMission(p){
   },[nodeId,node.text,choiceLabelSignature]);
 
   // BRIEFING 박스 내부 스크롤: 타이핑 중엔 최신 줄을 따라가고, 완료되면 상단으로 리셋해 처음부터 읽히게 한다.
-  useEffect(function(){ if(!briefRef.current)return; briefRef.current.scrollTop=showChoices?0:briefRef.current.scrollHeight; },[textShown,briefOpen,showChoices]);
+  useEffect(function(){ if(!briefRef.current||(field&&field.gangwonEncounter))return; briefRef.current.scrollTop=showChoices?0:briefRef.current.scrollHeight; },[textShown,briefOpen,showChoices]);
 
   function finalizeChoice(choice,bonus,roll){
     if(choice.next==='end'){
@@ -188,7 +190,11 @@ function FieldMission(p){
       completedRef.current=true;
       if(roll)bonus=mergeMissionBonus(bonus||{},roll.bonus);
       var report=mergeMissionBonus(choice,bonus);
-      if(field)report.field=field;
+      if(field){
+        report.field=field;
+        var voiceLog=FieldOfficers.voiceMatchLog(field);
+        if(voiceLog)report.log=[].concat(report.log||[],voiceLog);
+      }
       // M-007의 같은 철수 지점에서 보고 여부를 결정한다. 번역문 대신 선택 번호만 남긴다.
       if(node.choices.filter(function(c){return c.next==='end'}).length>1)report.returnChoice=node.choices.indexOf(choice);
       p.onComplete(Object.assign({},report,{returnNode:nodeId,handoff:progress.handoff}));
@@ -273,7 +279,7 @@ function FieldMission(p){
   }
 
   var visChoices=node.choices.filter(choiceAvailable);
-  var link=FirstDuty.fieldLink(p,nodeId);
+  var link=FirstDuty.fieldLink(p,nodeId,field);
   // Only plain, single return actions can be handed over. Preserve the original payoff.
   if(link&&visChoices.length===1&&visChoices[0].next==='end'&&!getFieldMiniGameConfig(p.missionId,nodeId,'end')){
     visChoices.push(Object.assign({},visChoices[0],{label:FirstDuty.label('직접 인계 후 귀환 · ','Debrief before returning · ')+FirstDuty.name(link.key),personal:true}));
@@ -370,7 +376,11 @@ function FieldMission(p){
   function riskCls(r){r=(r||'').toUpperCase();return r.indexOf('VERY')>=0?'fm-rk--danger':r==='HIGH'?'fm-rk--warn':'fm-rk--info';}
   function bars(n,total){var a=[];for(var k=0;k<total;k++){a.push(h('i',{key:k,className:k<n?'on':''}));}return a;}
   function metaRow(k,v){if(!v)return null;return h('div',{className:'fm-hero-metarow'},h('span',{className:'fm-hero-metak'},k),h('span',{className:'fm-hero-metav'},v));}
-  function paras(cls){return (textShown||'').split('\n\n').map(function(t,i){return h('div',{key:i,className:cls+(/^\[ORACLE/.test(t)?' fm-p--oracle':'')},t);});}
+  var shellEncounter=isStart&&field&&field.gangwonEncounter;
+  function paras(cls){return (textShown||'').split('\n\n').map(function(t,i){
+    var voice=shellEncounter&&/^“/.test(t);
+    return h('div',{key:i,className:cls+(/^\[ORACLE/.test(t)?' fm-p--oracle':'')+(voice?' fm-p--shell-voice':'')},t);
+  });}
   var cursor=!showChoices&&h('span',{className:'fm-cursor'},'..');
 
   function fmHeader(){
@@ -530,7 +540,7 @@ function FieldMission(p){
         showChoices&&h('div',{className:'fm-nchoices'},visChoices.map(nodeChoice))
       );
 
-  return h('div',{ref:rootRef,className:'screen fm-screen'+(isStart?' fm-screen--brief':' fm-screen--node')+(fxOff?' fm-no-anim':''),style:{'--fm-accent':actAccent(act)}},
+  return h('div',{ref:rootRef,className:'screen fm-screen'+(isStart?' fm-screen--brief':' fm-screen--node')+(shellEncounter?' fm-screen--shell-encounter':'')+(fxOff?' fm-no-anim':''),style:{'--fm-accent':actAccent(act)}},
     IMG.bg_restricted&&h('div',{className:'bg-overlay',style:{backgroundImage:'url('+IMG.bg_restricted+')',opacity:0.06}}),
     // 재개 후 늦게 나타난 작전 목록이 미니게임 뒤에서 스크롤되지 않게 한다.
     h('div',{className:'fm-wrap',style:activeMiniGame?{display:'none'}:undefined},

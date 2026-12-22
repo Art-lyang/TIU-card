@@ -20,10 +20,10 @@
       pushUnique(out, "[분류 보류] 새벽 통신 로그에서 ORACLE 기록 외부 경유 흔적 확인 — 조직명 미부여", rn);
     }
     if (has(lg, 'LOG-A2-FORESHADOW-02')) {
-      pushUnique(out, "[내부] 조사테이블, 외부 경유·내부 기록·현장 이상 패턴을 별도 분류로 보관 시작", rn);
+      pushUnique(out, "[내부] 조사 자료의 출처와 확인 범위 정리 — 첨부 범위는 개별 지시에 따름", rn);
     }
     if (has(lg, 'LOG-A2-TRIAGE-01')) {
-      pushUnique(out, "[내부] 조사테이블 미해결 기록, 외부 경유·내부 기록·현장 이상 분류로 이관", rn);
+      pushUnique(out, "[내부] 순찰조 복귀 대장과 초소 교신 기록 불일치 — 인원 확인 절차 점검", rn);
     }
     if (has(lg, 'LOG-A4-DG-SUPPORT')) {
       pushUnique(out, "[국내] DG 연계 긴급 민간 보급망 가동 — 방벽 인접 물류 공백 일부 완화", rn);

@@ -13,7 +13,7 @@
       var logs=Save.getLogs();
       var logsTotal=typeof ORACLE_LOGS!=='undefined'?ORACLE_LOGS.length:0;
       var endingsTotal=typeof ENDING_CATALOG!=='undefined'?ENDING_CATALOG.length:(typeof ENDING_DEFS!=='undefined'?Object.keys(ENDING_DEFS).length:10);
-      var mono={fontFamily:"'Share Tech Mono',monospace",fontSize:13,color:'var(--ui)'};
+      var mono={fontFamily:"var(--font-ui)",fontSize:13,color:'var(--ui)'};
       var cfmModal=function(){
         if(!cfm)return null;
         var needInput=!!cfm.inputKey;
@@ -23,7 +23,7 @@
             h('div',{style:{fontSize:13,color:'#ff4444',marginBottom:16,whiteSpace:'pre-wrap',lineHeight:1.7}},cfm.msg),
             needInput&&h('div',{style:{marginBottom:12}},
               h('div',{style:{fontSize:11,color:'rgba(255,68,68,0.6)',marginBottom:6}},tr('settings.typeDelete','Type "DELETE" to continue')),
-              h('input',{type:'text',value:cfmInput,maxLength:String(cfm.inputKey||'').length||4,style:{width:'100%',background:'rgba(255,68,68,0.08)',border:'1px solid rgba(255,68,68,0.3)',color:'#ff4444',fontFamily:"'Share Tech Mono',monospace",fontSize:13,padding:'6px 10px',textAlign:'center',outline:'none'},onChange:function(e){setCfmInput(e.target.value)}})),
+              h('input',{type:'text',value:cfmInput,maxLength:String(cfm.inputKey||'').length||4,style:{width:'100%',background:'rgba(255,68,68,0.08)',border:'1px solid rgba(255,68,68,0.3)',color:'#ff4444',fontFamily:"var(--font-ui)",fontSize:13,padding:'6px 10px',textAlign:'center',outline:'none'},onChange:function(e){setCfmInput(e.target.value)}})),
             h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
               h('button',{className:'btn',style:{fontSize:11,padding:'8px 16px',marginTop:0},onClick:function(){setCfm(null);setCfmInput('')}},tr('settings.cancel','Cancel')),
               h('button',{className:'btn btn-amber',disabled:!inputOk,style:{fontSize:11,padding:'8px 16px',marginTop:0,opacity:inputOk?1:0.3,cursor:inputOk?'pointer':'not-allowed'},onClick:function(){if(!inputOk)return;cfm.action();setCfm(null);setCfmInput('')}},tr('settings.confirm','Confirm')))));
@@ -70,9 +70,9 @@
       var conflictPanel=function(conflict){
         if(!conflict||!conflict.requiresChoice)return null;
         return h('div',{style:{margin:'10px 0',padding:'10px 12px',background:'rgba(255,167,38,.08)',border:'1px solid rgba(255,167,38,.35)'}},
-          h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'#ffa726',letterSpacing:1,marginBottom:6}},tr('settings.cloudConflictTitle','SAVE CONFLICT DETECTED')),
+          h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'#ffa726',letterSpacing:1,marginBottom:6}},tr('settings.cloudConflictTitle','SAVE CONFLICT DETECTED')),
           h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.6,marginBottom:8}},tr('settings.cloudConflictBody','Cloud save and this device save are different. Choose which record to keep.')),
-          h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.7)',lineHeight:1.6,marginBottom:8}},
+          h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.7)',lineHeight:1.6,marginBottom:8}},
             h('div',null,summaryLine(tr('settings.cloudLocalRecord','This device'),conflict.local)),
             h('div',null,summaryLine(tr('settings.cloudRemoteRecord','Cloud'),conflict.cloud))),
           h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
@@ -84,10 +84,10 @@
         var user=cloud&&cloud.user;
         return h('div',{style:{marginTop:16,paddingTop:12,borderTop:'1px solid rgba(var(--ui-rgb),.15)'}},
           h('div',{style:{display:'flex',justifyContent:'space-between',gap:8,alignItems:'center',marginBottom:8}},
-            h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2}},tr('settings.cloudTitle','GOOGLE CLOUD SAVE')),
-            h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:cloud&&cloud.status==='error'?'#ff6644':'var(--ui)'}},cloudStatusText())),
+            h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2}},tr('settings.cloudTitle','GOOGLE CLOUD SAVE')),
+            h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:cloud&&cloud.status==='error'?'#ff6644':'var(--ui)'}},cloudStatusText())),
           h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.45)',lineHeight:1.6,marginBottom:10}},tr('settings.cloudLocalFirst','Local save stays primary. When connected, current progress, logs, archive unlocks, endings, and snapshot slots can be synced.')),
-          user&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.6,marginBottom:10,fontFamily:"'Share Tech Mono',monospace"}},
+          user&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.55)',lineHeight:1.6,marginBottom:10,fontFamily:"var(--font-ui)"}},
             tr('settings.cloudAccount','Account')+': '+(user.email||user.displayName||user.uid),
             cloud.lastSyncLabel?' | '+tr('settings.cloudLastSync','Last sync')+': '+cloud.lastSyncLabel:''),
           conflictPanel(cloud&&cloud.conflict),
@@ -98,7 +98,7 @@
             configured&&user&&cloudButton(tr('settings.cloudRestore','Restore Cloud Save'),function(){setCfm({msg:tr('settings.cloudRestoreConfirm','Cloud save will overwrite local progress and reload the session.'),action:cloudAction(function(){return CloudSave.restoreCloud({reload:true})})})},'',cloudBusy),
             configured&&user&&cloudButton(tr('settings.cloudSignOut','Sign Out'),cloudAction(function(){return CloudSave.signOut()}),'',cloudBusy),
             configured&&user&&cloudButton(tr('settings.cloudDelete','Delete Cloud Data'),function(){setCfm({msg:tr('settings.cloudDeleteConfirm','Delete cloud save data for this Google account? Local save will remain on this device.'),inputKey:tr('settings.deleteKey','DELETE'),action:cloudAction(function(){return CloudSave.deleteCloudData()})})},'',cloudBusy)),
-          !configured&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.35)',lineHeight:1.6,marginTop:8,fontFamily:"'Share Tech Mono',monospace"}},tr('settings.cloudConfigHint','Cloud sync will become available after account sync is enabled for this build.')));
+          !configured&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.35)',lineHeight:1.6,marginTop:8,fontFamily:"var(--font-ui)"}},tr('settings.cloudConfigHint','Cloud sync will become available after account sync is enabled for this build.')));
       };
       var slotRow=function(s){
         var data=s.data;
@@ -107,19 +107,19 @@
         var sesStr=(data&&data.sessions!=null)?' · '+tr('settings.sessions','Sessions')+' '+data.sessions:'';
         return h('div',{key:s.slot,style:{display:'flex',alignItems:'center',gap:6,padding:'8px 10px',marginBottom:6,background:data?'rgba(var(--ui-rgb),.05)':'rgba(255,255,255,.02)',border:'1px solid '+(data?'rgba(var(--ui-rgb),.2)':'rgba(255,255,255,.08)'),borderRadius:2}},
           h('div',{style:{flex:1,minWidth:0}},
-            h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'SLOT '+s.slot),
+            h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'SLOT '+s.slot),
             h('div',{style:{fontSize:12,color:data?'var(--ui)':'rgba(255,255,255,.3)',fontWeight:'bold',marginTop:2}},label),
-            data&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginTop:2,fontFamily:"'Share Tech Mono',monospace"}},timeStr+sesStr)),
-          h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'SLOT '+s.slot+' - '+tr('settings.slotSave','Save')+'\n'+(data?tr('settings.overwriteHint','Existing data will be overwritten.'):''),action:function(){if(p.onSaveSnap)p.onSaveSnap(s.slot);setSnaps(Save.listSnapshots())}})}},tr('settings.slotSave','Save')),
-          data&&h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'SLOT '+s.slot+' - '+tr('settings.slotLoad','Load'),action:function(){if(p.onLoadSnap)p.onLoadSnap(s.slot);p.onClose()}})}},tr('settings.slotLoad','Load')),
-          data&&h('button',{style:{background:'rgba(255,68,68,.08)',border:'1px solid rgba(255,68,68,.25)',color:'#ff6644',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){Save.deleteSnapshot(s.slot);setSnaps(Save.listSnapshots())}},tr('settings.slotDelete','Delete')));
+            data&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginTop:2,fontFamily:"var(--font-ui)"}},timeStr+sesStr)),
+          h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'SLOT '+s.slot+' - '+tr('settings.slotSave','Save')+'\n'+(data?tr('settings.overwriteHint','Existing data will be overwritten.'):''),action:function(){if(p.onSaveSnap)p.onSaveSnap(s.slot);setSnaps(Save.listSnapshots())}})}},tr('settings.slotSave','Save')),
+          data&&h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'SLOT '+s.slot+' - '+tr('settings.slotLoad','Load'),action:function(){if(p.onLoadSnap)p.onLoadSnap(s.slot);p.onClose()}})}},tr('settings.slotLoad','Load')),
+          data&&h('button',{style:{background:'rgba(255,68,68,.08)',border:'1px solid rgba(255,68,68,.25)',color:'#ff6644',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){Save.deleteSnapshot(s.slot);setSnaps(Save.listSnapshots())}},tr('settings.slotDelete','Delete')));
       };
       return h('div',null,
         _settingsRow(tr('settings.sessions','Sessions'),h('span',{style:mono},sessions)),
         _settingsRow(tr('settings.unlockedLogs','Unlocked Logs'),h('span',{style:mono},(logs?logs.length:0)+'/'+logsTotal)),
         _settingsRow(tr('settings.endingsFound','Endings Found'),h('span',{style:mono},(endings?endings.length:0)+'/'+endingsTotal)),
         h('div',{style:{marginTop:16,paddingTop:12,borderTop:'1px solid rgba(var(--ui-rgb),.15)'}},
-          h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2,marginBottom:8}},tr('settings.snapshotSlots','SNAPSHOT SLOTS')),
+          h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2,marginBottom:8}},tr('settings.snapshotSlots','SNAPSHOT SLOTS')),
           h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginBottom:10,lineHeight:1.6}},tr('settings.snapshotHelp','Save at a desired day and reload later to compare different branching choices.')),
           snaps.map(slotRow)),
         cloudSection(),
@@ -191,10 +191,10 @@
     return h('div',{style:{position:'fixed',inset:0,background:'rgba(0,0,0,0.85)',zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',padding:14,boxSizing:'border-box'},onClick:function(e){if(e.target===e.currentTarget)closePanel()}},
       h('div',{style:{width:'100%',maxWidth:400,maxHeight:'80vh',position:'relative',background:'linear-gradient(180deg,rgba(12,18,23,.98),rgba(3,7,8,.99))',border:'1px solid rgba(var(--ui-rgb),0.28)',borderRadius:'var(--r-lg)',padding:'18px 20px',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 18px 50px rgba(0,0,0,0.6),inset 0 1px 0 rgba(var(--ui-rgb),0.06)'}},h('div',{style:{position:'absolute',left:9,top:9,width:14,height:14,borderLeft:'1px solid rgba(var(--ui-rgb),0.4)',borderTop:'1px solid rgba(var(--ui-rgb),0.4)',pointerEvents:'none'}}),h('div',{style:{position:'absolute',right:9,bottom:9,width:14,height:14,borderRight:'1px solid rgba(var(--ui-rgb),0.4)',borderBottom:'1px solid rgba(var(--ui-rgb),0.4)',pointerEvents:'none'}}),
         h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,paddingBottom:8,borderBottom:'1px solid rgba(var(--ui-rgb),0.15)'}},
-          h('span',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:12,color:'var(--ui)',letterSpacing:2}},tr('settings.title','SETTINGS')),
+          h('span',{style:{fontFamily:"var(--font-ui)",fontSize:12,color:'var(--ui)',letterSpacing:2}},tr('settings.title','SETTINGS')),
           h('div',{style:{display:'flex',gap:6}},
-            p.onMainMenu&&h('button',{style:{background:'linear-gradient(180deg,rgba(var(--ui-rgb),0.1),rgba(var(--ui-rgb),0.02))',border:'1px solid rgba(var(--ui-rgb),0.35)',borderRadius:'var(--r-sm)',color:'rgba(var(--ui-rgb),0.85)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'4px 9px',cursor:'pointer'},onClick:function(){closePanel(p.onMainMenu)}},tr('settings.mainMenu','MENU')),
-            h('button',{style:{background:'linear-gradient(180deg,rgba(var(--ui-rgb),0.1),rgba(var(--ui-rgb),0.02))',border:'1px solid rgba(var(--ui-rgb),0.35)',borderRadius:'var(--r-sm)',color:'rgba(var(--ui-rgb),0.85)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'4px 9px',cursor:'pointer'},onClick:function(){closePanel()}},tr('settings.close','ESC')))),
+            p.onMainMenu&&h('button',{style:{background:'linear-gradient(180deg,rgba(var(--ui-rgb),0.1),rgba(var(--ui-rgb),0.02))',border:'1px solid rgba(var(--ui-rgb),0.35)',borderRadius:'var(--r-sm)',color:'rgba(var(--ui-rgb),0.85)',fontFamily:"var(--font-ui)",fontSize:10,padding:'4px 9px',cursor:'pointer'},onClick:function(){closePanel(p.onMainMenu)}},tr('settings.mainMenu','MENU')),
+            h('button',{style:{background:'linear-gradient(180deg,rgba(var(--ui-rgb),0.1),rgba(var(--ui-rgb),0.02))',border:'1px solid rgba(var(--ui-rgb),0.35)',borderRadius:'var(--r-sm)',color:'rgba(var(--ui-rgb),0.85)',fontFamily:"var(--font-ui)",fontSize:10,padding:'4px 9px',cursor:'pointer'},onClick:function(){closePanel()}},tr('settings.close','ESC')))),
         h('div',{style:{display:'flex',gap:4,marginBottom:12,flexWrap:'wrap'}},
           _settingsTabBtn('sound',tr('settings.tabs.sound','SOUND'),tab,setTab),
           _settingsTabBtn('save',tr('settings.tabs.save','SAVE'),tab,setTab),
@@ -202,7 +202,7 @@
           _settingsTabBtn('guide',tr('settings.tabs.guide','PROTOCOL'),tab,setTab),
           _settingsTabBtn('info',tr('settings.tabs.info','INFO'),tab,setTab)),
         h('div',{style:{flex:1,overflowY:'auto',minHeight:0}},content))
-      ,restarting?h('div',{style:{position:'fixed',top:'16%',left:'50%',transform:'translateX(-50%)',zIndex:320,background:'rgba(3,7,8,.97)',border:'1px solid rgba(var(--ui-rgb),.55)',borderRadius:4,padding:'10px 18px',fontFamily:"'Share Tech Mono',monospace",fontSize:11,color:'var(--ui)',letterSpacing:1,textAlign:'center',whiteSpace:'pre-line',boxShadow:'0 0 24px rgba(var(--ui-rgb),.18)',animation:'fadeIn .25s ease'}},restarting==='en'?'⟳ Changing language — restarting session.':'⟳ 언어 변경 — 세션을 재시작합니다.'):null
+      ,restarting?h('div',{style:{position:'fixed',top:'16%',left:'50%',transform:'translateX(-50%)',zIndex:320,background:'rgba(3,7,8,.97)',border:'1px solid rgba(var(--ui-rgb),.55)',borderRadius:4,padding:'10px 18px',fontFamily:"var(--font-ui)",fontSize:11,color:'var(--ui)',letterSpacing:1,textAlign:'center',whiteSpace:'pre-line',boxShadow:'0 0 24px rgba(var(--ui-rgb),.18)',animation:'fadeIn .25s ease'}},restarting==='en'?'⟳ Changing language — restarting session.':'⟳ 언어 변경 — 세션을 재시작합니다.'):null
       ,langCfm?h('div',{style:{position:'fixed',inset:0,background:'rgba(0,0,0,0.82)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:330},onClick:function(e){if(e.target===e.currentTarget){setPendingLang(currentLang);setLangCfm(null)}}},
         h('div',{style:{background:'rgba(3,7,8,.97)',border:'1px solid rgba(255,68,68,0.42)',padding:'22px 24px',maxWidth:300,textAlign:'center',boxShadow:'0 0 40px rgba(0,0,0,.6)'}},
           h('div',{style:{fontSize:13,color:'#ff5a48',marginBottom:18,lineHeight:1.7}},currentLang==='en'?'Changing the language will restart the session. Proceed?':'언어를 변경하면 세션을 재시작합니다. 진행하시겠습니까?'),

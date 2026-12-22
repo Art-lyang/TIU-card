@@ -11,11 +11,11 @@ var CARDS_INVESTIGATE = [
     left: { label: "위성 데이터로 추적", fx: { c: 1, r: 0, t: 0, o: 1 }, g: 1 },
     right: { label: "현장 계측 장비 설치", fx: { c: 0, r: -1, t: 0, o: 0 }, g: 0 } },
 
-  { id: "C-092", act: [2,3], priority: "상", tag: "spec-011", once: true,
+  { id: "C-092", act: [2,3], priority: "상", tag: "spec-011", once: true, speaker: "jungchul",
     req: function(s,g,logs){ return (logs.includes("LOG-004") || s.day>=11) && !logs.includes("LOG-021") },
-    msg: "임재혁이 Shell Talker 음성 녹음을 재분석했습니다.\n\n\"음성의 주인을 특정했습니다. 과거 강원도 동부 작전에서 실종된 한동혁 일병입니다.\"\n\"지휘관님의 전임 부대 소속이었습니다.\"\n\n윤세진: \"한동혁 일병이 포식당했을 가능성은 있어요. 다만 목소리만으로는 단정할 수 없습니다.\"\n\n\"행동 패턴을 더 수집해야 대응책을 만들 수 있습니다.\"",
-    left: { label: "원격 음파 센서 배치", fx: { c: 0, r: -1, t: 0, o: 1 }, g: 1 },
-    right: { label: "감시 드론 투입", fx: { c: 1, r: -1, t: 0, o: 0 }, g: 0 } },
+    msg: "정보분석실에서 C-14 수색 중 확보한 녹음 파일을 보내왔다.\n\n“...대위님.”\n\n짧은 구절이었지만 강원 동부 작전 때 실종된 한동혁 일병의 목소리와 닮아 있었다.\n\n음성이 잡힌 지점을 확인해야 한다. 음향 센서로 발성 위치를 좁힐지, 드론으로 주변을 살펴볼지 선택할 수 있다.",
+    left: { label: "원격 음향 센서를 배치한다", fx: { c: 0, r: -1, t: 0, o: 1 }, g: 1, log: "LOG-M002-PREP-AUDIO" },
+    right: { label: "감시 드론을 투입한다", fx: { c: 1, r: -1, t: 0, o: 0 }, g: 0, log: "LOG-M002-PREP-VISUAL" } },
 
   { id: "C-093", act: [3,4], priority: "상", tag: "spec-001", once: true,
     req: function(s,g,logs){ return (logs.includes("LOG-013") || s.day>=16) && !logs.includes("LOG-022") },
@@ -45,9 +45,9 @@ var CARDS_INVESTIGATE = [
 
   { id: "C-097", act: [2,3], priority: "상", once: true, tag: "spec-011",
     req: function(s,g,logs){ return s.day >= 6 && logs.includes("LOG-021") },
-    msg: "Shell Talker 행동 패턴 분석 완료.\n\n윤세진: \"음성 감별 알고리즘이 준비됐습니다. 미끼에 더 이상 속지 않습니다.\"\n\n강도윤: \"제거하거나 포획해서 연구할 수 있습니다. 팀을 보내야 합니다.\"",
-    left: { label: "무력화 + 제거", fx: { c: 2, r: -1, t: 0, o: 1 }, g: 1, mission: "M-002" },
-    right: { label: "생포 + 연구 이송", fx: { c: 0, r: -2, t: 1, o: -1 }, g: -1, mission: "M-002" } },
+    msg: "C-14에서 실종 요원의 구조 요청이 반복해서 들려오고 있다. 수색 범위를 숲 안쪽으로 좁혔다.\n\n윤세진 “같은 구절을 일정한 간격으로 반복하고 있어요. 음성만 듣고 접근하면 위험합니다.”\n\n강도윤 “작전조 준비됐습니다. 개체를 확인한 뒤 제거할지 포획할지 지시해 주십시오.”",
+    left: { label: "제거 작전을 준비하게", fx: { c: 2, r: -1, t: 0, o: 1 }, g: 1, mission: "M-002" },
+    right: { label: "생포 장비를 준비하게", fx: { c: 0, r: -2, t: 1, o: -1 }, g: -1, mission: "M-002" } },
 
   { id: "C-098", act: [3,4], priority: "상", once: true, tag: "spec-001",
     req: function(s,g,logs){ return logs.includes("LOG-022") },

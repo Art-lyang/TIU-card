@@ -13,7 +13,9 @@ var CARD_TRUST_EFFECTS={
   'A3-MORALE-02':{key:'sejin',right:1},
   'CH-001-2':    {key:'haeun',left:2},
   'CH-002-2':    {key:'doyun',left:1},
-  'CH-005-3':    {key:'doyun',right:1}
+  'CH-005-3':    {key:'doyun',right:1},
+  'LJC-REC-03A': {key:'haeun',right:2},
+  'LJC-REC-03B': {key:'doyun',left:2}
 };
 function cardTrustEffect(id,dir,logs,cooldowns){
   var rule=CARD_TRUST_EFFECTS[id];

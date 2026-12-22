@@ -57,7 +57,7 @@ function EndingScreen(p) {
         var text = String(line || '');
         var isCmd = text.indexOf('>') === 0 || text.indexOf('[') === 0;
         var isEmpty = text === '';
-        return h('div', { key:i, style: { color:isCmd ? '#f0a030' : 'var(--ui)', fontFamily:isCmd ? "'Share Tech Mono',monospace" : 'inherit', fontWeight:isCmd ? 'bold' : 'normal', minHeight:isEmpty ? 10 : 'auto' } }, isEmpty ? ' ' : text);
+        return h('div', { key:i, style: { color:isCmd ? '#f0a030' : 'var(--ui)', fontFamily:isCmd ? "var(--font-ui)" : 'inherit', fontWeight:isCmd ? 'bold' : 'normal', minHeight:isEmpty ? 10 : 'auto' } }, isEmpty ? ' ' : text);
       })
     );
   }
@@ -75,12 +75,12 @@ function EndingScreen(p) {
     var meta = getMeta(sel.category);
     return h('div', { className:'screen' },
       h('div', { style: { width:'100%', maxWidth:500, padding:'20px 0', flex:1, overflowY:'auto' } },
-        h('div', { style: { fontFamily:"'Share Tech Mono',monospace", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:8 } },
+        h('div', { style: { fontFamily:"var(--font-ui)", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:8 } },
           (lockedDetail ? tt('endingGallery.hintCard', null, isKo ? 'ENDING HINT CARD' : 'ENDING HINT CARD') : tt('endingGallery.trophyCard', null, isKo ? 'ENDING TROPHY' : 'ENDING TROPHY')) + ' · ' + endingNo(sel.id)),
         h('div', { style: { textAlign:'center', marginBottom:12 } },
-          h('span', { style: { display:'inline-block', fontFamily:"'Share Tech Mono',monospace", fontSize:10, letterSpacing:1.5, color:meta.color, border:'1px solid '+meta.color, borderRadius:3, padding:'3px 8px', background:'rgba(0,0,0,.35)' } }, isKo ? meta.label : meta.labelEn)),
+          h('span', { style: { display:'inline-block', fontFamily:"var(--font-ui)", fontSize:10, letterSpacing:1.5, color:meta.color, border:'1px solid '+meta.color, borderRadius:3, padding:'3px 8px', background:'rgba(0,0,0,.35)' } }, isKo ? meta.label : meta.labelEn)),
         lockedDetail ? h('div', { style: { margin:'0 auto 16px', maxWidth:460, minHeight:190, border:'1px solid rgba(240,160,48,.28)', borderRadius:4, background:'linear-gradient(180deg, rgba(20,14,4,.72), rgba(4,4,4,.92))', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:22, textAlign:'center' } },
-          h('div', { style: { fontFamily:"'Share Tech Mono',monospace", fontSize:11, color:'#f0a030', letterSpacing:2, marginBottom:10 } }, tt('endingGallery.locked', null, isKo ? '[미도달]' : '[Locked]')),
+          h('div', { style: { fontFamily:"var(--font-ui)", fontSize:11, color:'#f0a030', letterSpacing:2, marginBottom:10 } }, tt('endingGallery.locked', null, isKo ? '[미도달]' : '[Locked]')),
           h('div', { style: { fontSize:20, fontWeight:700, color:'#555', marginBottom:12 } }, selView.name || sel.name),
           h('div', { style: { fontSize:13, color:'#b8924a', lineHeight:1.7, maxWidth:360 } }, selView.hint || sel.hint)
         ) : null,
@@ -101,12 +101,12 @@ function EndingScreen(p) {
     var eView = getEndingView(e.id,{name:e.name,hint:e.hint});
     return h('button', { key:e.id, type:'button', onClick:function(){ setSel(e); }, style: { position:'relative', background:locked ? '#080808' : 'var(--ui-bg)', border:'1px solid ' + (locked ? 'rgba(240,160,48,.18)' : meta.color), borderRadius:4, overflow:'hidden', cursor:'pointer', opacity:locked ? 0.68 : 1, padding:0, textAlign:'left', minHeight:208 } },
       h('div', { style: { height:118, background:img ? ('url(' + img + ') center/cover no-repeat') : 'linear-gradient(135deg,#050505,#15100a)', position:'relative', borderBottom:'1px solid rgba(var(--ui-rgb),.15)' } },
-        locked && h('div', { style: { position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', fontFamily:"'Share Tech Mono',monospace", color:'#3a2a12', letterSpacing:3 } },
+        locked && h('div', { style: { position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', fontFamily:"var(--font-ui)", color:'#3a2a12', letterSpacing:3 } },
           h('span', { style: { fontSize:25, lineHeight:1 } }, '?'),
           h('span', { style: { fontSize:9, marginTop:8 } }, tt('endingGallery.hint', null, 'HINT'))),
         !locked && h('div', { style: { position:'absolute', inset:0, background:'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.58))' } }),
-        h('div', { style: { position:'absolute', top:6, left:8, fontFamily:"'Share Tech Mono',monospace", fontSize:9, letterSpacing:1, color:locked ? '#f0a030' : meta.color, background:'rgba(0,0,0,.58)', padding:'2px 6px', borderRadius:2 } }, endingNo(e.id)),
-        h('div', { style: { position:'absolute', right:8, bottom:7, fontFamily:"'Share Tech Mono',monospace", fontSize:9, letterSpacing:1.5, color:locked ? '#9a6c28' : '#7affc6' } }, locked ? tt('endingGallery.hintCardShort', null, 'HINT CARD') : tt('endingGallery.trophy', null, 'TROPHY'))
+        h('div', { style: { position:'absolute', top:6, left:8, fontFamily:"var(--font-ui)", fontSize:9, letterSpacing:1, color:locked ? '#f0a030' : meta.color, background:'rgba(0,0,0,.58)', padding:'2px 6px', borderRadius:2 } }, endingNo(e.id)),
+        h('div', { style: { position:'absolute', right:8, bottom:7, fontFamily:"var(--font-ui)", fontSize:9, letterSpacing:1.5, color:locked ? '#9a6c28' : '#7affc6' } }, locked ? tt('endingGallery.hintCardShort', null, 'HINT CARD') : tt('endingGallery.trophy', null, 'TROPHY'))
       ),
       h('div', { style: { padding:'10px 12px 12px' } },
         h('div', { style: { fontSize:13, fontWeight:'bold', color:locked ? '#8a6936' : 'var(--ui)', marginBottom:5 } }, locked ? tt('endingGallery.locked', null, isKo ? '[미도달]' : '[Locked]') : eView.name),
@@ -118,7 +118,7 @@ function EndingScreen(p) {
 
   return h('div', { className:'screen' },
     h('div', { style: { width:'100%', maxWidth:520, padding:'20px 12px', flex:1, overflowY:'auto' } },
-      h('div', { style: { fontFamily:"'Share Tech Mono',monospace", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:6 } }, tt('endingGallery.title', null, isKo ? 'SESSION ARCHIVE - 엔딩 갤러리' : 'SESSION ARCHIVE - ENDING GALLERY')),
+      h('div', { style: { fontFamily:"var(--font-ui)", fontSize:11, color:'var(--ui-dim)', letterSpacing:2, textAlign:'center', marginBottom:6 } }, tt('endingGallery.title', null, isKo ? 'SESSION ARCHIVE - 엔딩 갤러리' : 'SESSION ARCHIVE - ENDING GALLERY')),
       h('div', { style: { fontSize:12, color:'#888', textAlign:'center', marginBottom:12 } }, tt('endingGallery.summary', { sessions:p.sessions || 0, unlocked:unlockedCount, total:total }, isKo ? ('총 세션: ' + (p.sessions || 0) + '  |  엔딩 해금: ' + unlockedCount + ' / ' + total) : ('Sessions: ' + (p.sessions || 0) + '  |  Endings: ' + unlockedCount + ' / ' + total))),
       h('div', { style: { height:6, border:'1px solid rgba(var(--ui-rgb),.2)', background:'#050505', margin:'0 auto 18px', maxWidth:360, borderRadius:99, overflow:'hidden' } },
         h('div', { style: { width:progress + '%', height:'100%', background:'linear-gradient(90deg,#f0a030,#7affc6)' } })),
@@ -153,10 +153,11 @@ var FinalOrders=(function(){
     var plan=has('LOG-RH-QUIET-FREEDOM'),split=!plan&&side('RH-06')==='right';
     var memo=has('LOG-RH-COUNTERMEMO'),medical=has('LOG-RH-MEDICAL');
     var query=has('LOG-RH-QUERYMAP'),patrol=has('LOG-RH-BLINDSPOT');
-    var compare=side('A2-TRIAGE-01')==='left'&&has('LOG-A2-TRIAGE-01');
+    var patrolReview=has('LOG-A2-TRIAGE-01')?Act2Orders.patrolState(day,rows):null;
+    var compare=!patrolReview&&side('A2-TRIAGE-01')==='left'&&has('LOG-A2-TRIAGE-01');
     var paper=memo?'memo':query?'query':medical?'medical':patrol?'patrol':
-      has('LOG-RH-SUMMARY')?'summary':compare?'compare':side('RH-05')==='right'?'official':'';
-    return {plan:plan,split:split,paper:paper,medical:medical,patrol:patrol,query:query,memo:memo,
+      has('LOG-RH-SUMMARY')?'summary':patrolReview?'rollcall':compare?'compare':side('RH-05')==='right'?'official':'';
+    return {plan:plan,split:split,paper:paper,medical:medical,patrol:patrol,query:query,memo:memo,patrolReview:patrolReview,
       active:!!(plan||split||paper),side:side,today:today,
       present:function(key){return !isOfficerAbsent(key,lg)}};
   }
@@ -182,10 +183,15 @@ var FinalOrders=(function(){
         '분석을 지시했던 조회 기록을 따라가 봤다. 답이 돌아온 시각은 보인다. 처음에 무슨 질문을 보냈지?';
       case 'medical':return en?'The original chart I asked to keep says the patient came back. The summary says NORMAL. I want to know why they came back.':
         '따로 보관하라고 한 진료 기록에는 같은 사람이 두 번 왔다. 요약본엔 ‘정상’ 두 글자뿐이다. 두 번째엔 왜 왔을까.';
-      case 'patrol':return en?'The patrol report says “routine.” I know exactly how much a camera can miss. I was the one who let that word stand.':
-        '순찰 보고서에 ‘정상’이라고 적혀 있다. 카메라에 잡히지 않는 구간을 알면서도 그 말을 남기라고 한 건 나였다.';
+      case 'patrol':return en?'The missing sector is marked on our patrol map. It is absent from the central surveillance list. The next watch commander needs to see it in person.':
+        '지부 순찰 지도에 표시한 사각지대는 중앙 감시 목록에 없다. 다음 근무조가 현장을 직접 확인하도록 해야겠다.';
       case 'summary':return en?'I asked for the official format. I turn to the page I let them put last. What would I have ordered if I’d read it first?':
         '형식만 맞추라고 했던 보고서를 꺼냈다. 뒤로 밀어 둔 한 장을 먼저 읽었다면, 그날도 같은 지시를 내렸을까.';
+      case 'rollcall':return s.patrolReview.route==='left'?
+        (en?'I remember the roster that had already marked the patrol returned. That day I called the post instead of signing it. I will wait for the actual headcount again.':
+          '복귀 처리됐던 순찰조가 떠올랐다. 그날은 서명하기 전에 초소에 직접 무전을 보내 인원 확인을 지시했다. 이번에도 실제 인원 확인을 마칠 때까지 기다리기로 했다.'):
+        (en?'I remember leaving the radio silent until the relief team could check the patrol in person. This time too, the signature will wait until someone has counted the people on site.':
+          '회선을 열지 않고 교대조의 현장 확인을 기다렸던 일이 떠올랐다. 이번에도 현장에서 직접 인원을 확인하고 나서 서명하기로 했다.');
       case 'compare':return en?'Three accounts of the same incident. I asked for them to be checked against each other. I start with the first place they disagree.':
         '교차 검증을 지시한 자료 세 묶음을 펼쳤다. 같은 사건을 두고 처음으로 말이 엇갈리는 줄에 연필을 댔다.';
       case 'official':return en?'I let the system’s verdict go through on its own. The file no longer tells me whether I agreed.':
@@ -294,16 +300,18 @@ var FinalOrders=(function(){
     if(id==='RH-02'&&!s.present('doyun'))return scene('jungchul',[
       l('순찰 지도를 카메라 배치도 위에 겹쳤다. 두 화면이 맞물리는 지점에 길이 조금 비어 있다.',
         'I lay the patrol map over the camera grid. A short stretch of road falls between two frames.'),
-      l('정상 순찰로로 적어 두면 다음에도 같은 길을 쓸 수 있다. 어디까지 보고할까.',
-        'If I list it as a routine patrol, we can use it again. How much do I report?')]);
+      l('현장조가 직접 경계할 수 있다. 중앙 감시 목록에 등록하고 장비를 보강하면 앞으로 그 구간의 인원 이동도 계속 기록된다.',
+        'The field team can watch it directly. Registering the sector for new surveillance equipment means every subsequent movement through it will also be recorded.')]);
     if(id==='RH-03'&&!s.present('sejin'))return scene('jungchul',[
       l('의무실에서 보낸 진료 기록. 같은 증상으로 두 번 온 사람이 여럿이다. ORACLE은 모두 정상 범위로 분류했다.',
         'Several people came to the infirmary twice with the same symptoms. ORACLE marked every case as within normal limits.'),
-      l('원본을 따로 보관할 수 있다.','I can keep a separate copy of the original charts.')]);
+      l('의무실에 재진 명단을 따로 두고 계속 경과를 볼 수 있다. 중앙 의료망에 보내면 추가 진단을 받을 수 있지만 개인 자료도 함께 넘어간다.',
+        'The infirmary can keep a separate list for monitoring repeat visits. Sending the charts to the central medical network would provide additional diagnostics and expose their personal records.')]);
     if(id==='RH-04'&&!s.present('jaehyuk'))return scene('jungchul',[
       l('단말기에 끝내지 못한 분석이 남았다. ORACLE이 어떤 순서로 기록을 읽는지, 조회 경로가 절반쯤 그려져 있다.',
         'An unfinished trace is still on the terminal. Half a map of the order in which ORACLE reads our files.'),
-      l('본부의 승인을 기다릴까, 지금 이대로 분석을 이어 갈까.','The analysis can resume now or wait for clearance.')]);
+      l('질의 경로를 유지해서 요청과 응답 시각을 더 확인할 수 있다. 차단하고 정식 점검을 받으면 이 비교 기록은 끊긴다.',
+        'Keeping the query route open would let us compare more request and response times. Closing it for formal inspection would end the comparison.')]);
     if(id==='RH-05')return scene(s.present('haeun')?'haeun':'jungchul',[
       l('[ORACLE 자동 진단] 분석 모듈 이상. 재동기화 대기 중.','[ORACLE DIAGNOSTIC] Analysis module fault. Resync pending.'),
       s.plan?l('대피 순서표를 뒤집었다. 화면에 남은 건 오늘 보고서 한 장이다.','I turn the evacuation list face down. Today’s report is still open.'):
@@ -476,7 +484,9 @@ function endingEvidence(id,run,stats,trust,mission){
     var last=requests[requests.length-1];
     run.splitOrders=!!(last&&last.d==='right'&&(chose('C-128','left')||chose('C-128','right')));
   }
-  if(id==='D'&&run.logs.indexOf('LOG-RH-QUIET-FREEDOM')>=0&&chose('A2-TRIAGE-01','left')){
+  var patrolReview=id==='D'&&Act2Orders.patrolState(stats.day,journal);
+  if(id==='D'&&run.logs.indexOf('LOG-RH-QUIET-FREEDOM')>=0&&(patrolReview||chose('A2-TRIAGE-01','left'))){
+    if(patrolReview)run.act2Patrol=patrolReview.route;
     // D already guarantees DAY 30+, GI <= -30 and at least eight logs.
     // Only the remaining B requirements matter for this brief recollection.
     var close=['haeun','doyun','sejin','jaehyuk'].filter(function(k){return trust&&trust[k]>=65});
@@ -566,6 +576,12 @@ function sessionEndingLines(id,base,run,en){
       var date=absent('haeun')
         ?[en?'I unfold the evacuation list and fill in the date myself.':'접힌 대피 순서표를 편다. 날짜 칸에 오늘 날짜를 쓴다.']
         :(en?['Seo　“I’ve filled in today’s date.”','Lee　“Put my name last.”']:['서하은　“빈칸에 오늘 날짜를 적었습니다.”','이중철　“내 이름은 맨 아래에 둬.”']);
+      if(run.openQuestion&&run.act2Patrol){
+        var patrolMemory=run.act2Patrol==='left'?
+          (en?'I remembered calling the post when the roster said everyone had already returned.':'복귀 처리가 끝났다는 대장을 보고도 초소에 무전을 보냈던 일이 떠올랐다.'):
+          (en?'I remembered leaving the return roster unsigned until the relief team could check the patrol.':'교대조가 직접 인원을 확인할 때까지 복귀 대장에 서명하지 않았던 일이 떠올랐다.');
+        return lead(date.concat('',patrolMemory,en?'Why had the return been marked complete so early?':'그날은 왜 실제보다 먼저 복귀 처리가 됐을까.'));
+      }
       return lead(run.openQuestion?date.concat('',(en?["As I folded the evacuation list, I remembered my order to cross-check the three sets of leads.", "One question was still on my mind."]:["대피 순서표를 접다가, 단서를 세 갈래로 나눠 다시 대조하라고 한 내 지시가 떠올랐다.", "아직 답을 듣지 못한 게 하나 있었다."])):date);
     case 'TIME_UP':
       var signed=has('LOG-A4-COMPLY-03');

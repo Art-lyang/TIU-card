@@ -18,10 +18,10 @@
       'M-002': {
         report: [
           { label: 'Vocal Mimicry', value: 'CONFIRMED', level: 'danger' },
-          { label: 'Distinct Voice Patterns', value: '7 DETECTED — victim vocal-cord copy', level: 'warn' },
+          { label: 'Distinct Voice Patterns', value: '7 DETECTED — voice-pattern mimicry', level: 'warn' },
           { label: 'Ambush / Strike', value: 'VERY HIGH — neck/tentacle reach 3 m', level: 'danger' },
           { label: 'Est. Survival Rate', value: 'NO DATA — INSUFFICIENT SAMPLE', level: 'err' },
-          { label: 'Recommended Approach', value: 'ELIMINATE FIRST — cut swarm command', level: 'info' },
+          { label: 'Recommended Approach', value: 'DO NOT ANSWER VOICES — confirm source', level: 'info' },
           { label: 'Weather / Environment', value: 'LOW LIGHT / SILENT FOREST', level: 'info' }
         ],
         subs: { eliminate: 'Neutralize target', capture: 'Capture for research', analyze: 'Request acoustic analysis' }

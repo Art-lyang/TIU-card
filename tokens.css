@@ -16,18 +16,32 @@
   --sd-key-pressed: oklch(77% .115 76);
   --sd-ok: oklch(86% .1 158);
   --sd-alert: oklch(80% .13 30);
-  --font-sd-mono: 'Share Tech Mono','Noto Sans KR',monospace;
-  --font-sd-body: 'Noto Sans KR',sans-serif;
+  --font-ui: 'Noto Sans KR', sans-serif;
   --space-sd-xs: 4px;
   --space-sd-s: 8px;
   --space-sd-m: 12px;
   --space-sd-l: 16px;
   --space-sd-xl: 20px;
-  --text-sd-note: 12px;
-  --text-sd-control: 14px;
-  --text-sd-body: 15px;
-  --text-sd-title: 20px;
 }
+
+/* Shared reading and control sizes. The existing in-game text-size setting scales these roles. */
+:root, #root {
+  --text-body: 15px;
+  --text-compact: calc(var(--text-body) - 2px);
+  --text-choice: calc(var(--text-body) - 1px);
+  --text-caption: calc(var(--text-body) - 3px);
+  --text-title: calc(var(--text-body) + 3px);
+  --text-dialogue: calc(var(--text-body) + 3px);
+  --text-dialogue-choice: calc(var(--text-body) + 1px);
+  --fs-choice: var(--text-compact);
+  --fs-fx: 11px;
+  --text-sd-note: var(--text-caption);
+  --text-sd-control: var(--text-choice);
+  --text-sd-body: var(--text-body);
+  --text-sd-title: calc(var(--text-body) + 5px);
+}
+#root.fs-small { --text-body: 13px; --fs-fx: 10px; }
+#root.fs-large { --text-body: 17px; --fs-fx: 13px; }
 .sd-panel,.sd-open,.sd-records {
   --sd-tone: color-mix(in srgb, var(--ui) 56%,var(--sd-ink));
   --sd-action: color-mix(in oklch, var(--ui) 18%,var(--sd-lift));

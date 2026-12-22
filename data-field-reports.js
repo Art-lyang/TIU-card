@@ -37,6 +37,7 @@ var FieldReports=(function(){
   function record(id,node,order,mini,logs){
     if(!target(id))return;
     var field=FieldDecisions.target(id)?FieldDecisions.record(id,node,order,logs||[]):{id:id,node:node,order:order};
+    if(id==='M-002'||id==='M-E01')field.gangwonEncounter=true;
     var source=FieldVoices.target(id)?FieldVoices.source(id,node):FieldDecisions.source(id,node);
     if(source&&mini&&mini.missionId===id&&mini.nodeId===source&&Object.prototype.hasOwnProperty.call(grades,mini.rank)){
       field.rank=mini.rank;
@@ -57,7 +58,7 @@ var FieldReports=(function(){
     return f.order==='sample'&&['eliminate','m1_burn','m1_flank'].indexOf(f.node)>=0;
   }
   function tier(f,en){
-    if(!f.rank)return '';
+    if(!f.rank||!Object.prototype.hasOwnProperty.call(grades,f.rank))return '';
     var g=grades[f.rank][en?1:0];
     if(!f.boostedFrom)return g;
     var helper=FieldOfficers.assists[f.node]||'doyun';
@@ -267,6 +268,7 @@ var FieldReports=(function(){
     ];
   }
   function follow(f,en){
+    if(f&&f.gangwonEncounter)return FieldOfficers.shellFollow(f,en,tier(f,en));
     if(!f||!Object.prototype.hasOwnProperty.call(grades,f.rank))return null;
     if(FieldVoices.target(f.id))return FieldVoices.follow(f,en,tier(f,en));
     if(FieldDecisions.target(f.id))return FieldDecisions.follow(f,en,tier(f,en));
@@ -320,6 +322,8 @@ var FieldReports=(function(){
   }
   function cardCopy(card,logs,en){
     if(card.field)return follow(card.field,en);
+    var shell=FieldOfficers.laterShellCard(card.id,logs,en);
+    if(shell)return shell;
     var decision=FieldVoices.cardCopy(card.id,en)||FieldDecisions.cardCopy(card.id,logs,en,present);
     if(decision)return decision;
     var t=local(en);

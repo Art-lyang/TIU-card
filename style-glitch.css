@@ -111,7 +111,7 @@
   position: absolute;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-ui);
   font-size: 16px;
   font-weight: bold;
   color: #ff0040;

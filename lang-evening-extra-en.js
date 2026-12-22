@@ -3,11 +3,13 @@
 if(!window.TS_I18N||typeof window.TS_I18N.mergeContent!=='function')return;
 window.TS_I18N.mergeContent('en', {
   eveningChats: {
+    "doyun_gangwon_record": {"lines": ["Commander, about the records of the Gangwon operation I gave you earlier.", "I could only confirm what happened to my own team. I don’t know what happened to Lieutenant Park’s squad.", "Have you been looking for the missing personnel ever since?"]},
     "sejin_anxiety_1": { lines: ["Commander. …I haven't been sleeping well lately.", "The analysis I keep putting off piles up, and the anomalies don't wait for me.", "Am I being impatient? I just… can't shake the feeling that there's no time."] },
     "sejin_anxiety_2": { lines: ["The equipment threw another warning. I patched it for now… but I don't know how long it'll hold.", "Honestly, I'm scared. That something will go wrong in my hands.", "If I'd had just a little more support… No. I'll manage somehow."] },
     "sejin_anxiety_3": { lines: ["…It's fine. I'm fine. I keep telling myself that.", "The samples, the equipment, me — we're all at our limit. But I can't let go, can I.", "If… something happens to me, please keep the data. That's all I ask."] }
   },
   eveningResponses: {
+    "doyun_gangwon_record": {"a": {"label": "Yes. I want to know what happened to the personnel who disappeared that day.", "reply": "Understood, sir. I’ll keep what I remember separate from what the records establish."}, "b": {"label": "That’s enough for tonight. Thank you for the records.", "reply": "Of course, sir. Let me know if you need anything else."}},
     "doyun_route_comply": { a: { label: "Call me directly. I’ll check before I send you in.", reply: "I’ll radio you directly instead of going through headquarters." }, b: { label: "Check with whoever issued the orders.", reply: "Understood. I’ll keep the team on standby until they answer." } },
     "haeun_route_comply": { a: { label: "Tell me yourself. Why object?", reply: "One patrol already covers two sectors. Cut it again and one goes unwatched." }, b: { label: "Is the note still in the original?", reply: "Yes. I can show you the original and the copy headquarters received, side by side." } },
     "sejin_route_comply": { a: { label: "I’ll put in a request. Which results first?", reply: "The most recent sample. I have a local analysis to compare it with." }, b: { label: "Check what you can access first.", reply: "I just did. I can see when I sent the data and when the analysis ended. That’s all." } },

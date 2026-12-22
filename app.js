@@ -7,39 +7,39 @@ function DevMissionLauncher(p){
     var ga=a.indexOf('MI-')===0?1:0,gb=b.indexOf('MI-')===0?1:0;
     if(ga!==gb)return ga-gb;return a<b?-1:a>b?1:0;
   });
-  var btn=h('button',{onClick:p.onToggle,style:{position:'fixed',left:10,bottom:10,zIndex:99999,font:'11px monospace',padding:'6px 11px',cursor:'pointer',background:'rgba(8,18,16,.93)',color:'#39d98a',border:'1px solid rgba(57,217,138,.55)',borderRadius:3,letterSpacing:'.05em'}},p.open?'✕ DEV':'🔧 DEV·MISSION');
+  var btn=h('button',{onClick:p.onToggle,style:{position:'fixed',left:10,bottom:10,zIndex:99999,font:'11px var(--font-ui)',padding:'6px 11px',cursor:'pointer',background:'rgba(8,18,16,.93)',color:'#39d98a',border:'1px solid rgba(57,217,138,.55)',borderRadius:3,letterSpacing:'.05em'}},p.open?'✕ DEV':'🔧 DEV·MISSION');
   if(!p.open)return btn;
   function row(id){
     var m=(MISSIONS&&MISSIONS[id])||{};var isInc=id.indexOf('MI-')===0;
-    return h('button',{key:id,onClick:function(){p.onLaunch(id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(10,22,20,.9)',color:isInc?'#e0b050':'#7fe0c0',border:'1px solid '+(isInc?'rgba(224,176,80,.4)':'rgba(127,224,192,.35)'),borderRadius:3}},h('span',{style:{opacity:.75,marginRight:8}},'['+id+']'),(m.title||''));
+    return h('button',{key:id,onClick:function(){p.onLaunch(id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(10,22,20,.9)',color:isInc?'#e0b050':'#7fe0c0',border:'1px solid '+(isInc?'rgba(224,176,80,.4)':'rgba(127,224,192,.35)'),borderRadius:3}},h('span',{style:{opacity:.75,marginRight:8}},'['+id+']'),(m.title||''));
   }
   var fieldIds=ids.filter(function(id){return id.indexOf('MI-')!==0});
   var incIds=ids.filter(function(id){return id.indexOf('MI-')===0});
-  function lbl(txt,col){return h('div',{style:{font:'10px monospace',color:col,margin:'7px 0 2px',opacity:.7,letterSpacing:'.06em'}},txt);}
+  function lbl(txt,col){return h('div',{style:{font:'10px var(--font-ui)',color:col,margin:'7px 0 2px',opacity:.7,letterSpacing:'.06em'}},txt);}
   var BRIEF_PRESETS=[{act:2,route:'',label:'ACT 2 진입'},{act:3,route:'A',label:'ACT 3 · A 안정화'},{act:3,route:'B',label:'ACT 3 · B 현장부족'},{act:3,route:'C',label:'ACT 3 · C 정보전'},{act:3,route:'D',label:'ACT 3 · D 악화'},{act:4,route:'A4_COMPLY',label:'ACT 4 · COMPLY'},{act:4,route:'A4_GREY',label:'ACT 4 · GREY'},{act:4,route:'A4_RESIST',label:'ACT 4 · RESIST'},{act:4,route:'A4_OBSERVER',label:'ACT 4 · OBSERVER'}];
-  function briefRow(b){var col=b.act===2?'#39d98a':b.act===3?'#e6c030':'#ff6655';return h('button',{key:'bf'+b.act+b.route,onClick:function(){p.onLaunchBriefing&&p.onLaunchBriefing(b.act,b.route)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(10,22,20,.9)',color:col,border:'1px solid '+col+'55',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[A'+b.act+']'),b.label);}
+  function briefRow(b){var col=b.act===2?'#39d98a':b.act===3?'#e6c030':'#ff6655';return h('button',{key:'bf'+b.act+b.route,onClick:function(){p.onLaunchBriefing&&p.onLaunchBriefing(b.act,b.route)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(10,22,20,.9)',color:col,border:'1px solid '+col+'55',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[A'+b.act+']'),b.label);}
   var endIds=(typeof ENDING_DEFS!=='undefined')?Object.keys(ENDING_DEFS):[];
-  function endRow(eid){var def=(typeof ENDING_DEFS!=='undefined'&&ENDING_DEFS[eid])||{};return h('button',{key:'e'+eid,onClick:function(){p.onLaunchEnding&&p.onLaunchEnding(eid)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(22,12,12,.9)',color:'#ff8a6a',border:'1px solid rgba(255,138,106,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'['+eid+']'),def.name||'');}
+  function endRow(eid){var def=(typeof ENDING_DEFS!=='undefined'&&ENDING_DEFS[eid])||{};return h('button',{key:'e'+eid,onClick:function(){p.onLaunchEnding&&p.onLaunchEnding(eid)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(22,12,12,.9)',color:'#ff8a6a',border:'1px solid rgba(255,138,106,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'['+eid+']'),def.name||'');}
   var panel=h('div',{style:{position:'fixed',left:10,bottom:46,zIndex:99999,width:330,maxHeight:'72vh',overflowY:'auto',padding:'10px 12px',background:'rgba(6,14,13,.97)',border:'1px solid rgba(57,217,138,.5)',borderRadius:5,boxShadow:'0 6px 24px rgba(0,0,0,.6)'}},
-    h('div',{style:{font:'10px monospace',color:'#39d98a',letterSpacing:'.1em',marginBottom:4,opacity:.85}},'// DEV — 직접 실행 (완료 시 메뉴 복귀, 세이브 불변)'),
+    h('div',{style:{font:'10px var(--font-ui)',color:'#39d98a',letterSpacing:'.1em',marginBottom:4,opacity:.85}},'// DEV — 직접 실행 (완료 시 메뉴 복귀, 세이브 불변)'),
     p.onPreviewPanel?lbl('▓ 패널 미리보기 (UI 확인)','#8affc0'):null,
-    p.onPreviewPanel?h('div',{style:{display:'flex',gap:6,margin:'2px 0 6px'}},[['research','연구'],['evidence','조사'],['facility','시설']].map(function(pp){return h('button',{key:'pv-'+pp[0],onClick:function(){p.onPreviewPanel(pp[0])},style:{flex:1,font:'11px monospace',padding:'7px 4px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#8affc0',border:'1px solid rgba(138,255,192,.45)',borderRadius:3}},pp[1])})):null,
-    p.onPreviewOracleOv?h('button',{onClick:function(){p.onPreviewOracleOv()},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'ORACLE 개입 연출 미리보기'):null,
-    p.onPreviewDayCut?h('button',{onClick:function(){p.onPreviewDayCut()},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'DAY 전환 컷 미리보기'):null,
-    p.onPreviewCardFlash?h('button',{onClick:function(){p.onPreviewCardFlash()},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'카드 사진 플래시 미리보기'):null,
-    (typeof openJournalMoodPreview==='function')?h('button',{onClick:function(){openJournalMoodPreview()},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[일지]'),'✎ 무드 코멘트 전체 프리뷰'):null,
+    p.onPreviewPanel?h('div',{style:{display:'flex',gap:6,margin:'2px 0 6px'}},[['research','연구'],['evidence','조사'],['facility','시설']].map(function(pp){return h('button',{key:'pv-'+pp[0],onClick:function(){p.onPreviewPanel(pp[0])},style:{flex:1,font:'11px var(--font-ui)',padding:'7px 4px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#8affc0',border:'1px solid rgba(138,255,192,.45)',borderRadius:3}},pp[1])})):null,
+    p.onPreviewOracleOv?h('button',{onClick:function(){p.onPreviewOracleOv()},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'ORACLE 개입 연출 미리보기'):null,
+    p.onPreviewDayCut?h('button',{onClick:function(){p.onPreviewDayCut()},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'DAY 전환 컷 미리보기'):null,
+    p.onPreviewCardFlash?h('button',{onClick:function(){p.onPreviewCardFlash()},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[FX]'),'카드 사진 플래시 미리보기'):null,
+    (typeof openJournalMoodPreview==='function')?h('button',{onClick:function(){openJournalMoodPreview()},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(14,10,26,.9)',color:'#b9a6ff',border:'1px solid rgba(185,166,255,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[일지]'),'✎ 무드 코멘트 전체 프리뷰'):null,
     p.onPreviewMini?lbl('\u25a3 \ubbf8\ub2c8\uac8c\uc784 \uc5f0\uc2b5 (UI \ud655\uc778 \u00b7 \uc804\uccb4 \ud574\uae08)','#9bffd0'):null,
-    p.onPreviewMini?h('button',{onClick:function(){p.onPreviewMini()},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#9bffd0',border:'1px solid rgba(155,255,208,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[MINI]'),'\ubbf8\ub2c8\uac8c\uc784 \uac00\uc774\ub4dc \uc5f4\uae30'):null,
+    p.onPreviewMini?h('button',{onClick:function(){p.onPreviewMini()},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0 6px',cursor:'pointer',background:'rgba(10,26,22,.9)',color:'#9bffd0',border:'1px solid rgba(155,255,208,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[MINI]'),'\ubbf8\ub2c8\uac8c\uc784 \uac00\uc774\ub4dc \uc5f4\uae30'):null,
     p.onLaunchSting&&typeof MISSION_CCTV!=='undefined'?lbl('▓ CCTV 트리거 스팅 (조우 직전)','#ff8c2b'):null,
-    p.onLaunchSting&&typeof MISSION_CCTV!=='undefined'?Object.keys(MISSION_CCTV).map(function(mid){var ck=MISSION_CCTV[mid];var m=(MISSIONS&&MISSIONS[mid])||{};return h('button',{key:'sting-'+mid,onClick:function(){p.onLaunchSting(mid,ck)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(22,14,6,.9)',color:'#ff8c2b',border:'1px solid rgba(255,140,43,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[CCTV]'),(m.codename||mid)+' → '+mid);}):null,
+    p.onLaunchSting&&typeof MISSION_CCTV!=='undefined'?Object.keys(MISSION_CCTV).map(function(mid){var ck=MISSION_CCTV[mid];var m=(MISSIONS&&MISSIONS[mid])||{};return h('button',{key:'sting-'+mid,onClick:function(){p.onLaunchSting(mid,ck)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(22,14,6,.9)',color:'#ff8c2b',border:'1px solid rgba(255,140,43,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'[CCTV]'),(m.codename||mid)+' → '+mid);}):null,
     p.onPreviewCctv&&typeof CCTV_CLIPS!=='undefined'?lbl('△ CCTV 클립 미리보기 (이미지 확인 · 미션 진입 안함)','#ffb020'):null,
-    p.onPreviewCctv&&typeof CCTV_CLIPS!=='undefined'?Object.keys(CCTV_CLIPS).map(function(ck){var clip=CCTV_CLIPS[ck]||{};var base=((clip.img||clip.src||'')+'').split('/').pop().replace(/\?.*$/,'');return h('button',{key:'pcc-'+ck,onClick:function(){p.onPreviewCctv(ck)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'6px 9px',margin:'2px 0',cursor:'pointer',background:'rgba(26,18,6,.9)',color:'#ffb020',border:'1px solid rgba(255,176,32,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+ck+']'),base);}):null,
+    p.onPreviewCctv&&typeof CCTV_CLIPS!=='undefined'?Object.keys(CCTV_CLIPS).map(function(ck){var clip=CCTV_CLIPS[ck]||{};var base=((clip.img||clip.src||'')+'').split('/').pop().replace(/\?.*$/,'');return h('button',{key:'pcc-'+ck,onClick:function(){p.onPreviewCctv(ck)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'6px 9px',margin:'2px 0',cursor:'pointer',background:'rgba(26,18,6,.9)',color:'#ffb020',border:'1px solid rgba(255,176,32,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+ck+']'),base);}):null,
     p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?lbl('▓ 현장임무 트리거 카드 (실제 카드→미션 경로)','#7fd0ff'):null,
-    p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?CARDS.filter(function(c){return (c.left&&c.left.mission)||(c.right&&c.right.mission)}).map(function(c){var mid=(c.left&&c.left.mission)||(c.right&&c.right.mission);return h('button',{key:'trig-'+c.id,onClick:function(){p.onLaunchTriggerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(6,18,26,.9)',color:'#7fd0ff',border:'1px solid rgba(127,208,255,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'['+c.id+']'),'→ '+mid);}):null,
+    p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?CARDS.filter(function(c){return (c.left&&c.left.mission)||(c.right&&c.right.mission)}).map(function(c){var mid=(c.left&&c.left.mission)||(c.right&&c.right.mission);return h('button',{key:'trig-'+c.id,onClick:function(){p.onLaunchTriggerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(6,18,26,.9)',color:'#7fd0ff',border:'1px solid rgba(127,208,255,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:8}},'['+c.id+']'),'→ '+mid);}):null,
     p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?lbl('▓ 이미지·CCTV 카드 (확인용 · ●=CCTV)','#c79bff'):null,
-    p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?(function(){var pat=(typeof window!=='undefined'&&window.TIU_P1_CARD_IMAGE_PATCHES)||{};var seen={};return CARDS.filter(function(c){if(!c||!c.id||seen[c.id])return false;if(!(c.cctv||c.img))return false;if(pat[c.id])return false;seen[c.id]=1;return true;}).sort(function(a,b){var av=a.cctv?0:1,bv=b.cctv?0:1;return av!==bv?av-bv:(a.id<b.id?-1:1);}).map(function(c){var cc=!!c.cctv;var s=(typeof c.msg==='string'?c.msg:'').replace(/\n/g,' ').slice(0,20);return h('button',{key:'imgc-'+c.id,onClick:function(){p.onLaunchTriggerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(16,10,26,.9)',color:'#c79bff',border:'1px solid rgba(199,155,255,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+c.id+']'),cc?h('span',{style:{color:'#ff5a5a',marginRight:5}},'●'):null,s);});})():null,
+    p.onLaunchTriggerCard&&typeof CARDS!=='undefined'?(function(){var pat=(typeof window!=='undefined'&&window.TIU_P1_CARD_IMAGE_PATCHES)||{};var seen={};return CARDS.filter(function(c){if(!c||!c.id||seen[c.id])return false;if(!(c.cctv||c.img))return false;if(pat[c.id])return false;seen[c.id]=1;return true;}).sort(function(a,b){var av=a.cctv?0:1,bv=b.cctv?0:1;return av!==bv?av-bv:(a.id<b.id?-1:1);}).map(function(c){var cc=!!c.cctv;var s=(typeof c.msg==='string'?c.msg:'').replace(/\n/g,' ').slice(0,20);return h('button',{key:'imgc-'+c.id,onClick:function(){p.onLaunchTriggerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(16,10,26,.9)',color:'#c79bff',border:'1px solid rgba(199,155,255,.4)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+c.id+']'),cc?h('span',{style:{color:'#ff5a5a',marginRight:5}},'●'):null,s);});})():null,
     p.onLaunchTimerCard&&typeof CARDS!=='undefined'?lbl('▓ 타이머 카드 (다회차 — 세션3 기준 강제 표시)','#ffcf4a'):null,
-    p.onLaunchTimerCard&&typeof CARDS!=='undefined'?CARDS.filter(function(c){return c&&c.timer!=null}).map(function(c){var s=(typeof c.msg==='string'?c.msg:'').replace(/\n/g,' ').slice(0,22);return h('button',{key:'tmr-'+c.id,onClick:function(){p.onLaunchTimerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px monospace',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(26,20,6,.9)',color:'#ffcf4a',border:'1px solid rgba(255,207,74,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+c.id+']'),h('span',{style:{color:'#ff9a3a',marginRight:5}},'⏱'),s);}):null,
+    p.onLaunchTimerCard&&typeof CARDS!=='undefined'?CARDS.filter(function(c){return c&&c.timer!=null}).map(function(c){var s=(typeof c.msg==='string'?c.msg:'').replace(/\n/g,' ').slice(0,22);return h('button',{key:'tmr-'+c.id,onClick:function(){p.onLaunchTimerCard(c.id)},style:{display:'block',width:'100%',textAlign:'left',font:'11px var(--font-ui)',padding:'7px 9px',margin:'3px 0',cursor:'pointer',background:'rgba(26,20,6,.9)',color:'#ffcf4a',border:'1px solid rgba(255,207,74,.45)',borderRadius:3}},h('span',{style:{opacity:.7,marginRight:6}},'['+c.id+']'),h('span',{style:{color:'#ff9a3a',marginRight:5}},'⏱'),s);}):null,
     p.onLaunchBriefing?lbl('▓ ACT 전환 브리핑','#9fb8ff'):null,p.onLaunchBriefing?BRIEF_PRESETS.map(briefRow):null,
     p.onLaunchEnding&&endIds.length?lbl('▓ 엔딩 / 게임오버','#ff8a6a'):null,p.onLaunchEnding?endIds.map(endRow):null,
     fieldIds.length?lbl('▓ 현장임무 (미니게임 포함)','#7fe0c0'):null,fieldIds.map(row),
@@ -288,7 +288,16 @@ function App(launch){
   useEffect(function(){
     var root=document.getElementById('root');
     var cls='act-'+(act||1);
-    if(root){var rootCls=cls;if(shouldUseOracleLink(phase)&&!showSettings&&!showFacility&&!showEvidence)rootCls+=' oracle-link-active';if(glitchLevel>0&&fxMode!=='off'){rootCls+=' glitch-l'+glitchLevel}if(fxMode==='reduced')rootCls+=' fx-reduced';if(fxMode==='off')rootCls+=' fx-off';root.className=rootCls}
+    if(root){
+      var rootCls=cls;
+      var textSize=Save.get('ts_fontSize','normal');
+      if(textSize==='small'||textSize==='large')rootCls+=' fs-'+textSize;
+      if(shouldUseOracleLink(phase)&&!showSettings&&!showFacility&&!showEvidence)rootCls+=' oracle-link-active';
+      if(glitchLevel>0&&fxMode!=='off')rootCls+=' glitch-l'+glitchLevel;
+      if(fxMode==='reduced')rootCls+=' fx-reduced';
+      if(fxMode==='off')rootCls+=' fx-off';
+      root.className=rootCls;
+    }
     if(document.body){document.body.classList.remove('act-1','act-2','act-3','act-4');document.body.classList.add(cls)}
   },[act,phase,glitchLevel,fxMode,showSettings,showFacility,showEvidence]);
   useEffect(function(){
@@ -426,7 +435,7 @@ function App(launch){
   var _glitch=useState(0),glitchLevel=_glitch[0],setGlitchLevel=_glitch[1];
   var displayRecord=useState(null);
   var _fxMode=useState(function(){return Save.get('ts_fxMode','full')}),fxMode=_fxMode[0],setFxMode=_fxMode[1];
-  useEffect(function(){var sv=Save.get('ts_volume',null);if(sv!==null&&typeof BGM!=='undefined')BGM.vol=sv/100;var sm=Save.get('ts_muted',null);if(sm===true&&typeof BGM!=='undefined'){BGM.muted=true;setBgmMuted(true)};if(sm===true&&typeof SFX!=='undefined')SFX.muted=true;var sfv=Save.get('ts_sfxVol',null);if(sfv!==null&&typeof SFX!=='undefined')SFX.vol=sfv/100;var fs=Save.get('ts_fontSize','normal');if(fs!=='normal'){var r=document.getElementById('root');if(r)r.classList.add('fs-'+fs)}},[]);
+  useEffect(function(){var sv=Save.get('ts_volume',null);if(sv!==null&&typeof BGM!=='undefined')BGM.vol=sv/100;var sm=Save.get('ts_muted',null);if(sm===true&&typeof BGM!=='undefined'){BGM.muted=true;setBgmMuted(true)};if(sm===true&&typeof SFX!=='undefined')SFX.muted=true;var sfv=Save.get('ts_sfxVol',null);if(sfv!==null&&typeof SFX!=='undefined')SFX.vol=sfv/100},[]);
   useEffect(function(){var h2=function(e){if(e.key!=='Escape')return;
     // 열린 .rlab 오버레이(연구/조사/시설)가 있으면 ESC로 먼저 닫는다(설정보다 우선) — 중복 발동 방지
     if(showResearch){setShowResearch(false);return}
@@ -714,6 +723,35 @@ function App(launch){
       return true;
     });
   }
+  function readSDACIncoming(id){
+    var evening=phase==='evening'&&!showEvidence;
+    var inGameLog=phase==='logs'&&ret==='game'&&!!Save.get('ts_game',null);
+    if(!evening&&!inGameLog)return false;
+    var day=evening?stats.day-1:stats.day;
+    var record=SDACOps.incoming(actFlags.sdac).find(function(row){return row.id===id});
+    if(!record||record.day>day||(evening&&SDAC.days.indexOf(day)>=0))return false;
+    if(record.readDay)return true;
+    var sd=SDACOps.readIncoming(actFlags.sdac,id,day);
+    if(sd===actFlags.sdac)return false;
+    return commitScene(function(){
+      var flags=Object.assign({},actFlags,{sdac:sd});
+      setActFlags(flags);
+      persistGame(stats,gi,act,flags,transRoute,cooldowns,recentCards,ct,chainTail.current,facility,undefined,null,evening?'evening':'game');
+      return true;
+    });
+  }
+  // Upgraded saves can already be on the evening screen. Resolve any due
+  // correspondence once, even if the preceding reward was settled before this build.
+  useEffect(function(){
+    if(phase!=='evening'||debugMissionRef.current||chkGameOver(stats))return;
+    var sd=SDACOps.receiveEvening(actFlags.sdac,stats.day-1,act,getLiveLogs(logs),cooldowns,Journal.read());
+    if(sd===actFlags.sdac)return;
+    commitScene(function(){
+      var flags=Object.assign({},actFlags,{sdac:sd});
+      setActFlags(flags);
+      persistGame(stats,gi,act,flags,transRoute,cooldowns,recentCards,ct,chainTail.current,facility,undefined,null,'evening');
+    });
+  },[phase,stats.day,act,actFlags.sdac,logs,cooldowns]);
   var closeCardDay=function(s,g,lg,delay,cdOverride,facOverride){
     // Every way into settlement must check newly due reports, including those unlocked
     // by dialogue or a mission. Use the just-committed cooldowns when ending a card.
@@ -738,7 +776,7 @@ function App(launch){
     freshCardRef.current=false; // 현재 카드 소비 시작 — 다음 카드는 새로 결정된다
     SFX.play('swipe');resetFeedback();
     if(typeof Haptics!=='undefined')Haptics.swipe();
-    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:undefined)})}catch(_j1){} // 지휘관 일지 수집
+    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:curCard.choiceEdition)})}catch(_j1){} // 지휘관 일지 수집
     var pendingBonusForSave=pendingBonus||null;
     // 카드 글리치 트리거 — 스와이프 시작 시점에 발동 (글리치 연출은 2회차부터)
     if(curCard&&curCard.glitch&&sessions>0)triggerGlitch(curCard.glitch);
@@ -844,7 +882,7 @@ function App(launch){
     Object.keys(CHAINS).forEach(function(k){if(CHAINS[k].trigger===triggerKey)chain=CHAINS[k]});
     var _MUT_OBS2DEC={'C-091':'C-096','C-092':'C-097','C-093':'C-098','C-094':'C-099','C-095':'C-100'};
     var _mdec=_MUT_OBS2DEC[orderCard.id];
-    var directTail=pendingDirectStory(ns,ng,nextLogs,ncd,act,{id:curCard.id,dir:dir});
+    var directTail=pendingDirectStory(ns,ng,nextLogs,ncd,act,{id:curCard.id,dir:dir,edition:curCard.choiceEdition});
     var reportTail=SDACOps.followAfterChoice(nextActFlags.sdac,curCard,dir,ns,ng,nextLogs,ncd,act);
     setChainQueue(mergeCardTail(mergeCardTail(chainTail.current,directTail),reportTail));
     var sg=(typeof getRouteSafeguardCard==='function')?getRouteSafeguardCard(ns,ng,nextLogs,transRoute):null;
@@ -921,7 +959,7 @@ function App(launch){
       nextActFlags=Object.assign({},nextActFlags,{sdac:report.state});
       setActFlags(nextActFlags);
     }
-    var followCard=report?report.card:(!SDACOps.isMission(curMission)&&o.miniGame&&typeof createFieldMiniGameFollowupCard==='function'?createFieldMiniGameFollowupCard(o.miniGame,o.field):null);
+    var followCard=report?report.card:(!SDACOps.isMission(curMission)&&(o.miniGame||(o.field&&o.field.gangwonEncounter))&&typeof createFieldMiniGameFollowupCard==='function'?createFieldMiniGameFollowupCard(o.miniGame,o.field):null);
     if(followCard){
       nextQueue=mergeCardTail([followCard],nextQueue);setToastType('');
       forDecision(function(){
@@ -1028,11 +1066,16 @@ function App(launch){
       setResearch(radv.state);Save.saveResearch(radv.state);
     }
     setPrevStats({c:next.c,r:next.r,t:next.t,o:next.o,day:next.day}); // 일일 보고 추세용: 새 날의 시작 스탯 스냅샷
+    var rewardLogs=getLiveLogs(logs),goR=chkGameOver(next);
     var rewardFlags=actFlags;
     if(SDAC.reserved(actFlags.sdac,stats.day)){
       rewardFlags=Object.assign({},actFlags,{sdac:Object.assign({},actFlags.sdac,{picked:r.id})});
-      setActFlags(rewardFlags);
     }
+    if(!goR){
+      var incomingSDAC=SDACOps.receiveEvening(rewardFlags.sdac,stats.day,act,rewardLogs,cooldowns,Journal.read());
+      if(incomingSDAC!==rewardFlags.sdac)rewardFlags=Object.assign({},rewardFlags,{sdac:incomingSDAC});
+    }
+    if(rewardFlags!==actFlags)setActFlags(rewardFlags);
     setStats(next);setGi(nextGi);persistGame(next,nextGi,act,rewardFlags,transRoute,cooldowns,recentCards,0,chainTail.current,nextFacility,undefined,null,'evening');setCt(0);Save.set('ts_resumePhase','evening');Save.del('ts_resumeHeadlines');Save.del('ts_resumeRewards');
     if(r.feId&&completedFacility){
       var en=getLocale()==='en',suffix=feDef&&feDef.uprising?tt('app.uprisingSuffix',null,' | 내부 기록 갱신'):'';
@@ -1046,11 +1089,10 @@ function App(launch){
       var title=(rewardView&&rewardView.title)||r.title||tt('app.facilityDefault',null,'시설');
       setToastType('');runLater(function(){setToast(tt('app.facilityComplete',{title:title,suffix:suffix},'['+title+'] 확장 공사 완료'+suffix));clearToastAfter(suffix.length>18?4400:2400)},300)}
     // 보상 적용 후 즉시 게임오버 체크 (봉쇄 100 / 자원 0 등)
-    var rewardLogs=getLiveLogs(logs);
-    var goR=chkGameOver(next);
     if(goR&&next.c>=100){SFX.play('gameover');doGO(goR,next,nextGi);return}
     var sg=(typeof getRouteSafeguardCard==='function')?getRouteSafeguardCard(next,nextGi,rewardLogs,transRoute):null;
-    // Fixed report evenings and response mornings still run their normal settlement. Evening handles the safeguard.
+    // Fixed report evenings and response mornings still run their normal settlement.
+    // Other incoming dispatches remain unread if a safeguard advances straight to duty.
     if(sg&&SDAC.days.indexOf(next.day-1)<0&&!SDACOps.responseDay(next.day)){Save.set('ts_resumePhase','game');SFX.play('glitch');setCurCard(sg);setPhase('game');return}
     if(goR){SFX.play('gameover');doGO(goR,next,nextGi);return}
     setPhase('evening')};
@@ -1463,7 +1505,7 @@ function App(launch){
   var hasSessionHistory=sessions>0||endings.length>0;
   if(phase==='rejoining'||phase==='resumeLatest')return null;
   if(cctvSting)return h(CctvSting,{clipKey:cctvSting,onDone:function(){var _rp=stingPreviewRef.current;stingPreviewRef.current=false;setCctvSting(null);setPhase(_rp||'mission')}});
-  if(phase==='demoend'){var _den=(typeof getLocale==='function'&&getLocale()==='en');return h('div',{className:'screen',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'100vh',padding:'34px 22px',gap:15}},h('div',{style:{font:'12px monospace',letterSpacing:'2px',color:'#39d98a',opacity:.85}},_den?'DEMO COMPLETE':'데모 체험 완료'),h('div',{style:{font:'700 22px/1.45 sans-serif',color:'#eaf4ee',maxWidth:360}},_den?'You’ve reached the end of Act 2.':'Act 2까지 체험하셨습니다.'),h('div',{style:{font:'14px/1.7 sans-serif',color:'#9fb3aa',maxWidth:346}},_den?'The full version continues through Acts 3–4 — the crisis, the escape, and every ending path.':'풀버전에서는 Act 3–4의 위기와 탈출, 모든 엔딩 분기가 이어집니다.'),h('button',{onClick:function(){var _href=(window.TIU_DEMO&&TIU_DEMO.fullVersionHref)||'../index.html';try{window.location.href=_href}catch(e){}},style:{marginTop:10,padding:'13px 26px',font:'700 15px sans-serif',color:'#04140d',background:'#39d98a',border:'none',borderRadius:8,cursor:'pointer'}},_den?'Get the Full Version':'풀버전으로 계속하기'),h('button',{onClick:function(){try{setPhase('menu')}catch(e){}},style:{padding:'9px 18px',font:'13px sans-serif',color:'#7f938a',background:'transparent',border:'1px solid rgba(127,147,138,.4)',borderRadius:6,cursor:'pointer'}},_den?'Back to menu':'메인 메뉴로'));}  if(phase==='boot')return h(Boot,{sessions:sessions,onBoot:function(){BGM.startBootLoop()},onDone:function(){BGM.stopBootLoop();BGM.start();setPhase('menu')}});
+  if(phase==='demoend'){var _den=(typeof getLocale==='function'&&getLocale()==='en');return h('div',{className:'screen',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'100vh',padding:'34px 22px',gap:15}},h('div',{style:{font:'12px var(--font-ui)',letterSpacing:'2px',color:'#39d98a',opacity:.85}},_den?'DEMO COMPLETE':'데모 체험 완료'),h('div',{style:{font:'700 22px/1.45 var(--font-ui)',color:'#eaf4ee',maxWidth:360}},_den?'You’ve reached the end of Act 2.':'Act 2까지 체험하셨습니다.'),h('div',{style:{font:'14px/1.7 var(--font-ui)',color:'#9fb3aa',maxWidth:346}},_den?'The full version continues through Acts 3–4 — the crisis, the escape, and every ending path.':'풀버전에서는 Act 3–4의 위기와 탈출, 모든 엔딩 분기가 이어집니다.'),h('button',{onClick:function(){var _href=(window.TIU_DEMO&&TIU_DEMO.fullVersionHref)||'../index.html';try{window.location.href=_href}catch(e){}},style:{marginTop:10,padding:'13px 26px',font:'700 15px var(--font-ui)',color:'#04140d',background:'#39d98a',border:'none',borderRadius:8,cursor:'pointer'}},_den?'Get the Full Version':'풀버전으로 계속하기'),h('button',{onClick:function(){try{setPhase('menu')}catch(e){}},style:{padding:'9px 18px',font:'13px var(--font-ui)',color:'#7f938a',background:'transparent',border:'1px solid rgba(127,147,138,.4)',borderRadius:6,cursor:'pointer'}},_den?'Back to menu':'메인 메뉴로'));}  if(phase==='boot')return h(Boot,{sessions:sessions,onBoot:function(){BGM.startBootLoop()},onDone:function(){BGM.stopBootLoop();BGM.start();setPhase('menu')}});
   if(phase==='menu')return h(React.Fragment,null,h(MainMenu,{sessions:sessions,hasSave:hasSave,hasSessionHistory:hasSessionHistory,onPlay:function(){startNewCampaign(!hasSessionHistory)},onContinue:continueSavedCampaign,onMainMenu:returnToMainMenu,onReset:restart,onFullReset:fullReset,onLogs:function(){setRet('menu');setPhase('logs')},onArchive:function(){setRet('menu');setPhase('archive')},onEndings:function(){setRet('menu');setPhase('endings')},onAchievements:function(){setRet('menu');setPhase('achievements')},onMiniGuide:function(){setRet('menu');setPhase('miniguide')},onSaveSnap:saveSnapshot,onLoadSnap:loadSnapshot,onFxModeChange:function(mode){setFxMode(mode);Save.set('ts_fxMode',mode)}}),DEV&&h(DevMissionLauncher,{open:showDevPanel,onToggle:function(){setShowDevPanel(function(v){return !v})},onLaunch:launchDebugMission,onLaunchBriefing:launchDebugBriefing,onLaunchEnding:launchDebugEnding,onLaunchSting:launchDebugSting,onLaunchTriggerCard:launchDebugTriggerCard,onLaunchTimerCard:launchDebugTimerCard,onPreviewPanel:function(which){setDevPanel(which)},onPreviewMini:function(){try{var _mids=Object.keys((typeof FIELD_MINIGAME_LIBRARY!=='undefined'&&FIELD_MINIGAME_LIBRARY)||{});localStorage.setItem('ts_minigamesSeen',JSON.stringify(_mids));}catch(e){}setRet(phase);setPhase('miniguide');},onPreviewCctv:previewCctv,onPreviewOracleOv:previewOracleOv,onPreviewDayCut:previewDayCut,onPreviewCardFlash:previewCardFlash}),orov&&orovEl(),flashPrev&&flashPrevEl(),daycut&&typeof DayCutOverlay!=='undefined'&&h(DayCutOverlay,{day:daycut,stats:stats,act:act,logs:[],onSkip:function(){if(daycutTimerRef.current)clearTimeout(daycutTimerRef.current);setDaycut(null)}}),DEV&&devPreview());
   function afterTutorial(){
     setFp(false);
@@ -1498,7 +1540,7 @@ function App(launch){
   }
   if(phase==='news')return withOracleLink(h('div',{className:'screen'},h(NewsReport3,{headlines:nh,day:stats.day,stats:stats,prevStats:prevStats,gi:gi,act:act,facility:facility,onContinue:function(){Save.set('ts_resumePhase','reward');setPhase('reward')}})));
   if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){playTab.decide(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
-  if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
+  if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{stats:stats,sdac:actFlags.sdac,notes:actFlags.fieldNotes,onReport:fileReport,onReadIncoming:readSDACIncoming,duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
       Save.writeScene('evening',stats.day,act,state);
     },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:function(key){var list=Save.getUsedEvening();if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}},onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
     showEvidence&&typeof EvidencePanel==='function'&&h(EvidencePanel,{logs:getLiveLogs(logs),canCombine:true,onTrust:function(ck,v){modTrust(ck,v)},onGi:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onClose:function(){setShowEvidence(false)}})))};
@@ -1509,7 +1551,7 @@ function App(launch){
       save:function(state){Save.writeScene('dialogue',stats.day,act,state)},
       finish:function(pos){commitScene(function(){hDlg(curDlg.choices[pos.choice],pos)})}});
   }
-  if(phase==='dialogue'&&curDlg)return h(ConnectingGate,{key:curDlg.id||curDlg.char,ms:isIntroDlgCheck(curDlg,DIALOGUES.indexOf(curDlg))?300:undefined,label:getLocale()==='en'?'[ RECEIVING SIGNAL ... ]':'[ 신호 수신 중 ... ]',preload:[typeof CHAR_IMG!=='undefined'?CHAR_IMG[curDlg.char]:null]},h(Dialogue,{dialogue:curDlg,day:stats.day,progress:Save.readScene('dialogue',stats.day,act),onProgress:function(state){
+  if(phase==='dialogue'&&curDlg)return h(ConnectingGate,{key:curDlg.id||curDlg.char,ms:isIntroDlgCheck(curDlg,DIALOGUES.indexOf(curDlg))?300:undefined,label:getLocale()==='en'?'[ RECEIVING SIGNAL ... ]':'[ 신호 수신 중 ... ]',preload:[typeof CHAR_IMG!=='undefined'?CHAR_IMG[curDlg.char]:null]},h(Dialogue,{dialogue:curDlg,logs:logs,day:stats.day,progress:Save.readScene('dialogue',stats.day,act),onProgress:function(state){
       Save.writeScene('dialogue',stats.day,act,Object.assign({id:curDlg.id||null,index:DIALOGUES.indexOf(curDlg)},state));
     },onChoice:function(choice){commitScene(function(){hDlg(choice)})}}));
   if(phase==='mission'&&curMission)return withOracleLink(h(ConnectingGate,{key:curMission,ms:950,label:getLocale()==='en'?'[ CONNECTING TO FIELD ... ]':'[ 현장과 연결 중 ... ]',preload:[(typeof MISSIONS!=='undefined'&&MISSIONS[curMission]&&MISSIONS[curMission].hero)||null,typeof getMissionImage==='function'?getMissionImage(curMission):null]},h(FieldMission,{key:curMission,missionId:curMission,stats:stats,trust:trust,logs:logs,act:act,day:stats.day,duty:debugMissionRef.current?null:actFlags.duty,cooldowns:cooldowns,
@@ -1517,7 +1559,7 @@ function App(launch){
       onProgress:function(state){if(!debugMissionRef.current)Save.writeScene('mission',stats.day,act,Object.assign({id:curMission},state))},
       onComplete:debugMissionRef.current?hMissionDebug:function(out){commitScene(function(){hMission(out)})}})));
   if(phase==='escape_game')return withOracleLink(h(EscapeGameScreen,{stats:stats,gi:gi,logs:logs,trust:trust,onResult:onEscapeResult}));
-  if(phase==='logs')return h(LogViewer,{sdac:actFlags.sdac,unlockedIds:logs,sessions:sessions,onClose:function(){setPhase(ret)}});
+  if(phase==='logs')return h(LogViewer,{sdac:actFlags.sdac,onReadIncoming:ret==='game'?readSDACIncoming:null,unlockedIds:logs,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='archive')return h(ArchiveViewer,{logs:logs,seenArchive:seenArchive,onMarkSeen:function(id){setSeenArchive(function(p){if(p.indexOf(id)>=0)return p;var n=p.concat([id]);Save.saveSeenArchive(n);return n})},onClose:function(){setPhase(ret)}});
   if(phase==='endings')return h(EndingScreen,{endings:endings,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='achievements')return h(AchievementsScreen,{unlockedIds:achievements,sessions:sessions,onClose:function(){setPhase(ret)}});

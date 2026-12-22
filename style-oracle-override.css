@@ -6,7 +6,7 @@
   animation:orovIn .15s ease both,orovOut .35s ease .8s both}
 .oracle-ov-box{position:relative;overflow:hidden;max-width:78%;padding:14px 22px;text-align:center;
   border:1px solid rgba(var(--ui-rgb),.55);background:rgba(3,7,8,.88);
-  font-family:'Share Tech Mono',monospace;box-shadow:0 0 30px rgba(var(--ui-rgb),.25)}
+  font-family:var(--font-ui);box-shadow:0 0 30px rgba(var(--ui-rgb),.25)}
 .oracle-ov-box::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(var(--ui-rgb),.06) 2px 3px)}
 .oracle-ov-t{font-size:11px;letter-spacing:3px;color:var(--ui);margin-bottom:6px;animation:glitchText .15s ease 2}

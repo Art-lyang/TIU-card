@@ -25,12 +25,12 @@ var CARDS_TRANSITION = [
   //  Act 1→2 루트 C: 정보 부재 (미션만 완료, 프로메테우스 미접촉)
   // ════════════════════════════════════
 
-  { id: "CT-003", act: [2], priority: "상", bg: "restricted",
+  { id: "CT-003", choiceEdition:"act2-orders-535", act: [2], priority: "상", bg: "restricted",
     req: function(s,g,logs){ return s.day <= 13 && !logs.includes("LOG-032") },
     transReq: "C",
-    msg: "봉쇄선 3구역이 외부에서 절단되었습니다.\n\n이변체가 아닙니다. 도구를 사용한 흔적.\n\n서하은: \"이건 누가 한 겁니다. 우리가 모르는 누군가.\"",
-    left: { label: "주변 수색", fx: { c: 1, r: -1, t: 0, o: 0 }, g: -1 },
-    right: { label: "ORACLE에 보고", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1 } },
+    msg: "봉쇄선 3구역의 일부가 바깥에서 절단됐다. 절단면에는 공구 자국이 남아 있다.\n\n서하은 “지금 외곽을 수색하면 이동 흔적을 찾을 수 있습니다. 다만 수색조를 보내는 동안 절단 구간을 지킬 인원이 줄어듭니다. 우선 구역을 통제하고 감시 영상부터 확인하는 방법도 있습니다.”",
+    left: { label: "수색조를 보내 절단 구간 밖을 확인해.", fx: { c: 1, r: -1, t: 0, o: 0 }, g: -1, resultMsg: "수색조를 투입해 절단 지점 밖의 이동 흔적을 확인하도록 했다." },
+    right: { label: "해당 구역을 통제하고 감시 영상부터 확인해.", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 1, resultMsg: "절단 구역의 출입을 통제하고 감시 영상과 절단면 사진을 분석하도록 했다." } },
 
   { id: "CT-004", act: [2], priority: "상", bg: "comms",
     req: function(s,g,logs){ return s.day <= 14 && logs.includes("LOG-032") && !logs.includes("LOG-033") },

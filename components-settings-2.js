@@ -7,7 +7,7 @@ function SettingsSaveTab(p) {
   var sessions = Save.getSessions();
   var endings = Save.getEndings();
   var logs = Save.getLogs();
-  var mono = { fontFamily: "'Share Tech Mono',monospace", fontSize: 13, color: 'var(--ui)' };
+  var mono = { fontFamily: "var(--font-ui)", fontSize: 13, color: 'var(--ui)' };
 
   var cfmModal = function () {
     if (!cfm) return null;
@@ -25,7 +25,7 @@ function SettingsSaveTab(p) {
           h('input', { type: 'text', value: cfmInput, maxLength: 4,
             style: { width: '100%', background: 'rgba(255,68,68,0.08)',
               border: '1px solid rgba(255,68,68,0.3)', color: '#ff4444',
-              fontFamily: "'Share Tech Mono',monospace", fontSize: 13,
+              fontFamily: "var(--font-ui)", fontSize: 13,
               padding: '6px 10px', textAlign: 'center', outline: 'none' },
             onChange: function (e) { setCfmInput(e.target.value); } })),
         h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
@@ -48,13 +48,13 @@ function SettingsSaveTab(p) {
     var sesStr = (data && data.sessions != null) ? ' · 세션 '+data.sessions+'회' : '';
     return h('div',{key:s.slot,style:{display:'flex',alignItems:'center',gap:6,padding:'8px 10px',marginBottom:6,background:data?'rgba(var(--ui-rgb),.05)':'rgba(255,255,255,.02)',border:'1px solid '+(data?'rgba(var(--ui-rgb),.2)':'rgba(255,255,255,.08)'),borderRadius:2}},
       h('div',{style:{flex:1,minWidth:0}},
-        h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'SLOT '+s.slot),
+        h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.5)',letterSpacing:1}},'SLOT '+s.slot),
         h('div',{style:{fontSize:12,color:data?'var(--ui)':'rgba(255,255,255,.3)',fontWeight:'bold',marginTop:2}},label),
-        data&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginTop:2,fontFamily:"'Share Tech Mono',monospace"}},timeStr+sesStr)
+        data&&h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginTop:2,fontFamily:"var(--font-ui)"}},timeStr+sesStr)
       ),
-      h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'슬롯 '+s.slot+'에 현재 상황을 저장합니다.\n'+(data?'기존 데이터를 덮어씁니다.':''),action:function(){if(p.onSaveSnap)p.onSaveSnap(s.slot);setSnaps(Save.listSnapshots());}})}},'저장'),
-      data&&h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'슬롯 '+s.slot+' 데이터를 불러옵니다.\n현재 진행 상황은 덮어써집니다.',action:function(){if(p.onLoadSnap)p.onLoadSnap(s.slot);p.onClose()}})}},'로드'),
-      data&&h('button',{style:{background:'rgba(255,68,68,.08)',border:'1px solid rgba(255,68,68,.25)',color:'#ff6644',fontFamily:"'Share Tech Mono',monospace",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){Save.deleteSnapshot(s.slot);setSnaps(Save.listSnapshots());}},'삭제')
+      h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'슬롯 '+s.slot+'에 현재 상황을 저장합니다.\n'+(data?'기존 데이터를 덮어씁니다.':''),action:function(){if(p.onSaveSnap)p.onSaveSnap(s.slot);setSnaps(Save.listSnapshots());}})}},'저장'),
+      data&&h('button',{style:{background:'rgba(var(--ui-rgb),.1)',border:'1px solid rgba(var(--ui-rgb),.3)',color:'var(--ui)',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){setCfm({msg:'슬롯 '+s.slot+' 데이터를 불러옵니다.\n현재 진행 상황은 덮어써집니다.',action:function(){if(p.onLoadSnap)p.onLoadSnap(s.slot);p.onClose()}})}},'로드'),
+      data&&h('button',{style:{background:'rgba(255,68,68,.08)',border:'1px solid rgba(255,68,68,.25)',color:'#ff6644',fontFamily:"var(--font-ui)",fontSize:10,padding:'5px 8px',cursor:'pointer'},onClick:function(){Save.deleteSnapshot(s.slot);setSnaps(Save.listSnapshots());}},'삭제')
     );
   };
 
@@ -65,7 +65,7 @@ function SettingsSaveTab(p) {
     _settingsRow('발견 엔딩',
       h('span', { style: mono }, (endings ? endings.length : 0) + '/' + (typeof ENDING_CATALOG !== 'undefined' ? ENDING_CATALOG.length : (typeof ENDING_DEFS !== 'undefined' ? Object.keys(ENDING_DEFS).length : 10)))),
     h('div',{style:{marginTop:16,paddingTop:12,borderTop:'1px solid rgba(var(--ui-rgb),.15)'}},
-      h('div',{style:{fontFamily:"'Share Tech Mono',monospace",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2,marginBottom:8}},'SNAPSHOT SLOTS'),
+      h('div',{style:{fontFamily:"var(--font-ui)",fontSize:10,color:'rgba(var(--ui-rgb),.6)',letterSpacing:2,marginBottom:8}},'SNAPSHOT SLOTS'),
       h('div',{style:{fontSize:10,color:'rgba(var(--ui-rgb),.4)',marginBottom:10,lineHeight:1.6}},'원하는 DAY에 저장했다가 분기 선택 비교 용도로 다시 불러올 수 있습니다.'),
       snaps.map(slotRow)),
     h('div', { style: { marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 } },
@@ -86,14 +86,14 @@ function SettingsSaveTab(p) {
 }
 
 function SettingsInfoTab() {
-  var mono = { fontFamily: "'Share Tech Mono',monospace", fontSize: 11, color: 'var(--ui)' };
+  var mono = { fontFamily: "var(--font-ui)", fontSize: 11, color: 'var(--ui)' };
   var isKo = !window.TS_I18N || !window.TS_I18N.getLocale || window.TS_I18N.getLocale() !== 'en';
   return h('div', null,
     _settingsRow(isKo ? '버전' : 'Version', h('span', { style: mono }, 'v1.11.7 · BUILD '+(typeof BUILD_VER!=='undefined'?BUILD_VER:'—'))),
     h('a',{href:'privacy.html',className:'btn',style:{display:'block',textAlign:'center',padding:12}},isKo?'개인정보처리방침':'Privacy policy'),
     h('a',{href:'third-party-notices.html',className:'btn',style:{display:'block',textAlign:'center',padding:12}},isKo?'외부 구성요소 라이선스':'Third-party licenses'),
     h('div', { style: { marginTop: 16, fontSize: 11, color: 'rgba(var(--ui-rgb),0.4)',
-      fontFamily: "'Share Tech Mono',monospace", textAlign: 'center', lineHeight: 2 } },
+      fontFamily: "var(--font-ui)", textAlign: 'center', lineHeight: 2 } },
       h('div', null, 'TERMINAL SESSION'),
       h('div', null, 'ORACLE Proxy Network — Branch KR-INIT-001'),
       h('div', { style: { marginTop: 8, fontSize: 10 } }, 'Developed by ArtRyangRyang')));
@@ -105,7 +105,7 @@ function SettingsDataTab(p) {
   var totalArchive = typeof ARCHIVE_ENTRIES !== 'undefined' ? ARCHIVE_ENTRIES.filter(function(a){return !a.req || logs.indexOf(a.req) >= 0}).length : 0;
   var newArchive = totalArchive - (seenArchive ? seenArchive.length : 0);
   if (newArchive < 0) newArchive = 0;
-  var mono = { fontFamily: "'Share Tech Mono',monospace", fontSize: 13, color: 'var(--ui)' };
+  var mono = { fontFamily: "var(--font-ui)", fontSize: 13, color: 'var(--ui)' };
   return h('div', null,
     _settingsRow('해금된 LOG', h('span', { style: mono }, (logs ? logs.length : 0) + '/' + ORACLE_LOGS.length)),
     _settingsRow('아카이브', h('span', { style: mono }, newArchive > 0 ? newArchive + ' NEW' : '—')),
@@ -117,7 +117,7 @@ function SettingsDataTab(p) {
 }
 
 function SettingsProtocolTab() {
-  var sec = { fontFamily: "'Share Tech Mono',monospace", fontSize: 11, color: 'rgba(var(--ui-rgb),.75)', letterSpacing: 2, margin: '14px 0 6px' };
+  var sec = { fontFamily: "var(--font-ui)", fontSize: 11, color: 'rgba(var(--ui-rgb),.75)', letterSpacing: 2, margin: '14px 0 6px' };
   var line = { fontSize: 12.5, lineHeight: 1.75, color: 'var(--ui-text)' };
   var dim = { fontSize: 12.5, lineHeight: 1.75, color: 'rgba(var(--ui-rgb),.8)' };
   var L = function (key, fallback, style) { return h('div', { style: style || line }, tt(key, null, fallback)); };
@@ -204,10 +204,10 @@ function SettingsPanel(p) {
   },
     h('div', { style: { width: '100%', maxWidth: 400, maxHeight: '80vh', background: 'rgba(3,7,8,.96)', border: '1px solid rgba(var(--ui-rgb),0.25)', padding: '16px 20px', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 0 40px rgba(0,0,0,0.5), 0 0 8px rgba(var(--ui-rgb),0.05)' } },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid rgba(var(--ui-rgb),0.15)' } },
-        h('span', { style: { fontFamily: "'Share Tech Mono',monospace", fontSize: 12, color: 'var(--ui)', letterSpacing: 2 } }, 'SETTINGS'),
+        h('span', { style: { fontFamily: "var(--font-ui)", fontSize: 12, color: 'var(--ui)', letterSpacing: 2 } }, 'SETTINGS'),
         h('div', { style: { display: 'flex', gap: 6 } },
-          p.onMainMenu && h('button', { style: { background: 'none', border: '1px solid rgba(var(--ui-rgb),0.2)', color: 'var(--ui)', fontFamily: "'Share Tech Mono',monospace", fontSize: 10, padding: '3px 8px', cursor: 'pointer' }, onClick: goMainMenu }, 'MENU'),
-          h('button', { style: { background: 'none', border: '1px solid rgba(var(--ui-rgb),0.2)', color: 'var(--ui)', fontFamily: "'Share Tech Mono',monospace", fontSize: 10, padding: '3px 8px', cursor: 'pointer' }, onClick: closePanel }, 'ESC'))),
+          p.onMainMenu && h('button', { style: { background: 'none', border: '1px solid rgba(var(--ui-rgb),0.2)', color: 'var(--ui)', fontFamily: "var(--font-ui)", fontSize: 10, padding: '3px 8px', cursor: 'pointer' }, onClick: goMainMenu }, 'MENU'),
+          h('button', { style: { background: 'none', border: '1px solid rgba(var(--ui-rgb),0.2)', color: 'var(--ui)', fontFamily: "var(--font-ui)", fontSize: 10, padding: '3px 8px', cursor: 'pointer' }, onClick: closePanel }, 'ESC'))),
       h('div', { style: { display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap' } },
         _settingsTabBtn('sound', 'SOUND', tab, setTab),
         _settingsTabBtn('save', 'SAVE', tab, setTab),

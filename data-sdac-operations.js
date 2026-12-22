@@ -280,3 +280,149 @@ var CARDS_SDAC=[];
   overlay.archiveEntries['ARC-INC-SDAC-RECORDS']={cat:'Incident Records',title:'SDAC Inquiry File Receipt',content:'The commander’s signed correction and duty-record evidence were filed with SDAC’s official inquiry desk. The comparison establishes the difference between the roster and actual handover times.\n\nSDAC ordered preservation of the first report and the originals. A subsequent inquiry may establish how the automatic record was produced and who was responsible.'};
   if(window.TS_I18N)window.TS_I18N.mergeContent('en',overlay);
 })();
+
+
+// Restricted incoming correspondence. Each delivered variant is fixed in the session save.
+var SDAC_INCOMING_TEXT={
+  'SDAC-I01':{
+    title:['외부 세력 분류 확인','External contact classification'],
+    from:['특재사 사령부','SDAC Command'],
+    reference:['외부 인원 감지 및 대응 기록','External personnel detection and response'],
+    variants:{
+      watch:{
+        body:[
+          '서울 동부 봉쇄구역의 외부 인원 감지 및 감시 경위를 확인했다. 감지 보고에 기재된 프로메테우스 명칭은 제한 배포 사항이다.\n\n본 사령부는 해당 조직을 적성 세력으로 지정한 바 없다. 소속이 확인되지 않은 인원에 대해서는 실제 관측 내용과 위협 행위를 구분해 보고할 것. 해당 명칭만을 근거로 교전하지 말 것.',
+          'We have reviewed the detection and monitoring of outside personnel near the eastern Seoul containment zone. The name Prometheus in the detection report is subject to restricted distribution.\n\nThis Command has not designated that organization as a hostile force. Report confirmed observations and hostile actions separately while identities remain unverified. The name alone does not authorize engagement.'
+        ],
+        thought:['ORACLE의 위협 목록에는 분명 적성 조직이라고 적혀 있었다. 특재사에서는 그 분류를 승인한 적이 없다니.','ORACLE had listed them as a hostile organization. Command says it never issued that designation.']
+      },
+      deploy:{
+        body:[
+          '서울 동부 봉쇄구역에서 프로메테우스 소속 추정 인원을 발견했다는 보고와 귀 지부의 대응팀 투입 지시를 확인했다.\n\n본 사령부는 프로메테우스를 적성 세력으로 지정한 바 없다. 해당 인원의 위협 행위가 확인됐는지, 대응팀 투입은 어떤 판단에 따른 것인지 보고할 것. 실제 접촉 및 교전 여부도 구분해 제출하기 바란다.\n\n조직명과 관련 사항은 지정된 보고선을 통해서만 취급할 것.',
+          'We received the report of personnel suspected of links to Prometheus near the eastern Seoul containment zone and noted your branch’s response-team deployment order.\n\nThis Command has not designated Prometheus as a hostile force. Report any confirmed hostile actions and the grounds for deploying the team. Distinguish contact from actual engagement in your account.\n\nHandle the organization’s name and related information only through the designated reporting channel.'
+        ],
+        thought:['대응팀을 보낸 건 내 결정이었다. 적이라는 판단은 ORACLE의 보고에 근거했다. 특재사의 기록은 왜 다른 거지?','Deploying the team was my call. The hostile designation came from ORACLE’s report. Why does Command’s position differ?']
+      },
+      record:{
+        body:[
+          '귀 지부의 외부 인원 감지 기록에서 프로메테우스 관련 분류를 확인했다.\n\n본 사령부의 지정 교전 대상에 프로메테우스는 포함돼 있지 않다. 해당 명칭은 제한 배포 사항이며, 확인된 위협 행위와 지부의 분류 근거를 별도로 보고할 것.',
+          'We found a Prometheus-related classification in the branch’s external detection records.\n\nPrometheus is absent from this Command’s designated engagement list. The name is subject to restricted distribution. Report confirmed hostile actions and the grounds for the branch’s classification separately.'
+        ],
+        thought:['지부의 기록에는 적이라고 적혀 있다. 사령부의 지정 대상에는 없다. 같은 조직을 두고 왜 다른 판단을 내린 걸까.','The branch calls them hostile. Command’s engagement list does not. Why do the two assessments differ?']
+      }
+    }
+  },
+  'SDAC-I02':{
+    title:['외곽 봉쇄선 손상 관련 지시','Perimeter breach directive'],
+    from:['특재사 정보·감시단','SDAC Intelligence and Surveillance Group'],
+    reference:['3구역 봉쇄선 절단','Perimeter Sector 3 cut'],
+    variants:{
+      search:{
+        body:[
+          '3구역 봉쇄선 절단 사건과 관련하여 귀 지부의 장비 식별 결과를 검토했다. 절단면에서 특정 조직의 장비와 유사한 특징이 발견됐다고 하나, 실제 사용자의 신원은 확인되지 않았다.\n\n수색조가 확보한 절단면 사진과 이동 흔적을 별도로 정리해 주기 바란다. 프로메테우스 명칭에 근거한 적성 판정은 사령부의 기존 지정 기록과 일치하지 않는다. 침입 주체 확인을 우선할 것.',
+          'We reviewed the equipment assessment from the Sector 3 perimeter breach. Marks resemble equipment associated with a particular organization, but the actual user has yet to be identified.\n\nSeparate the search team’s photographs of the cut and movement traces for review. A hostile designation based on the Prometheus name differs from Command’s existing classification. Prioritize identifying the actual intruder.'
+        ],
+        thought:['절단면을 보고 장비 종류를 좁혔을 뿐이다. 누가 그 장비를 들고 있었는지는 아직 모른다. ORACLE은 어떤 근거로 조직까지 특정했을까.','We narrowed down the type of equipment from the cut. We still do not know who carried it. How did ORACLE assign the organization?']
+      },
+      camera:{
+        body:[
+          '3구역 봉쇄선 손상 관련 장비 식별 결과를 접수했다. 절단면의 특징은 소속을 확정할 근거로 충분하지 않다.\n\n현장 통제 전후의 감시 영상과 절단면 사진을 구분해 보존할 것. 프로메테우스에 대한 귀 지부의 적성 판정은 사령부 지정 기록과 일치하지 않는다. 실제 침입자의 신원부터 확인하기 바란다.',
+          'We received the equipment assessment concerning the Sector 3 perimeter breach. The tool marks are insufficient to establish an affiliation.\n\nPreserve surveillance footage from before and after securing the sector separately from photographs of the cut. Your branch’s hostile classification of Prometheus differs from Command’s designation records. Identify the actual intruder first.'
+        ],
+        thought:['감시 영상부터 확인하라고 했었다. 그런데 장비의 흔적만으로 소속을 결정했다는 건가. 사령부도 그 판단에는 동의하지 않았다.','I ordered a review of the footage first. Did the branch assign a faction based on tool marks alone? Command did not accept that conclusion.']
+      },
+      record:{
+        body:[
+          '3구역 봉쇄선 절단 사건의 기술 분석을 검토했다. 장비의 특징만으로 공격 주체를 확정하기는 어렵다.\n\n프로메테우스 명칭과 귀 지부의 적성 분류는 별도로 취급할 것. 본 사령부의 지정 기록과 일치하지 않는다. 현장에 남은 증거를 보존하고 추가 식별 결과를 보고할 것.',
+          'We reviewed the technical analysis of the Sector 3 perimeter breach. Equipment marks alone cannot establish who attacked the perimeter.\n\nKeep the Prometheus name separate from the branch’s hostile designation, which differs from Command’s records. Preserve the field evidence and report any further identification.'
+        ],
+        thought:['누가 봉쇄선을 끊었는지 확인하는 게 먼저였다. 적이라는 말부터 정해 놓고 조사하고 있었던 걸까.','First we needed to identify who cut the fence. Had the inquiry begun with the enemy already chosen?']
+      }
+    }
+  },
+  'SDAC-I17':{
+    title:['작전 보고 항목 보완 지시','Supplementary operations reporting directive'],
+    from:['특재사 사령부 · 상황보고 담당','SDAC Command, Situation Reporting'],
+    reference:['SDAC-R17 운영 기록 대조 결과','SDAC-R17 Records review'],
+    named:[
+      '프로메테우스 관련 기록도 같은 기준으로 작성할 것. 귀 지부의 자동 적성 분류와 본 사령부가 승인한 교전 대상은 서로 일치하지 않는다. 관련 대외 협의 사항은 지휘관 열람 범위에 한해 별도 관리한다.',
+      'Apply the same standard to Prometheus-related records. The branch’s automatic hostile classification differs from the targets approved for engagement by this Command. Related external coordination is handled separately within the commander’s authorized access.'
+    ],
+    variants:{
+      field:{
+        body:[
+          '첨부하신 근무기록 대조 결과를 접수했다. 현장에서 확인된 사실과 시스템의 자동 집계값을 각각 기록하기 바란다.\n\n동일한 원칙을 작전 보고에도 적용할 것. 외부 인원에 대한 위협 판정, 실제 관측·접촉 경위, 무력 사용의 승인 주체를 각각 명시해 제출할 것.',
+          'We received the duty-record comparison you attached. Record facts confirmed in the field separately from the system’s automated entries.\n\nApply this principle to operations reports as well. Identify the threat assessment, actual observations or contacts, and the authority approving any use of force separately.'
+        ],
+        thought:['근무가 끝난 시각을 대조해서 올렸는데, 사령부는 작전 승인 주체까지 확인하라고 한다. 다른 지시들도 같은 문제를 겪고 있는 건가.','I submitted a comparison of duty hours. Command is asking me to identify who authorized operations as well. Is this happening with other orders?']
+      },
+      regular:{
+        body:[
+          '정규 양식으로 제출한 귀 지부의 운영 보고를 접수했다.\n\n추가 작전 보고 시에는 시스템의 자동 위협 판정과 지휘관이 실제로 확인한 사실을 구분해 기재하기 바란다. 현장 대응을 지시한 기관과 승인 기록도 별도로 명시할 것.',
+          'We received your branch’s operations report on the standard form.\n\nIn supplementary operations reports, distinguish the system’s automated threat assessment from facts verified by the commander. Identify the issuing authority for field orders and the corresponding approval record separately.'
+        ],
+        thought:['정규 양식에 맞춰 올린 보고였다. 사령부는 그 양식에 지시를 내린 사람과 확인한 사람을 구분해 적으라고 했다.','I filed on the standard form. Command wants it to distinguish who issued each order from who verified the facts.']
+      }
+    }
+  },
+  'SDAC-I24':{
+    title:['작전 승인 및 기록 보존 지시','Operations authority and record retention'],
+    from:['특재사 사령부','SDAC Command'],
+    reference:['SDAC-R24 상황보고 기준','SDAC-R24 Reporting standards'],
+    named:[
+      '프로메테우스 관련 적성 판정의 변경 또는 추가 교전 요청은 본 사령부의 별도 확인을 거칠 것. 해당 조직에 관한 구체적인 대외 협의 사항은 이번 회신에 포함하지 않는다.',
+      'Any change to the hostile classification or request for further engagement concerning Prometheus requires separate review by this Command. Details of external coordination concerning that organization are outside the scope of this reply.'
+    ],
+    variants:{
+      sign:{
+        body:[
+          '지휘관 서명에 따른 현장 기록 우선 기준을 접수했다.\n\n시스템의 권고와 최종 작전 지시가 일치하지 않는 경우, 양쪽의 원문과 서명 기록을 모두 보존할 것. 사령부에 제출할 증빙에는 지휘관이 직접 확인한 사항을 명시하기 바란다.',
+          'We received the reporting standard you personally signed, giving priority to field records.\n\nIf the system’s recommendation and the final operational order differ, retain the original text and signatures for both. Identify what you personally verified in the material submitted to Command.'
+        ],
+        thought:['이번 보고에는 내 이름으로 서명했다. 이제 지시가 어디서 나왔는지도 원문과 함께 남겨야 한다.','I signed this report in my own name. Now I need to keep the original orders and identify where they came from.']
+      },
+      auto:{
+        body:[
+          '자동 요약을 운영 보고의 기준으로 승인한 내용을 접수했다.\n\n운영 기록의 승인과 무력 사용의 승인 범위는 별도로 적용한다. 자동 권고에 따라 현장 대응을 지시하더라도 실제 확인한 위협, 지휘관 판단 및 사령부의 승인 기록은 구분해 작성할 것.',
+          'We received your approval of the automated summary as the standard for operations reports.\n\nReporting standards and the authority to use force are governed separately. When an automated recommendation leads to field action, record the actual observed threat, the commander’s judgment and Command’s approval separately.'
+        ],
+        thought:['자동 요약을 승인한 건 나였다. 그렇다고 작전을 승인할 권한까지 그 단말에게 넘어간 것은 아니었다.','I approved the automated summary. That did not settle who held the authority to approve an operation.']
+      }
+    }
+  },
+  'SDAC-I07':{
+    title:['동해안 연구시설 작전 경위 확인','East coast research facility inquiry'],
+    from:['특재사 사령부 · 지휘관 한정','SDAC Command, Commander only'],
+    reference:['폐산업단지 작전','Industrial-site operation'],
+    variants:{
+      assault:{
+        body:[
+          '동해안 폐산업단지에서 귀 지부 요원들이 연구 인원을 제압했다는 상황 보고를 확인했다.\n\n본 사령부는 프로메테우스를 적성 세력으로 지정한 바 없으며 해당 연구시설에 대한 타격도 승인한 사실이 없다. 어떤 기관의 지시와 판단 근거로 무력을 사용했는지 보고할 것. 제압 인원에 대한 조치, 압수 장비와 자료의 인계처를 구분하여 제출하기 바란다.\n\n후속 작전은 별도 승인 전까지 확대하지 말 것.',
+          'We have received a situation report that branch personnel subdued research staff at the abandoned industrial site on the east coast.\n\nThis Command has neither designated Prometheus as a hostile force nor authorized a strike on that research facility. Report the authority and grounds for the use of force. Account separately for the people subdued and the custody of seized equipment and records.\n\nDo not expand the operation without separate authorization.'
+        ],
+        thought:['ORACLE은 연구자들을 전원 무력화하라고 했다. 특재사는 그들을 공격하도록 승인한 적이 없다고 한다. 나는 누구의 명령을 받고 그곳에 간 거지?','ORACLE ordered the researchers subdued. Command says it never authorized an attack on them. Whose orders had I followed to that place?']
+      },
+      precision:{
+        body:[
+          '동해안 폐산업단지의 연구 장비 파괴 사실을 별도 상황보고를 통해 확인했다.\n\n해당 시설에 대한 타격은 본 사령부의 승인 대상이 아니었다. 프로메테우스 또한 본 사령부의 적성 지정 목록에 포함돼 있지 않다. 드론 및 현장요원의 작전 지시 발신처, 타격 장비 목록, 인원 피해 확인 결과를 제출할 것.\n\n현장 확인 없이 피해 여부를 확정하여 보고하지 말 것.',
+          'We confirmed through a separate situation report that research equipment was destroyed at the abandoned industrial site on the east coast.\n\nThis Command did not authorize a strike on that facility, and Prometheus is absent from our hostile designation list. Identify the source of the drone and field-team orders, the equipment struck and the personnel casualty findings.\n\nDo not file a definitive casualty assessment without verification.'
+        ],
+        thought:['인명 피해 없이 장비만 파괴했다고 ORACLE은 발표했다. 특재사는 타격을 승인한 적이 없었다고 한다. 그렇다면 그 연구를 없애려 했던 건 누구였을까.','ORACLE announced that only equipment had been destroyed, with no casualties. Command says it never authorized the strike. Who wanted that research destroyed?']
+      },
+      abort:{
+        body:[
+          '동해안 폐산업단지에서 귀 지부 요원들이 연구 인원과 접촉한 뒤 작전을 중단했다는 경위를 확인했다.\n\n본 사령부는 해당 시설에 대한 타격을 승인한 바 없으며 프로메테우스를 적성 세력으로 지정하지 않았다. 현장 접근 당시 받은 작전 지시와 중단 사유를 보존해 보고할 것. 추가 무력 사용은 별도 확인을 거칠 것.',
+          'We have reviewed the account of branch personnel making contact with research staff at the abandoned industrial site on the east coast and then halting the operation.\n\nThis Command did not authorize a strike on that facility and has not designated Prometheus as a hostile force. Retain and report the original deployment order and your reasons for halting it. Further use of force requires separate review.'
+        ],
+        thought:['작전을 중단하자 ORACLE은 그 이유를 반복해서 물었다. 정작 특재사는 공격을 승인한 적이 없었다고 한다. 그럼 처음 작전 지시는 어디에서 내려온 걸까.','ORACLE kept demanding my reason for halting the operation. Command says it never authorized the attack. Where had the original order come from?']
+      },
+      recon:{
+        body:[
+          '동해안 폐산업단지에 귀 지부 정찰 인력이 접근했다는 사실을 확인했다. 해당 장소는 본 사령부의 타격 승인 대상이 아니다.\n\n프로메테우스도 본 사령부에서 적성 조직으로 지정한 바 없다. 현장에서 확인한 시설의 성격과 실제 접촉 범위를 구분해 보고할 것. 추가 작전 여부는 사령부의 확인 후 판단하기 바란다.',
+          'We confirmed that branch reconnaissance personnel approached the abandoned industrial site on the east coast. This location is not an approved target for a strike by this Command.\n\nPrometheus has not been designated a hostile force by this Command. Report the nature of the facility as observed and the actual extent of contact separately. Await Command’s review before deciding on further operations.'
+        ],
+        thought:['우리가 확인한 건 연구시설이었다. ORACLE은 프로메테우스 거점이라며 타격을 권고했다. 특재사의 교전 기준에는 아예 포함되지 않았다는 건가.','We found a research facility. ORACLE had recommended a strike, calling it a Prometheus base. Command says it was never an approved target.']
+      }
+    }
+  }
+};

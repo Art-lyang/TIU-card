@@ -4,8 +4,8 @@
 if(!window.TS_I18N || typeof window.TS_I18N.mergeContent !== 'function') return;
 
 var newsA2Foreshadow01 = "[분류 보류] 새벽 통신 로그에서 ORACLE 기록 외부 경유 흔적 확인 — 조직명 미부여";
-var newsA2Foreshadow02 = "[내부] 조사테이블, 외부 경유·내부 기록·현장 이상 패턴을 별도 분류로 보관 시작";
-var newsA2Triage01 = "[내부] 조사테이블 미해결 기록, 외부 경유·내부 기록·현장 이상 분류로 이관";
+var newsA2Foreshadow02 = "[내부] 조사 자료의 출처와 확인 범위 정리 — 첨부 범위는 개별 지시에 따름";
+var newsA2Triage01 = "[내부] 순찰조 복귀 대장과 초소 교신 기록 불일치 — 인원 확인 절차 점검";
 var newsA4DgSupport = "[국내] DG 연계 긴급 민간 보급망 가동 — 방벽 인접 물류 공백 일부 완화";
 var newsA4MdSupport = "[해외] 메리디언 관측망, 한국 방벽 변동값 보정 자료를 비공개 전달";
 var newsA4PromSupport = "[분류 보류] 프로메테우스 제공 좌표와 ORACLE 누락 구역 일부 일치 — 공식 검증 대기";
@@ -27,20 +27,19 @@ window.TS_I18N.mergeContent('en', {
     "A3-MORALE-02": { msg:"Yoon Se-jin compiles the agents' grievances: meals, rest space, medical support.\n\n[ORACLE: Item-by-item improvements relayed to HQ. Three approved immediately.]\n\nYoon Se-jin: \"As long as grievances go up and answers come back down, people hold.\"", leftLabel:"Apply the improvements on-site", rightLabel:"Make the reporting channel permanent" },
     "A4-MORALE-01": { msg:"Some agents chose to stay even in the emergency phase. You have to decide what to promise them.\n\n[ORACLE: Special provisions for remaining personnel approved — family safety and posthumous compensation guaranteed.]\n\nSeo Hae-eun, quietly:\n\"I can't promise victory. But I can promise you won't have been for nothing.\"", leftLabel:"Guarantee the stay-behind provisions", rightLabel:"Focus on the field, not words" },
     "A2-FORESHADOW-01": {
-      msg: "Lim Jae-hyeok opens a transmission received before dawn.\n\n“Our receiver picked up an outside relay. There’s no sign of it in ORACLE’s log. I can’t tell you who sent this yet.”",
-      leftLabel: "Just log the route.",
-      rightLabel: "Trace it off the record."
-    },
+      msg: "Lim Jae-hyeok brings up the reception log from before dawn.\n\n“The signal passed through an outside relay missing from ORACLE’s reception list. The sender is still unknown. We can block the route, but it will be harder to learn who uses it again.”",
+      leftLabel: "Block the unregistered route and keep its record.",
+      rightLabel: "Leave it open for passive monitoring.", leftResultMsg: "I blocked the unregistered relay route and preserved the timestamp and relay address in the communications log.", rightResultMsg: "I barred outgoing transmissions and assigned passive monitoring to record any further traffic on the route." },
     "A2-FORESHADOW-02": {
-      msg: "Seo Hae-eun lays three documents beside the draft.\n\n“It’s hard to tell what the patrol actually saw from this summary. Shall I separate the field reports from outside messages and our own records?”",
-      leftLabel: "Identify each source.",
-      rightLabel: "Use ORACLE’s summary form."
-    },
+      msg: "Seo Hae-eun spreads the outside tip, branch records and patrol report beside the draft.\n\n“If we identify each source, readers can tell what was actually verified. But the route by which outsiders helped us will also enter the official record. How much should I attach?”",
+      leftLabel: "Attach the sources and what each verifies.",
+      rightLabel: "Keep outside-source details within the branch.", leftResultMsg: "I attached a source-by-source account of what was verified to the official report.", rightResultMsg: "I filed the verified findings officially and kept the outside contact route and the original document index in the analysis office." },
     "A2-TRIAGE-01": {
-      msg: "Seo Hae-eun sets the return log beside the field report.\n\n“The patrol had already returned according to this. But they were still calling in from the post after that. I’ll need the original records to pin down the time.”",
-      leftLabel: "Find the originals and compare them.",
-      rightLabel: "Keep just the summary this time."
-    },
+      msg: "Seo Hae-eun sets the patrol return log beside the post's radio record.\n\n“The same team radioed the post after they were already marked as returned. We still haven't accounted for everyone.”\n\nThe encrypted communications network is down. Only the emergency channel is available, so calling now could disclose the patrol’s position. The next relief team can verify them in person at dawn tomorrow, but until then their safety will remain unconfirmed.",
+      leftLabel: "Radio the post now and account for the patrol.",
+      rightLabel: "Keep the channel quiet. Have the relief check in person.", leftResultMsg: "I ordered the post to check the patrol immediately and asked for only the information needed to account for the team.", rightResultMsg: "I deferred signing the return entry and instructed the next shift to verify the team in person without announcing its position on the channel." },
+    "A2-TRIAGE-02A": {"msg": "The post answers immediately. The watch confirmed every member of the patrol in person. Everyone is safe.\n\n“A rockfall blocks their planned return route. They're at the post now. They can return with the relief team at dawn or be collected by a support detail.”\n\nThe roster had already marked them returned at the scheduled time. Their position check is now recorded on the open channel.", "leftLabel": "Send a support detail to escort them back.", "rightLabel": "Have them wait at the post and return with the relief.", "leftResultMsg": "I dispatched a support detail with recovery equipment and verified the personnel at handover.", "rightResultMsg": "I kept the patrol at the post to join the relief team and return together, without sending a separate escort."},
+    "A2-TRIAGE-02B": {"msg": "The dawn relief team checked the personnel and yesterday’s return record at the post. The entire patrol returned safely, eighteen minutes later than the roster stated.\n\nDuring that interval the system already showed the next team assigned to the sector. In practice they had to wait for the handover.\n\nWe need a return procedure that prevents the gap from repeating. Requiring a signed headcount before the next team departs would account for everyone, but it could lengthen the interval between patrols.", "leftLabel": "Send the next team only after a signed return check.", "rightLabel": "Keep the schedule and add headcounts at each post.", "leftResultMsg": "I required a signed return check before the next team can depart. The interval between patrols temporarily increased.", "rightResultMsg": "I retained the relief schedule and assigned additional watch personnel to verify the handover headcount at each post."},
     "A3-B3-LINE-01": {
       msg: "Lim Jae-hyeok traces an incoming transmission on the screen.\n\n“The signal came from outside, then went through another relay here, near the rear service corridor on B2. There’s no relay equipment marked on our plans. Should I check the power log for that time?”",
       leftLabel: "Check the power log for that area.",
@@ -77,7 +76,7 @@ window.TS_I18N.mergeContent('en', {
       rightLabel: "Reflect only the summary in the ORACLE report"
     },
     "A4-STAFF-REVIEW-01": {
-      msg: "Final review meeting. The resource pressure sheet and evidence-table clues are placed on the same screen.\n\nKang Do-yun says, \"If we look only at the numbers, cutting back is correct. But if we look at who is holding which line, deployment changes.\"\n\nYoon Se-jin lines up the medical roster. Lim Jae-hyeok places ORACLE's omitted zones beside it.\n\nThis is not a card about enduring loss. It is a card about deciding where the remaining people stand.",
+      msg: "Final review meeting. The resource pressure sheet and evidence-table clues are placed on the same screen.\n\nKang Do-yun says, \"If we look only at the numbers, cutting back is correct. But if we look at who is holding which line, deployment changes.\"\n\nYoon Se-jin lines up the medical roster. Lim Jae-hyeok places ORACLE's omitted zones beside it.\n\nWe need to decide how much ground we can still cover with the personnel and equipment available.",
       leftLabel: "Reassign final roles by person",
       rightLabel: "Reassign by ORACLE evaluation table"
     }
@@ -89,7 +88,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-A2-FORESHADOW-02": {
       title: "Sources for the draft",
-      content: "Seo separated incoming messages, branch records and field reports. The summary makes it hard to tell which details came from each source."
+      content: "Outside tips, branch records and field reports concern the same incident. The commander’s order establishes which sources were attached officially and which details remained in the branch."
     },
     "LOG-A2-TRIAGE-01": {
       title: "Patrol return time",
@@ -135,8 +134,8 @@ window.TS_I18N.mergeContent('en', {
   newsItems: (function(){
     var items = {};
     items[newsA2Foreshadow01] = { type: 'classified', text: "[CLASSIFICATION HOLD] Dawn comms log shows an outside relay trace absent from ORACLE records — no organization assigned." };
-    items[newsA2Foreshadow02] = { type: 'internal', text: "[INTERNAL] Evidence table begins storing outside relay, internal records, and field-anomaly patterns as a separate category." };
-    items[newsA2Triage01] = { type: 'internal', text: "[INTERNAL] Unresolved evidence-table records moved into outside relay, internal record, and field-anomaly classifications." };
+    items[newsA2Foreshadow02] = { type: 'internal', text: "[INTERNAL] Sources and verified portions of investigation materials indexed; the filed attachments follow the commander’s order." };
+    items[newsA2Triage01] = { type: 'internal', text: "[INTERNAL] Patrol return roster and post radio traffic disagree — personnel verification procedure under review." };
     items[newsA4DgSupport] = { type: 'domestic', text: "[DOMESTIC] DG-linked emergency civilian logistics network activates — partial relief for supply gaps near the barrier." };
     items[newsA4MdSupport] = { type: 'overseas', text: "[OVERSEAS] Meridian observation network privately delivers correction values for Korean containment-line fluctuation." };
     items[newsA4PromSupport] = { type: 'classified', text: "[CLASSIFICATION HOLD] Prometheus coordinates partially match zones omitted by ORACLE — formal verification pending." };

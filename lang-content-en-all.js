@@ -80,7 +80,7 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Delegate it to ORACLE's research team"
       },
       "C-065": {
-        msg: "Yoon Se-jin is analyzing Shell Talker voice data.\n\n\"I've decoded the voice-storage mechanism. It has an organ that physically reproduces the victims' vocal-vibration patterns.\"\n\n\"With this data, we can build a voice-discrimination algorithm. We can filter out Shell Talker bait.\"",
+        msg: "Yoon Se-jin is analyzing SPEC-011 voice records.\n\n“There is a recurring sound beneath the passages of mimicked speech. We might be able to use its traits to build a voice-discrimination algorithm.”\n\n“We should compare it with other recordings so real distress calls aren’t misclassified.”",
         leftLabel: "Support algorithm development",
         rightLabel: "Forward it to ORACLE's analysis team"
       },
@@ -215,9 +215,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Install field measurement gear"
       },
       "C-092": {
-        "msg": "Lim Jae-hyeok has reanalyzed a Shell Talker recording.\n\n\"I identified the original speaker. Private Han Dong-hyeok, missing during an earlier operation in eastern Gangwon.\"\n\"He served under your command.\"\n\nYoon Se-jin: \"The Shell Talker may have consumed Private Han. We can’t be sure from his voice alone.\"\n\n\"We need more behavior-pattern data before we can build a response.\"",
+        "msg": "Intelligence analysis sent over a recording gathered during the C-14 search.\n\n“…Captain.”\n\nIt was only a fragment, but the voice sounded like Private Han Dong-hyeok, who disappeared in eastern Gangwon.\n\nWe need to check where it came from. We can narrow down the source with acoustic sensors or send a drone to survey the area.",
         "leftLabel": "Deploy remote acoustic sensors",
-        "rightLabel": "Send surveillance drones"
+        "rightLabel": "Send a surveillance drone"
       },
       "C-093": {
         msg: "Yoon Se-jin has analyzed thermal data from the Infected Mannequin.\n\n\"No body heat at baseline. The moment a human comes within 3 meters, it spikes to 37°C in 0.8 seconds.\"\n\n\"It's an active hunter. We urgently need its movement range and behavior pattern.\"",
@@ -240,9 +240,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Isolate and secure a specimen"
       },
       "C-097": {
-        msg: "Shell Talker behavior-pattern analysis complete.\n\nYoon Se-jin: \"The voice-discrimination algorithm is ready. We won't fall for the bait again.\"\n\nKang Do-yun: \"We can eliminate it or capture it for research. Either way, we need to send a team.\"",
-        leftLabel: "Neutralize and eliminate",
-        rightLabel: "Capture alive and transfer for research"
+        msg: "A missing C-14 agent’s plea for help keeps repeating. We have narrowed the search area to the woods.\n\nYoon Se-jin: “It repeats the same words at regular intervals. It’s dangerous to approach based on voice alone.”\n\nKang Do-yun: “The field team is ready. Once we identify the creature, do we eliminate it or try for a live specimen?”",
+        leftLabel: "Prepare an elimination operation",
+        rightLabel: "Prepare the capture equipment"
       },
       "C-098": {
         msg: "Infected Mannequin operating range confirmed: radius 200 meters.\n\nYoon Se-jin: \"At Phase 1, behavior prediction and non-contact containment may still be possible. This is not a recovery stage.\"\n\nKang Do-yun: \"It reacts the instant contact happens. Remote response is safer.\"",
@@ -637,10 +637,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Remote diagnostics only"
       },
       "C-166": {
-        msg: "Yoon Se-jin finds an unexpected component while analyzing a mutant sample.\n\n\"This variable does not exist in the ORACLE model.\"\n\nShe wants to keep an independent record.",
-        leftLabel: "Allow independent recordkeeping",
-        rightLabel: "Report to ORACLE only"
-      },
+        msg: "Yoon Se-jin finds a reaction in an aberrant specimen that isn't in ORACLE's analysis model.\n\n“We can repeat the experiment to check it. But we haven't much sample left. If we use it now, there will be very little for other tests. What should we do?”",
+        leftLabel: "Use the remaining sample to repeat the test.",
+        rightLabel: "Seal the sample and report the verified findings.", leftResultMsg: "I authorized a repeat test using the remaining sample and ordered the verified limits of the finding recorded.", rightResultMsg: "I preserved the remaining specimen for later testing and filed only the results of the initial test." },
       "C-167": {
         msg: "The agents request broader access to information.\n\n\"We want to know something, even if it's just outside news or situation reports.\"\n\nThe psychological effects of information restriction are beginning to show.",
         leftLabel: "Establish weekly briefings",
@@ -829,10 +828,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Track it — trace the source"
     },
     "C-206": {
-        "msg": "Lim Jae-hyeok has intercepted an unidentified radio signal. It is encrypted.\n\n\"The frequency pattern is military. I can't tell whether it's Prometheus or another group.\"\n\n\"If we decode it internally, it will take time. If we hand it to ORACLE, it will be faster, but...\"",
-        "leftLabel": "Attempt decryption in-house",
-        "rightLabel": "Request ORACLE analysis"
-    },
+        "msg": "The communications room intercepts a message resembling military encryption. The sending organization is unconfirmed.\n\nLim Jae-hyeok: “Decryption would take an analysis rig. We can examine the reception times and intervals without opening the message.”",
+        "leftLabel": "Assign analysis equipment to decrypt it.",
+        "rightLabel": "Analyze the transmission pattern; leave the message sealed.", leftResultMsg: "I assigned a rig and isolated repeating sections of the ciphertext. The full content and sender remain unverified.", rightResultMsg: "I kept the payload sealed and logged the transmission times and intervals to identify patterns of activity." },
     "C-207": {
         "msg": "Camouflaged surveillance equipment has been found during an outer-perimeter patrol. It appears to have been installed at least two weeks ago.\n\nKang Do-yun: \"They probably already know our patrol routes and shift timings in full.\"\n\nSeo Hae-eun: \"We need a complete patrol-pattern change.\"",
         "leftLabel": "Reorganize patrol patterns immediately",
@@ -869,10 +867,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Approve — security comes first"
     },
     "C-214": {
-        "msg": "Movement has been detected outside the containment perimeter. ORACLE recommends ignoring it.\n\nKang Do-yun: \"It's small-scale, but we still need eyes on it. If we ignore this, we'll regret it.\"\n\n[ORACLE: Current resource allocation does not justify a response. Recommendation: ignore.]\n\nField judgment and ORACLE guidance are now in direct conflict.",
-        "leftLabel": "Follow Kang Do-yun's judgment",
-        "rightLabel": "Follow ORACLE's recommendation"
-    },
+        "msg": "A small heat signature is moving outside the perimeter. ORACLE recommends retaining the current surveillance posture.\n\nKang Do-yun: “Sending a reconnaissance team now could establish its direction of travel. We'd have to draw some reserve personnel away from the posts, though.”",
+        "leftLabel": "Send reconnaissance to establish the direction.",
+        "rightLabel": "Keep the reserves at the posts and watch.", leftResultMsg: "I deployed reconnaissance to verify the movement, drawing some of the reserves from post duty.", rightResultMsg: "I kept reserve personnel at the posts, maintained surveillance and deferred approaching the contact." },
     "C-215": {
         "msg": "[ORACLE Notice]\n\n\"A self-update is scheduled to optimize system performance. Certain functions will be restricted for approximately four hours during the update.\"\n\nLim Jae-hyeok: \"...The update contents were not disclosed. We don't know what it's changing.\"",
         "leftLabel": "Delay update — demand disclosure",
@@ -1283,36 +1280,36 @@ window.TS_I18N.mergeContent('en', {
       "title": "Survey of the SPEC-011 Activity Zone",
       "nodes": {
         "start": {
-          "text": "Using Yoon Se-jin's behavioral pattern analysis and the acoustic sensor archive, the activity radius of SPEC-011 (Shell Talker) has been narrowed down to the adjacent C-14 sector.\n\nYou enter the forest. Kang Do-yun walks ahead.\n\nIt is quiet. No birds. Exactly as reported.\n\nThen — a voice.\n\n\"...Commander, over here. Please help me.\"\n\nIt is the voice of an operative assigned to C-14. The same operative reported missing three days ago.\n\nKang Do-yun grabs your arm and slowly shakes his head.\n\n[ORACLE: SPEC-011 vocal mimicry confirmed. Warning — the target reproduces only the voices of prior victims.]",
+          "text": "C-14 woods. A cry for help comes from beyond the undergrowth.\n\n“Commander, over here. Please help me.”\n\nThe C-14 agent who disappeared three days ago. Then a familiar voice.\n\n“Captain, do you read me?”\n\nPrivate Han Dong-hyeok. One of my men who went missing with Lieutenant Park Sang-hun in eastern Gangwon. Familiar voices from the squad overlap.\n\n“Captain, we’re here too.”\n\nThen one clear report comes through.\n\n“No aberrants detected nearby. Point secured. Over.”\n\nLieutenant Park. The last routine transmission I heard from him that day.\n\nA long neck and a large shell emerge between the trees. The field team identifies a single source for all the voices.\n\nI have the terrible feeling I’m looking at the creature that attacked Park’s squad that day.\n\nLee Jung-cheol “Don’t answer, whoever calls you. Check each other’s positions.”",
           "choices": [
-            "▸ Begin elimination operation — neutralize the target",
-            "▸ Attempt live capture for research",
-            "▸ Request ORACLE acoustic analysis",
-            "▸ Use Yoon Se-jin's vocal-pattern decoy"
+            "▸ Open fire — Eliminate the source",
+            "▸ Capture alive — Secure the specimen without contact",
+            "▸ Request ORACLE voice comparison — Observe and withdraw",
+            "▸ Use Se-jin’s decoy recording — Attempt live capture"
           ]
         },
         "eliminate": {
-          "text": "Kang Do-yun readies his weapon. You give the signal.\n\nA long neck and a large shell emerge between the trees. Larger than the ordinary specimens in the report.\n\nAfter the C-14 operative's voice, you hear Private Han Dong-hyeok. Your soldier, missing during an earlier operation in eastern Gangwon.\n\nThen another voice.\n\n\"No aberrants detected nearby. Point secured. Over.\"\n\nLieutenant Park Sang-hun. The officer who led the squad into the search point. That was his last routine transmission.\nBy the time you arrived, neither the squad nor any recoverable bodies remained.\n\nKang Do-yun looks at you. You keep your weapon raised.\n\n\"Do not answer the voice. Everyone, keep your distance.\"\n\nGunfire. The large specimen falls. Movement and vocalization stop. The field team confirms the kill.\n\nOn the way back, Kang asks, \"...Did you know that voice?\"\n\n\"Yes. But the people we need to bring back are here.\"\n\nThe silence does not reveal the missing soldiers' final moments. You count the people returning with you.",
+          "text": "“Point secured. Over.”\n\nPark’s last routine report comes again. By the time I reached the site that day, he, Han and the rest of the squad were gone.\n\nThe creature rises. I give the signal to fire. The shooting stops, and so do the voices.\n\nField team: “Target down, confirmed. Commander, did you recognize those voices?”\n\nLee Jung-cheol: “Yes. Men of mine who went missing. Include what it said in the report. First, account for everyone coming back.”\n\nI need to establish what ties this creature to my missing squad.",
           "choices": [
             "[ Return to base — target eliminated ]"
           ]
         },
         "capture": {
-          "text": "Kang Do-yun objects, but your decision is clear. SPEC-011 is worth more alive than dead.\n\nYou advance fifty meters, comparing the sensor archive against the direction of the sound source.\n\nNon-contact capture equipment is prepared.\n\nThe voices stop. And then — movement. Behind a tree.\n\nYou signal. Kang Do-yun throws the capture net.\n\nThe biological response is strong. Inside the isolation crate, it keeps moving. SPEC-011 is alive. And angry.\n\nYoon Se-jin's research may advance significantly. The cost of maintaining isolation will be severe.",
+          "text": "We deploy the isolation gear and wait. The field team confirms the source and closes the capture net.\n\n“Point secured. Over.”\n\nPark’s report comes from inside the case again. Han’s voice is mixed in with it.\n\nField team: “Containment complete. We have vital signs.”\n\nLee Jung-cheol: “Hand it over to research. We need to find out how it acquired my men’s voices.”\n\nOne live SPEC-011 is secured. The squad’s whereabouts are still unknown.",
           "choices": [
             "[ Return to base — specimen secured ]"
           ]
         },
         "analyze": {
-          "text": "[ORACLE: Cross-referencing recorded voices with ROK military missing-person records...]\n\nSome of the seven distinct voice patterns match earlier eastern Gangwon records.\nEntries: Private Han Dong-hyeok and Lieutenant Park Sang-hun. Voices from separate missing-person records are reproduced by one specimen.\n\nPark's recording is not a distress call. It is his last routine report that the search point was secure.\n\n[ORACLE: Vocal mimicry does not establish survival or preservation of consciousness.]\n[ORACLE: Record the target's location and return to base.]\n\nYou preserve the original audio and the analysis together. This decision ends with remote observation. The specimen has not been confirmed eliminated.",
+          "text": "We try to isolate Han’s voice and Park’s last report. I ask ORACLE to compare them with the historical radio records.\n\nI record the field observations and the result of the acoustic comparison. The extent of verification depends on the result.\n\nLee Jung-cheol: “Observation only today. Report its position and withdraw.”\n\nThe creature remains in the C-14 woods. It was neither captured nor killed.",
           "choices": [
-            "[ Return to base ]"
+            "[ File position and withdraw ]"
           ]
         },
         "sejin_decoy": {
-          "text": "Yoon Se-jin speaks over the radio.\n\n\"The voice patterns the Shell Talker copied... we can use them in reverse.\"\n\"If I build a decoy from the recorded frequencies, we may be able to lure it.\"\n\nKang Do-yun looks at you, skeptical. But you trust Yoon Se-jin.\n\nThe decoy device activates in the trees. A false voice echoes outward.\n\nSPEC-011 reacts. It moves toward the sound.\n\nYou isolate the target with non-contact capture equipment.\n\nYoon Se-jin: \"...With this frequency archive, we may be able to track other Shell Talkers as well.\"\n\nKang Do-yun mutters under his breath.\n\"...Thanks to her, nobody got hurt.\"",
+          "text": "We play Se-jin’s recorded lure. The creature responds, approaches and is secured with non-contact capture equipment.\n\nHan’s voice escapes from the case, followed by Park’s repeated report. We review the result of comparing the lure and the creature’s voice.\n\nLee Jung-cheol: “Hand it over to research. Record what we heard in the field too.”\n\nOne live specimen is secured. Its connection to the old disappearances requires further investigation.",
           "choices": [
-            "[ Return to base — scientific capture successful ]"
+            "[ Deliver live specimen ]"
           ]
         }
       }
@@ -2471,25 +2468,21 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Try a remote fix first."
       },
       "CA-014": {
-        msg: "Lim replays last night’s log.\n\n“02:17. ORACLE took an extra 0.8 seconds to respond. First time I’ve seen that here.”\n\nHe plays it again.\n\n“Could be server load. Should I save this part separately?”",
-        leftLabel: "Save the delay as a separate clip.",
-        rightLabel: "Mark it within tolerance."
-      },
+        msg: "Lim Jae-hyeok reports an overnight communications delay.\n\n“At 02:17, ORACLE took an extra 0.8 seconds to respond. It's normal now. If it happens again, operational orders may be delayed. We can keep a spare terminal ready, or set up a latency alert on the current one.”",
+        leftLabel: "Keep a spare terminal ready at night. Switch if needed.",
+        rightLabel: "Keep the current terminal and set a latency alert.", leftResultMsg: "I assigned a spare terminal to the night watch, with orders to switch if responses were delayed.", rightResultMsg: "I kept the current terminal in use and configured an alert for delayed responses in the communications room." },
       "CA-015": {
-        msg: "[ORACLE] Anomalous reading on the western perimeter.\n\nKang calls in at once. “Just checked that sector. All clear.”\n\n[ORACLE] Alert canceled. False positive.",
-        leftLabel: "Keep both timestamps.",
-        rightLabel: "Close as a false alarm."
-      },
+        msg: "[ORACLE] Anomalous reading on the western perimeter.\n\nKang calls in. “We just checked the sector. All clear. The patrol was about to move to the next post.”\n\n[ORACLE] Alert canceled. False positive.\n\nThe initial check is complete. Watching for another alert would mean keeping some patrol personnel in the sector longer.",
+        leftLabel: "Keep one team there briefly, then have them rejoin.",
+        rightLabel: "Continue the scheduled patrol if the check is complete.", leftResultMsg: "I kept a verification team in the western sector a little longer. After no additional reading was reported, I had them rejoin the patrol.", rightResultMsg: "I closed the alert on the basis of the field check and ordered the patrol to follow its original route." },
       "CA-016": {
-        msg: "Seo opens the source file beside ORACLE’s summary.\n\n“Same time, slightly different values. I thought I might have read the wrong column.”\n\nHer cursor moves between the two figures.",
-        leftLabel: "Let’s compare the originals.",
-        rightLabel: "Use the summary this time."
-      },
+        msg: "Seo Hae-eun brings the warehouse count and ORACLE's supply report.\n\n“Both were filed at the same time, but the terminal shows more spare equipment than we actually counted. Tomorrow's allocations will use that figure. Do we correct it now or count again first?”",
+        leftLabel: "Correct the allocation sheet using the physical count.",
+        rightLabel: "Keep the allocations until a second count.", leftResultMsg: "I corrected the distribution sheet using the warehouse count and noted the discrepancy.", rightResultMsg: "I retained the current allocations and ordered another physical count, with both figures marked for verification." },
       "CA-017": {
-        msg: "A spike rises and vanishes from the night temperature chart.\n\n[ORACLE] Sensor recalibrated.\n\nLim picks up a thermometer. “One reading on site would settle it.”",
-        leftLabel: "Take a reading on site.",
-        rightLabel: "Use the corrected value."
-      },
+        msg: "One sensor in the night temperature log briefly spikes before returning to normal.\n\n[ORACLE] Temperature sensor recalibrated.\n\nLim: “The corrected value is normal. Inspecting that sensor separately means deploying a spare instrument in the sector. We could also operate on the corrected readings until the next shift and inspect it then.”",
+        leftLabel: "Inspect the sensor and monitor the sector with a spare.",
+        rightLabel: "Use the corrected reading tonight and inspect at relief.", leftResultMsg: "I assigned a spare instrument and had the sensor inspected separately. The current temperature matched the corrected reading.", rightResultMsg: "I retained automatic correction for the night watch and scheduled the sensor inspection for the next shift." },
       "CA-018": {
         msg: "[ORACLE] Weekly summary. All indicators normal. Commander adaptation high.\n\nOne more line appears at the bottom.\n\n[OBSERVER NOTE: Deviation 0.4% — classification pending]\n\nAfter 0.3 seconds, only the cursor remains.",
         leftLabel: "Write down the missing line",
@@ -2602,20 +2595,13 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Deploy response team immediately"
       },
       "C-007": {
-        msg: "Kang Do-yun volunteers for a solo reconnaissance run beyond the containment line.",
-        leftLabel: "Approve",
-        rightLabel: "Request ORACLE judgment"
-      },
+        msg: "Kang Do-yun proposes reconnaissance beyond the perimeter.\n\n“It's only a route check. I can go alone. A two-person team would have to wait until relief.”\n\nA solo patrol could check the route immediately, but Kang would have no partner if he ran into trouble.",
+        leftLabel: "Go now. Keep the check-in and return times.",
+        rightLabel: "Hold the solo patrol. Assign a pair after relief.", leftResultMsg: "I authorized the solo patrol and set regular check-in times and a return deadline.", rightResultMsg: "I deferred the solo deployment and ordered a two-person team for the next shift." },
       "C-008": {
-        msg: function(){
-          var n=(typeof Save!=='undefined'?Save.getSessions():0);
-          if(n>=5) return "Deputy Commander Seo Hae-eun reports numerous inconsistencies in the ORACLE data stream.\n\n\"At this scale, this isn't a minor bug. It's a structured pattern.\"";
-          if(n>=2) return "Deputy Commander Seo Hae-eun reports multiple ORACLE data inconsistencies.\n\n\"The same class of mismatch keeps repeating after the last investigation.\"";
-          return "Deputy Commander Seo Hae-eun reports a subtle inconsistency pattern in the ORACLE data stream.";
-        },
-        leftLabel: "Authorize independent investigation",
-        rightLabel: "Delegate analysis to ORACLE"
-      },
+        msg: function(){return Act2Orders.auditBody(true);},
+        leftLabel: "Reproduce the transmission and locate the discrepancy.",
+        rightLabel: "File the fault and keep reports on schedule.", leftResultMsg: "I instructed Seo to compare the records at each stage of the transmission.", rightResultMsg: "I filed the discrepancies as a technical fault and kept the reporting schedule in place." },
       "C-009": {
         msg: "Branch morale is falling. A request has been submitted to expand rest periods.",
         leftLabel: "Maintain current schedule",
@@ -2627,10 +2613,9 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Collect remote sample"
       },
       "C-011": {
-        msg: "Unidentified radio signal received. Pattern resembles Prometheus encryption.",
-        leftLabel: "Trace the signal",
-        rightLabel: "Request ORACLE analysis"
-      },
+        msg: "An unregistered radio signal comes in. It resembles Prometheus encryption, but the sender is unknown.\n\nCommunications report: “We can send a short identification query and see how they respond. That would also tell them we're listening on this frequency.”",
+        leftLabel: "Send an identification query.",
+        rightLabel: "Keep the channel receive-only.", leftResultMsg: "I sent only an identification signal. The sender remains unidentified; the contact time and response waveform are recorded.", rightResultMsg: "I kept the channel receive-only and preserved the intercepted traffic without sending a reply." },
       "C-012": {
         msg: "Civilian chatter inside Gangwon is spreading: reports of 'military vehicle movement at night.' Branch security risk is increasing.",
         leftLabel: "Ignore it",
@@ -2730,7 +2715,7 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Maintain current state (operation first)"
       },
       "C-028": {
-        msg: "A human-voice pattern was detected by surveillance equipment north of the containment line.\n\nVoice analysis result: probable SPEC-011 (Shell Talker) activity.\n\nThe captured voice belongs to an agent from an adjacent cell who disappeared three months ago.",
+        msg: "Surveillance equipment north of the perimeter has picked up a voice that sounds human.\n\n[Acoustic analysis] Resembles an agent from an adjacent cell who disappeared three months ago. Possible SPEC-011 vocalization.\n\nThe source of the voice has not been visually confirmed.",
         leftLabel: "Record it and maintain watch",
         rightLabel: "Dispatch voice-data collection team"
       },
@@ -2745,15 +2730,14 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Assemble contact investigation team"
       },
       "C-031": {
-        msg: "Yoon Se-jin report: seasonal change is being observed in anomaly behavior patterns.\n\n\"Shell Talker range expanded by 40% over the last seven days.\"\n\n\"This isn't simple movement. It looks like it's searching for something.\"",
+        msg: "Yoon Se-jin brings the perimeter observations from the past week.\n\n“The area where SPEC-011 was detected has expanded by about 40%. That figure combines signals from several observation points.”\n\n“We need to determine whether there are more specimens or whether they are moving farther.”",
         leftLabel: "Support Yoon Se-jin's research",
         rightLabel: "Request pattern analysis from ORACLE"
       },
       "C-032": {
-        msg: "Lim Jae-hyeok reports that Prometheus has shifted to a new radio frequency.\n\n\"We left a decoy on the old one. They may already know we were intercepting them.\"",
-        leftLabel: "Track the new frequency",
-        rightLabel: "Request reverse-tracing from ORACLE"
-      },
+        msg: "Lim Jae-hyeok brings the readings from an older monitored frequency and a newly detected one.\n\n“There's still activity on the old channel, and a similar signal on the new one. We can assign only one receiver. Moving it means losing the old channel.”",
+        leftLabel: "Move the receiver to the new frequency.",
+        rightLabel: "Keep watching the old channel for replies.", leftResultMsg: "I moved the receiver to the new frequency. Live monitoring of the older channel ended.", rightResultMsg: "I kept the receiver on the older channel to watch for replies, and logged the frequency and detection time of the new signal." },
       "C-033": {
         msg: "Abandoned equipment has been found 300 meters outside the branch perimeter.\n\nAnalysis result: Prometheus-spec night-vision device. Recently manufactured.\n\nSomeone has been watching this branch.",
         leftLabel: "Use the device as bait for countersurveillance",
@@ -3172,15 +3156,13 @@ window.TS_I18N.mergeContent('en', {
 window.TS_I18N.mergeContent('en', {
   cards: {
     "C-326": {
-      msg: "A strange noise pattern repeats in the outer surveillance footage.\n\nAt the moment the night camera adjusts exposure, a biological response at the edge of the frame seems to pull back for 0.7 seconds.\n\nLim Jae-hyeok: \"It may be a sensor error. But the same pattern appeared three times. Only when the light came on.\"",
-      leftLabel: "Preserve the original footage",
-      rightLabel: "Review only ORACLE's corrected version"
-    },
+      msg: "Three similar events appear in perimeter footage. Each time a night camera adjusts its exposure, a shape at the edge of the frame seems to fade for 0.7 seconds before reappearing.\n\nLim Jae-hyeok: “We could fix one camera's exposure and compare it with the uncorrected footage. But that camera won't automatically adapt to shifts in light.”",
+      leftLabel: "Fix one camera's exposure and preserve the raw footage.",
+      rightLabel: "Keep automatic exposure for night coverage.", leftResultMsg: "I fixed the camera's exposure and retained the uncorrected footage, making the 0.7-second change available for comparison.", rightResultMsg: "I kept automatic exposure for night surveillance. The brief change could not be isolated from the corrected footage." },
     "C-327": {
-      msg: "Yoon Se-jin analyzes the preserved surveillance footage frame by frame.\n\n\"It didn't retreat because it was bright. The tissue boundary blurs under a specific wavelength range.\"\n\nThe report title is still provisional.\n\n[Photoreactivity observation record - unconfirmed]",
-      leftLabel: "Approve wavelength response testing",
-      rightLabel: "Keep it as a field record only"
-    },
+      msg: "Yoon Se-jin examines the uncorrected surveillance footage frame by frame.\n\n“The tissue boundary seems to shift when the light changes. It may be reacting to certain wavelengths. The footage alone can't tell us whether it's brightness or wavelength.”",
+      leftLabel: "Test brightness and wavelength separately.",
+      rightLabel: "File the observation and defer the test.", leftResultMsg: "A controlled comparison showed a tendency to react to certain wavelengths. Field use remains subject to further review.", rightResultMsg: "I preserved the footage as a research observation and deferred testing and field use." },
     "C-328": {
       msg: "A replacement plan for the outer containment floodlights is submitted.\n\nLim Jae-hyeok: \"If we tune them to a narrower wavelength than normal white light, the surveillance feed blurs less. The drawback is power use.\"\n\nKang Do-yun: \"Even if it isn't confirmed, slowing night approaches is worth trying.\"",
       leftLabel: "Install a test lighting zone",
@@ -3447,7 +3429,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-MG-011-AUDIO": {
       title: "SPEC-011 Voice Separation Record",
-      content: "[Field signal analysis]\n\nWe isolated part of the Shell Talker's distinctive frequency band in the recording. Separating the repeating pattern from the background noise revealed a gap between the lure and the original signal.\n\nYoon Se-jin’s note\n“The fake distress call was mixed in with the echo of a real voice. Now we can pick out the lure sooner.”"
+      content: "[Field signal analysis]\n\nThe field recording preserved some of the Shell Talker’s repeating patterns and characteristic frequency bands. These can help assess possible voice mimicry.\n\nYoon Se-jin’s note\n“I’ll check other distress calls for the same traits. We can’t identify a person by voice alone.”"
     },
     "LOG-MG-INC-01-SEAL": {
       title: "Isolation Room Sealing Procedure Record",
@@ -3459,7 +3441,7 @@ window.TS_I18N.mergeContent('en', {
     },
     "LOG-MG-DLG-SEJIN-SIGNAL": {
       title: "Yoon Se-jin Signal-Sort Follow-up",
-      content: "[Field Analysis Follow-up]\nFollow-up note from Yoon Se-jin after separating the Shell Talker's voice layers. The team can now reinforce rescue-call filtering with field data."
+      content: "[Field Analysis Follow-up]\nYoon Se-jin’s note after isolating the creature’s voice patterns. Other distress calls can be compared against those patterns. Determining the original speaker and the relation to past disappearances requires a separate comparison."
     },
     "LOG-MG-DLG-JAEHYUK-SEAL": {
       title: "Lim Jae-hyeok Seal-Procedure Follow-up",
@@ -3474,7 +3456,7 @@ window.TS_I18N.mergeContent('en', {
     "ARC-MG-011-AUDIO": {
       cat: "Field Analysis",
       title: "Shell Talker Voice Separation Memo",
-      content: "A memo compiled from field signal sorting.\n\nThe Shell Talker's lure voice was not a single waveform. It layered deliberate noise over the victim's residual voice.\nA reference point for separating real vocal residue from bait signals has been secured.\n\nFollow-up assessment:\nLater rescue-call recordings separate and preserve the same noise layer first."
+      content: "A memo compiled from field signal alignment.\n\nWe separated passages of mimicked speech from the distinctive, repeating sound beneath them. This provides a reference for assessing voice lures.\n\nFollow-up assessment:\nCheck other distress recordings for the same traits. Voice alone cannot establish the speaker’s survival."
     },
     "ARC-MG-INC-01-SEAL": {
       cat: "Facility Record",
@@ -3566,6 +3548,18 @@ window.TS_I18N.mergeContent('en', {
     "LOG-LIGHT-03": { title: "Test Lighting Zone", content: "Limited-wavelength lighting was installed in a small outer containment zone. The purpose is to observe whether night approach patterns slow down. It is a suppression test, not a neutralization weapon." },
     "LOG-020": { title: "SPEC-012 Isolation Follow-up", content: "Follow-up record for the Blood Pit incident. Containment-line adjustment, soil contamination observation, and field safety standards were updated." },
     "LOG-021": { title: "SPEC-011 Voice Lure Follow-up", content: "Follow-up record for the Shell Talker voice-lure incident. Field protocol for distinguishing rescue calls from mimic audio was added." },
+    "LOG-M002-PREP-AUDIO": { title: "C-14 acoustic sensors", content: "Remote acoustic sensors were deployed to narrow down the source of the voices in C-14." },
+    "LOG-M002-PREP-VISUAL": { title: "C-14 drone reconnaissance", content: "A surveillance drone was sent to the recording site to check movement and access routes around the source." },
+    "LOG-M002-VOICES": { title: "C-14 voice record — Eastern Gangwon operation", content: "Commander's account: voices resembling Private Han Dong-hyeok and his squad were heard from SPEC-011. The same creature reproduced Lieutenant Park Sang-hun’s last routine transmission.\n“No aberrants detected nearby. Point secured. Over.”\n\nCommander’s assessment: this is likely the creature that attacked Lieutenant Park’s squad. Identification records from the prior attack are unavailable; the squad’s whereabouts remain unknown." },
+    "LOG-M002-CAPTURED": { title: "C-14 large specimen captured alive", content: "The field team captured the large SPEC-011 that was mimicking the voices and handed it over to research. Lieutenant Park’s report and squad voices continued inside the containment case." },
+    "LOG-M002-OBSERVED": { title: "C-14 voice-source location", content: "The field team located the SPEC-011 voice source in C-14 and withdrew. The creature was neither captured nor killed." },
+    "LOG-M002-VOICE-MATCH": { title: "Eastern Gangwon voice-pattern comparison", content: "ORACLE comparison: segments of the recording collected in C-14 match the recorded voice patterns of Lieutenant Park and Private Han. Access to the historical original audio requires separate authorization. The match does not establish the old attacker’s identity or the missing soldiers’ survival." },
+    "LOG-ME01-GANGWON-VOICE": { title: "South gate voice encounter", content: "The commander reports hearing what resembled Private Han’s voice and part of Lieutenant Park’s report through the south gate radio. The current gate target was subdued. Its identity as the eastern Gangwon attacker remains unconfirmed." },
+    "LOG-SHELL-REVIEW-REQUEST": { title: "Eastern Gangwon comparison ordered", content: "The commander ordered intelligence analysis to compare the current field report with accessible records from the old operation." },
+    "LOG-SHELL-FIELD-WARN": { title: "SPEC-011 field precautions circulated", content: "Names of the missing personnel and unverified personal statements were omitted. Field teams were told not to answer unseen voices and to confirm their personnel’s actual positions." },
+    "LOG-SHELL-REVIEW-SDAC": { title: "Eastern Gangwon re-investigation request", content: "A comparison of the present field report and historical records was submitted to SDAC, along with a request to reopen the investigation and access the original records. Authorization is pending a separate reply." },
+    "LOG-SHELL-REVIEW-ACK": { title: "SDAC acknowledgement of re-investigation", content: "SDAC attached the submission to the eastern Gangwon re-investigation file and authorized access to an excerpt of Lieutenant Park’s last routine radio transmission. The original audio and individual unit operation logs remain subject to separate clearance. The historic attacker’s identity remains unconfirmed." },
+    "LOG-SHELL-REVIEW-LOCAL": { title: "Eastern Gangwon comparison filed locally", content: "The comparison of accessible historical records and the current field report was filed in the commander’s records. No further re-investigation request was submitted to SDAC." },
     "LOG-022": { title: "SPEC-001 Proximity Reaction Follow-up", content: "Follow-up record for the infected mannequin-class contact incident. Noncontact observation and thermal verification were registered as standard response procedures." },
     "LOG-023": { title: "SPEC-003 Swarm Movement Follow-up", content: "Brood Drone swarm-movement analysis record. Possible superior command entities and changes in group tactics were reported." },
     "LOG-024": { title: "SPEC-008 Spore Density Follow-up", content: "Follow-up record for increased Spore Phantom concentration. Ventilation sealing, light maintenance, and respirator operation standards were updated." },
@@ -3748,23 +3742,33 @@ window.TS_I18N.mergeContent('en', {
   },
   missions: {
     'M-E01': {
-      title: 'Silent Breach at the Line — Emergency Response',
-      nodes: {
-        start: {
-          text: 'Nighttime alert.\n\nSouth gate of the containment line. The night watch sends a transmission.\n\n"...There are human voices inside. Right in front of the gate."\n\nVoices leak through the comms. Not one. Several.\n\n"...Open up. It\'s me. I\'m cold."\n\nKang Do-yun cuts the channel. "Every one of those is a name on the missing list. No prior signs. It just came to the gate."\n\nYoon Se-jin: "It\'s a Shell Talker. It\'s trying to make us open the gate. The watch is wavering."\n\n[ORACLE: SPEC-011 voice mimicry confirmed. Warning — the target only replicates the voices of its victims.]\n\nThere is no time.',
-          choices: ['▸ Suppress now — deploy the gate firing team','▸ Cut the audio + encircle — pull the watch back','▸ Request ORACLE acoustic cross-match']
+      "title": "Silent Breach at the Line — Emergency Response",
+      "nodes": {
+        "start": {
+          "text": "Night alert. A call from the south gate watch.\n\n“Open up. It’s me. I’m cold.”\n\nSeveral voices come through the radio.\n\n“Captain, do you read me?”\n“…Point secured. Over.”\n\nI remember Han’s voice and Lieutenant Park’s report from eastern Gangwon. The voices sound like theirs.\n\nThe watch also recognizes voices outside the gate.\n\nLee Jung-cheol: “Keep the gate closed. Account for our people.”",
+          "choices": [
+            "▸ Open fire — Light the target with a flare",
+            "▸ Withdraw the watch — Mask the voices and surround the target",
+            "▸ Request ORACLE voice comparison"
+          ]
         },
-        suppress: {
-          text: 'You deploy the gate firing team. A flare bursts.\n\nIn front of the gate — a shape resolves. An exoskeleton with a hole bored through its neck. A human voice still flows from inside it.\n\nKang Do-yun does not wait for a signal. Volley fire.\n\nA scream. No way to tell if it is human or replicated.\n\nFive seconds later, the voice stops.\n\nOne of the watch slumps against the gate rail. He said he had just heard his brother\'s voice.\n\nOn the way back, no one speaks.',
-          choices: ['[ Return to Branch — Immediate Elimination ]']
+        "suppress": {
+          "text": "A flare reveals the hole in the creature’s armoured throat. The gate firing team kills the target. The voices stop.\n\nA guard grips the rail and says he heard a voice he knew.\n\nLee Jung-cheol: “Relieve him. I’ll stay with him.”\n\nI include what sounded like part of Park’s report in my field statement.",
+          "choices": [
+            "[ Return to Branch — Immediate Elimination ]"
+          ]
         },
-        contain: {
-          text: 'You pull the watch off the gate. White noise is broadcast through the external speakers — burying the voice lure.\n\nWith the voice cut off, the shape begins to move. Sideways, along the gate.\n\nKang Do-yun\'s squad closes from three directions — using only operators who will not react to the voice.\n\nEncircled. Neutralized. Not clean, but no further casualties.\n\nYoon Se-jin: "Nobody on the watch was hurt. ...I\'ll log this method. It will come again."',
-          choices: ['[ Return to Branch — No-Casualty Suppression ]']
+        "contain": {
+          "text": "The watch falls back. Static masks the voices. The target moves along the gate and is surrounded and subdued.\n\nAll watch personnel returned. No further injuries.\n\nI make a note of the fragment that resembled Park’s report before the static began.",
+          "choices": [
+            "[ Return to Branch — No-Casualty Suppression ]"
+          ]
         },
-        analyze: {
-          text: '[ORACLE: Cross-analyzing the gate audio against the ROK military DB...]\n\nResult: many of the replicated voices match the missing-persons list along the nearby containment line.\nOne of them — an operative lost during an earlier eastern Gangwon operation.\n\n[ORACLE: This specimen is assessed as a cumulative individual that has consumed multiple victims. The demand to open the gate is learned luring behavior.]\n[ORACLE: Recommend raising the barrier and neutralizing at range. No direct engagement by the watch required.]\n\nYou follow the recommendation — raise the barrier, clear it from range. No losses.\n\nEven after the gate falls silent, Kang Do-yun cannot leave the spot for a long while.',
-          choices: ['[ Return to Branch — ORACLE Recommendation Executed ]']
+        "analyze": {
+          "text": "[ORACLE: Multiple voice matches on the missing list. One passage resembles eastern Gangwon records. Raise the barrier.]\n\nThe creature is neutralized at a distance. ORACLE sends the comparison table. Similarities to the old records cannot identify the historic attacker.\n\nLee Jung-cheol: “Leave the missing list as it is. Mark the passage that resembles the old call.”",
+          "choices": [
+            "[ Return to Branch — ORACLE Recommendation Executed ]"
+          ]
         }
       }
     },
