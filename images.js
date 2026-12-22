@@ -53,6 +53,7 @@ const IMG = {
   ending_G: "assets/images/endings/ending_G.webp",
   ending_H: "assets/images/endings/ending_H.webp",
   ending_TIME_UP: "assets/images/endings/ending_TIME_UP.svg",
+  ending_I: "assets/images/endings/ending_I.webp",
 };
 
 // 엔딩 시네마틱 영상 (선택적). 엔딩 도달 시 크게 재생(스킵 가능) 후, hero에서 루프 재생한다.

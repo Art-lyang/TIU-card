@@ -1,5 +1,5 @@
 // TERMINAL SESSION — data-achievements.js
-// Steam 업적 연동 대비 업적 정의 (Play Store 출시 기준 전면 개편 — 엔딩 16종 전체 커버)
+// Steam 업적 연동 대비 업적 정의 (엔딩 17종 전체 커버)
 // 각 업적은 Steam API Name(steamId)를 미리 정의 — 추후 Steamworks 래핑 시 매핑 준비 완료
 // unlock(state) => bool: 해금 조건 함수
 // state = { stats, gi, act, logs, endings, trust, facility, sessions, usedDlg }
@@ -8,7 +8,7 @@
 //       수집 업적은 반드시 도달 가능한 임계값으로 잡는다.
 
 var ACHIEVEMENTS = [
-  // ═══ 엔딩 업적 (16) — 전 엔딩 커버 ═══
+  // ═══ 엔딩 업적 (17) — 전 엔딩 커버 ═══
   { id:'END_A',     steamId:'ENDING_PERFECT_TOOL',   name:'완벽한 도구',           desc:'ORACLE의 최고 신임을 얻으며 세션을 마치다.',
     unlock:function(s){return s.endings.indexOf('A')>=0} },
   { id:'END_B',     steamId:'ENDING_AWAKEN',         name:'각성',                 desc:'진실의 단편을 목격하다.',
@@ -44,6 +44,8 @@ var ACHIEVEMENTS = [
   { id:'END_TIMEUP',steamId:'ENDING_TIME_UP',        name:'세션 만료',             desc:'판정도 결말도 없이, 시간이 먼저 끝나다.',
     hidden:true,
     unlock:function(s){return s.endings.indexOf('TIME_UP')>=0} },
+  { id:'END_I',     steamId:'ENDING_REASSIGNMENT',   name:'영전',                 desc:'미결 조사를 남겨 둔 채 상급 보직으로 떠나다.',
+    unlock:function(s){return s.endings.indexOf('I')>=0} },
 
   // ═══ 메타 수집 (세션 간 영속) ═══
   { id:'ENDINGS_8', steamId:'ENDINGS_COLLECT_8',     name:'다면 관찰자',           desc:'서로 다른 엔딩 8종에 도달하다.',
@@ -127,6 +129,7 @@ var ACHIEVEMENT_I18N_EN = {
   END_E_c:{name:'Signal Acquired',desc:'After the escape, receive an answer.'},
   END_E_bad:{name:'Lost in Transit',desc:'Not every escape ends in arrival.'},
   END_TIMEUP:{name:'Session Expired',desc:'No verdict, no ending — time simply ran out.'},
+  END_I:{name:'Reassignment',desc:'Leave for a higher command with the investigation unresolved.'},
   ENDINGS_8:{name:'Many-Sided Observer',desc:'Reach eight different endings.'},
   LOGS_ALL:{name:'Archivist',desc:'Secure 80 or more ORACLE logs in a single session.'},
   ARCHIVE_ALL:{name:'Complete Record',desc:'Unlock 70 or more archive entries.'},

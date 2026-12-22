@@ -18,7 +18,8 @@ var ENDING_CATALOG = [
   { id:'F', name:'[데이터 손상]', hint:'OBSERVER 레이어의 승인을 따라 데이터가 깨지는 지점까지 간다.', category:'observer', hidden:true },
   { id:'G', name:'관망자', hint:'어느 쪽도 완전히 선택하지 않은 채 마지막까지 남는다.', category:'neutral' },
   { id:'H', name:'기지 점거', hint:'독립 인프라와 간부 신뢰를 모아 기지를 스스로의 손에 둔다.', category:'uprising' },
-  { id:'TIME_UP', name:'세션 만료', hint:'35일 임시 파견 기간을 넘겨 세션 종료 판정을 받는다.', category:'timeout' }
+  { id:'TIME_UP', name:'세션 만료', hint:'35일 임시 파견 기간을 넘겨 세션 종료 판정을 받는다.', category:'timeout' },
+  { id:'I', name:'영전', hint:'ORACLE의 상급 보직 제안을 수락하고 기지를 떠난다.', category:'compliance' }
 ];
 
 var ENDING_CATEGORY_META = {

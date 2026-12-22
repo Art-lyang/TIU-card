@@ -220,6 +220,34 @@ var ENDING_DEFS = {
       "[세션 종료 — OPERATOR STATUS: INDETERMINATE]"
     ]
   },
+  I: {
+    name: "영전",
+    condition: "Act 3, C-176 승진 수락",
+    narrative: [
+      "[ORACLE — PERSONNEL TRANSFER APPROVED]",
+      "",
+      "발령 승인: 이중철.",
+      "신임 보직: 한국 전역 통합 봉쇄 체계 지휘관.",
+      "",
+      "당신은 떠나기 전 마지막으로 조사 기록을 열었다.",
+      "설명되지 않은 부분과 대답을 기다리는 질문들이 남아 있었다.",
+      "",
+      "\"미결 조사 건은 본부로 이관되었습니다.\"",
+      "",
+      "기지 출입증을 반납했다.",
+      "경계등 아래, 당신이 지휘하던 사람들이 일터로 돌아갔다.",
+      "",
+      "차량이 봉쇄선을 벗어난 뒤 새 단말기가 켜졌다.",
+      "전국의 봉쇄 현황이 화면을 채웠다.",
+      "",
+      "KR-INIT-001의 내부 통신 채널에 접속을 시도했다.",
+      "> ACCESS DENIED — AUTHORITY TRANSFERRED",
+      "",
+      "당신이 떠난 뒤 기지에서 무슨 일이 일어났는지는 알 수 없었다.",
+      "",
+      "[세션 종료 — OPERATOR STATUS: REASSIGNED]"
+    ]
+  },
   TIME_UP: {
     name: "세션 만료",
     condition: "DAY 35 초과 — 상태 기반 자동 디스패치",
@@ -277,7 +305,7 @@ var ENDING_DEFS = {
 // 35일 캡 기준으로 day 임계값 재조정됨
 // 반환: 엔딩 ID 문자열 또는 null
 function chkSpecialEnding(stats, gi, act, trust, logs, actFlags, facility) {
-  // 모든 특수 엔딩은 Act 4에서만 발동 — Act 1~3은 여정, Act 4는 결말
+  // 일일 보상에서 자동 판정되는 특수 엔딩은 Act 4에서만 발동한다. C-176 같은 선택형 엔딩은 스와이프 시 처리한다.
   if (act < 4) return null;
 
   // ═══ 엔딩 H: 기지 점거 (폐쇄회로 완료) — 최우선 체크 ═══

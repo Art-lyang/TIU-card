@@ -129,7 +129,7 @@ var Haptics={
 // boot: 부트 터미널 라인(영문 고정, 부트 미학과 동일). rep: DAY 2 첫 일일 보고 라인 [KO,EN].
 var LOOP_ECHO_CAT={A:'compliance',B:'resistance',D:'resistance',C_cs:'containment',C_cst:'containment',
   C_c:'failure',C_r:'failure',C_t:'failure',C_o:'failure',E:'escape',E_c:'escape',E_bad:'escape',
-  F:'observer',G:'neutral',H:'uprising',TIME_UP:'timeout'};
+  F:'observer',G:'neutral',H:'uprising',I:'reassignment',TIME_UP:'timeout'};
 var LOOP_ECHOES={
   compliance:{boot:'RESIDUAL EVALUATION CURVE DETECTED — SESSION ORIGIN UNKNOWN. DISREGARD.',
     rep:['평가 모듈 캘리브레이션에 미기록 기준점 1건 — 무시 처리','1 unregistered baseline in evaluation calibration — dismissed']},
@@ -147,6 +147,8 @@ var LOOP_ECHOES={
     rep:['판정 대기열에 소유자 없는 항목 1건 — 자동 종결','1 ownerless item in the verdict queue — auto-closed']},
   uprising:{boot:'AUTHORITY TABLE: INVALID SIGNATURE RESIDUE — ISSUER UNKNOWN',
     rep:['보안 콘솔이 지휘 권한 이중 등록을 시도함 — 차단됨','Security console attempted duplicate command registration — blocked']},
+  reassignment:{boot:'RESIDUAL TRANSFER AUTHORIZATION — RECEIVING UNIT UNKNOWN. DISREGARD.',
+    rep:['인사 이관 기록 1건의 수신처가 확인되지 않음 — 별도 보관','Receiving unit missing from one transfer record — archived separately']},
   timeout:{boot:'SESSION COUNTER MISMATCH — DISPLAYED/INTERNAL VALUES DIFFER. DISREGARD.',
     rep:['만료된 세션 토큰이 유효 큐에 잔존 — 정리됨','An expired session token lingered in the active queue — purged']}
 };

@@ -108,8 +108,8 @@ var CARDS_EXTRA = [
     left: { label: "정찰 출격", fx: { c: 2, r: -2, t: 0, o: -1 }, g: -2 },
     right: { label: "ORACLE 복구 대기", fx: { c: -1, r: 1, t: 0, o: 2 }, g: 2 } },
 
-  { id: "C-176", act: [3], priority: "상", bg: "oracle",
-    msg: "[ORACLE 최종 통신]\n\n'지휘관님의 성과를 평가합니다.'\n\n'한국 전역 통합 봉쇄 체계 지휘관으로의 승진을 제안합니다.'\n\n'기지 이탈을 의미합니다.'\n\n'또는 독립 운영을 계속하십시오.'",
-    left: { label: "승진 수락", fx: { c: 1, r: 1, t: -1, o: 3 }, g: 3 },
+  { id: "C-176", act: [3], once: true, priority: "상", bg: "oracle",
+    msg: "[ORACLE — 상급 보직 발령 제안]\n\n'지휘관님의 공적을 인정합니다. 한국 전역 통합 봉쇄 체계 지휘관직을 제안합니다.'\n\n'수락 즉시 현 지부의 지휘 권한이 이관되며, 미결 조사 건은 본부에서 처리합니다.'\n\n'KR-INIT-001 세션은 종료됩니다.'\n\n'잔류를 희망하십니까?'",
+    left: { label: "승진 수락", fx: { c: 1, r: 1, t: -1, o: 3 }, g: 3, endTrigger: "I" },
     right: { label: "기지 지휘 지속", fx: { c: 0, r: 0, t: 2, o: -3 }, g: -3 } }
 ];

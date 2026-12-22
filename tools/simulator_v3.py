@@ -986,8 +986,9 @@ def simulate_one(profile):
                 tag_cd[c['id']] = s['day']
             card_freq[c['id']] += 1
 
-            if c.get('endTrigger'):
-                ending = c['endTrigger']
+            end_trigger = (side or {}).get('endTrigger') or c.get('endTrigger')
+            if end_trigger:
+                ending = end_trigger
                 break
 
             s, gi, safeguarded = apply_route_safeguard(s, gi, logs)
@@ -1276,7 +1277,7 @@ def print_profile_report(agg):
     print(f'{"=" * 70}')
 
     print(f'\n▸ 엔딩 분포')
-    endings_order = ['A', 'B', 'D', 'F', 'G', 'C_c', 'C_r', 'C_t', 'C_o', 'C_cs', 'C_cst', 'TIMEOUT']
+    endings_order = ['A', 'B', 'D', 'F', 'G', 'I', 'C_c', 'C_r', 'C_t', 'C_o', 'C_cs', 'C_cst', 'TIMEOUT']
     for e in endings_order:
         cnt = agg['endings'].get(e, 0)
         pct = 100 * cnt / n
@@ -1397,7 +1398,7 @@ def print_comparison(all_aggs):
     print(row)
 
     # 주요 엔딩
-    for e in ('A', 'B', 'D', 'F'):
+    for e in ('A', 'B', 'D', 'F', 'I'):
         row = f'{"엔딩 " + e:20s}'
         for a in all_aggs:
             cnt = a['endings'].get(e, 0)

@@ -106,6 +106,9 @@ def parse_end_trigger(body):
     m = re.search(r'\bendTrigger:\s*[\'"]([^\'"]+)[\'"]', body)
     return m.group(1) if m else None
 
+def side_pattern(side):
+    return r'\b' + side + r':\s*\{([^{}]*(?:\{[^}]*\}[^{}]*)*)\}'
+
 def _extract_fn_body(body, kw=r'(?:req|cond)'):
     """req/cond: function(...){...} 본문을 중괄호 균형으로 추출 (중첩 forEach 등 안전)."""
     m = re.search(r'\b' + kw + r':\s*function\s*\([^)]*\)\s*\{', body)
@@ -166,7 +169,7 @@ def _parse_one_fn(body, kw):
 
 def parse_side(body, side):
     """left/right 블록 추출."""
-    m = re.search(side + r':\s*\{([^{}]*(?:\{[^}]*\}[^{}]*)*)\}', body)
+    m = re.search(side_pattern(side), body)
     if not m: return None
     b = m.group(1)
     fx = {'c': 0, 'r': 0, 't': 0, 'o': 0}
@@ -194,7 +197,7 @@ def parse_side(body, side):
         for fm in re.finditer(r'([crto]):\s*(-?\d+)', flm.group(1)):
             floor[fm.group(1)] = int(fm.group(2))
     floor_critical = bool(re.search(r'floorCriticalOnly:\s*true', b))
-    return {'fx': fx, 'g': g, 'logs': logs, 'mission': mission.group(1) if mission else None, 'trust': trust_val, 'floor': floor, 'floorCriticalOnly': floor_critical}
+    return {'fx': fx, 'g': g, 'logs': logs, 'mission': mission.group(1) if mission else None, 'trust': trust_val, 'floor': floor, 'floorCriticalOnly': floor_critical, 'endTrigger': parse_end_trigger(b)}
 
 # ═══════════ 카드 로드 ═══════════
 
@@ -218,7 +221,7 @@ for f in CARD_FILES:
             'sessionPack': parse_session_pack(body),
             'priority': parse_priority(body),
             'transReq': parse_trans_req(body),
-            'endTrigger': parse_end_trigger(body),
+            'endTrigger': parse_end_trigger(re.sub(side_pattern(r'(?:left|right)'), '', body)),
             'req': parse_req_or_cond(body),
             'left': left,
             'right': right,
@@ -414,6 +417,10 @@ def simulate_one():
             else: tag_cd[c['id']] = s['day']  # 일상카드 id별 last-seen 기록
             card_freq[c['id']] += 1
             drawn += 1
+            end_trigger = (side or {}).get('endTrigger') or c.get('endTrigger')
+            if end_trigger:
+                ending = end_trigger
+                break
             go = chk_game_over(s)
             if go: ending = go; break
         if ending: break
@@ -456,12 +463,12 @@ def _run_main():
 
     def section(t): print('\n' + '='*64 + '\n ' + t + '\n' + '='*64)
     section('엔딩 도달률')
-    endings_order = ['A','B','C_cs','C_cst','D','F','G','C_c','C_r','C_t','C_o','TIMEOUT']
+    endings_order = ['A','B','C_cs','C_cst','D','F','G','I','C_c','C_r','C_t','C_o','TIMEOUT']
     for e in endings_order:
         n = ending_count.get(e, 0)
         pct = 100 * n / N_RUNS
         bar = '#' * int(pct / 2)
-        kind = '서사' if e in ('A','B','C_cs','C_cst','D','F','G') else '즉사'
+        kind = '서사' if e in ('A','B','C_cs','C_cst','D','F','G','I') else '즉사'
         if e == 'TIMEOUT': kind = 'Day45 도달 엔딩 없음'
         print(f'  {e:8s}  {kind:18s}  {n:4d}  ({pct:5.1f}%)  {bar}')
 
@@ -492,7 +499,7 @@ def _run_main():
     print(f'  {len(never)}/{len(CARDS)} ({100*len(never)/len(CARDS):.1f}%)')
 
     section('요약')
-    narrative = sum(ending_count[e] for e in ('A','B','C_cs','C_cst','D','F','G'))
+    narrative = sum(ending_count[e] for e in ('A','B','C_cs','C_cst','D','F','G','I'))
     instant = sum(ending_count[e] for e in ('C_c','C_r','C_t','C_o'))
     timeout = ending_count.get('TIMEOUT', 0)
     print(f'  서사 {narrative} ({100*narrative/N_RUNS:.1f}%)  즉사 {instant} ({100*instant/N_RUNS:.1f}%)  TIMEOUT {timeout} ({100*timeout/N_RUNS:.1f}%)')
