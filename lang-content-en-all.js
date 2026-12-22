@@ -1091,9 +1091,12 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Play dumb — keep her under watch"
       },
       "C-254": {
-        msg: "Kang Do-yun's patrol report.\n\n\"500 meters east of the containment line. Footprints in the soil.\"\n\nNot military boots, not civilian hiking boots. The pattern is irregular — like someone deliberately scuffed it out.\n\n\"Someone passed through here. And they didn't want us to see them.\"",
+        msg: "A report comes in from the outer patrol.\n\n“We found footprints 500 metres east of the containment line. The tread does not match military or hiking boots. Someone appears to have deliberately scuffed out part of the trail.”",
+        hint: "Order a sweep to receive the search results.",
         leftLabel: "Run a detailed sweep — three hours",
-        rightLabel: "Note it and move on"
+        rightLabel: "Record the location only",
+        leftResultMsg: "I ordered the patrol to extend the search around the location.",
+        rightResultMsg: "I told the patrol to record the location and photos, then return."
       },
       "C-255": {
         msg: "Lim Jae-hyeok during a night comms-log review.\n\n\"At 03:14 there was 0.7 seconds of external interference.\"\n\nThe waveform is too clean to be natural.\n\n\"Someone scanned our comms frequencies. Just a scan — they didn't try to listen in.\"\n\n[ORACLE: No anomaly recorded for that timeframe.]",
@@ -1106,9 +1109,11 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Accept ORACLE's explanation"
       },
       "C-257": {
-        msg: "Kang Do-yun has found something on the high ground northeast of the branch.\n\n\"An observation post. In use for at least two weeks.\"\n\nTraces of a tarp, compressed grass, even a drainage channel cut into the ground.\n\n\"Professional work. And they didn't leave a single object behind.\"\n\nFrom this post, the entire branch is in clear view.",
+        msg: "The outer patrol found what appears to be an observation post on high ground northeast of the branch.\n\n“There are marks from a tarp, even a drainage channel. The grass is heavily compressed. It looks like the site was in use for at least two weeks. We found no equipment left behind.”\n\nFrom here, the entire branch is in clear view.",
         leftLabel: "Set a trap there",
-        rightLabel: "Don't disturb it — observe"
+        rightLabel: "Don’t disturb it — observe",
+        leftResultMsg: "I ordered a trap to be set so the patrol could tell if anyone returned to the post.",
+        rightResultMsg: "I ordered the scene left undisturbed and the approaches placed under watch."
       },
       "C-258": {
         msg: "Lim Jae-hyeok with an urgent report.\n\n\"I've found a fragment of a small surveillance device — inside the branch.\"\n\nIn the conference-room ventilation duct. Already inactive.\n\n\"No manufacturer markings. Not military, not commercial.\"\n\nSomeone was inside our walls. And then left.\n\n[ORACLE: Internal security sweep detected no anomalies.]",

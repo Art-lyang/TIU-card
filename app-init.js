@@ -239,19 +239,51 @@ var getRouteSafeguardCard=function(stats,gi,logs,tRoute){
   if(rs)return rs;
   return getOracleSafeguardCard(stats,gi,logs,tRoute);
 };
-// These are the existing, explicitly linked reports in data-cards-11.js.
-var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192'];
-function pendingDirectStory(stats,gi,logs,cooldowns,act){
-  return DIRECT_STORY_CARDS.map(getDefinedCard).filter(function(card){
+// Reports that were directly unlocked by a prior story decision.
+var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192','C-249','C-250'];
+// Card-specific continuations. A delayed report becomes due on the indicated day.
+var CHOICE_STORY_LINKS=[
+  {source:'CA-005',card:'CA-012',days:1,act:1},
+  {source:'C-254',card:'C-257',days:0,act:3,dir:'left'}
+];
+function isDirectStoryCard(id){
+  return DIRECT_STORY_CARDS.indexOf(id)>=0||CHOICE_STORY_LINKS.some(function(link){return link.card===id});
+}
+function recordedCardDirection(id,day){
+  day=Number(day);
+  if(!day||typeof Journal==='undefined')return null;
+  var choices=Journal.read().filter(function(e){
+    return e&&e.t==='card'&&e.id===id&&Number(e.day)===day&&(e.d==='left'||e.d==='right');
+  });
+  return choices.length===1?choices[0].d:null;
+}
+function pendingDirectStory(stats,gi,logs,cooldowns,act,chosen){
+  if(!stats)return [];
+  logs=logs||[];
+  var cd=cooldowns||{};
+  var pending=DIRECT_STORY_CARDS.map(getDefinedCard).filter(function(card){
     if(!card||(card.act&&act<Math.min.apply(null,card.act)))return false;
-    if((cooldowns||{})[card.id]||logs.indexOf('ONCE-'+card.id)>=0)return false;
-    // A prerequisite flag proves the chain started. Do not discard its report
-    // at an Act boundary, even in an older save.
+    if(cd[card.id]||logs.indexOf('ONCE-'+card.id)>=0)return false;
+    // A prerequisite flag proves the chain started, including in an older save.
     return (!card.cond||card.cond(stats,gi,logs))&&(!card.req||card.req(stats,gi,logs));
   });
+  CHOICE_STORY_LINKS.forEach(function(link){
+    var day=Number(cd[link.source]),card=getDefinedCard(link.card);
+    if(!card||!day||stats.day<day+link.days||cd[link.card]||logs.indexOf('ONCE-'+link.card)>=0)return;
+    // The first-duty report belongs to Act I. An overdue patrol report can survive an Act boundary.
+    if(act<link.act||(link.act===1&&(act!==1||stats.day>=5)))return;
+    if(!introOk(card,logs,stats,gi))return;
+    if(link.dir){
+      var dir=chosen&&chosen.id===link.source&&day===stats.day?chosen.dir:recordedCardDirection(link.source,day);
+      if(dir!==link.dir)return;
+    }
+    // A directed search can find the observation post before its independent Day 17 draw window.
+    pending.push(card);
+  });
+  return pending;
 }
 function isPendingStoryCard(card){
-  return !!(card&&card.id&&(card.scheduledOnly||card.id==='ORC-LOYAL-SAFE-01'||card.id==='RH-SAFE-01'||/^CH-|^FMF-/.test(card.id)||DIRECT_STORY_CARDS.indexOf(card.id)>=0));
+  return !!(card&&card.id&&(card.scheduledOnly||card.id==='ORC-LOYAL-SAFE-01'||card.id==='RH-SAFE-01'||/^CH-|^FMF-/.test(card.id)||isDirectStoryCard(card.id)));
 }
 function mergeCardTail(tail,additional){
   var out=(tail||[]).slice();
@@ -261,8 +293,12 @@ function mergeCardTail(tail,additional){
   return out;
 }
 var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,welcomeCard){
-  var livePool=CARDS.filter(function(c){return !c.scheduledOnly});
   var day=stats.day||1;var cd=cooldowns||{};var rec=recent||[];var ca=currentAct||1;var tr=tRoute||'';
+  var livePool=CARDS.filter(function(c){
+    if(c.scheduledOnly||queuedCardConsumed(c,cd,logs))return false;
+    // The earlier footprints should not be drawn again after the observation post is found.
+    return c.id!=='C-254'||(!cd['C-254']&&!cd['C-257']);
+  });
   var facComp=(facility&&facility.completed)||[];
   var facAll=[].concat((facility&&facility.approved)||[],(facility&&facility.pending)||[],facComp,(facility&&facility.proposed)||[]);
   var feProposeAvailable=function(c){var ids=cardFeProposeIds(c);for(var i=0;i<ids.length;i++)if(facAll.indexOf(ids[i])>=0)return false;return true};
@@ -549,14 +585,15 @@ function holdSceneQueue(game,phase,mission){
     ['evening','reward','news','briefing','escape_game'].indexOf(phase)>=0||
     (phase==='dialogue'&&game&&game.currentCard===null);
 }
-function scheduledCardConsumed(card,game){
-  return !!(card&&card.scheduledOnly&&game&&game.cooldowns&&game.cooldowns[card.id]);
+function queuedCardConsumed(card,cooldowns,logs){
+  if(!card||(!card.scheduledOnly&&!isDirectStoryCard(card.id)))return false;
+  return !!((cooldowns||{})[card.id]||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0));
 }
 function recoverInterruptedCardDay(game,phase,mission,logs){
   if(!game||mission||['news','reward'].indexOf(phase)<0)return phase;
-  var tail=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c){return c&&!scheduledCardConsumed(c,game)});
+  var tail=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c){return c&&!queuedCardConsumed(c,game.cooldowns,logs)});
   var card=unpackCard(game.currentCard);
-  if(!isPendingStoryCard(card)||scheduledCardConsumed(card,game)||(game.cooldowns||{})[card.id]===((game.stats||{}).day))card=null;
+  if(!isPendingStoryCard(card)||queuedCardConsumed(card,game.cooldowns,logs)||(game.cooldowns||{})[card.id]===((game.stats||{}).day))card=null;
   tail=mergeCardTail(tail,pendingDirectStory(game.stats,game.gi||0,logs||[],game.cooldowns,game.act||1).filter(function(c){return !card||c.id!==card.id}));
   if(!card&&!tail.length)return phase;
   Save.setCardPosition(card,tail,game.recentCards,'game');
@@ -568,7 +605,7 @@ function recoverInterruptedCardDay(game,phase,mission,logs){
 function restoreCardPosition(game,logs,slot,holdQueue){
   game=game||{};
   var queue=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c,i,all){
-    return c&&!scheduledCardConsumed(c,game)&&(!c.scheduledOnly||all.findIndex(function(item){return item&&item.id===c.id})===i);
+    return c&&!queuedCardConsumed(c,game.cooldowns,logs)&&((!c.scheduledOnly&&!isDirectStoryCard(c.id))||all.findIndex(function(item){return item&&item.id===c.id})===i);
   });
   var explicit=Object.prototype.hasOwnProperty.call(game,'currentCard');
   var legacyId=Save.get('ts_curCard',null);
@@ -582,8 +619,8 @@ function restoreCardPosition(game,logs,slot,holdQueue){
   }
   var value=explicit?game.currentCard:slot?(slot.currentCard||slot.currentCardId):!holdQueue&&!queue.length?legacyId:null;
   var card=unpackCard(value);
-  if(scheduledCardConsumed(card,game))card=null;
-  if(card&&card.scheduledOnly)queue=queue.filter(function(c){return c.id!==card.id});
+  if(queuedCardConsumed(card,game.cooldowns,logs))card=null;
+  if(card&&(card.scheduledOnly||isDirectStoryCard(card.id)))queue=queue.filter(function(c){return c.id!==card.id});
   if(card&&((card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0)&&!isPendingStoryCard(card))||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)))card=null;
   // 구형 슬롯은 표시 중인 카드까지 큐에 넣기도 했다. 명시된 후속 큐의 반복은 보존한다.
   if(!explicit&&slot&&card&&queue.length&&JSON.stringify(packCard(card))===JSON.stringify(packCard(queue[0])))queue.shift();
@@ -593,6 +630,11 @@ function restoreCardPosition(game,logs,slot,holdQueue){
     var last=(game.cooldowns||{})[card.id],day=(game.stats||{}).day;
     if(last!==day&&last!==day-1)queue=[card].concat(queue);
     card=null;
+  }
+  if(!holdQueue&&game.stats){
+    // Old autosaves may retain the triggering decision without an explicit tail.
+    // Preserve an already displayed card, then finish its outstanding story.
+    queue=mergeCardTail(queue,pendingDirectStory(game.stats,game.gi||0,logs||[],game.cooldowns,game.act||1).filter(function(c){return !card||c.id!==card.id}));
   }
   if(!card&&!holdQueue&&queue.length)card=queue.shift();
   return {card:card,queue:queue};

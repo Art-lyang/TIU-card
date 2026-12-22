@@ -556,6 +556,7 @@ function App(launch){
     var a=curAct||act,base=rcOverride||recentCards,queue=cq||chainTail.current,recent=base,card;
     var liveLg=getLiveLogs(lg);
     queue=mergeCardTail(queue,pendingDirectStory(s,g,liveLg,cdOverride||cooldowns,a));
+    queue=queue.filter(function(c){return !queuedCardConsumed(c,cdOverride||cooldowns,liveLg)});
     queue=queue.filter(function(c){return c.id!=='RH-06'||(a===3&&!(cdOverride||cooldowns)[c.id]&&liveLg.indexOf('ONCE-RH-06')<0&&c.cond(s,g,liveLg)&&c.req(s,g,liveLg))});
     var quietGuide=SDACOps.quietGuide(actFlags.sdac,s,g,liveLg,cdOverride||cooldowns,a);
     if(quietGuide)queue=mergeCardTail(queue,[quietGuide]);
@@ -713,12 +714,15 @@ function App(launch){
       return true;
     });
   }
-  var closeCardDay=function(s,g,lg,delay){
-    // A log-triggered continuation may be enqueued during the last decision.
-    // Never put a pending card behind this day's settlement.
-    if(chainTail.current.length){nextCard(s,g,lg,chainTail.current);setPhase('game');return}
+  var closeCardDay=function(s,g,lg,delay,cdOverride,facOverride){
+    // Every way into settlement must check newly due reports, including those unlocked
+    // by dialogue or a mission. Use the just-committed cooldowns when ending a card.
+    var cd=cdOverride||cooldowns,liveLg=getLiveLogs(lg);
+    var queue=mergeCardTail(chainTail.current,pendingDirectStory(s,g,liveLg,cd,act)).filter(function(c){return !queuedCardConsumed(c,cd,liveLg)});
+    if(queue.length){nextCard(s,g,liveLg,queue,act,cd,recentCards,transRoute,facOverride);setPhase('game');return}
+    if(chainTail.current.length)setChainQueue([]);
     SFX.play('news');
-    var headlines=genNewsHeadlines(s,g,lg);
+    var headlines=genNewsHeadlines(s,g,liveLg);
     setNh(headlines);Save.set('ts_resumePhase','news');Save.set('ts_resumeHeadlines',headlines);
     if(!debugMissionRef.current){Save.setCardPosition(null,[],null,'news');Save.del('ts_curCard')}
     function showNews(){setCurCard(null);setPhase('news')}
@@ -749,7 +753,7 @@ function App(launch){
       var nct=ct+1;setCt(nct);
       persistGame(fpStats,fpGi,act,actFlags,transRoute,cooldowns,recentCards,nct,chainTail.current,fpFacility);
       if(chainTail.current.length){nextCard(fpStats,fpGi,logs,chainTail.current,act,cooldowns,recentCards,transRoute,fpFacility)}
-      else if(nct>=cpd){closeCardDay(fpStats,fpGi,logs,400)}
+      else if(nct>=cpd){closeCardDay(fpStats,fpGi,logs,400,cooldowns,fpFacility)}
       else{nextCard(fpStats,fpGi,logs,chainTail.current,act,cooldowns,recentCards,transRoute,fpFacility)}
       return;
     }
@@ -840,7 +844,7 @@ function App(launch){
     Object.keys(CHAINS).forEach(function(k){if(CHAINS[k].trigger===triggerKey)chain=CHAINS[k]});
     var _MUT_OBS2DEC={'C-091':'C-096','C-092':'C-097','C-093':'C-098','C-094':'C-099','C-095':'C-100'};
     var _mdec=_MUT_OBS2DEC[orderCard.id];
-    var directTail=pendingDirectStory(ns,ng,nextLogs,ncd,act);
+    var directTail=pendingDirectStory(ns,ng,nextLogs,ncd,act,{id:curCard.id,dir:dir});
     var reportTail=SDACOps.followAfterChoice(nextActFlags.sdac,curCard,dir,ns,ng,nextLogs,ncd,act);
     setChainQueue(mergeCardTail(mergeCardTail(chainTail.current,directTail),reportTail));
     var sg=(typeof getRouteSafeguardCard==='function')?getRouteSafeguardCard(ns,ng,nextLogs,transRoute):null;
@@ -872,7 +876,7 @@ function App(launch){
     var inInterview=false;
     // 체인 큐에 카드가 남아 있으면 DAY 종료보다 우선 처리 (서사 연속성 보장)
     if(cq&&cq.length>0){nextCard(ns,ng,nextLogs,cq,act,ncd,recentCards,transRoute,facilityForNext)}
-    else if(nct>=cpd){closeCardDay(ns,ng,nextLogs,400)}
+    else if(nct>=cpd){closeCardDay(ns,ng,nextLogs,400,ncd,facilityForNext)}
     else if(!isIntrosDone(nextLogs)){
       var prelude=actFlags.duty?(curCard.id==='CA-001'?dir:curCard.id==='CA-001B'&&dir==='left'?'revisit':null):null;
       var receipt=actFlags.duty&&!prelude?{edition:dutyEdition||sample||null,card:curCard.id,side:dir}:null;

@@ -39,7 +39,17 @@ var FirstDuty = (function(){
       if(side)prefix=local(DUTY_LIFE[source][side==='left'?0:1])+'\n\n';
       return !!side;
     });
-    return {msg:prefix+text(id,'body'),leftLabel:text(id,'left'),rightLabel:text(id,'right')};
+    var body=text(id,'body');
+    if(id==='CA-012'&&p.cooldowns&&p.cooldowns['CA-005']<p.day){
+      var previous=recordedCardDirection('CA-005',p.cooldowns['CA-005']);
+      if(previous){
+        var opening=previous==='left'?
+          label('윤세진이 발자국을 발견했던 구역의 관찰 기록을 지난주 것과 함께 가져왔습니다.','Yoon brings the observation records from the area where the tracks were found, along with last week’s records.'):
+          label('윤세진이 지난번 살펴봤던 주간 관측표의 원본 기록 두 장을 가져왔습니다.','Yoon brings the two original observation sheets from the weekly figures we looked at earlier.');
+        body=opening+'\n\n'+body.split('\n\n').slice(1).join('\n\n');
+      }
+    }
+    return {msg:prefix+body,leftLabel:text(id,'left'),rightLabel:text(id,'right')};
   }
   function fieldLink(p,node){
     var id=p.missionId;

@@ -83,6 +83,8 @@
     if(!key && (ctx.glitch || isConcealedId(card.id))) key = 'glitch';
     if(!key) key = inferKeyFromText(card.msg);
     if(!key) key = 'oracle';
+    if(key==='doyun'&&(card.id==='C-254'||card.id==='C-257')&&
+       typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs))key='oracle';
 
     if(PERSONS[key]){
       var p = PERSONS[key], img = null;

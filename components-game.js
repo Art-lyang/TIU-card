@@ -835,6 +835,10 @@ function CardC(p){
   var leftLabel=resolveVal((cardLoc&&cardLoc.leftLabel!=null)?cardLoc.leftLabel:(card.left&&card.left.label))||'';
   var rightLabel=resolveVal((cardLoc&&cardLoc.rightLabel!=null)?cardLoc.rightLabel:(card.right&&card.right.label))||'';
   var cardHint=(cardLoc&&cardLoc.hint)||card.hint;
+  // A pre-update save may already have found the observation post before this card was drawn.
+  if(card.id==='C-254'&&p.cooldowns&&p.cooldowns['C-257']){
+    cardHint=enCard?'The observation post is already on record. A sweep will recheck the area.':'관찰 거점은 이미 확인했습니다. 정밀 수색으로 주변을 재점검할 수 있습니다.';
+  }
   var inlineCardHint=card.isFacilityProposal?null:cardHint;
   if(!card.isFacilityProposal&&!inlineCardHint&&((card.left&&card.left.mission)||(card.right&&card.right.mission)))
     inlineCardHint=enCard?'Field missions may cost more depending on the outcome.':'현장 임무는 결과에 따라 추가 비용이 들 수 있습니다.';
