@@ -92,7 +92,17 @@ function App(launch){
   // 대화(랜덤/강제)가 끝나도 카드를 다시 뽑지 않고 이 버퍼 카드를 그대로 노출 → 연계 흐름 보존.
   var freshCardRef=useRef(false);
   var currentCardRef=useRef(null);
-  var DEV=(function(){try{if(window.TS_RELEASE)return false;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return false;return /[?&]dev\b/.test(location.search)}catch(e){return false}})(); // 배포본(TS_RELEASE — 익스포트/앱빌드가 주입)과 설치형(TWA/PWA)에선 ?dev 차단. 데모에 노출되면 Act 직행·엔딩 런처로 본편이 통째로 새므로 릴리즈에서 반드시 false
+  // The free public web build may explicitly opt in to the developer launcher.
+  var DEV=(function(){
+    try{
+      if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return false;
+      if(window.TS_RELEASE){
+        return window.TS_PUBLIC_WEB_DEBUG===true&&!window.TS_DEMO&&
+          !(window.TIU_DEMO&&window.TIU_DEMO.enabled)&&new URLSearchParams(location.search).get('dev')==='1';
+      }
+      return /[?&]dev\b/.test(location.search);
+    }catch(e){return false}
+  })();
   var _tr=useState({haeun:50,doyun:50,sejin:50,jaehyuk:50,weber:20,foster:15,soyoung:40}),trust=_tr[0],setTrust=_tr[1];
   var _cq=useState([]),chainQueue=_cq[0],chainTail=useRef([]);
   function setChainQueue(queue){chainTail.current=queue;_cq[1](queue)}
