@@ -23,9 +23,9 @@ var CARDS_ACT3 = [
   // ═══ Act 3: 외부 압박 — 고립 속 연결 ═══
 
   { id: "C-236", introLogs:["LOG-INTRO-SH","LOG-INTRO-IJ"], choiceEdition:"late-orders-537", flow:"conspiracy", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], priority: "중", bg: "comms",
-    msg: "특재사 정보·감시단에서 비인가 군사망 접속 기록의 교차 확인을 요청했다. 일부 접속이 국내 특수시설의 운영망을 경유했을 가능성이 있다는 내용이다.\n\n임재혁 “우리 쪽 수신 기록을 대조하면 경유 여부를 확인할 수 있습니다. 원본에는 운영망 주소도 남아 있습니다.”",
-    left: { label: "접속 시각과 경유 기록을 특재사에 제출해.", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 , resultMsg:"접속 시각과 확인된 경유 기록을 특재사 공식 연락선에 제출하도록 했다." },
-    right: { label: "원본은 지휘관실에 보존하고 내부 확인부터 해.", fx: { c: 0, r: 0, t: -1, o: 0 }, g: 0 , resultMsg:"원본을 지휘관실에 보존하고 지부를 경유했는지 내부에서 먼저 확인하도록 했다." } },
+    msg: "특재사 정보·감시단에서 군사망에 무단 접속한 경로를 추적 중이다. 우리 쪽을 거쳐 간 흔적이 있으면 접속 시각을 보내 달라고 한다.\n\n임재혁 “지금 보내면 다른 시설 기록하고 바로 맞춰 볼 수 있답니다. 다만 주소를 가려도 접속 시각만 보면 우리 교대 시간이 드러납니다.”",
+    left: { label: "주소는 가리고 시각과 경유 기록만 보내.", fx: { c: 0, r: 0, t: 1, o: -2 }, g: -3 , resultMsg:"접속 시각과 확인된 경유 기록을 특재사 공식 연락선에 제출하도록 했다." },
+    right: { label: "원본은 내게 줘. 우리 쪽부터 확인하지.", fx: { c: 0, r: 0, t: -1, o: 0 }, g: 0 , resultMsg:"원본을 지휘관실에 보존하고 지부를 경유했는지 내부에서 먼저 확인하도록 했다." } },
 
   { id: "C-237", introLogs:["LOG-INTRO-SH","LOG-INTRO-KD"], choiceEdition:"late-orders-537", flow:"threat", cond:function(s,g,logs){ return logs.indexOf('LOG-050')<0 }, act: [3], priority: "중", bg: "comms",
     msg: "인접 격리시설에서 구조 지원 요청이 들어왔다. 봉쇄선 일부가 무너졌고 부상자 셋을 옮겨야 한다는 보고다.\n\n강도윤 “왕복에 여덟 시간 걸립니다. 지원조를 빼면 우리 외곽 교대가 비게 됩니다.”",

@@ -79,7 +79,18 @@ function App(launch){
   var _sess=useState(0),sessions=_sess[0],setSessions=_sess[1];
   var _ret=useState('game'),ret=_ret[0],setRet=_ret[1];
   var _cc=useState(CARDS[0]),curCard=_cc[0];
-  function setCurCard(card){currentCardRef.current=card;freshCardRef.current=!!card;_cc[1](card)}
+  // A card that was already being read on an older save stays open. A pending
+  // order uses the existing scene checkpoint, including on a restored slot.
+  var revealedClimax=useState(false);
+  function setCurCard(card,restored){
+    var viewed=false;
+    if(restored&&card&&card.endTrigger){
+      var pending=Save.readScene('lastOrder',restored.stats.day,restored.act);
+      viewed=!(pending&&pending.card===card.id);
+    }
+    revealedClimax[1](viewed);
+    currentCardRef.current=card;freshCardRef.current=!!card;_cc[1](card);
+  }
   var _cm=useState(null),curMission=_cm[0],setCurMission=_cm[1];
   var _sting=useState(null),cctvSting=_sting[0],setCctvSting=_sting[1];
   var _dev=useState(false),showDevPanel=_dev[0],setShowDevPanel=_dev[1];
@@ -361,7 +372,7 @@ function App(launch){
     var pos=restoreCardPosition(sg,sl,null,suspended);
     restoreProposalDay(sg,pos.card);
     var first=pos.card||(!suspended&&!finishedCardDay(sg,pos)&&drawCard(initStats,initGi,sl||['LOG-001'],initCd,initRecent,initAct,initRoute,sf||{approved:[],pending:[],completed:[],proposed:[]}))||null;
-    setChainQueue(pos.queue);setCurCard(first);
+    setChainQueue(pos.queue);setCurCard(first,pos.card&&sg&&sg.currentCard?sg:null);
     if(phase==='rejoining')setPhase(sg&&sg.stats?'resumeLatest':'menu');
   },[]);
   useEffect(function(){
@@ -452,7 +463,7 @@ function App(launch){
   var displayRecord=useState(null);
   var _fxMode=useState(function(){return Save.get('ts_fxMode','full')}),fxMode=_fxMode[0],setFxMode=_fxMode[1];
   useEffect(function(){var sv=Save.get('ts_volume',null);if(sv!==null&&typeof BGM!=='undefined')BGM.vol=sv/100;var sm=Save.get('ts_muted',null);if(sm===true&&typeof BGM!=='undefined'){BGM.muted=true;setBgmMuted(true)};if(sm===true&&typeof SFX!=='undefined')SFX.muted=true;var sfv=Save.get('ts_sfxVol',null);if(sfv!==null&&typeof SFX!=='undefined')SFX.vol=sfv/100},[]);
-  useEffect(function(){var h2=function(e){if(e.key!=='Escape')return;
+  useEffect(function(){var h2=function(e){if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('.last-order-screen'))return;
     // 열린 .rlab 오버레이(연구/조사/시설)가 있으면 ESC로 먼저 닫는다(설정보다 우선) — 중복 발동 방지
     if(showTerminal){setShowTerminal(false);return}
     if(showResearch){setShowResearch(false);return}
@@ -533,6 +544,8 @@ function App(launch){
   var doGO=function(reason,ns,ng,specialId,endImgKey,detail,missionResult){if(goingRef.current)return;goingRef.current=true;ns=ns||stats;BGM.stop();if(typeof Haptics!=='undefined')Haptics.fail();setGor(reason);setGoDay(ns.day||stats.day);setEndImg(endImgKey||null);var eid=specialId||null;var goLogs=getLiveLogs(logs);if(!eid){if(ns.c<=0)eid='C_c';else if(ns.c>=100)eid=(goLogs.indexOf('LOG-050')>=0&&goLogs.indexOf('LOG-082')>=0)?'C_cst':'C_cs';else if(ns.r<=0)eid='C_r';else if(ns.t<=0)eid='C_t';else if(ns.o<=0)eid='C_o';else if(ng>=60)eid='A'}if(eid&&ENDING_DEFS[eid]){
       var run=Object.assign({logs:goLogs,source:phase},detail||{});
       if(actFlags.sdac)run.sdac=actFlags.sdac;
+      run.commandDay=ns.day||stats.day;
+      run.commandOrder=CommandScenes.endingOrder(eid,Journal.read(),run.commandDay);
       endingEvidence(eid,run,ns,trust,missionResult);
       setEndNarr(Object.assign({},ENDING_DEFS[eid],{run:run}));
     }else setEndNarr(null);setEndId(eid);if(eid)Save.saveEnding(eid);Save.set('ts_lastEnding',eid||'');setEndings(Save.getEndings());setSessions(Save.incSession());setGoSummary({logs:unlockedOfficialLogs(goLogs).length,combos:(Save.get('ts_combos',[])||[]).length,gi:(typeof ng==='number'?ng:gi),day:(ns.day||stats.day)});Save.clearGame();
@@ -541,6 +554,8 @@ function App(launch){
     if((eid==='F'||eid==='B')&&fxMode!=='off'){triggerGlitch(3);goDelay=3800}
     else if(fxMode!=='off'){goDelay=1200;var fo=document.createElement('div');fo.style.cssText='position:fixed;inset:0;background:#000;opacity:0;z-index:999;transition:opacity 1s ease;pointer-events:none';document.body.appendChild(fo);requestAnimationFrame(function(){fo.style.opacity='1'});setTimeout(function(){if(fo.parentNode)fo.parentNode.removeChild(fo)},goDelay+500)}
     runLater(function(){
+      // Close delayed decision/log notices before the final transmission starts.
+      resetFeedback();
       setPhase('go');
       if(missionResult)setCurMission(null);
     },goDelay);
@@ -715,7 +730,7 @@ function App(launch){
     if(cctvSting||curMission)return;
     // 체인(CH-*) 진행 중엔 강제 대화를 보류한다 — 체인 카드 사이 logs 변동으로 발화되면
     // 남은 체인 카드가 드롭/스킵된다. 체인 종료 후 다음 게임 비트에서 정상 발화된다.
-    if(!freshCardRef.current||cardInputLockedRef.current||isPendingStoryCard(curCard)||chainTail.current.length)return;
+    if(goingRef.current||!freshCardRef.current||cardInputLockedRef.current||isPendingStoryCard(curCard)||chainTail.current.length)return;
     var lg=getLiveLogs(logs);
     if(shouldForceEvidenceUnlock(lg))triggerEvidenceUnlockDialogue();
   },[phase,act,logs,cctvSting,curMission,curCard,chainQueue]);
@@ -834,7 +849,7 @@ function App(launch){
     if(delay)runLater(showNews,delay);else showNews();
   };
   var swipe=function(dir){
-    if(cardInputLockedRef.current||phase!=='game'||!curCard||showTerminal)return;
+    if(goingRef.current||cardInputLockedRef.current||phase!=='game'||!curCard||showTerminal)return;
     // 선택과 그 결과로 확정된 카드·대화·임무를 하나의 복구 단위로 남긴다.
     playTab.decide(function(){resolveSwipe(dir)});
   };
@@ -843,7 +858,8 @@ function App(launch){
     freshCardRef.current=false; // 현재 카드 소비 시작 — 다음 카드는 새로 결정된다
     SFX.play('swipe');resetFeedback();
     if(typeof Haptics!=='undefined')Haptics.swipe();
-    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',mailFollowup:curCard.mailFollowup,mailGrade:curCard.mailGrade,mailKind:curCard.mailKind,edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:(LateCrisis.card(curCard.id,act,false)?LateCrisis.edition:curCard.choiceEdition))})}catch(_j1){} // 지휘관 일지 수집
+    try{if(typeof Journal!=='undefined')Journal.push({t:'card',id:curCard.id,d:dir,day:stats.day,act:act,field:curCard.field,r:transRoute||'',mailFollowup:curCard.mailFollowup,mailGrade:curCard.mailGrade,mailKind:curCard.mailKind,
+      command:CommandScenes.capture(actFlags.sdac,curCard.id,stats.day,logs),edition:dutyEdition||sample||(actFlags.duty&&curCard.id==='C-198'?curCard.id:(LateCrisis.card(curCard.id,act,false)?LateCrisis.edition:curCard.choiceEdition))})}catch(_j1){} // 지휘관 일지 수집
     var pendingBonusForSave=pendingBonus||null;
     // 카드 글리치 트리거 — 스와이프 시작 시점에 발동 (글리치 연출은 2회차부터)
     if(curCard&&curCard.glitch&&sessions>0)triggerGlitch(curCard.glitch);
@@ -1182,7 +1198,10 @@ function App(launch){
         else if(stats.day>35)result.ending='TIME_UP';
         else{
           result.transition=checkActTransitionLogic(stats,gi,live,actFlags,act);
-          if(!result.transition&&!result.queue.length)result.ending=chkSpecialEnding(stats,gi,act,trust,live,actFlags,facility);
+          if(!result.transition&&!result.queue.length){
+            result.routes=endingRoutes(stats,gi,act,trust,live,actFlags,facility);
+            if(result.routes.length===1)result.ending=result.routes[0];
+          }
         }
       }
     }
@@ -1194,7 +1213,14 @@ function App(launch){
     var list=Save.getUsedEvening();
     if(list.indexOf(key)<0){list=list.concat([key]);Save.saveUsedEvening(list);setUsedEvening(list)}
   }
-  var hEvening=function(){
+  var hEvening=function(order){
+    if(goingRef.current)return;
+    var result=resolveEvening(),liveLogs=result.logs,trans=result.transition,se=result.ending;
+    var contested=result.routes&&result.routes.length>1;
+    if(contested){
+      if(result.routes.indexOf(order)<0)return;
+      se=order;
+    }else if(order)return;
     var eveningContext={day:stats.day,duty:actFlags.duty,logs:getLiveLogs(logs),notes:actFlags.fieldNotes};
     var visit=FirstDuty.restoreOrder(eveningContext,FirstDuty.restoreReport(eveningContext,Save.readScene('evening',stats.day,act)));
     // An upgraded save may be on the list with its previous call already completed.
@@ -1204,7 +1230,6 @@ function App(launch){
       if(visit.report)markEveningUsed(visit.report.reportKey);
       if(visit.orderFollowup)markEveningUsed(visit.orderFollowup.key);
     }
-    var result=resolveEvening(),liveLogs=result.logs,trans=result.transition,se=result.ending;
     var morningFlags=rememberEvening(actFlags,stats,gi,act,liveLogs,facility);
     var refreshed=SDACMail.refresh(morningFlags.sdac,stats.day-1,act,liveLogs,trust);
     if(refreshed.state!==morningFlags.sdac)morningFlags=Object.assign({},morningFlags,{sdac:refreshed.state});
@@ -1238,7 +1263,8 @@ function App(launch){
     if(se){
       var def=ENDING_DEFS[se];
       var recovery=!!(visit&&visit.finished&&String(visit.chatKey||'').indexOf('서하은_4_29-99_')===0);
-      doGO(def?def.name:(getLocale()==='en'?'Session terminated':'세션 종료'),stats,gi,se,null,{recovery:recovery});return;
+      doGO(def?def.name:(getLocale()==='en'?'Session terminated':'세션 종료'),stats,gi,se,null,{recovery:recovery,
+        lastOrder:contested?finalOrderContext(result.routes,liveLogs,stats.day-1):null});return;
     }
     if(stats.c>=85&&stats.day!==cAlertDay){setCAlertDay(stats.day);runLater(function(){setToastType('alert');setToast(tt('app.cStabilityAlert',{value:stats.c},'[ORACLE: KR-INIT-001 봉쇄 완전성 '+stats.c+'% — 한국지부 안정화 임박]'));clearToastAfter(3800)},700)}
     if(morningFlags!==actFlags)persistGame(stats,gi,act,morningFlags,transRoute,cooldowns,recentCards,ct,result.queue,facility,undefined,null,'game');
@@ -1459,7 +1485,7 @@ function App(launch){
     setFp(false);
     // 일과를 마친 저장에서는 새 일반 카드를 뽑지 않는다. 확정된 후속 카드는 유지한다.
     var nc=position.card||(!suspended&&!dayDone&&drawCard(ps,pgi,plogs,pcd,prc,pact,ptr,pfac))||null;
-    setCurCard(nc);Save.setCardPosition(nc,position.queue,prc);
+    setCurCard(nc,position.card&&pg.currentCard?pg:null);Save.setCardPosition(nc,position.queue,prc);
     if(nc&&nc.id!=='SYS-FALLBACK')Save.set('ts_curCard',nc.id);else Save.del('ts_curCard');
     if(typeof BGM!=='undefined'){BGM.started=true;if(BGM.playAct)BGM.playAct(pact);else if(BGM.start)BGM.start();}
     if(savedMission&&MISSIONS[savedMission]){setCurMission(savedMission);setPhase('mission')}
@@ -1597,6 +1623,9 @@ function App(launch){
   var hasSave=!!Save.get('ts_game',null);
   var hasSessionHistory=sessions>0||endings.length>0;
   if(phase==='rejoining'||phase==='resumeLatest')return null;
+  if(goingRef.current&&endNarr&&endNarr.run&&endNarr.run.lastOrder&&(phase==='game'||phase==='evening')){
+    return h('div',{className:'last-order-screen',role:'status'},getLocale()==='en'?'Order issued.':'지시를 전달했습니다.');
+  }
   if(cctvSting)return h(CctvSting,{clipKey:cctvSting,onDone:function(){var _rp=stingPreviewRef.current;stingPreviewRef.current=false;setCctvSting(null);setPhase(_rp||'mission')}});
   if(phase==='demoend'){var _den=(typeof getLocale==='function'&&getLocale()==='en');return h('div',{className:'screen',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',minHeight:'100vh',padding:'34px 22px',gap:15}},h('div',{style:{font:'12px var(--font-ui)',letterSpacing:'2px',color:'#39d98a',opacity:.85}},_den?'DEMO COMPLETE':'데모 체험 완료'),h('div',{style:{font:'700 22px/1.45 var(--font-ui)',color:'#eaf4ee',maxWidth:360}},_den?'You’ve reached the end of Act 2.':'Act 2까지 체험하셨습니다.'),h('div',{style:{font:'14px/1.7 var(--font-ui)',color:'#9fb3aa',maxWidth:346}},_den?'The full version continues through Acts 3–4 — the crisis, the escape, and every ending path.':'풀버전에서는 Act 3–4의 위기와 탈출, 모든 엔딩 분기가 이어집니다.'),h('button',{onClick:function(){var _href=(window.TIU_DEMO&&TIU_DEMO.fullVersionHref)||'../index.html';try{window.location.href=_href}catch(e){}},style:{marginTop:10,padding:'13px 26px',font:'700 15px var(--font-ui)',color:'#04140d',background:'#39d98a',border:'none',borderRadius:8,cursor:'pointer'}},_den?'Get the Full Version':'풀버전으로 계속하기'),h('button',{onClick:function(){try{setPhase('menu')}catch(e){}},style:{padding:'9px 18px',font:'13px var(--font-ui)',color:'#7f938a',background:'transparent',border:'1px solid rgba(127,147,138,.4)',borderRadius:6,cursor:'pointer'}},_den?'Back to menu':'메인 메뉴로'));}  if(phase==='boot')return h(Boot,{sessions:sessions,onBoot:function(){BGM.startBootLoop()},onDone:function(){BGM.stopBootLoop();BGM.start();setPhase('menu')}});
   if(phase==='menu')return h(React.Fragment,null,h(MainMenu,{sessions:sessions,hasSave:hasSave,hasSessionHistory:hasSessionHistory,onPlay:function(){startNewCampaign(!hasSessionHistory)},onContinue:continueSavedCampaign,onMainMenu:returnToMainMenu,onReset:restart,onFullReset:fullReset,onLogs:function(){setRet('menu');setPhase('logs')},onArchive:function(){setRet('menu');setPhase('archive')},onEndings:function(){setRet('menu');setPhase('endings')},onAchievements:function(){setRet('menu');setPhase('achievements')},onMiniGuide:function(){setRet('menu');setPhase('miniguide')},onSaveSnap:saveSnapshot,onLoadSnap:loadSnapshot,onFxModeChange:function(mode){setFxMode(mode);Save.set('ts_fxMode',mode)}}),DEV&&h(DevMissionLauncher,{open:showDevPanel,onToggle:function(){setShowDevPanel(function(v){return !v})},onLaunch:launchDebugMission,onLaunchBriefing:launchDebugBriefing,onLaunchEnding:launchDebugEnding,onLaunchSting:launchDebugSting,onLaunchTriggerCard:launchDebugTriggerCard,onLaunchTimerCard:launchDebugTimerCard,onPreviewPanel:function(which){setDevPanel(which)},onPreviewMini:function(){try{var _mids=Object.keys((typeof FIELD_MINIGAME_LIBRARY!=='undefined'&&FIELD_MINIGAME_LIBRARY)||{});localStorage.setItem('ts_minigamesSeen',JSON.stringify(_mids));}catch(e){}setRet(phase);setPhase('miniguide');},onPreviewCctv:previewCctv,onPreviewOracleOv:previewOracleOv,onPreviewDayCut:previewDayCut,onPreviewCardFlash:previewCardFlash}),orov&&orovEl(),flashPrev&&flashPrevEl(),daycut&&typeof DayCutOverlay!=='undefined'&&h(DayCutOverlay,{day:daycut,stats:stats,act:act,logs:[],onSkip:function(){if(daycutTimerRef.current)clearTimeout(daycutTimerRef.current);setDaycut(null)}}),DEV&&devPreview());
@@ -1635,7 +1664,10 @@ function App(launch){
   if(phase==='reward')return withOracleLink(h(RewardScreen,{stats:stats,sdac:actFlags.sdac,onPick:function(r){playTab.decide(function(){hReward(r)})},facility:facility,getRewardPreviewDelta:getRewardPreviewDelta,initialRewards:Save.get('ts_resumeRewards',null),onRewardsReady:function(items){Save.set('ts_resumeRewards',items)}}));
   if(phase==='evening'){return withOracleLink(h(React.Fragment,null,h(EveningChat2,{key:playEpoch.current+':'+stats.day+':'+act,stats:stats,sdac:actFlags.sdac,pendingEvening:actFlags.eveningPending,notes:actFlags.fieldNotes,onOpenTerminal:function(){setShowTerminal(true)},duty:actFlags.duty,cooldowns:cooldowns,day:stats.day,act:act,resolveEvening:resolveEvening,relationshipV2:actFlags.relationshipV2,modalActive:showEvidence||showTerminal,progress:Save.readScene('evening',stats.day,act),onProgress:function(state){
       Save.writeScene('evening',stats.day,act,state);
-    },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:markEveningUsed,onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(){commitScene(hEvening)},onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
+    },logs:logs,gi:gi,trust:trust,facility:facility,sessions:sessions,usedEvening:usedEvening,onMarkEvening:markEveningUsed,onChat:function(cn){modTrust(cn,1);journalBond(cn,'warm',Math.max(1,(stats.day||1)-1))},onResponse:function(cn,delta){modTrust(cn,delta);journalBond(cn,delta<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onDone:function(order){
+      if(typeof order==='string')playTab.decide(function(){hEvening(order)});
+      else commitScene(function(){hEvening()});
+    },onTrustMod:function(ck,v){modTrust(ck,v);journalBond(ck,v<0?'cold':'warm',Math.max(1,(stats.day||1)-1))},onGiMod:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onOpenEvidence:function(){setShowEvidence(true)}}),
     showEvidence&&typeof EvidencePanel==='function'&&h(EvidencePanel,{logs:getLiveLogs(logs),canCombine:true,onTrust:function(ck,v){modTrust(ck,v)},onGi:function(v){setGi(function(g){var ng=g+v;persistGame(stats,ng,act,actFlags,transRoute,cooldowns,recentCards,ct,chainTail.current);return ng})},onLog:function(id){tryUnlock(id)},onClose:function(){setShowEvidence(false)}})))};
   if(phase==='dialogue'&&curDlg&&actFlags.duty&&FirstDuty.introIds.indexOf(curDlg.id)>=0){
     return h(DutyReader,{key:curDlg.id,day:stats.day,progress:Save.readScene('dialogue',stats.day,act),
@@ -1657,6 +1689,34 @@ function App(launch){
   if(phase==='endings')return h(EndingScreen,{endings:endings,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='achievements')return h(AchievementsScreen,{unlockedIds:achievements,sessions:sessions,onClose:function(){setPhase(ret)}});
   if(phase==='miniguide')return h(MiniGameGuide,{onClose:function(){setPhase(ret)}});
+  // Intercept a newly drawn climax before it discloses its location or takes
+  // input. Only the current card can lend a direct route to the night gates.
+  if(phase==='game'&&act===4&&curCard&&!revealedClimax[0]&&freshCardRef.current&&
+      !goingRef.current&&!debugMissionRef.current&&!chainTail.current.length&&
+      ['A','B','D'].indexOf(curCard.endTrigger)>=0){
+    var liveOrderLogs=getLiveLogs(logs);
+    var alternatives=endingRoutes(stats,gi,act,trust,liveOrderLogs,actFlags,facility,curCard.endTrigger);
+    if(alternatives.length>1){
+      var orderScene=Save.readScene('lastOrder',stats.day,act);
+      return h(LastOrderPanel,{
+        key:playEpoch.current+':'+stats.day+':'+curCard.id,day:stats.day,routes:alternatives,
+        context:finalOrderContext(alternatives,liveOrderLogs,stats.day),direct:curCard.endTrigger,
+        progress:orderScene&&orderScene.card===curCard.id?orderScene:null,
+        save:function(next){Save.writeScene('lastOrder',stats.day,act,Object.assign({card:curCard.id},next))},
+        commit:function(id,context){
+          playTab.decide(function(){
+            if(goingRef.current||currentCardRef.current!==curCard||alternatives.indexOf(id)<0)return;
+            if(id===curCard.endTrigger){
+              Save.del('ts_sceneCheckpoint');
+              revealedClimax[1](true);
+              return;
+            }
+            doGO(ENDING_DEFS[id].name,stats,gi,id,null,{lastOrder:context});
+          });
+        }
+      });
+    }
+  }
   var photo=commandCardImage(curCard,logs,recentCards);
   var wideRecord=!!(photo&&!curCard.cctv&&displayRecord[0]===curCard.id);
   return withOracleLink(h('div',{key:playEpoch.current,className:'screen command-screen',inert:showTerminal?'':undefined},

@@ -1606,3 +1606,40 @@ html[data-ts-locale="en"]{--sigph:url("data:image/svg+xml,%3Csvg xmlns='http://w
   .main-terminal-save-overlay,.rlab-help{backdrop-filter:none}
 }
 @keyframes kmScanComposite{from{transform:translateY(0)}to{transform:translateY(350%)}}
+
+/* The final order replaces the closing prompt. Keep text and actions in a single scroll area. */
+.last-order-screen {
+  position:fixed; inset:0; z-index:9999; display:grid; place-items:center;
+  box-sizing:border-box; padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at top,rgba(var(--ui-rgb),.095),transparent 70%),#030708;
+  color:#dce8ed; font-family:var(--font-ui); text-align:left;
+}
+.last-order-panel {
+  width:min(100%,510px); min-width:0; min-height:0; max-height:100%; overflow:auto;
+  box-sizing:border-box; overscroll-behavior:contain; touch-action:pan-y;
+  border:1px solid rgba(var(--ui-rgb),.36); border-radius:5px; background:#081115;
+  padding:clamp(15px,4.8vw,26px); word-break:keep-all; overflow-wrap:anywhere;
+}
+.last-order-panel:focus {outline:none}
+.last-order-day {display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3em; color:var(--ui); font-size:.8rem; letter-spacing:.1em}
+.last-order-panel h2 {font:700 1.28rem/1.5 var(--font-ui); margin:.4em 0 .8em; color:#f1f6f7}
+.last-order-panel p {font-size:1rem; line-height:1.72; margin:.8em 0}
+.last-order-panel .last-order-warning {color:#ffd191; font-size:.92rem}
+.last-order-actions {display:grid; grid-template-columns:minmax(0,1fr); gap:9px; margin-top:20px}
+.last-order-actions button {
+  width:100%; min-height:48px; min-width:0; height:auto; box-sizing:border-box;
+  border:1px solid rgba(var(--ui-rgb),.48); border-radius:4px; padding:12px 14px;
+  font:600 .98rem/1.55 var(--font-ui); white-space:normal; text-align:left; cursor:pointer;
+  overflow-wrap:anywhere; word-break:keep-all; color:#e2eff1; background:rgba(var(--ui-rgb),.06);
+}
+.last-order-actions button:focus-visible {outline:2px solid #ffdfad; outline-offset:2px}
+.last-order-actions .last-order-commit {text-align:center; background:#302316; color:#ffda9c; border-color:#cc9951}
+.last-order-actions .last-order-back {text-align:center; font-weight:400; background:transparent; border-color:#3c5058; color:#bfd1da}
+@media(hover:hover){.last-order-actions button:hover{border-color:#f2d9a2}}
+.last-order-actions button:active {background:#22343b;color:white}
+@media(max-height:670px){
+  .last-order-panel p {line-height:1.55; margin:.53em 0}
+  .last-order-panel h2 {margin:.25em 0 .5em}
+  .last-order-actions {margin-top:12px; gap:7px}
+  .last-order-actions button {padding:9px 12px}
+}

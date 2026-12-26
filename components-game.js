@@ -840,11 +840,12 @@ function CardC(p){
   var dutyFallback=LateCrisis.fallback(card.id,currentCopy,p.logs||[],enCard);
   if(dutyFallback)cardLoc=Object.assign({},cardLoc,dutyFallback);
   var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard,p.logs||[]);
-  var gapNote=SDACMail.contextLine(p.sdac,card.id,p.day,enCard,p.logs||[]);
-  if(gapNote)incomingNote=[incomingNote,gapNote].filter(Boolean).join('\n\n');
+  if(!incomingNote)incomingNote=SDACMail.contextLine(p.sdac,card.id,p.day,enCard,p.logs||[]);
+  var priorOrder=CommandScenes.check(card.id,p.day,enCard);
+  if(priorOrder)cardLoc=Object.assign({},cardLoc,{msg:priorOrder+'\n\n'+currentCopy});
   if(incomingNote){
     var sceneMessage=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
-    if(typeof sceneMessage==='string')cardLoc=Object.assign({},cardLoc,{msg:sceneMessage+'\n\n'+incomingNote});
+    if(typeof sceneMessage==='string')cardLoc=Object.assign({},cardLoc,{msg:CommandScenes.compose(card.id,sceneMessage,incomingNote,enCard)});
   }
   var leftLabel=resolveVal((cardLoc&&cardLoc.leftLabel!=null)?cardLoc.leftLabel:(card.left&&card.left.label))||'';
   var rightLabel=resolveVal((cardLoc&&cardLoc.rightLabel!=null)?cardLoc.rightLabel:(card.right&&card.right.label))||'';

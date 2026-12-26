@@ -17,18 +17,18 @@ function _rtBadEnglishText(v) {
 
 RESULT_TEXT['RH-06_left']='서하은 “날짜는 비워 두겠습니다. 나갈 순서만 적어 두죠.”';
 RESULT_TEXT['RH-06_right']='서하은 “그럼 명단은 만들지 않겠습니다. 각자 자기 기록만 갖고 있죠.”';
-RESULT_TEXT['CH-008-1_left']='임재혁이 첫 장치인 전력 전환 스위치를 설치했다.';
-RESULT_TEXT['CH-008-1_right']='점검을 마치고 첫 장치 설치를 시작했다.';
-RESULT_TEXT['CH-008-1B_left']='ORACLE은 장비를 정기 교체했다는 내 설명을 일단 받아들였다.';
-RESULT_TEXT['CH-008-1B_right']='임재혁의 서버 최적화 작업으로 기록됐다. ORACLE은 더 묻지 않았다.';
-RESULT_TEXT['CH-008-2_left']='ORACLE 명령 체계에 백도어를 심었다.';
-RESULT_TEXT['CH-008-2_right']='두 차례 확인을 거쳐 명령 체계에 백도어를 심었다.';
-RESULT_TEXT['CH-008-2B_left']='간부들을 만난 건 팀 사기 관리 때문이라고 보고했다. ORACLE은 일단 수긍했다.';
-RESULT_TEXT['CH-008-2B_right']='시설 확장을 위한 현장 확인으로 보고했다. 폐쇄회로는 들키지 않았다.';
-RESULT_TEXT['CH-008-3_left']='강도윤이 외부 통신 차단기 설치를 마쳤다.';
-RESULT_TEXT['CH-008-3_right']='차단기 최종 점검을 마쳤다. 이제는 돌이키기 어렵다.';
-RESULT_TEXT['CH-008-3B_left']='ORACLE의 운영자라고 답했다. 더는 묻지 않았다. 폐쇄회로는 무사하다.';
-RESULT_TEXT['CH-008-3B_right']='보고서를 제출하겠다는 말로 시간을 벌었다. 폐쇄회로는 무사하다.';
+RESULT_TEXT['CH-008-1_left']='예비 부품을 써서 전력을 끊지 않고 전환 스위치를 달았다.';
+RESULT_TEXT['CH-008-1_right']='점검 중 잠시 전력을 차단하고 기존 부품으로 전환 스위치를 달았다.';
+RESULT_TEXT['CH-008-1B_left']='내 이름을 작업 승인란에 남겼다. 스위치에 관한 언급은 없었다.';
+RESULT_TEXT['CH-008-1B_right']='전력 측정값만 보냈다. 승인란은 비워 뒀다.';
+RESULT_TEXT['CH-008-2_left']='지부 서버에 전환 코드를 넣고 복구조를 대기시켰다.';
+RESULT_TEXT['CH-008-2_right']='지부 서버에 전환 코드를 넣고 예비 서버까지 연결했다.';
+RESULT_TEXT['CH-008-2B_left']='복구 훈련 명목으로 참석자 명단을 올렸다. 이제 그 이름들이 ORACLE에도 남는다.';
+RESULT_TEXT['CH-008-2B_right']='훈련 목적만 보고했다. 누가 회의실에 있었는지는 내 일지에만 적었다.';
+RESULT_TEXT['CH-008-3_left']='차단기 설치를 마쳤다. 끝 초소와 연락이 끊기면 연락병이 직접 지시를 전한다.';
+RESULT_TEXT['CH-008-3_right']='끝 초소에 예비 중계기를 붙이고 차단기 설치를 마쳤다.';
+RESULT_TEXT['CH-008-3B_left']='보고서에 서명했다. 앞으로 통신이 끊기면 기록에 남을 이름은 내 이름이다.';
+RESULT_TEXT['CH-008-3B_right']='통신 시험 기록을 첨부했다. 자동 보고를 끊을 장치 이야기는 뺐다.';
 
 function getResultText(cardId, dir, applied) {
   if (!cardId || (dir !== 'left' && dir !== 'right')) return null;

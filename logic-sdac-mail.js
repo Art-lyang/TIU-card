@@ -171,7 +171,7 @@ var SDACMail=(function(){
     var row=rowByKey(sd,key),a=audience(row).find(function(entry){return entry.key===officer});
     if(!row||!a||!a.sharedDay||a.discussion||isOfficerAbsent(officer,logs)||['coordinate','limited'].indexOf(choice)<0)return null;
     var tier=getTrustTier(trust,officer),delta=briefingDelta(row,officer,choice,act,tier);
-    var discussion={day:day,act:act,tier:tier,choice:choice,trustDelta:delta};
+    var discussion={day:day,act:act,tier:tier,choice:choice,trustDelta:delta,scene:1};
     var next=replaceRow(sd,row,Object.assign({},row,{audience:audience(row).map(function(entry){
       return entry===a?Object.assign({},entry,{discussion:discussion}):entry;
     })}));
@@ -268,6 +268,8 @@ var SDACMail=(function(){
     return replaceRow(sd,row,Object.assign({},row,{mailReward:'claimed',mailRewardDay:day}));
   }
   function briefingView(row,key,act,tier,en){
+    var scene=CommandScenes.briefing(row,key,act,tier,en,briefingDelta(row,key,'coordinate',act,tier),briefingDelta(row,key,'limited',act,tier));
+    if(scene)return scene;
     var kind=SDACOps.incomingKind(row),base=SDAC_OFFICER_RESPONSES[kind]||SDAC_OFFICER_RESPONSES.authority;
     var reaction=local(base[key],en);
     if(row.id==='SDAC-NREM'){
@@ -317,16 +319,18 @@ var SDACMail=(function(){
       excludedLine:local(objections[g.excluded],en),peerLine:local(replies[g.peer],en),
       question:en?'Clarify the division of responsibilities, or allow both officers to review the original dispatch?':'두 사람의 담당 범위를 다시 정할까, 아니면 전문을 함께 확인하게 할까?'};
   }
+
+  // A prior disagreement can still matter when there is no dispatch for this card.
+  // Do not imply that the excluded officer knows the contents of another document.
   function contextLine(sd,cardId,day,en,logs){
-    var cardRoles={'C-236':['jaehyuk','haeun'],'C-223':['jaehyuk'],'C-320':['haeun','jaehyuk'],'C-073':['haeun'],'RH-05':['haeun','jaehyuk'],'CA4-G002':['jaehyuk'],'CA4-C003':['haeun','doyun'],'A4-COMPLY-02':['doyun'],'CA4-R001':['haeun','sejin'],'CA4-R001B':['haeun','sejin'],'CA4-ESCAPE-OFFER':['doyun','haeun'],'A4-STAFF-REVIEW-01':['sejin','haeun']};
-    var roles=cardRoles[cardId];if(!roles)return '';
-    var gap=activeGaps(sd,logs).find(function(g){return g.day<=day&&(roles.indexOf(g.peer)>=0||roles.indexOf(g.excluded)>=0)});
-    if(!gap)return '';
-    var memory=en?'I recall the conflicting instructions '+name(gap.peer,true)+' and '+name(gap.excluded,true)+' received. ':
-      name(gap.peer,false)+'과 '+name(gap.excluded,false)+'이 서로 다른 지시를 들고 왔던 일이 떠올랐다. ';
-    if(['CA4-R001','CA4-R001B','CA4-ESCAPE-OFFER','A4-STAFF-REVIEW-01'].indexOf(cardId)>=0)return memory+local(['인원 명단과 인계 조건은 관련 부서가 동일한 기준으로 확인해야 한다.','The departments need a common basis for personnel accounting and handover conditions.'],en);
-    if(cardId==='A4-COMPLY-02')return memory+local(['이번 작전의 승인 범위도 현장에 혼선이 없도록 전달해야 한다.','The scope of authorization must be conveyed clearly to the field this time.'],en);
-    return memory+local(['이번 지시의 근거는 관련 부서가 같은 자료를 기준으로 확인하도록 해야겠다.','The departments should verify the basis for this order against the same records.'],en);
+    var roles={'C-320':['haeun','jaehyuk'],'RH-05':['haeun','jaehyuk'],'CA4-C003':['haeun','doyun'],
+      'CA4-G002':['jaehyuk'],'A4-COMPLY-02':['doyun'],'CA4-R001':['haeun','sejin'],'A4-STAFF-REVIEW-01':['sejin','haeun']}[cardId];
+    if(!roles)return '';
+    var g=activeGaps(sd,logs).find(function(x){return x.day<=day&&roles.indexOf(x.peer)>=0&&
+      !known(rowByKey(sd,x.mail),x.excluded)});
+    if(!g)return '';
+    return en?'I still owed '+name(g.excluded,true)+' an explanation for the orders I gave '+name(g.peer,true)+'.':
+      name(g.peer,false)+'에게 내린 지시를 두고 '+name(g.excluded,false)+'이 물어 온 일이 마음에 걸렸다. 아직 답을 주지 못했다.';
   }
   function endingNote(id,sd,en){
     if(['A','B','D','E','E_bad','E_c','G','H','I'].indexOf(id)<0)return '';

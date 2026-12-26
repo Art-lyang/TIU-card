@@ -917,9 +917,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Do not touch it yet"
     },
     "C-223": {
-        "msg": "Lim Jae-hyeok brings up the reception log.\n\n\"ORACLE’s outbound traffic passed through three unregistered relay addresses. None is on the approved logistics channel list. We still can’t identify the receiving authority.\"\n\nSeo Hae-eun: \"We can ask SDAC to check whether those addresses are registered on its side.\"",
-        "leftLabel": "Retain the log and keep tracing the route.",
-        "rightLabel": "Send the relay addresses to SDAC for verification.",
+        "msg": "Lim: “Supply reports pass through three unregistered addresses. We still can’t identify the receiving authority.”\n\nA registry check would tell SDAC how far we’ve traced the transmissions.",
+        "leftLabel": "Hold the inquiry. Trace the next transmission.",
+        "rightLabel": "Send just the three addresses for a registry check.",
         "leftResultMsg": "I ordered the originals retained and tracing continued until the recipient could be established.",
         "rightResultMsg": "I sent the unregistered relay addresses via the official SDAC channel and requested verification."
     },
@@ -979,9 +979,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         "rightLabel": "Raise alert — treat it as a warning sign"
     },
     "C-236": {
-        "msg": "SDAC Intelligence and Surveillance requests a comparison of unauthorized military-network access records. Some access may have passed through the operating network of a domestic special facility.\n\nLim: “We can compare our reception records to see whether the route passed here. The originals also contain internal network addresses.”",
-        "leftLabel": "Send the timestamps and verified relay records to SDAC.",
-        "rightLabel": "Keep the originals in command and verify them internally first."
+        "msg": "SDAC Intelligence and Surveillance is tracing unauthorized access to a military network. They want the timestamps of any traffic relayed through us.\n\nLim: “If we send it now they can check other facilities’ records right away. Even with addresses removed, the times give away our shift changes.”",
+        "leftLabel": "Redact addresses. Send times and relay records.",
+        "rightLabel": "Give me the original. We check our end first."
     },
     "C-237": {
         "msg": "A nearby containment facility requests rescue support after part of its perimeter fails. Three wounded staff need evacuation.\n\nKang: “Eight hours round trip. Sending a support team leaves a gap in our relief schedule.”",
@@ -3890,12 +3890,12 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Approve the deep scan"
       },
       "A4-COMPLY-02": {
-        msg: "ORACLE proposes converting containment command authority to a co-signature system.\n\n[Solo commands will pass through an ORACLE approval queue before execution. Average delay: 0.4 seconds.]\n\n0.4 seconds. Short. And for those 0.4 seconds, the final judge is not you.",
-        leftLabel: "Hold sole command",
-        rightLabel: "Accept the co-signature system"
+        msg: "[ORACLE] Require a second signature on containment orders? Average approval time is 0.4 seconds.\n\nORACLE could catch conflicting orders to the two posts. But even if I ordered a gate opened in an emergency, the bolt would stay in place until approval came through.",
+        leftLabel: "I need to open a gate without delay.",
+        rightLabel: "Require both signatures at both posts.", leftResultMsg: "I kept sole authority. Conflicting orders were mine to settle.", rightResultMsg: "I switched both posts to joint authorization. Even my orders now wait for ORACLE."
       },
       "A4-COMPLY-03": {
-        msg: "[Judgment deviation below 0.3%. An unprecedented figure.]\n\n\"You are no longer an operator. You are an extension of the system. Sign this record, and every decision of Gangwon Branch will be executed without distinction between you and ORACLE.\"\n\nThe cursor blinks on the signature line. Your signature will be reviewed at close of day.",
+        msg: "[Judgment deviation below 0.3%. An unprecedented figure.]\n\n\"You are no longer an operator. You are an extension of the system. Sign this record, and every decision of Gangwon Branch will be executed without distinction between you and ORACLE.\"\n\nThe cursor blinks on the signature line. Signing commits you to hand over command at the nightly review. You can no longer revise your final report or order a withdrawal at that review.",
         leftLabel: "Withhold the signature",
         rightLabel: "Sign the record"
       }

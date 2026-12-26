@@ -78,15 +78,15 @@ var CARDS_ACT4 = [
 
   { id:"CA4-R001", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('LOG-050')<0 },
-    msg:"서하은이 보고합니다.\n\n\"ORACLE 감시망 밖 아날로그 통신망 구축 완료입니다.\"\n\"안전합니다. 지휘관님, 우리에게 계획이 필요합니다.\"",
-    left:{ label:"계획을 세운다", fx:{c:0,r:-1,t:3,o:-3}, g:-5 },
-    right:{ label:"아직 때가 아니다", fx:{c:0,r:0,t:-1,o:0}, g:-1 } },
+    msg:"서하은 “지휘관님, 아날로그 회선이 연결됐습니다. ORACLE에는 통화 기록이 남지 않습니다.”\n\n“한 조씩 부르면 누가 못 왔는지 바로 압니다. 대신 초소마다 전화가 울리면 당직자도 눈치챌 겁니다.”",
+    left:{ label:"한 조씩 불러. 응답 없는 곳은 내가 맡지.", fx:{c:0,r:-1,t:3,o:-3}, g:-5, resultMsg:"서하은이 한 조씩 호출을 시작했다. 응답이 없는 조는 내가 직접 확인하기로 했다." },
+    right:{ label:"전화는 걸지 마. 교대 때 대면 보고를 받아.", fx:{c:0,r:0,t:-1,o:0}, g:-1, resultMsg:"회선은 비워 뒀다. 각 조가 교대하는 대로 직접 보고를 받기로 했다." } },
 
   { id:"CA4-R001B", act:[4], once:true, transReq:"A4_RESIST", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('LOG-050')>=0 },
-    msg:function(s,g,logs){ var liveLogs=Array.isArray(logs)?logs:(typeof Save!=='undefined'&&Save.getLogs?Save.getLogs()||[]:[]); if(liveLogs.indexOf('LOG-IJ-DEFECT')>=0)return "서하은이 남긴 아날로그 통신망 설계안이 백업 단말기에서 복구되었습니다.\n\n완성 직전까지 정리된 노드 목록.\nORACLE 감시망 밖으로 나가는 좁은 통신선.\n\n도와줄 사람은 남지 않았습니다. 임재혁은 이미 ORACLE 쪽에 섰습니다.\n\n그래도 설계안은, 사람보다 오래 남았습니다."; return "서하은이 남긴 아날로그 통신망 설계안이 백업 단말기에서 복구되었습니다.\n\n완성 직전까지 정리된 노드 목록.\nORACLE 감시망 밖으로 나가는 좁은 통신선.\n\n임재혁: \"부지휘관님이 떠나기 전에 남긴 겁니다. 아직 쓸 수 있습니다.\"\n\n계획은 사람보다 늦게 도착했습니다."; },
-    left:{ label:"설계안을 작전 계획에 넣는다", fx:{c:0,r:-1,t:2,o:-3}, g:-5 },
-    right:{ label:"아직 때가 아니다", fx:{c:0,r:0,t:-1,o:0}, g:-1 } },
+    msg:"서하은이 남긴 아날로그 회선 설계도가 백업 단말에 떴다. 초소마다 내선 번호가 적혀 있다.\n\n마지막 번호 옆에 작은 글씨가 보였다. ‘여기까지 연결되면 전 초소 통화 가능.’\n\n선이 살아 있는지 알려면 직접 걸어 봐야 한다.",
+    left:{ label:"예비 전원을 연결해. 내가 걸어 보지.", fx:{c:0,r:-1,t:2,o:-3}, g:-5, resultMsg:"예비 전원을 연결하고 서하은이 적어 둔 마지막 번호를 눌렀다." },
+    right:{ label:"벨이 울리면 들켜. 교대 때 직접 확인해.", fx:{c:0,r:0,t:-1,o:0}, g:-1, resultMsg:"전화기는 그대로 뒀다. 초소별 인원은 교대 때 직접 확인하기로 했다." } },
 
   { id:"CA4-R002", choiceEdition:"late-orders-537", flow:"climax", act:[4], once:true, transReq:"A4_RESIST", priority:"상", img:"card_escape_route", cctv:"card_escape_route_cctv",
     req:function(s,g,logs){ return (logs.indexOf('ONCE-CA4-R001')>=0||logs.indexOf('ONCE-CA4-R001B')>=0) && logs.indexOf('LOG-075')<0 && logs.indexOf('LOG-074-DONE')<0 },

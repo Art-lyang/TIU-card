@@ -408,13 +408,11 @@ var FinalOrders=(function(){
         'Kang　“Sir, you keep looking at that line. What do you see?”'):
         s.present('jaehyuk')?l('임재혁　“지휘관님, 거기서 뭐 찾으셨어요?”','Lim　“Commander, did you find something there?”'):
         l('무전에 대고 할 말을 혼자 되뇌었다.','I rehearse my answer before I key the radio.')]);
-    if(id==='CA4-R001'&&s.present('haeun'))return scene('haeun',[
-      l('서하은　“지휘관님, 아날로그 회선으로 연결했습니다. 이쪽은 ORACLE 감시망 밖입니다.”',
-        'Seo　“Commander, the analog line is up. We’re outside ORACLE’s network.”'),
-      s.plan?l('“순서표대로 한 조씩 부를 수 있습니다. 지금 이동 계획까지 잡을까요?”',
-        '“I can call each group in order. Shall we work out the move now?”'):
-        l('“기록을 한데 모으지 않고도 연락할 수 있습니다. 움직일 순서부터 정할까요?”',
-          '“We can coordinate without putting all the records together. Shall we plan who moves first?”')]);
+    if(id==='CA4-R001'&&s.present('haeun')&&s.plan)return scene('haeun',[
+      l('서하은　“지휘관님, 아날로그 회선이 연결됐습니다. ORACLE에는 통화 기록이 남지 않습니다.”',
+        'Seo　“The analog line is up, Commander. ORACLE can’t log these calls.”'),
+      l('“정해 둔 순서대로 한 조씩 부를 수 있습니다. 그런데 초소마다 전화가 울리면 당직자도 눈치챌 겁니다.”',
+        '“I can call the teams in the order we agreed on. But the watch officer will notice phones ringing at every post.”')]);
     return null;
   }
 
@@ -493,6 +491,127 @@ function endingEvidence(id,run,stats,trust,mission){
   }
 }
 
+// This scene exists only when at least two orders are still possible. No random
+// draw, new LOG, day advance or officer trust change happens on this screen.
+function finalOrderContext(routes,logs,day,entries) {
+  var patrol=logs.indexOf('LOG-A2-TRIAGE-01')>=0 ? Act2Orders.patrolState(day,entries) : null;
+  return {
+    both:routes.indexOf('B')>=0 && routes.indexOf('D')>=0,
+    plan:logs.indexOf('LOG-RH-QUIET-FREEDOM')>=0,
+    signed:logs.indexOf('LOG-A4-COMPLY-03')>=0,
+    patrol:patrol&&patrol.reply ? patrol.route : '',
+    reply:patrol&&patrol.reply,
+    seo:!isOfficerAbsent('haeun',logs),kang:!isOfficerAbsent('doyun',logs)
+  };
+}
+
+function finalOrderText(routes,s,en) {
+  var lines=[],orders=[];
+  function l(ko,english){return en?english:ko}
+  function offer(id,label,note){
+    if(routes.indexOf(id)>=0)orders.push({id:id,label:label,note:note});
+  }
+  if(s.both){
+    if(s.patrol==='right'){
+      lines.push(s.seo?
+        l('서하은　“그날 순찰조가 돌아온 건 대장에 적힌 시각보다 18분 뒤였습니다. 두 시각을 다 남길까요?”','Seo　“The patrol returned eighteen minutes after the time on the roster. Should I keep both times?”'):
+        l('복귀 대장 옆에 교대조의 확인서를 놓았다. 두 시각은 18분 차이가 났다.','I set the relief report beside the roster. The two times were eighteen minutes apart.'));
+    }else if(s.patrol==='left'){
+      lines.push(l('복귀 대장에는 전원 복귀로 적혀 있었다. 그 뒤에도 순찰조는 초소에 남아 무전을 받고 있었다.','The roster said everyone was back. The patrol was still answering the radio at the post.'));
+    }else{
+      lines.push(l('최종 보고서에 내 의견만 남았다. 확인하지 못한 일까지 이상 없다고 쓸 수는 없었다.','Only my assessment was missing. I couldn’t give the all clear for things I hadn’t verified.'));
+    }
+    if(s.kang){
+      var check=s.patrol==='right'?(s.reply==='left'?
+        l('마지막 서명까지 받았습니다.','I have the last signature.'):
+        l('초소별 인원 확인 끝났습니다.','All posts have checked in.')):l('교대가 시작됐습니다.','The change of watch has started.');
+      lines.push(l('강도윤　“'+check+' 첫 조 내보낼까요?”','Kang　“'+check+' Shall I send the first group out?”'));
+    }else{
+      lines.push(l('창밖으로 교대조가 보였다.','I could see the relief watch outside.'));
+    }
+    lines.push(l('눈에 띄지 않고 나가려면 교대 시간에 맞춰야 했다. 보고서를 다 쓰고 나면 늦는다.','We could slip out while the watch changed. By the time I finished the report, it would be too late.'));
+  }else if(s.signed){
+    lines.push(l('인계 서류에는 이미 내 서명이 있다.','My signature is already on the handover papers.'));
+  }else if(routes.indexOf('D')>=0){
+    lines.push(l('교대조가 움직이기 시작했다. 사람들을 데리고 나가려면 지금 결정해야 한다.','The watch is changing. If I want to get everyone out, I have to decide now.'));
+  }else{
+    lines.push(l('교대까지 몇 분 남지 않았다. 다음 근무를 누가 지휘할지 정해야 한다.','The watch changes in a few minutes. I have to decide who will take command.'));
+  }
+  if(routes.indexOf('H')>=0)lines.push(l('서버실에서 연락이 왔다. 내 지시가 떨어지면 기지 통제권을 넘겨받을 수 있다고 했다.','The server room called. We can take control of the base on my order.'));
+  offer('B',s.both&&s.patrol==='right'?l('최종 보고에 두 시각을 모두 남긴다','Enter both times in my final report'):
+    l('내 판단을 최종 보고에 남긴다','Put my assessment on record'),
+    s.both?l('보고를 마치고 지휘 권한을 반납한다. 이번 교대에는 떠날 수 없다.','Finish the report and relinquish command. We will miss our chance to leave.'):
+      l('확인한 사실과 의문점을 기록하고 지휘 권한을 반납한다.','Record what I verified and what remains in doubt, then relinquish command.'));
+  offer('D',l('교대에 맞춰 대원들과 기지를 떠난다','Leave with the team during the change of watch'),
+    l('최종 보고는 미완으로 남는다. 마지막 조는 내가 직접 이끈다.','Leave the report unfinished. I’ll lead the last group out.'));
+  offer('H',l('기지 통제권을 인수한다','Take control of the base'),
+    l('ORACLE의 자동 통제를 끊는다. 기지에 남아 대원들을 직접 지휘한다.','Disconnect automated control. Stay and take responsibility for the base.'));
+  offer('A',s.signed?l('서명한 대로 지휘권을 넘긴다','Honor the signed handover'):l('ORACLE의 인계 절차를 승인한다','Approve ORACLE’s handover'),
+    l('임시 지휘 권한을 반납하고 다음 발령을 기다린다.','Relinquish temporary authority and await reassignment.'));
+  offer('G',l('판단을 보류하고 다음 근무를 준비한다','Defer judgment and prepare the next watch'),
+    l('지금의 지휘 체계를 유지한다. 기지 통제권은 ORACLE에 남는다.','Keep the current chain of command. ORACLE retains control of the base.'));
+  return {lines:lines,orders:orders};
+}
+
+function LastOrderPanel(p){
+  var en=getLocale()==='en',sig=p.routes.join('/'),saved=p.progress;
+  var state=useState(saved&&saved.routes===sig&&p.routes.indexOf(saved.selected)>=0?saved.selected:'');
+  var selected=state[0],setSelected=state[1],busy=useRef(false),root=useRef(null);
+  var text=finalOrderText(p.routes,p.context,en);
+  var choice=text.orders.find(function(o){return o.id===selected});
+  var original=choice&&choice.id===p.direct;
+  function l(ko,english){return en?english:ko}
+  function change(id){
+    if(!busy.current&&playTab.current())setSelected(id);
+  }
+  function back(){
+    if(busy.current)return;
+    if(choice)change('');
+    else if(p.cancel&&playTab.current())p.cancel();
+  }
+  function submit(){
+    if(!choice||busy.current||!playTab.current())return;
+    busy.current=true;
+    p.commit(choice.id,p.context);
+  }
+  React.useLayoutEffect(function(){
+    if(busy.current)return;
+    p.save({routes:sig,selected:selected});
+    // Move keyboard focus off the previous button before the confirmation appears.
+    var panel=root.current;
+    panel.scrollTop=0;
+    panel.focus({preventScroll:true});
+  },[sig,selected]);
+  function key(e){
+    if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();if(!e.repeat)back()}
+    if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();
+    if(e.key==='Tab'){
+      var buttons=root.current.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];
+      if(e.shiftKey&&(e.target===first||e.target===root.current)){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+    }
+  }
+  return h('div',{className:'last-order-screen'},
+    h('section',{className:'last-order-panel',role:'dialog','aria-modal':'true','aria-labelledby':'last-order-title',
+      'aria-describedby':'last-order-description',ref:root,tabIndex:-1,onKeyDown:key},
+      h('div',{className:'last-order-day'},'KR-INIT-001　/　DAY '+p.day,
+        !choice&&h('span',null,l('지시 '+text.orders.length+'개',text.orders.length+' orders'))),
+      h('h2',{id:'last-order-title'},choice?choice.label:l('마지막 지시','Final orders')),
+      choice?h('div',{id:'last-order-description'},
+        h('p',null,original&&choice.id==='B'&&p.context.both&&p.context.patrol==='right'?
+          l('두 시각을 나란히 적었다. 마지막 줄을 쓰고 나면 지휘 권한을 반납한다. 이번 교대에는 떠날 수 없다.','I put both times on record. After the last line I’ll relinquish command. We’ll miss this change of watch.'):choice.note),
+        h('p',{className:'last-order-warning'},original?
+          l('이 지시를 내리면 마지막 장면으로 넘어갑니다. 그 뒤에는 다른 지시를 선택할 수 없습니다.','Continue to the final scene. You cannot switch orders afterward.'):
+          l('이 지시로 이번 회차가 끝납니다.','This order ends the session.'))):
+        h('div',{id:'last-order-description'},text.lines.map(function(line,i){return h('p',{key:i},line)}),
+          p.unread&&h('p',{className:'last-order-warning'},l('아직 확인하지 않은 보고나 연락이 있습니다.','You still have outstanding reports or messages.'))),
+      h('div',{className:'last-order-actions'},choice?
+        h('button',{type:'button',className:'last-order-commit',onClick:submit},l('이대로 지시한다','Issue order')):
+        text.orders.map(function(order){return h('button',{key:order.id,type:'button',onClick:function(){change(order.id)}},order.label)}),
+        (choice||p.cancel)&&h('button',{type:'button',className:'last-order-back',onClick:back},choice?
+          l('다시 생각한다','Review orders'):l('야간 통신으로 돌아간다','Return to night comms')))));
+}
+
 // Only the existing close-of-night confirmation gets this cue. Never identify F here.
 function endingNightCue(closing,en){
   if(!closing||!closing.ending)return '';
@@ -551,6 +670,15 @@ function sessionEndingLines(id,base,run,en){
       lines[4]=has('LOG-OBSERVER-01')
         ?(en?'A process running outside ORACLE’s field of view.':'ORACLE의 시야 밖에서 돌아가는 프로세스.')
         :(en?'And the order to accept that report.':'그리고 그 보고를 받아들이라는 명령.');
+      if(run.lastOrder&&run.lastOrder.both&&!run.direct){
+        var caseFile=run.lastOrder.patrol;
+        if(caseFile==='right')return lead(en?
+          ['I kept the original entry and wrote the time confirmed by the relief watch beside it.','“I was told every member of the patrol was back. They were still outside the perimeter.”','I signed my name.']:
+          ['대장에 적힌 시각 옆에 교대조가 확인한 시각을 적었다.','‘나는 전원이 복귀했다는 보고를 받았다. 그때 순찰조는 아직 기지 밖에 있었다.’','마지막 줄에 내 이름을 썼다.']);
+        if(caseFile==='left')return lead([en?'I attached the radio log to the roster. The patrol had answered from the post after being marked back.':'복귀 대장에 초소 교신 기록을 첨부했다. 전원 복귀로 처리된 뒤에도 순찰조는 초소에서 응답하고 있었다.']);
+        return lead(en?['I let the watch change without me.','I deleted “No irregularities found” and wrote what I could verify.']:
+          ['교대조가 지나갈 때까지 나는 자리에 앉아 있었다.','‘이상 없음’을 지우고 내가 직접 확인한 사실만 적었다.']);
+      }
       if(path('CA4-G005'))return lead(left?(en?["I deleted the words “as ordered” from the last line.", "“The grounds for this order must be checked again.”"]:["나는 마지막 줄에서 ‘지시대로’를 지웠다.", "‘이 명령의 근거를 다시 확인해야 한다.’"]):(en?["“Cause undetermined.”", "I stopped there. I would usually have added “No irregularities found.”"]:["‘원인은 확인하지 못했다.’", "거기까지 쓰고 멈췄다. 평소 같으면 그 뒤에 ‘이상 없음’을 붙였을 것이다."]));
       if(run.recovery&&!absent('haeun'))
         return lead([en?'“Show me what you recover before you send it on.” I read the word “before” again.':'“복원되는 대로 제게 먼저 보여 주십시오.” 나는 전송을 누르기 전에 ‘먼저’를 한 번 더 읽었다.']);
@@ -558,6 +686,16 @@ function sessionEndingLines(id,base,run,en){
       if(clock)return lead([en?'I laid the two timestamps side by side.':'두 기록의 시각을 나란히 적었다.']);
       return lead((en?["I moved the cursor to the empty field. The verdict already read NORMAL.", "Lee　“Who checked this part?”"]:["보고서의 빈칸에 커서를 놓았다. 판정은 벌써 ‘정상’이었다.", "이중철　“여긴 누가 확인했지?”"]));
     case 'D':
+      if(run.lastOrder&&run.lastOrder.both&&!run.direct){
+        var departure=run.lastOrder.kang?
+          (en?['Kang　“I’ll take the rear, sir.”','Lee　“Go ahead and count them in. I’ll be the last one out.”']:
+            ['강도윤　“제가 뒤에 남겠습니다.”','이중철　“자넨 먼저 가서 도착한 인원 확인해. 마지막 조는 내가 데려가겠네.”']):
+          [en?'I took my place at the back of the line.':'나는 제일 뒤에 섰다.'];
+        if(run.lastOrder.plan)departure.unshift(en?'I wrote today’s date on the evacuation list.':'대피 순서표의 빈칸에 오늘 날짜를 적었다.');
+        if(run.lastOrder.patrol==='left')departure.push(en?'I waited for every post to check in by radio. Only then did I signal the last group to move.':'초소마다 무전으로 인원을 확인했다. 마지막 초소에서 응답이 오자 출발 신호를 보냈다.');
+        departure.push(en?'I waited for the last person to cross the threshold before I stepped out.':'마지막 대원이 문턱을 넘고 나서야 나도 밖으로 나갔다.');
+        return lead(departure);
+      }
       if(run.direct){
         // R005 and R005B have already established 04:00 outside the branch.
         lines.splice(8,3);

@@ -301,100 +301,52 @@ var ENDING_DEFS = {
   }
 };
 
-// 엔딩 A 정상형 + B/D/F/G 정상+변형 조건 체크 — 일일 보상(hReward) 시점에서 호출
-// 35일 캡 기준으로 day 임계값 재조정됨
-// 반환: 엔딩 ID 문자열 또는 null
+// ACT IV 야간 마감과 새로 뽑힌 마지막 카드에서 공개 가능한 지시를 함께 판정한다.
+// The first result stays compatible with callers that only need the old outcome.
+// Only the final-order UI may commit a different eligible public outcome.
 function chkSpecialEnding(stats, gi, act, trust, logs, actFlags, facility) {
-  // 일일 보상에서 자동 판정되는 특수 엔딩은 Act 4에서만 발동한다. C-176 같은 선택형 엔딩은 스와이프 시 처리한다.
-  if (act < 4) return null;
+  return endingRoutes(stats, gi, act, trust, logs, actFlags, facility)[0] || null;
+}
 
-  // ═══ 엔딩 H: 기지 점거 (폐쇄회로 완료) — 최우선 체크 ═══
-  if (typeof chkUprisingEnding === 'function' && facility) {
-    if (chkUprisingEnding(logs, trust, facility)) return 'H';
+function endingRoutes(stats, gi, act, trust, logs, actFlags, facility, direct) {
+  if (act < 4) return [];
+  if (direct && ['A','B','D'].indexOf(direct) < 0) return [direct];
+  var routes = [];
+  function add(id) {
+    if (id && routes.indexOf(id) < 0) routes.push(id);
   }
+  function has(id) { return logs.indexOf(id) >= 0; }
+  function officers(minimum) {
+    return ['haeun','doyun','sejin','jaehyuk'].filter(function(key) {
+      return trust[key] >= minimum;
+    }).length;
+  }
+  var day = stats.day, n = logs.length, high = officers(65);
+  var signed = has('LOG-A4-COMPLY-03');
+  // If a different final card reaches the commander after signing, only
+  // that actual card and the handover remain. Do not open unrelated orders.
+  if (signed && (direct === 'B' || direct === 'D')) return ['A',direct];
+  if (typeof chkUprisingEnding === 'function' && facility && chkUprisingEnding(logs, trust, facility)) add('H');
 
-  var highTrust = 0;
-  var midTrust = 0;
-  if (trust.haeun >= 65) highTrust++;
-  if (trust.doyun >= 65) highTrust++;
-  if (trust.sejin >= 65) highTrust++;
-  if (trust.jaehyuk >= 65) highTrust++;
-  if (trust.haeun >= 60) midTrust++;
-  if (trust.doyun >= 60) midTrust++;
-  if (trust.sejin >= 60) midTrust++;
-  if (trust.jaehyuk >= 60) midTrust++;
+  // At night only an already prepared takeover can challenge a signature.
+  if (signed) {
+    add('A');
+    return routes;
+  }
+  if (day >= 30 && gi >= 55 && stats.c >= 70 && stats.o >= 60) add('A');
 
-  var anyTrust70 = (trust.haeun >= 70 ? 1 : 0) + (trust.doyun >= 70 ? 1 : 0) +
-    (trust.sejin >= 70 ? 1 : 0) + (trust.jaehyuk >= 70 ? 1 : 0);
-  var anyTrust55 = (trust.haeun >= 55 ? 1 : 0) + (trust.doyun >= 55 ? 1 : 0) +
-    (trust.sejin >= 55 ? 1 : 0) + (trust.jaehyuk >= 55 ? 1 : 0);
-
-  var logCount = logs.length;
-  var hasLog12 = logs.indexOf('LOG-012') >= 0;
-  var hasObserver = logs.indexOf('LOG-OBSERVER-01') >= 0;
-  var hasObsApproved = logs.indexOf('LOG-OBSERVER-APPROVED') >= 0;
-  var hasQuietFreedom = logs.indexOf('LOG-RH-QUIET-FREEDOM') >= 0;
-
-  // ═══ 엔딩 A 서명형 — 순응 연계 덱 완주(A4-COMPLY-03 '기록에 서명') 시 확정 ═══
-  // 서명은 GI 임계와 무관하게 A를 보장한다. 순응 체인의 대가(신뢰 희생)에 대한 확정 보상.
-  if (logs.indexOf('LOG-A4-COMPLY-03') >= 0) {
-    return 'A';
+  // A hidden result is never an option. Direct cards historically bypass it.
+  if (!direct && !routes.length && has('LOG-012') && has('LOG-OBSERVER-01')) {
+    var approved = has('LOG-OBSERVER-APPROVED');
+    if (approved ? day >= 30 && gi <= 5 : day >= 33 && gi <= -20 && high >= 2) return ['F'];
   }
-
-  // ═══ 엔딩 A 정상형 (신규) — 이상적 운용자 완주 ═══
-  // Act4 + day≥30 + GI≥55 + c≥70 + o≥60
-  // 파탄형(c≥100+GI≥60)은 doGO에서 기존대로 처리
-  if (stats.day >= 30 && gi >= 55 && stats.c >= 70 && stats.o >= 60) {
-    return 'A';
-  }
-
-  // ═══ 엔딩 F: Observer 레이어 발견 ═══
-  // 정상형: LOG-012+Observer + OBSERVER-APPROVED + day≥30 + GI≤5
-  // 완화형: LOG-012+Observer + OBSERVER-APPROVED + day≥31 + GI≤0
-  // 변형: LOG-012+Observer + day≥33 + GI≤-20 + highTrust≥2 (OBS-APP 없이 — 역관측)
-  if (hasLog12 && hasObserver && hasObsApproved && stats.day >= 30 && gi <= 5) {
-    return 'F';
-  }
-  if (hasLog12 && hasObserver && hasObsApproved && stats.day >= 31 && gi <= 0) {
-    return 'F';
-  }
-  if (hasLog12 && hasObserver && !hasObsApproved && stats.day >= 33 && gi <= -20 && highTrust >= 2) {
-    return 'F';
-  }
-
-  // ═══ 엔딩 D: 조용한 자유 ═══
-  // 가이드형: 조용한 자유 준비 기록 + GI≤-30 + midTrust≥3 + log≥8 + day≥30
-  // 정상형: GI≤-30 + midTrust≥3 + log≥8 + day≥31
-  // 변형: GI≤-35 + r≥35 + 한명 trust≥70 + log≥10 + day≥32 (소수 탈출)
-  if (hasQuietFreedom && gi <= -30 && midTrust >= 3 && logCount >= 8 && stats.day >= 30) {
-    return 'D';
-  }
-  if (gi <= -30 && midTrust >= 3 && logCount >= 8 && stats.day >= 31) {
-    return 'D';
-  }
-  if (gi <= -35 && stats.r >= 35 && anyTrust70 >= 1 && logCount >= 10 && stats.day >= 32) {
-    return 'D';
-  }
-
-  // ═══ 엔딩 B: 각성 ═══
-  // 정상형: GI≤-15 + highTrust≥2 + log≥6 + day≥30
-  // 변형: GI≤-25 + highTrust≤1 + log≥10 + day≥31 (고독한 각성)
-  if (gi <= -15 && highTrust >= 2 && logCount >= 6 && stats.day >= 30) {
-    return 'B';
-  }
-  if (gi <= -25 && highTrust <= 1 && logCount >= 10 && stats.day >= 31) {
-    return 'B';
-  }
-
-  // ═══ 엔딩 G: 관망자 ═══
-  // 정상형: GI 0~20 + anyTrust55≥1 + log≥7 + day≥30
-  // 변형: GI -5~25 + anyTrust55≥2 + log≥9 + day≥32 (현자 관망)
-  if (gi >= 0 && gi <= 20 && anyTrust55 >= 1 && logCount >= 7 && stats.day >= 30) {
-    return 'G';
-  }
-  if (gi >= -5 && gi <= 25 && anyTrust55 >= 2 && logCount >= 9 && stats.day >= 32) {
-    return 'G';
-  }
-
-  return null;
+  var prepared = has('LOG-RH-QUIET-FREEDOM');
+  if ((day >= (prepared ? 30 : 31) && gi <= -30 && officers(60) >= 3 && n >= 8) ||
+      (day >= 32 && gi <= -35 && stats.r >= 35 && officers(70) >= 1 && n >= 10)) add('D');
+  if ((day >= 30 && gi <= -15 && high >= 2 && n >= 6) ||
+      (day >= 31 && gi <= -25 && high <= 1 && n >= 10)) add('B');
+  if ((day >= 30 && gi >= 0 && gi <= 20 && officers(55) >= 1 && n >= 7) ||
+      (day >= 32 && gi >= -5 && gi <= 25 && officers(55) >= 2 && n >= 9)) add('G');
+  add(direct);
+  return routes;
 }

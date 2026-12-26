@@ -342,7 +342,7 @@ function EveningChat2(p){
   }
   var s2=useState(visit.line||0),li=s2[0],setLi=s2[1];
   var s3=useState(!!visit.read),done=s3[0],setDone=s3[1];
-  var _skipC=useState(false),showSkipConfirm=_skipC[0],setShowSkipConfirm=_skipC[1];
+  var _skipC=useState(!!visit.lastOrder),showSkipConfirm=_skipC[0],setShowSkipConfirm=_skipC[1];
   // 첫 도달 안내 — 연구/시설/조사 탭과 동일한 패턴 (ts_eveningHelpSeen, ? 버튼으로 재열람)
   var help=useRlabHelp('ts_eveningHelpSeen',false);
   var reportDay=p.day-1,commandSummary=SDACCommandSummary(p.sdac,reportDay,p.logs);
@@ -547,9 +547,12 @@ function EveningChat2(p){
     });
     setShowSkipConfirm(false);
   };
+  var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
+  var chooseOrder=!!(closing&&closing.routes&&closing.routes.length>1&&!selChar&&!inputCovered);
   useEffect(function(){
+    if(chooseOrder)return;
     var onKey=function(e){
-      if(inputCovered||(selChar&&(visit.duty||(visit.report&&!chat)))||(e.target.closest&&e.target.closest('.sd-open')))return;
+      if(inputCovered||e.repeat||(selChar&&(visit.duty||(visit.report&&!chat)))||(e.target.closest&&e.target.closest('.sd-open')))return;
       if(!selChar){
         if(showSkipConfirm){
           if(e.key==='Enter'||e.key===' '||e.key==='2'||e.code==='Numpad2'){e.preventDefault();p.onDone();return}
@@ -575,10 +578,10 @@ function EveningChat2(p){
     };
     window.addEventListener('keydown',onKey);
     return function(){window.removeEventListener('keydown',onKey)};
-  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,chat,visit.duty,visit.report,p.onDone]);
+  },[selChar,done,choiceDone,resp,available,doneToday,showSkipConfirm,noChat,inputCovered,chat,visit.duty,visit.report,p.onDone,chooseOrder]);
   var hasPendingDebrief=!selChar&&available.some(function(c){return FirstDuty.pendingReports(p,c.key).length>0});
   var hasPendingStory=!selChar&&(storyCalls().length>0||available.some(function(c){return FirstDuty.pendingOrders(p,c.key).length>0}));
-  var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
+
   // Rewards have advanced the counter. The evening still belongs to the previous day.
   var orders=React.useMemo(function(){
     return p.act>=3?FinalOrders.read(p.logs,reportDay):null;
@@ -586,6 +589,20 @@ function EveningChat2(p){
   var signedOff=visit.finished&&contact&&visit.chatKey&&INTRO_LOG_MAP[contact.name]&&
     EVENING_CHATS.some(function(ec){return ec.char===contact.name&&ecKey(ec)===visit.chatKey});
   var note=orders&&!selChar?FinalOrders.evening(orders,p.act,reportDay,signedOff?contact.key:null,locale==='en'):'';
+  if(chooseOrder)return h(LastOrderPanel,{
+    day:reportDay,routes:closing.routes,context:finalOrderContext(closing.routes,closing.logs,reportDay),
+    unread:hasPendingDebrief||hasPendingStory||hasUnreadIncoming,progress:visit.lastOrder,
+    save:function(next){
+      var state=Object.assign({},visitRef.current,{lastOrder:next});
+      if(p.onProgress)p.onProgress(state);
+    },
+    cancel:function(){
+      var state=Object.assign({},visitRef.current);
+      delete state.lastOrder;
+      record(state);setShowSkipConfirm(false);
+    },
+    commit:p.onDone
+  });
   var nightWarning='',nightCue=endingNightCue(closing,locale==='en');
   if(orders&&closing&&closing.ending)nightCue=FinalOrders.closing(closing.ending,orders,locale==='en')||nightCue;
   if(closing&&(closing.ending||closing.go)){

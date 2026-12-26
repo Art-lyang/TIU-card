@@ -381,7 +381,7 @@ var CARDS_ACT23_PRESSURE = [
   // ═══ ORACLE 순응 연계 덱 (COMPLY) ═══
   // Act2 랜덤 등장 → 순응 로그 2개 이상 → Act3 덱 해금 → 다시 2개 이상 → Act4 덱 해금(forceFlow).
   // 우측(순응)만 LOG-*-COMPLY-* 로그를 남기며, 임계 카운트는 다음 Act 카드의 req가 센다.
-  // A4-COMPLY-03 '기록에 서명' = 엔딩 A 확정 트리거(data-endings.js chkSpecialEnding).
+  // A4-COMPLY-03 서명은 야간 인계를 확약한다. 준비를 마친 H는 별도 지시로 남는다.
   // 우측 전부 선택 시 GI +33 / 신뢰 -10. GI 하한 게이트로 저항 성향 회차엔 미등장.
   {
     id: "A2-COMPLY-01",
@@ -526,9 +526,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A3-COMPLY-01","LOG-A3-COMPLY-02","LOG-A3-COMPLY-03","LOG-A3-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "ORACLE이 봉쇄 명령권을 공동 서명 체계로 전환할 것을 제안합니다.\n\n[지휘관 단독 명령은 실행 전 ORACLE 승인 대기열을 거치게 됨. 응답 지연 평균 0.4초.]\n\n0.4초. 짧습니다. 그리고 그 0.4초 동안, 최종 판단자는 당신이 아닙니다.",
-    left: { label: "단독 지휘를 고수한다", fx: { c:0,r:0,t:0,o:-1 }, g:-2 },
-    right: { label: "공동 서명 체계를 수용한다", fx: { c:2,r:0,t:-1,o:2 }, g:4, log:"LOG-A4-COMPLY-02" }
+    msg: "[ORACLE] 봉쇄 명령에 공동 서명을 적용하시겠습니까? 승인까지 평균 0.4초가 소요됩니다.\n\n두 초소에 서로 다른 명령이 떨어지면 ORACLE이 먼저 걸러 낸다. 대신 내가 급히 문을 열라고 해도 승인 전엔 빗장이 풀리지 않는다.",
+    left: { label: "비상시엔 내가 바로 열 수 있어야 해.", fx: { c:0,r:0,t:0,o:-1 }, g:-2, resultMsg:"봉쇄 명령권은 내게 남겼다. 지시가 엇갈리면 내가 직접 바로잡아야 한다." },
+    right: { label: "두 초소 모두 공동 서명으로 전환해.", fx: { c:2,r:0,t:-1,o:2 }, g:4, log:"LOG-A4-COMPLY-02" }
   },
   {
     id: "A4-COMPLY-03",
@@ -541,7 +541,7 @@ var CARDS_ACT23_PRESSURE = [
     req: function(s,g,logs){
       return g>=15 && (logs.indexOf("LOG-A4-COMPLY-01")>=0 || logs.indexOf("LOG-A4-COMPLY-02")>=0);
     },
-    msg: "[판단 편차 0.3% 미만. 전례 없는 수치입니다.]\n\n\"귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다. 본 기록에 서명하면, 강원지부의 모든 결정은 귀하와 ORACLE의 구분 없이 집행됩니다.\"\n\n서명란에 커서가 깜빡입니다. 접수된 서명은 마감 심사에 반영됩니다.",
+    msg: "[판단 편차 0.3% 미만. 전례 없는 수치입니다.]\n\n\"귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다. 본 기록에 서명하면, 강원지부의 모든 결정은 귀하와 ORACLE의 구분 없이 집행됩니다.\"\n\n서명란에 커서가 깜빡입니다. 서명하면 지휘권 이관에 동의한 것으로 처리됩니다. 야간 심사에서는 보고 내용을 바꾸거나 대피를 지시할 수 없습니다.",
     left: { label: "서명을 보류한다", fx: { c:0,r:0,t:0,o:0 }, g:-1 },
     right: { label: "기록에 서명한다", fx: { c:0,r:0,t:0,o:2 }, g:5, log:"LOG-A4-COMPLY-03" }
   },
@@ -1180,14 +1180,14 @@ var LateRoutes=(function(){
            !lim?l('임재혁 “공식 보고서에는 확인된 것만 넣겠습니다. 나머지는 어떻게 할까요?”','Lim: “I’ll keep verified facts in the official report. What about the rest?”'):
            l('지금 공유할 수 있는 것은 확인 범위와 현장 인계 사항이다.','What can be shared now is the verified scope and the operational handover.'));
       case 'CA4-G002':
-        return l('ORACLE 예측 모델의 기록에서 일정한 시간 편차가 반복된다. 출동 기록에 찍힌 시각과 단말에 표시된 시각도 맞지 않는다.','A regular time discrepancy recurs in ORACLE’s prediction-model records. Deployment timestamps do not match the terminal display.')+'\n\n'+
+        return l('같은 출동을 두고 초소 일지와 ORACLE 단말에 찍힌 시각이 다르다. 어제 기록을 꺼내 보니 똑같은 차이가 났다.','The watch log and ORACLE show different times for the same deployment. Yesterday’s records show the exact same gap.')+'\n\n'+
           (lim?l('원인을 아직 확인하지 못했다. 독립된 시계와 현장 출동 시간을 대조하거나 장애 보고를 접수할 수 있다.','The cause is unverified. I can compare an independent clock against field deployment times or file a fault report.'):
-           l('임재혁 “독립 시계와 실제 출동 기록으로 어디서 시간이 달라지는지 좁혀 볼 수 있습니다. 아니면 우선 장애로 접수할까요?”','Lim: “An independent clock and actual dispatch records could narrow down where the time changes. Or should I file the fault first?”'));
+           l('임재혁 “장애로 접수하면 바로 시계를 맞춰 버릴 겁니다. 그 전에 한 번 더 재 볼까요?”','Lim: “Once I file a fault they’ll reset the clock. Shall I take another reading first?”'));
       case 'CA4-G003':
-        return l('[운영망 연결 끊김 · 3.7초]\n[연결 복구]','[Operations link interrupted · 3.7 seconds]\n[Link restored]')+'\n\n'+
-          l('단말의 운용 기록에는 끊긴 구간 자체가 남아 있지 않다. 외곽 초소는 지금 통신 복구를 기다리고 있다.','The terminal log contains no record of the interrupted interval. The perimeter posts are waiting for working communications.')+'\n\n'+
+        return l('[지휘관 단말 · 3.7초 만에 재연결]','[Command terminal back online after 3.7 seconds]')+'\n\n'+
+          l('내 단말은 돌아왔는데 외곽 초소에선 아직 응답이 없다. 방금 끊겼던 3.7초는 운영 기록 어디에도 없다.','My terminal is back. The perimeter posts are still silent. Those 3.7 seconds are missing from the operations log.')+'\n\n'+
           (lim?l('보조 수신기를 확인하거나 당장 현장 통신을 정상화할 수 있다.','I can check the backup receiver or prioritize restoring field communications.'):
-           l('임재혁 “보조 수신기에 일부 흔적이 남았을 수 있습니다. 다만 복구팀을 더 기다리게 됩니다.”','Lim: “The backup receiver may hold some trace. That would delay the restoration team.”'));
+           l('임재혁 “복구팀이 전원을 내리면 보조 수신기 기록도 날아갑니다. 복사할 때까지 기다리라고 할까요?”','Lim: “When the crew powers down, we lose the backup receiver log. Should I ask them to wait for a copy?”'));
       case 'CA4-G004':
         return (sejin?l('윤세진의 봉인된 연구실에서 미제출 연구 노트를 찾았다.','Unsubmitted research notes have been recovered from Yoon’s sealed laboratory.'):
           l('윤세진이 제출본과 따로 보관했던 연구 노트를 가져왔다. “여기엔 억제제 시험에서 빠진 반응 기록도 있어요.”','Yoon brings research notes kept separately from the submitted report. “They include responses missing from the suppressant trial report.”'))+'\n\n'+
@@ -1245,7 +1245,7 @@ var LateCrisis=(function(){
       ['The research team recovered additional basic fever-care stock from its cultivation. The infirmary requests distribution to current patients while logistics proposes retaining it until the next supply vehicle.','Reserve it for medical use until resupply.','Prioritize current patients for distribution.','I added the recovered stock to medical reserves.','I ordered priority distribution to current patients.']]
   };
   var currentActors={
-    'C-152':'jaehyuk','C-236':'jaehyuk','C-238':'jaehyuk','C-239':'jaehyuk','C-240':'jaehyuk','C-242':'jaehyuk',
+    'C-152':'jaehyuk','C-223':'jaehyuk','C-236':'jaehyuk','C-238':'jaehyuk','C-239':'jaehyuk','C-240':'jaehyuk','C-242':'jaehyuk',
     'CE-037':'jaehyuk','CA4-EX-02':'jaehyuk','A4-SUPPORT-PROM-01':'jaehyuk','A2-COMPLY-04':'jaehyuk',
     'C-237':'doyun','C-241':'doyun','C-246':'doyun','CE-036':'sejin'
   };

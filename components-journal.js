@@ -82,7 +82,7 @@ var Journal={
   read:function(){try{var a=Save.get('ts_journal',[]);return Array.isArray(a)?a:[]}catch(e){return[]}},
   orderText:function(entry,isEn){
     if(entry.mailFollowup)return SDACMail.cardCopy(entry,isEn)[entry.d+'ResultMsg'];
-    return LateCrisis.history(entry,isEn)||LateOrderRecords.oldReceipt(entry,isEn)||Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
+    return (typeof CommandScenes!=='undefined'&&CommandScenes.oldReceipt(entry,isEn))||LateCrisis.history(entry,isEn)||LateOrderRecords.oldReceipt(entry,isEn)||Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
   },
   related:function(logId,isEn){
     var entries=this.read();

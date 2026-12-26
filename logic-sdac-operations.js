@@ -282,11 +282,13 @@ var SDACOps=(function(){
   }
 
   function incomingStory(sd,cardId,day,en,logs){
+    var scene=CommandScenes.beat(sd,cardId,day,en,logs);
+    if(scene!==null)return scene;
     var rows=receivedRows(sd,day),l=function(ko,eng){return en?eng:ko};
     if(!rows.length)return '';
     var classes=rows.filter(classified),classification=classes.length>0;
     function told(list,key){return list.some(function(row){return informed(row,key,day,logs)})}
-    function knows(id){return rows.some(function(row){return row.id===id})}
+
     if(classification){
       if(cardId==='LJC-PROM-01')return told(classes,'haeun')?
         l('서하은 “특재사에서 확인한 분류 기록하고도 대조해 봐야겠습니다. 우선 그날 교신 기록의 출처부터 부탁해 보시죠.”','Seo: “We should compare this with Command’s designation records. Ask for the source of that day’s recording first.”'):
@@ -298,94 +300,23 @@ var SDACOps=(function(){
         l('강도윤 “지휘관님, 특재사에서 교전 승인 근거를 확인하라고 했습니다. 이번 작전의 승인 주체와 현장의 위협 여부부터 확인해야겠습니다.”','Kang: “Commander, SDAC asked us to verify the grounds for engagement. We need to establish the authorizing authority and actual threats first.”'):
         l('전에 받은 특재사의 전문에는 지부의 적성 판정과 사령부의 교전 승인 기록을 구분하라고 적혀 있었다. 이번 선제 타격은 누구의 승인을 받은 것인지부터 확인해야겠다.','SDAC’s restricted dispatch had made clear that the branch’s threat assessment and Command’s approved engagement targets were separate. I look for the authority approving this strike.');
     }
-    var relevant=rows.filter(function(row){return ['classification','authority','evidence'].indexOf(incomingKind(row))>=0});
-    var emergency=rows.filter(function(row){return incomingKind(row)==='emergency'});
-    var personnel=rows.filter(function(row){var kind=incomingKind(row);return kind==='emergency'||kind==='staff'});
-    switch(cardId){
-      case 'C-236':
-      case 'C-223':
-        return knows('SDAC-N03')?l('특재사가 보낸 접속 기록 확인 전문이 떠올랐다. 등록된 주소인지와 실제 발신 기관을 구분해서 확인할 필요가 있다.','I recall SDAC’s inquiry about the access logs. Registered addresses and the actual issuing authority need to be verified separately.'):'';
-      case 'C-320':
-        if(!knows('SDAC-N03'))return '';
-        return told(rows.filter(function(row){return row.id==='SDAC-N03'}),'haeun')?l('서하은이 문안의 발령란을 가리켰다. “전에 공유하신 전문에도 발령 기관을 따로 확인하라는 지시가 있었습니다. 여기부터 대조하면 될 것 같습니다.”','Seo points to the issuing-authority field. “The dispatch you shared asked us to verify the issuing authority separately. This seems like a good place to start.”'):
-          l('특재사의 접수 기록 확인 전문이 생각났다. 원문에 적힌 지시와 실제 발령 주체를 따로 확인해야 한다.','I recall SDAC’s records inquiry. I need to verify the instructions in the documents separately from their issuing authorities.');
-      case 'C-073':
-        if(!relevant.length)return '';
-        return told(relevant,'haeun')?
-          l('서하은 “특재사 전문에서 지부의 판단 근거와 사령부 기록을 구분하라고 했습니다. 이 문안의 결재 주체도 확인하겠습니다.”','Seo: “Command’s dispatch distinguished the branch’s judgment from Command’s records. I’ll establish who approved this draft as well.”'):
-          l('특재사에서 받은 전문을 떠올렸다. 전출 문안이 화면에 떴다는 사실만으로 실제 발령 주체를 확정할 수 있을까.','I recall Command’s dispatch. A reassignment notice on our terminal is not enough to identify who actually issued the order.');
-      case 'RH-05':
-        if(!relevant.length)return '';
-        return told(relevant,'haeun')?
-          l('서하은 “전에 공유하신 전문의 접수 기록도 함께 보관해 두겠습니다. 시스템 판단과 지휘부 판단을 나중에 대조할 수 있도록요.”','Seo: “I’ll retain the dispatch receipt you shared as well, so we can compare the system’s assessment with command’s judgment later.”'):
-          l('지휘관 보관함의 특재사 전문이 생각났다. 오늘 보고서가 누구의 판단이었는지 확인할 근거를 남겨야 한다.','I think of the SDAC dispatch in the command file. Today’s report should retain the basis for who made the judgment.');
-      case 'CA4-G002':
-        if(!relevant.length)return '';
-        return told(relevant,'jaehyuk')?
-          l('임재혁 “공식 연락선의 접수 시각과도 비교하겠습니다. 단말 표시값만 대조하진 않겠습니다.”','Lim: “I’ll compare the receipt times on the official channel as well as the terminal display.”'):
-          l('사령부에 확인을 요청할 수 있는 것은 원본과 실제 시각이다. 불일치가 반복된다는 것까지만 지금 확인했다.','The originals and actual times are what Command can verify. All I know for now is that the discrepancy recurs.');
-      case 'CA4-C003':
-        if(!relevant.length)return '';
-        return told(relevant,'haeun')?
-          l('서하은 “전에 공유하신 전문에서 지부 판단과 사령부 기록을 구분했습니다. 이 명단도 공식 인사 기록과 대조할 수 있습니다.”','Seo: “The dispatch you shared distinguished the branch’s judgment from Command’s records. We can compare this roster against the official personnel records too.”'):
-          l('사령부 전문에는 승인 주체를 확인하라고 돼 있었다. 이 명단의 인계 여부는 내가 결정해야 한다.','Command’s dispatch required the approving authority to be verified. The decision to hand these people over is mine.');
-      case 'A4-COMPLY-02':
-        if(!relevant.length)return '';
-        return told(relevant,'doyun')?
-          l('강도윤 “공식 작전 승인과 자동 권고가 구분돼야겠습니다. 전술팀은 누가 최종 지시를 내리는지 알아야 합니다.”','Kang: “We need to distinguish official authorization from automated recommendations. The tactical teams need to know who gives the final order.”'):
-          l('특재사가 확인하라고 했던 승인 기록은 이번에도 남아야 한다. 공동 서명을 받아들이면 그 기록의 의미부터 달라진다.','Command asked us to retain approval records. If I accept joint authorization, the meaning of those records changes.');
-      case 'CA4-R001':case 'CA4-R001B':
-        if(!relevant.length&&!emergency.length)return '';
-        return told(rows,'haeun')?
-          l('서하은 “특재사로 이어지는 공식 연락선은 별도로 확인해 두겠습니다. 이동 인원은 현재 명단을 기준으로 확인하겠습니다.”','Seo: “I’ll check the official SDAC contact channel separately and verify personnel against the current roster.”'):
-          l('특재사에서 별도 연락선을 통해 보낸 전문이 남아 있다. 비상시 연락을 맡을 사람도 결정해야겠다.','The dispatch received through SDAC’s separate channel remains. I need to decide who will handle emergency contact.');
-      case 'CA4-ESCAPE-OFFER':
-        if(!classification&&!emergency.length)return '';
-        return told(rows,'doyun')?
-          l('강도윤 “이동에 필요한 인원 현황을 준비하겠습니다. 베버 쪽 인계 지점도 저희가 직접 확인하겠습니다.”','Kang: “I’ll have the personnel accounting needed for movement ready. We will verify Weber’s handover point ourselves.”'):
-          l('특재사의 공식 연락선과 베버의 제안은 각각 확인해야 한다. 누구의 지원이 실제로 가능한지, 내 사람들의 안전부터 생각한다.','SDAC’s official channel and Weber’s offer need separate verification. I have to consider whose support is actually available and my people’s safety.');
-      case 'CH-008-3':
-        if(!relevant.length&&!emergency.length)return '';
-        return told(rows,'jaehyuk')?
-          l('임재혁 “특재사 공식 연락선은 따로 남겨 두겠습니다. 차단하는 건 ORACLE 운영망의 외부 중계입니다.”','Lim: “I’ll retain the official SDAC contact channel separately. What we are cutting is ORACLE’s external operations relay.”'):
-          l('특재사 공식 연락선과 운영망을 구분해서 확인했다. 오늘 끊어야 할 연결의 범위를 정확히 지정해야 한다.','I distinguish the official SDAC channel from the operations network. I must specify exactly which link will be cut.');
-      case 'A4-STAFF-REVIEW-01':
-        if(!personnel.length)return '';
-        return told(personnel,'sejin')?
-          l('윤세진 “특재사에서 요청한 인원 현황에 부축이 필요한 환자를 따로 표시해 뒀어요. 이 명단부터 같이 보시죠.”','Yoon: “I marked the patients needing assistance separately in Command’s requested personnel status. Let’s start with that list.”'):
-          l('특재사에서는 실제 인원 확인 결과를 요청했다. 자동 배치표보다 먼저 현재 인원 현황을 대조해 볼 필요가 있다.','Command requested verified personnel accounting. It should be compared before the automated assignment table.');
-      default:return '';
-    }
+    return '';
   }
   function incomingEnding(id,lines,sd,run){
-    var rows=incoming(sd).filter(function(row){return !!row.readDay});
-    if(!rows.length)return lines;
-    var shared=rows.filter(function(r){return r.decision==='shared'&&r.sharedDay&&Array.isArray(r.audience)&&r.audience.length});
-    var classRead=rows.some(classified),classShared=shared.some(classified),en=getLocale()==='en';
+    var en=getLocale()==='en',scene=CommandScenes.ending(id,sd,run,en);
+    var rows=receivedRows(sd,run&&run.commandDay||35);
+    if(scene){
+      if(!scene.length)return lines;
+      // Keep the closing dialogue, status and any report-specific last line together.
+      if(!SDACMail.gaps(sd).length&&rows.some(function(r){return SDACMail.pending(r)||r.mailReward==='claimed'})){
+        var note=SDACMail.endingNote(id,sd,en);
+        if(note)scene.unshift(note);
+      }
+      return scene.concat([''],lines);
+    }
     var l=function(ko,eng){return en?eng:ko},line='';
-    var known=shared.length>0;
-    var emergencyRead=rows.some(function(r){return incomingKind(r)==='emergency'});
-    var emergencyShared=shared.some(function(r){return incomingKind(r)==='emergency'});
-    if(id==='A'){
-      line=known?l('간부들과 공유했던 사령부 전문을 지휘관 기록에 남겼다. 단말은 마지막까지 내 이행률을 표시하다가 닫혔다.','I kept the dispatch I shared with the officers in the command file. The terminal closed on its assessment of my compliance.'):
-        l('사령부에서 받은 별도 전문이 지휘관 기록에 남아 있었다. 그 문안과 단말의 평가를 대조할 기회는 이제 끝났다.','Command’s separate dispatch remained in the commander’s records. The time to compare it against the terminal’s assessment had ended.');
-    }else if(id==='B'||id==='G'){
-      line=classShared?l('사령부의 지정 기준과 지부의 적성 판정을 함께 놓고 읽었던 순간이 떠올랐다. 그 차이를 간부들과 확인했다는 기록도 남겼다.','I remembered reading Command’s designation beside the branch’s hostile classification with the officers. I filed the record of that discrepancy too.'):
-        classRead?l('지휘관 보관함의 전문에는 사령부의 지정 기록과 지부의 판정이 일치하지 않는다고 적혀 있었다. 마지막 기록에 그 출처와 확인 범위를 남겼다.','The dispatch in the command file said the branch’s assessment differed from Command’s designation. I recorded its source and verified scope in the final record.'):
-        known?l('간부들과 대조했던 사령부의 요청과 지부 기록을 함께 보존했다. 누가 확인했고 누가 결정했는지가 남을 것이다.','I retained the dispatch and the records we examined with the officers. They identify who verified the facts and who made the decisions.'):
-        l('사령부의 별도 요청과 지부의 자동 보고를 나란히 두었다. 마지막 기록에 그 차이를 적었다.','I put Command’s separate request beside the automated branch report and recorded the difference.');
-    }else if(id==='D'||id==='E'||id==='E_bad'||id==='E_c'){
-      if(emergencyShared)line=l('간부들과 전문을 공유하면서 확인한 비상 연락 절차와 인원 인계 조건을 자료에 남겼다. 확보한 기록은 각자 맡은 사람을 챙기기 위한 것이기도 했다.','The briefings where we shared Command’s dispatches left us with the emergency contact and handover procedures. The records were also for the people each of us was responsible for.');
-      else if(emergencyRead)line=l('사령부의 전문을 다시 떠올렸다. 확인된 인원과 미확인 인원을 구분하라는 지시가 있었다. 그 명단을 끝까지 확인하는 책임은 내게 있었다.','I remembered Command’s dispatch. It called for separating confirmed personnel from those unaccounted for. I carried responsibility for that roll call to the end.');
-      else if(known)line=l('간부들과 대조해 두었던 특재사 전문과 지부 기록을 한 번 더 떠올렸다. 각자 지킬 사람과 맡을 책임은 이미 알고 있었다.','I recalled the SDAC dispatches we had compared with branch records. We already knew who each of us was accountable for.');
-      else line=l('지휘관 기록에 남긴 사령부 전문을 생각했다. 그 내용까지 간부들에게 확인받지는 못했지만, 마지막 인원 확인은 내가 맡아야 했다.','I thought of Command’s dispatch in my file. I had not verified it together with the officers, but the last personnel accounting remained my responsibility.');
-    }else if(id==='I'){
-      line=known?l('간부들과 공유했던 사령부 전문과 각 부서의 의견을 인계 기록에 남겼다. 이 자료들이 이후 어떻게 처리될지는 확인할 수 없었다.','I left Command’s dispatch and the officers’ remarks in the handover record. There was no way to verify what would happen to those records afterward.'):
-        l('지휘관 보관함의 사령부 전문도 인계 기록에 남겨 두었다. 그 내용을 다시 확인할 기회는 이제 없었다.','I left Command’s dispatch from my file with the handover records. I no longer had the opportunity to review it.');
-    }else if(id==='H'){
-      line=known?l('전문을 확인했던 부서들의 기록을 로컬 지휘망에 남겼다. 공식 연락과 현장 명령은 새 단말에서 직접 확인할 수 있도록 정리했다.','I retained the departments’ dispatch records on local command systems. Official communications and field orders could now be verified directly from the new terminal.'):
-        l('지휘관 보관함의 사령부 전문은 따로 옮겼다. 새 지휘 체계에서도 공식 연락과 운영 기록의 출처를 내가 확인해야 한다.','I moved Command’s dispatches from the command file separately. Under the new command system I still have to verify official contact and the sources of operating records.');
-    }else if(id==='TIME_UP'||id==='C_c'||id==='C_r'||id==='C_t'||id==='C_o'){
+    if(!rows.length)return lines;
+    if(id==='TIME_UP'||id==='C_c'||id==='C_r'||id==='C_t'||id==='C_o'){
       if(rows.some(function(r){return incomingKind(r)==='emergency'}))line=l('비상 상황을 묻던 사령부 전문에는 인원과 지원 조건을 확인하라고 적혀 있었다. 모든 항목에 답을 남길 수는 없었다.','Command’s emergency dispatch requested personnel status and support requirements. I could not complete every item.');
     }
     if(!line)return lines;
