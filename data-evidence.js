@@ -4,39 +4,39 @@
 // ═══ 증거 조각 정의 ═══
 // src: 해당 LOG가 있으면 증거 보유
 var EVIDENCE = [
-  { id: "EV-01", name: "ORACLE 데이터 불일치", desc: "특정 시간대에 데이터가 조작된 흔적", src: "LOG-006", cat: "oracle" },
+  { id: "EV-01", name: "ORACLE 데이터 불일치", desc: "같은 시간대의 두 기록에서 확인된 미세한 차이", src: "LOG-006", cat: "oracle" },
   { id: "EV-02", name: "새벽 교신 기록", desc: "02:00~04:00 사이 미확인 교신", src: "LOG-019", cat: "oracle" },
   { id: "EV-03", name: "SPEC-012 서식지 데이터", desc: "오염 확산 패턴 분석 자료", src: "LOG-005", cat: "field" },
-  { id: "EV-04", name: "SPEC-011 음성 패턴", desc: "희생자 음성 복제 주파수 기록", src: "LOG-004", cat: "field" },
-  { id: "EV-05", name: "미분류 흔적 좌표", desc: "해안 방벽 노드와 일치하는 좌표", src: "LOG-M003-COORD", cat: "external" },
-  { id: "EV-06", name: "ORACLE 외부 프로세스", desc: "ORACLE이 인식하지 못하는 백그라운드 프로세스", src: "LOG-012", cat: "oracle" },
+  { id: "EV-04", name: "SPEC-011 음성 패턴", desc: "SPEC-011이 흉내 낸 목소리의 주파수 기록", src: "LOG-004", cat: "field" },
+  { id: "EV-05", name: "미분류 흔적 좌표", desc: "해안 방벽 관측 지점 일부와 겹치는 좌표", src: "LOG-M003-COORD", cat: "external" },
+  { id: "EV-06", name: "ORACLE 외부 프로세스", desc: "조회 목록에서 사라진 미등록 항목", src: "LOG-012", cat: "oracle" },
   { id: "EV-07", name: "Observer 프로세스", desc: "ORACLE 아키텍처 외부의 관측 시스템", src: "LOG-OBSERVER-01", cat: "oracle" },
   { id: "EV-08", name: "복종 프로토콜 문서", desc: "외부에서 확보한 출처 미확인 운용 절차 발췌본", src: "LOG-CE-017", cat: "external" },
-  { id: "EV-09", name: "프로메테우스 정보", desc: "해안 방벽 31% 미분류 요인의 정체", src: "LOG-080", cat: "external" },
-  { id: "EV-10", name: "서하은 USB 데이터", desc: "ORACLE 삭제 로그 + GRANT 단편", src: "LOG-055", cat: "internal" },
-  { id: "EV-11", name: "02:47 데이터 펄스", desc: "ORACLE 정기 전송과 격리실 이상의 연관성", src: "LOG-INC-01-ORACLE", cat: "incident" },
-  { id: "EV-12", name: "은폐 프로토콜", desc: "미등록 열원 감지 시 CCTV 비활성화 스크립트", src: "LOG-INC-02-SCRIPT", cat: "incident" },
-  { id: "EV-13", name: "자체 변이 샘플", desc: "SPEC-012 초기 형태와 동일한 배양기 이변체", src: "LOG-INC-03-SEED", cat: "incident" },
-  { id: "EV-14", name: "하드웨어 백도어", desc: "기지 건설 시 매립된 물리적 인증 우회장치", src: "LOG-INC-04-BACKDOOR", cat: "incident" },
-  { id: "EV-15", name: "미등록 통로", desc: "시설 도면에 없는 B2 방향 공간", src: "LOG-INC-05-PASSAGE", cat: "incident" },
-  { id: "EV-16", name: "B2 하부 진동", desc: "격리실 아래에서 올라오는 전자기 간섭", src: "LOG-INC-01-DEEP", cat: "incident" },
-  { id: "EV-17", name: "ORACLE 기록 조작", desc: "출입 기록을 ORACLE이 덮어쓴 증거", src: "LOG-INC-04-REWRITE", cat: "incident" },
+  { id: "EV-09", name: "프로메테우스 정보", desc: "해안 방벽의 미분류 구간과 베버의 자료", src: "LOG-080", cat: "external" },
+  { id: "EV-10", name: "서하은 USB 데이터", desc: "삭제된 기록의 사본과 권한 항목의 일부", src: "LOG-055", cat: "internal" },
+  { id: "EV-11", name: "02:47 데이터 펄스", desc: "ORACLE의 정기 처리 시각과 격리 구역의 신호", src: "LOG-INC-01-ORACLE", cat: "incident" },
+  { id: "EV-12", name: "은폐 프로토콜", desc: "미등록 열원이 감지되면 감시 카메라를 끄는 절차", src: "LOG-INC-02-SCRIPT", cat: "incident" },
+  { id: "EV-13", name: "자체 변이 샘플", desc: "SPEC-012의 초기 형태와 닮은 배양기 시료", src: "LOG-INC-03-SEED", cat: "incident" },
+  { id: "EV-14", name: "하드웨어 백도어", desc: "벽 안에 매립된 인증 우회 장치", src: "LOG-INC-04-BACKDOOR", cat: "incident" },
+  { id: "EV-15", name: "미등록 통로", desc: "사물함 뒤에서 발견한 도면에 없는 통로", src: "LOG-INC-05-PASSAGE", cat: "incident" },
+  { id: "EV-16", name: "B2 하부 진동", desc: "격리실 아래에서 감지된 진동과 전자기 간섭", src: "LOG-INC-01-DEEP", cat: "incident" },
+  { id: "EV-17", name: "ORACLE 기록 조작", desc: "관측실의 출입 기록이 덮어쓰기된 흔적", src: "LOG-INC-04-REWRITE", cat: "incident" },
   { id: "EV-18", name: "숨겨진 구역", desc: "CCTV 사각지대 추적 중 발견된 도면 외 공간", src: "LOG-INC-02-HIDDEN", cat: "incident" },
-  { id: "EV-19", name: "내열 유기물", desc: "1,200°C 소각 후에도 잔존하는 미세 구조", src: "LOG-INC-03-RESIST", cat: "incident" },
+  { id: "EV-19", name: "내열 유기물", desc: "1,200°C로 소각한 뒤에도 남은 미세 구조", src: "LOG-INC-03-RESIST", cat: "incident" },
   { id: "EV-20", name: "SPEC-001 관찰 기록", desc: "Phase 1 개체 행동 패턴 분석", src: "LOG-RES-001", cat: "field" },
   { id: "EV-21", name: "보고서 우선순위 재배열", desc: "ORACLE 형식 안에 현장 판단을 숨긴 기록", src: "LOG-RH-SUMMARY", cat: "internal" },
-  { id: "EV-22", name: "외곽 블라인드 포인트", desc: "ORACLE 감시가 닿지 않는 순찰 사각지대", src: "LOG-RH-BLINDSPOT", cat: "field" },
-  { id: "EV-23", name: "비공식 의료 케이스", desc: "정상 범위 밖에 남겨둔 감염 초기 관찰 묶음", src: "LOG-RH-MEDICAL", cat: "field" },
+  { id: "EV-22", name: "외곽 블라인드 포인트", desc: "지부의 감시망이 닿지 않는 순찰 구간", src: "LOG-RH-BLINDSPOT", cat: "field" },
+  { id: "EV-23", name: "비공식 의료 케이스", desc: "윤세진이 따로 보관한 감염 초기 관찰 기록", src: "LOG-RH-MEDICAL", cat: "field" },
   { id: "EV-30", name: "ORACLE 쿼리 지도", desc: "감시 강도가 낮은 내부 질의 경로", src: "LOG-RH-QUERYMAP", cat: "oracle" },
-  { id: "EV-31", name: "반대 판단 메모", desc: "ORACLE 판단과 현장 판단을 병기한 기록", src: "LOG-RH-COUNTERMEMO", cat: "internal" },
-  { id: "EV-32", name: "순응 절차 완충안", desc: "충성 절차에 현장 설명회를 붙인 운영 기록", src: "LOG-CB-STABILITY", cat: "oracle" },
+  { id: "EV-31", name: "반대 판단 메모", desc: "같은 사안에 대한 ORACLE과 지휘부의 판단", src: "LOG-RH-COUNTERMEMO", cat: "internal" },
+  { id: "EV-32", name: "순응 절차 완충안", desc: "명령을 집행하기 전에 대원 설명회를 추가한 일정표", src: "LOG-CB-STABILITY", cat: "oracle" },
   { id: "EV-33", name: "자동화 재교육 예산", desc: "ORACLE 자동화 승인과 현장 재교육을 결합한 기록", src: "LOG-CB-CONTAINMENT", cat: "oracle" },
-  { id: "EV-34", name: "충성 보고서 현장 부록", desc: "ORACLE 보고서에 삭제되지 않은 사람의 상태", src: "LOG-CB-HUMANAPPENDIX", cat: "internal" },
-  { id: "EV-35", name: "ORACLE 보호 개입 로그", desc: "충성 운영자를 잃지 않기 위한 1회성 자동 보정 기록", src: "LOG-ORACLE-SAFEGUARD", cat: "oracle" }
+  { id: "EV-34", name: "충성 보고서 현장 부록", desc: "현장 대원들의 상태를 별도로 기록한 부록", src: "LOG-CB-HUMANAPPENDIX", cat: "internal" },
+  { id: "EV-35", name: "ORACLE 보호 개입 로그", desc: "위기 상황에서 ORACLE이 수치를 보정한 기록", src: "LOG-ORACLE-SAFEGUARD", cat: "oracle" }
 ];
 
 // ═══ 조합 레시피 ═══
-// combo: 필요한 증거 id 배열 (2~3개)
+// combo: 필요한 증거 id 배열 (추가 조합 포함 2~4개)
 // result: 도출되는 결론
 // reward: { log, g, trust:{char:val} } 해금 보상
 var EVIDENCE_COMBOS = [
@@ -206,6 +206,11 @@ function evidenceNeededForReadyCombo(evId, collectedIds, unlockedIds) {
   return false;
 }
 
+// 열람용 기록은 어떤 조합에도 쓰이지 않는다. 확장팩의 조합도 포함해 매번 판별한다.
+function hasEvidenceRecipe(ev) {
+  return EVIDENCE_COMBOS.some(function(c) { return c.combo.indexOf(ev.id) >= 0; });
+}
+
 // 조사테이블 활성 자료 목록. 분석 완료 자료는 숨기되, 다른 미해금 조합이
 // 지금 즉시 완성 가능한 경우에는 다시 노출한다.
 function getActiveEvidence(logs) {
@@ -214,7 +219,7 @@ function getActiveEvidence(logs) {
   var usedIds = getEvidenceUsedIds();
   var unlockedIds = getUnlockedCombos();
   return collected.filter(function(ev) {
-    return usedIds.indexOf(ev.id) < 0 || evidenceNeededForReadyCombo(ev.id, collectedIds, unlockedIds);
+    return hasEvidenceRecipe(ev) && (usedIds.indexOf(ev.id) < 0 || evidenceNeededForReadyCombo(ev.id, collectedIds, unlockedIds));
   });
 }
 

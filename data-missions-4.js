@@ -19,7 +19,7 @@
         choices: [
           { label: "▸ 전면 소각 — 즉시 제거", next: "burn_direct", sub: "즉시 제거", risk: "HIGH", icon: "fire" },
           { label: "▸ 단계적 접근 — 토양 처리 후 소각", next: "phased", sub: "토양 처리 후 소각", risk: "MEDIUM", icon: "fire" },
-          { label: "▸ ORACLE 원격 타격 요청", next: "oracle_strike", g: 2, sub: "직접 개입 최소화", risk: "VERY HIGH", icon: "dish" }
+          { label: "▸ ORACLE 원격 타격 요청", next: "oracle_strike", g: 2, sub: "직접 개입 최소화", risk: "VERY HIGH", riskMode: "fixed", icon: "dish" }
         ]
       },
       burn_direct: {

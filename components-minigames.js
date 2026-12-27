@@ -856,9 +856,9 @@ function SampleMiniGame(p){
 
   var overlap=Math.abs(probe-sample)<=8;
   var surgeBanner=surge==='active'
-    ?{text:L('■ CONTAINMENT SURGE — 홀드 위험','■ CONTAINMENT SURGE — HOLD DANGEROUS'),bg:'rgba(120,10,10,0.92)',bd:'rgba(255,90,72,0.9)',fg:'#ffd6d6'}
+    ?{text:L('■ 과부하 급증 · 버튼을 놓으세요','■ Overload spike · Release now'),bg:'rgba(120,10,10,0.92)',bd:'rgba(255,90,72,0.9)',fg:'#ffd6d6'}
     :surge==='warn'
-    ?{text:L('▲ 서지 임박 — 놓을 준비','▲ SURGE IMMINENT — PREPARE TO RELEASE'),bg:'rgba(120,78,14,0.9)',bd:'rgba(252,200,88,0.85)',fg:'#ffe2a8'}
+    ?{text:L('▲ 과부하 경고 · 놓을 준비를 하세요','▲ Overload warning · Get ready to release'),bg:'rgba(120,78,14,0.9)',bd:'rgba(252,200,88,0.85)',fg:'#ffe2a8'}
     :null;
 
   return h(FieldTerminalShell,{
@@ -866,15 +866,17 @@ function SampleMiniGame(p){
     status:[{k:'TIME',v:time+'s',cls:time<=3?'is-bad':''},{k:'RECOVERY',v:Math.round(capture)+'%',cls:''},{k:'OVERLOAD',v:Math.round(overload)+'%',cls:overload>=70?'is-bad':''}],
     footL:'SAMPLE PROBE',progress:Math.min(100,capture),footR:Math.round(capture)+'%'
   },
-    h('div',{className:'fm-term-stage',style:{flex:1,display:'flex',flexDirection:'column',justifyContent:'center'}},
-      surgeBanner&&h('div',{style:{borderRadius:8,padding:'7px 10px',marginBottom:10,textAlign:'center',fontFamily:"var(--font-ui)",fontSize:12,letterSpacing:1,background:surgeBanner.bg,border:'1px solid '+surgeBanner.bd,color:surgeBanner.fg}},surgeBanner.text),
-      h('div',{style:{position:'relative',height:170,borderRadius:'18px',overflow:'hidden',marginBottom:14,border:'1px solid '+(surge==='active'?'rgba(255,90,72,0.5)':'rgba(122,255,198,0.16)'),background:'linear-gradient(180deg, rgba(8,24,18,0.96), rgba(4,14,10,0.98))'}},
+    h('div',{className:'fm-term-stage fm-sample-stage'},
+      h('div',{className:'fm-sample-alert',role:'status','data-surge':surge,
+        style:surgeBanner?{background:surgeBanner.bg,borderColor:surgeBanner.bd,color:surgeBanner.fg}:undefined},
+        surgeBanner?surgeBanner.text:L('탐침을 원 안에 유지하세요.','Keep the probe inside the circle.')),
+      h('div',{className:'fm-sample-track',style:{position:'relative',borderRadius:'18px',overflow:'hidden',border:'1px solid '+(surge==='active'?'rgba(255,90,72,0.5)':'rgba(122,255,198,0.16)'),background:'linear-gradient(180deg, rgba(8,24,18,0.96), rgba(4,14,10,0.98))'}},
         h('div',{style:{position:'absolute',left:'0',right:'0',top:'50%',height:'1px',background:'rgba(122,255,198,0.08)'}}),
         h('div',{style:{position:'absolute',left:'12%',right:'12%',top:'32%',height:'36%',border:'1px solid rgba(72,232,255,0.18)',borderRadius:'999px',background:overlap?'rgba(72,232,255,0.08)':'transparent'}}),
         h('div',{style:{position:'absolute',left:sample+'%',top:'50%',transform:'translate(-50%,-50%)',width:30,height:30,borderRadius:'50%',background:'rgba(245,188,64,0.18)',border:'2px solid rgba(245,188,64,0.85)',boxShadow:'0 0 16px rgba(245,188,64,0.25)'}}),
         h('div',{style:{position:'absolute',left:probe+'%',top:'50%',transform:'translate(-50%,-50%)',width:10,height:120,borderRadius:'999px',background:surge==='active'&&hold?'#ff8f8f':'#78ffbe',boxShadow:'0 0 18px rgba(120,255,190,0.85), 0 0 36px rgba(120,255,190,0.22)'}})
       ),
-      h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}},
+      h('div',{className:'fm-sample-meters',style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}},
         h('div',null,
           h('div',{style:{fontFamily:"var(--font-ui)",fontSize:11,color:'rgba(210,235,220,0.65)',marginBottom:6}},'RECOVERY'),
           h('div',{style:{height:10,borderRadius:999,overflow:'hidden',background:'rgba(15,35,22,0.9)'}},

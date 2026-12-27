@@ -150,6 +150,9 @@ function LogViewer(p){
     [LJ('관련 메모','RELATED NOTES'),LJ('공식 기록 아래에서 이번 회차에 내린 지시나 현장 결과를 따로 확인할 수 있습니다. 새 회차를 시작하면 지휘관 메모도 새로 시작합니다.','Some records have a separate note with your order or the field outcome. The journal starts fresh each run.')]
   ];
   var vLogs=ORACLE_LOGS.filter(function(l){return !(l.hidden&&p.unlockedIds.indexOf(l.id)<0)});var ulAll=unlockedOfficialLogs(p.unlockedIds),lk=vLogs.length-ulAll.length;
+  // The return note belongs only to this campaign. Do not add it to route counters.
+  var fieldLog=FieldReview.documentFor(p.fieldReview,isEn);
+  if(fieldLog)ulAll.unshift(fieldLog);
   var LOG_TOPICS=[{k:'all',ko:'전체',en:'ALL'},{k:'spec',ko:'이변체',en:'SPECIMENS'},{k:'prom',ko:'프로메테우스',en:'PROMETHEUS'},{k:'oracle',ko:'ORACLE',en:'ORACLE'},{k:'people',ko:'인물',en:'PERSONNEL'},{k:'etc',ko:'기타',en:'OTHER'}];
   var SPEC_K=['SPEC-','이변체','CODENAME','관측 기록','마네킹','군체','포자','Brood','Spore','Shell Talker','Blood Pit'];
   var PROM_K=['프로메테우스','Prometheus','COASTAL MIRROR'];
@@ -189,6 +192,7 @@ function LogViewer(p){
           h('div',{className:'vw-panel-h'},'// ORACLE DATABASE',h('span',null,isEn?'RECORD VIEW':'기록 열람')),
           h('div',{style:{marginBottom:8}},h('span',{className:'vw-cat-badge'},displayLogId(log.id))),
           h('div',{className:'vw-detail-title'},text.title),
+          EvidenceMedia.related(p.unlockedIds,log.id),
           h('div',{className:'vw-detail-body'},text.content),
           memo&&h('details',{className:'vw-memo',key:log.id},
             h('summary',null,LJ('지휘관 메모','COMMANDER’S JOURNAL')+' · DAY '+memo.day),

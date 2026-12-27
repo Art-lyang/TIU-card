@@ -815,6 +815,8 @@ function CardC(p){
   var orderTitle=card.id==='CA4-C004'?(enCard?'Assessment':'근무 평가 확인'):
     card.id==='CA4-C005'?(enCard?'Handover':'지휘권 인계 서명'):
     card.id==='A4-COMPLY-03'?(enCard?'Final signature':'지휘권 이관 동의'):'';
+  var researchCopy=researchOrderCopy(card.id,researchOrderStage(card.id,p.research),enCard);
+  if(researchCopy)cardLoc=Object.assign({},cardLoc,researchCopy);
   var fieldCopy=FieldReports.cardCopy(card,p.logs||[],enCard);
   if(fieldCopy)cardLoc=Object.assign({},cardLoc,fieldCopy);
   var briefing=B3Briefing.card(card.id,p.logs||[],enCard,p.day);
@@ -874,8 +876,9 @@ function CardC(p){
     cardHint=enCard?'The observation post is already on record. A sweep will recheck the area.':'관찰 거점은 이미 확인했습니다. 정밀 수색으로 주변을 재점검할 수 있습니다.';
   }
   var inlineCardHint=card.isFacilityProposal?null:cardHint;
-  if(!card.isFacilityProposal&&!inlineCardHint&&((card.left&&card.left.mission)||(card.right&&card.right.mission)))
-    inlineCardHint=enCard?'Field missions may cost more depending on the outcome.':'현장 임무는 결과에 따라 추가 비용이 들 수 있습니다.';
+  var dispatch=!card.isFacilityProposal&&!!((card.left&&card.left.mission)||(card.right&&card.right.mission));
+  var orderLeft=dispatch&&p.getPreviewDelta&&p.getPreviewDelta(card,'left');
+  var orderRight=dispatch&&p.getPreviewDelta&&p.getPreviewDelta(card,'right');
   var facilityCardHint=card.isFacilityProposal?cardHint:null;
   var defaultBlockMsgs=tt('card.blockMsgs',null,null);
   if(!Array.isArray(defaultBlockMsgs))defaultBlockMsgs=[
@@ -1067,7 +1070,46 @@ function CardC(p){
     return tags.length?tags:null;
   };
   var showFxHints=card.showFxHint!==false&&card.hideFxHint!==true;
-  var leftFx=showFxHints?fxHint(card.left.fx):null,rightFx=showFxHints?fxHint(card.right.fx):null;
+  // Keep immediate costs separate from field rewards. The warning stays visible even without a drag.
+  function dispatchValues(){
+    var limits=[],left=orderLeft.limit,right=orderRight.limit;
+    function warn(dir,limit,side){
+      if(!limit)return;
+      var end=limit.interrupted?(enCard?'Session at risk':'세션 종료 위험'):
+        card[dir].mission?(enCard?'Ends before dispatch':'출동 전 세션 종료'):(enCard?'Session ends':'세션 종료');
+      limits.push(h('div',{key:dir,className:'dispatch-limit',role:'note','data-side':side},
+        h('span',null,side==='both'?(enCard?'Both':'양쪽 모두'):dir==='left'?(enCard?'← Left':'← 왼쪽'):(enCard?'Right →':'오른쪽 →')),
+        h('strong',null,SN[limit.key]+' '+limit.from+' → '+limit.to),
+        h('span',null,end)));
+    }
+    if(left&&right&&left.key===right.key&&left.to===right.to&&left.interrupted===right.interrupted&&!!card.left.mission===!!card.right.mission){
+      warn('left',left,'both');
+    }else{
+      warn('left',left,'left');
+      warn('right',right,'right');
+    }
+    function values(delta,choice){
+      var items=[];
+      ['c','r','t','o'].forEach(function(k){
+        var v=delta[k];
+        if(!v)return;
+        items.push(h('span',{key:k,'data-meter':k,className:'dispatch-stat'+(v<0?' is-cost':'')},
+          SN[k]+' '+(v>0?'+':'')+v));
+      });
+      if(choice.returnC&&!delta.limit){
+        items.push(h('span',{key:'return',className:'dispatch-stat dispatch-return'},
+          (enCard?'Return: ':'귀환 시 ')+SN.c+' +'+(choice.returnC*5)));
+      }
+      return items;
+    }
+    var a=showFxHints?values(orderLeft,card.left):[],b=showFxHints?values(orderRight,card.right):[];
+    if(!limits.length&&!a.length&&!b.length)return null;
+    return h('div',{className:'dispatch-values'},limits,
+      (a.length||b.length)?h('div',{className:'dispatch-costs'},
+        h('div',{'data-side':'left'},a.length?a:'—'),h('div',{'data-side':'right'},b.length?b:'—')):null);
+  }
+  var orderValues=orderLeft&&orderRight;
+  var leftFx=showFxHints&&!orderValues?fxHint(card.left.fx):null,rightFx=showFxHints&&!orderValues?fxHint(card.right.fx):null;
   var commonTrace=card.id.indexOf('LJC-PROM-')===0?choiceTrace('left'):null;
   var leftTrace=commonTrace?null:choiceTrace('left'),rightTrace=commonTrace?null:choiceTrace('right');
   var cueClass=(choiceCue==='left'?' is-cue-left':choiceCue==='right'?' is-cue-right':'')+(chosen==='left'?' is-commit-left':chosen==='right'?' is-commit-right':'');
@@ -1194,7 +1236,7 @@ function CardC(p){
       p.wideRecord&&p.photo&&h('div',{className:'card-record'+(_fxMode==='full'?' can-fade':''),'aria-hidden':true},
         h('img',{src:p.photo.src,alt:'',style:p.photo.position?{objectPosition:p.photo.position}:null,draggable:false,onError:function(){artFailed.current=true;p.onWideRecord(null)}}))),
       h('div',{className:'card-decisions'+(msgMore?' has-more':'')},
-      (leftFx||rightFx)&&h('div',{className:'card-deltas'},
+      orderValues?dispatchValues():(leftFx||rightFx)&&h('div',{className:'card-deltas'},
         h('div',{style:{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',fontFamily:"var(--font-ui)",fontSize:'var(--fs-fx)',columnGap:10,rowGap:3,alignItems:'center'}},
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-start',textAlign:'left',opacity:0.86}},h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'←'),leftFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—')),
           h('div',{style:{display:'flex',gap:6,rowGap:3,flexWrap:'wrap',alignItems:'center',justifyContent:'flex-end',textAlign:'right',opacity:0.86}},rightFx||h('span',{style:{color:'rgba(var(--ui-rgb),.3)'}},'—'),h('span',{style:{color:'rgba(var(--ui-rgb),.5)',fontSize:9,flexShrink:0}},'→')))),

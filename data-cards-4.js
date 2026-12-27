@@ -65,7 +65,7 @@ var CARDS_INVESTIGATE = [
     req: function(s,g,logs){ return logs.includes("LOG-024") },
     msg: "Spore Phantom 발생원 위치 추정 완료.\n\n윤세진: \"발생원 소각으로 집합체 형성을 차단할 수 있습니다. 포자 샘플을 더 확보하면 흡입 전 차단제 연구도 가능합니다.\"\n\n강도윤: \"방독면 필수. 어느 쪽이든.\"",
     left: { label: "발생원 소각", fx: { c: 2, r: -1, t: 0, o: 1 }, g: 1, mission: "M-006" },
-    right: { label: "포자 채취 후 소각", fx: { c: 1, r: -2, t: 1, o: 0 }, g: 0, mission: "M-006" } },
+    right: { label: "포자 채취 후 소각", fx: { c: 0, r: -2, t: 1, o: 0 }, g: 0, mission: "M-006", returnC: 1 } },
 
   // ═══ 이변체 미조우 ACT 3 진입 카드 (1회성) ═══
   // ACT 2까지 이변체를 한 번도 만나지 않고 ACT 3에 돌입한 경우 트리거
@@ -161,5 +161,5 @@ var CARDS_INVESTIGATE = [
     req: function(s,g,logs){ return typeof ambushPending==='function' && ambushPending('spec-001','LOG-013',s,logs); },
     msg: "긴급 — 인원 점검 불일치.\n\n야간 보급 창고. 정기 인원 점검에서 머릿수가 하나 더 잡힙니다.\n\n강도윤: \"구석에 사람 형체 하나. ...미동이 없습니다. 호흡도, 열도 거의 없어요.\"\n\n윤세진: \"마네킹이에요. 보급품 틈에 섞여 들어온 정지 위장형. 자극하기 전에 식별이 먼저예요.\"",
     left: { label: "즉시 제압 — 접근 사격", fx: { c: 1, r: -1, t: 0, o: 1 }, g: 1, mission: "M-E04" },
-    right: { label: "열화상 식별 후 격리", fx: { c: 1, r: -1, t: 1, o: 0 }, g: 0, mission: "M-E04" } }
+    right: { label: "열화상 식별 후 격리", fx: { c: 0, r: -1, t: 1, o: 0 }, g: 0, mission: "M-E04", returnC: 1 } }
 ];

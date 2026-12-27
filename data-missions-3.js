@@ -99,7 +99,7 @@
       start: {
         text: "기지 남동쪽 1.2km. 강도윤의 긴급 보고.\n\n\"지휘관. 직접 보셔야 합니다.\"\n\n도착하자 — 숲 한가운데, 반경 약 30m의 원형 구역.\n\n나무가 서 있지만 잎이 없습니다. 바닥의 눈이 녹아 김이 올라오고 있습니다. 한겨울인데.\n\n구역 안에 — 사슴 한 마리가 서 있습니다. 완전히 정지 상태.\n\n강도윤: \"30분째 저러고 있습니다. EV-Σ 감염 징후는 없습니다.\"",
         choices: [
-          { label: "▸ 구역 안으로 진입", next: "enter_zone", sub: "구역 직접 진입", risk: "VERY HIGH", icon: "crosshair" },
+          { label: "▸ 구역 안으로 진입", next: "enter_zone", sub: "구역 직접 진입", risk: "VERY HIGH", riskMode: "orders", icon: "crosshair" },
           { label: "▸ 외곽에서 계측 장비 설치", next: "perimeter", sub: "외곽 계측 장비 설치", risk: "HIGH", icon: "flask" },
           { label: "▸ ORACLE 원격 분석 요청", next: "oracle_remote", g: 2, sub: "ORACLE 원격 분석", risk: "MEDIUM", icon: "dish" },
         ]

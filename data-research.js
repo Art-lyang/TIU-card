@@ -269,3 +269,57 @@ if (typeof module !== 'undefined' && module.exports) {
     researchDoneCount: researchDoneCount
   };
 }
+
+
+// A report may also come from a field handoff or a research note. The project
+// record distinguishes completed work. Keep that distinction in past orders.
+function researchOrderStage(id,projects){
+  var project=id==='C-YS-ORACLE-SPEC'?'RP-SPEC':id==='C-YS-ORACLE-SUPPRESS'?'RP-SUPPRESS':null;
+  if(!project)return;
+  return projects&&projects[project]&&projects[project].done===true?'complete':'record';
+}
+function researchOrderCopy(id,stage,en){
+  if(stage!=='complete'&&stage!=='record')return null;
+  var L=function(ko,eng){return en?eng:ko};
+  if(id==='C-YS-ORACLE-SPEC'){
+    if(stage==='record')return {
+      msg:L('윤세진이 표본 인수 기록을 가져왔다.\n\n“지휘관님, ORACLE에서 이걸 본부만 열람할 수 있게 바꾼대요. 다음 근무조가 표본을 넘겨받으려면 어디서 온 건지는 알아야 하잖아요.”',
+        'Yoon brings in the sample intake record.\n\n“Commander, ORACLE wants to restrict this to headquarters. When the next shift takes over, they’ll need to know where the sample came from.”'),
+      leftLabel:L('인수 기록은 팀에도 공유해.','Share the intake record with the team.'),
+      rightLabel:L('본부에서만 열람하도록 하지.','Restrict access to headquarters.'),
+      leftResultMsg:L('다음 근무조가 표본의 출처를 확인할 수 있도록 인수 기록을 공유했다.','I shared the intake record so the next shift could check the source.'),
+      rightResultMsg:L('표본 인수 기록의 열람 권한을 본부로 한정했다.','I restricted the intake record to headquarters.')
+    };
+    return {
+      msg:L('윤세진이 분석을 마치고 결과를 전송하려다 손을 멈췄다.\n\n“수신처에 본부만 떠요. 같이 분석한 연구원들도 결과를 못 보게 돼 있는데, 이대로 보낼까요?”',
+        'Yoon pauses before sending the completed analysis.\n\n“Only headquarters is on the distribution list. Even the people who ran the tests won’t see the results. Should I send it as it is?”'),
+      leftLabel:L('같이 연구한 사람들도 볼 수 있게 해.','Include the research team.'),
+      rightLabel:L('결과는 본부에만 보내게.','Send it only to headquarters.'),
+      leftResultMsg:L('분석에 참여한 연구원들에게도 결과를 보냈다.','I sent the findings to the researchers who ran the tests.'),
+      rightResultMsg:L('표본 분석 결과를 본부 전용 회선으로만 보냈다.','I sent the results only to headquarters.')
+    };
+  }
+  if(id==='C-YS-ORACLE-SUPPRESS'){
+    if(stage==='record')return {
+      msg:L('윤세진이 억제제 연구 노트를 펼쳤다.\n\n“ORACLE은 자료를 더 모은 다음에 검토하자는데요. 그때까지 기다리면 현장에서 쓸 준비도 늦어져요. 보관 장비부터 확보해 두면 어떨까요?”',
+        'Yoon opens the suppressant research notes.\n\n“ORACLE wants more data before the review. If we wait, the field teams will have to wait too. Could we secure storage equipment in advance?”'),
+      leftLabel:L('보관 장비부터 확보해.','Secure the storage equipment now.'),
+      rightLabel:L('자료 검토부터 마치자.','Finish the review first.'),
+      leftResultMsg:L('억제제를 보관할 장비부터 확보하도록 했다.','I ordered storage equipment in advance.'),
+      rightResultMsg:L('장비 배정은 연구 자료를 다시 검토한 뒤로 미뤘다.','I deferred the equipment request pending a review.')
+    };
+    return {
+      msg:L('윤세진이 억제제 임상 결과를 보고했다.\n\n“감염이 다음 단계로 넘어가는 걸 늦출 수 있어요. 그런데 ORACLE은 사례를 500건 더 확보하래요. 그럼 현장 배치가 한 달은 늦어져요.”',
+        'Yoon reports the results of the suppressant trial.\n\n“It can slow progression to the next phase. ORACLE wants another 500 cases. That would delay field deployment by at least a month.”'),
+      leftLabel:L('의료팀에 현장 배치를 지시해.','Authorize field deployment.'),
+      rightLabel:L('사례를 더 확보한 뒤 검토하지.','Collect more cases before the review.'),
+      leftResultMsg:L('의료팀에 억제제 현장 배치를 지시했다.','I directed the medical team to deploy the suppressant.'),
+      rightResultMsg:L('추가 사례가 모일 때까지 억제제 현장 배치를 보류했다.','I held deployment pending further evidence.')
+    };
+  }
+  return null;
+}
+function researchOrderResult(id,stage,dir,en){
+  var copy=stage&&researchOrderCopy(id,stage,en);
+  return copy&&copy[dir+'ResultMsg'];
+}

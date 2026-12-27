@@ -33,7 +33,6 @@ function ArchiveViewer(p) {
     '현장분석': 'Field Analysis'
   };
   var catLabel = function(cat){ return isKo ? cat : (catLabelMapEn[cat] || cat); };
-  // (아카이브 이미지 레이어 제거 — 크롭 어색 이슈로 텍스트 중심 회귀)
   var entryView = function(entry){
     if(!entry)return entry;
     var loc = (!isKo && typeof tc === 'function') ? tc('archiveEntries', entry.id, null) : null;
@@ -71,6 +70,7 @@ function ArchiveViewer(p) {
           h('div', { style: { marginBottom: 10 } }, h('span', { className: 'vw-cat-badge' }, catLabel(entry.cat))),
           ['ARC-CHAR-JUNGCHEOL','ARC-PER-PILEHEAD-PROFILE','ARC-PER-FOSTER-FIELD'].indexOf(entry.id)>=0 && notesLink,
           h('div', { className: 'vw-detail-title' }, eView.title),
+          EvidenceMedia.related(p.logs,null,entry.id),
           h('div', { className: 'vw-detail-body' }, eView.content, note ? '\n\n' + note : null)
         ),
         h('div', { className: 'vw-buttons' },

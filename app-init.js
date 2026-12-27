@@ -600,7 +600,7 @@ function normalizeGameSave(game){
   // Saves without this opt-in keep the previous scoring for the remainder of the campaign.
   if(af.relationshipV2===true)game.actFlags.relationshipV2=true;
   if(af.duty&&typeof af.duty==='object'&&!Array.isArray(af.duty))game.actFlags.duty=af.duty;
-  ['sdac','fieldNotes','heldOrder','eveningPending'].forEach(function(k){
+  ['sdac','fieldNotes','fieldReview','fieldReturn','heldOrder','eveningPending'].forEach(function(k){
     if(af[k]&&typeof af[k]==='object'&&!Array.isArray(af[k]))game.actFlags[k]=af[k];
   });
   // 로드/클라우드 복원 입력 방어: 스탯·GI를 유효 범위로 클램프.
@@ -700,9 +700,9 @@ function ensureProgressLogsForGame(logs,game){
   if(out.indexOf('LOG-001')<0)out.unshift('LOG-001');
   return out;
 }
-function migrateOnceShownLogs(logs,onceShown,currentCard){
-  // 구형 표시 기록만 있으면 대기 카드는 미결정으로 둔다. 이미 저장된 ONCE 로그는 유지한다.
-  var pending=typeof currentCard==='string'?currentCard:currentCard&&currentCard.id;
+function migrateOnceShownLogs(logs,onceShown,currentCard,chainQueue){
+  // 구형 저장의 표시 이력만으로 현재 카드나 대기 중인 지시를 처리 완료로 바꾸지 않는다.
+  var pending=arrOr(chainQueue,[]).concat([currentCard]).map(function(c){return typeof c==='string'?c:c&&c.id});
   var out=Array.isArray(logs)?logs.slice():['LOG-001'];
   var seen={};
   out.forEach(function(id){if(id)seen[id]=true});
@@ -712,7 +712,7 @@ function migrateOnceShownLogs(logs,onceShown,currentCard){
   }
   (Array.isArray(onceShown)?onceShown:[]).forEach(function(id){
     id=String(id||'').replace(/^ONCE-/,'');
-    if(!id||id===pending)return;
+    if(!id||pending.indexOf(id)>=0)return;
     if(Object.keys(validOnce).length>0&&!validOnce[id])return;
     var flag='ONCE-'+id;
     if(!seen[flag]){seen[flag]=true;out.push(flag)}
@@ -770,9 +770,15 @@ function holdSceneQueue(game,phase,mission){
     (phase==='dialogue'&&game&&game.currentCard===null);
 }
 function queuedCardConsumed(card,cooldowns,logs){
-  if(!card||(!card.scheduledOnly&&!isDirectStoryCard(card.id)))return false;
+  if(!card)return false;
+  if(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)return true;
+  // 출동 명령은 선택 시 카드별 날짜가 기록된다. 같은 태그의 관측 카드와 구분한다.
+  if(!card.scheduledOnly&&!isDirectStoryCard(card.id)&&!(card.once&&cardHasMission(card)))return false;
   if(isPersonnelFollowUp(card.id)&&personnelClosed(card.id,logs||[]))return true;
-  return !!((cooldowns||{})[card.id]||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0));
+  return !!(cooldowns||{})[card.id];
+}
+function uniqueQueuedCard(card){
+  return card.once||card.scheduledOnly||isDirectStoryCard(card.id);
 }
 function recoverInterruptedCardDay(game,phase,mission,logs){
   if(!game||mission||['news','reward'].indexOf(phase)<0)return phase;
@@ -791,7 +797,7 @@ function recoverInterruptedCardDay(game,phase,mission,logs){
 function restoreCardPosition(game,logs,slot,holdQueue){
   game=game||{};
   var queue=arrOr(game.chainQueue,[]).map(unpackCard).filter(function(c,i,all){
-    return c&&!queuedCardConsumed(c,game.cooldowns,logs)&&((!c.scheduledOnly&&!isDirectStoryCard(c.id))||all.findIndex(function(item){return item&&item.id===c.id})===i);
+    return c&&!queuedCardConsumed(c,game.cooldowns,logs)&&(!uniqueQueuedCard(c)||all.findIndex(function(item){return item&&item.id===c.id})===i);
   });
   var explicit=Object.prototype.hasOwnProperty.call(game,'currentCard');
   var legacyId=Save.get('ts_curCard',null);
@@ -806,8 +812,8 @@ function restoreCardPosition(game,logs,slot,holdQueue){
   var value=explicit?game.currentCard:slot?(slot.currentCard||slot.currentCardId):!holdQueue&&!queue.length?legacyId:null;
   var card=unpackCard(value);
   if(queuedCardConsumed(card,game.cooldowns,logs))card=null;
-  if(card&&(card.scheduledOnly||isDirectStoryCard(card.id)))queue=queue.filter(function(c){return c.id!==card.id});
-  if(card&&((card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0)&&!isPendingStoryCard(card))||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0)))card=null;
+  if(card&&card.act&&(!Array.isArray(card.act)||card.act.indexOf(game.act||1)<0)&&!isPendingStoryCard(card))card=null;
+  if(card&&uniqueQueuedCard(card))queue=queue.filter(function(c){return c.id!==card.id});
   // 구형 슬롯은 표시 중인 카드까지 큐에 넣기도 했다. 명시된 후속 큐의 반복은 보존한다.
   if(!explicit&&slot&&card&&queue.length&&JSON.stringify(packCard(card))===JSON.stringify(packCard(queue[0])))queue.shift();
   // A reward already advanced the date in an old evening save.
@@ -1066,7 +1072,7 @@ var Save={
     if(pack.logs){
       var pending=pack.game&&Object.prototype.hasOwnProperty.call(pack.game,'currentCard')?pack.game.currentCard:pack.currentCard||pack.currentCardId;
       pack.logs=sanitizeSnapshotLogsForGame(pack.logs,pack.game,normalized);
-      pack.logs=migrateOnceShownLogs(pack.logs,pack.onceShown||[],pending);
+      pack.logs=migrateOnceShownLogs(pack.logs,pack.onceShown||[],pending,pack.game&&pack.game.chainQueue);
       pack.logs=ensureProgressLogsForGame(pack.logs,pack.game);
       Save.set('ts_logs',pack.logs);
     }

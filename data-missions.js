@@ -18,7 +18,7 @@ var MISSIONS = {
         text: "사전 드론 정찰과 윤세진의 토양 분석 보고를 기반으로, SPEC-012 서식지의 정밀 조사를 위해 봉쇄선 외곽 2.3km 지점에 도달했다.\n\n드론 영상에서 확인된 것과 동일한 패턴 — 검붉은 점액질이 지면을 뒤덮고 있으며, 나무 뿌리가 비정상적으로 부풀어 올라 있다.\n\n사전 보고보다 오염 범위가 넓다. 강도윤이 경계를 서고 있다.\n\n[ORACLE: SPEC-012 서식 범위 확장 확인. 고순도 샘플 확보 시 윤세진의 Phase 전환 연구에 활용 가능.]",
         choices: [
           { label: "▸ 제거 작전 개시 — 오염원 소각", next: "eliminate", sub: "오염원 소각", crew: "4+", risk: "HIGH", icon: "fire" },
-          { label: "▸ 연구용 개체 확보 시도 — 격리 후 표본 채취", next: "capture", sub: "격리 후 표본 채취", crew: "3+", risk: "VERY HIGH", icon: "flask" },
+          { label: "▸ 연구용 개체 확보 시도 — 격리 후 표본 채취", next: "capture", sub: "격리 후 표본 채취", crew: "3+", risk: "VERY HIGH", riskMode: "fixed", icon: "flask" },
           { label: "▸ ORACLE 원격 분석으로 대체 요청", next: "oracle", g: 2, sub: "직접 개입 최소화", crew: "2+", risk: "MEDIUM", icon: "dish" },
         ]
       },
@@ -56,7 +56,7 @@ var MISSIONS = {
         text: "C-14 숲. 수풀 저편에서 구조 요청이 들려온다.\n\n“지휘관님, 여기입니다. 도와주십시오.”\n\n사흘 전 실종된 C-14 요원의 목소리다. 이내 낯익은 목소리가 이어진다.\n\n“대위님, 들리십니까?”\n\n한동혁 일병의 목소리다. 강원 동부 작전 때 박상훈 중위와 함께 실종된 내 부하. 분대원들의 낯익은 목소리가 겹친다.\n\n“대위님, 저희도 여기 있습니다.”\n\n잠시 후 또렷한 보고가 이어진다.\n\n“주변 감지되는 변이체 없음. 포인트 확보 완료. 이상.”\n\n박상훈 중위의 목소리였다. 그날 무전으로 들었던 마지막 정상 보고.\n\n나무 사이로 긴 목과 큰 등껍질이 드러난다. 현장반이 하나의 발성 개체를 확인했다.\n\n그날 박 중위의 분대를 습격한 개체가 눈앞에 있다는 생각이 들었다.\n\n이중철 “누가 불러도 대답하지 마. 서로 위치부터 확인해.”",
         choices: [
           { label: "▸ 사격 허가 — 발성 개체를 제거한다", next: "eliminate", sub: "무력화 제거", risk: "HIGH", icon: "fire" },
-          { label: "▸ 비접촉 포획 — 생체 표본을 확보한다", next: "capture", sub: "생포 연구", risk: "VERY HIGH", icon: "flask" },
+          { label: "▸ 비접촉 포획 — 생체 표본을 확보한다", next: "capture", sub: "생포 연구", risk: "VERY HIGH", riskMode: "fixed", icon: "flask" },
           { label: "▸ ORACLE에 음성 대조 요청 — 관측 후 철수", next: "analyze", g: 2, sub: "음향 분석 요청", risk: "MEDIUM", icon: "dish" },
         ]
       },
@@ -138,7 +138,7 @@ var MISSIONS = {
         text: "열감지 드론 정찰에서 2층 건물 내부에 비정상 열 서명 4건이 감지되었다. 체온 34°C 전후 — 정상 범위보다 낮지만 생체 반응은 있다.\n\n윤세진의 분석: SPEC-001(Mannequin) Phase 1으로 추정.\n\n직접 확인 후 격리 등급을 판정해야 한다.\n\n건물에 진입한다. 강도윤이 뒤를 따른다.\n\n2층 복도 — 끝에 인간 형태가 서 있다. 드론 영상에서 본 것과 같은 위치.",
         choices: [
           { label: "▸ 제거 작전 개시 — 원거리 무력화", next: "eliminate", sub: "원거리 무력화", risk: "HIGH", icon: "fire" },
-          { label: "▸ 연구용 개체 확보 시도 — 비접촉 격리 포획", next: "capture", sub: "비접촉 격리 포획", risk: "VERY HIGH", icon: "flask" },
+          { label: "▸ 연구용 개체 확보 시도 — 비접촉 격리 포획", next: "capture", sub: "비접촉 격리 포획", risk: "VERY HIGH", riskMode: "fixed", icon: "flask" },
           { label: "▸ ORACLE 원격 스캔 요청", next: "oracle", g: 2, sub: "ORACLE 원격 스캔", risk: "MEDIUM", icon: "dish" },
         ]
       },

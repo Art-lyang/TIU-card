@@ -87,6 +87,7 @@ var Journal={
   orderText:function(entry,isEn){
     var reply=OfficerContinuity.result(entry.dutyScene,entry.d,isEn);
     if(reply)return reply;
+    if(entry.labStage){var lab=researchOrderResult(entry.id,entry.labStage,entry.d,isEn);if(lab)return lab}
     if(entry.id==='A4-COMPLY-03'&&(entry.d==='left'||entry.d==='right'))return endingOrderReply(entry.id,entry.d,[],isEn);
     var contact=SessionStories.reply(entry.id,entry.d,isEn);
     if(contact)return contact;

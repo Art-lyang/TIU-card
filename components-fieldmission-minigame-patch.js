@@ -1,5 +1,57 @@
 var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useRef=React.useRef;
 
+// 현장의 위험 등급과 결과를 결정하는 방식은 별개다. 미리보기는 난수를 쓰지 않는다.
+function fieldOperationRule(missionId,from,choice,bonus,trust){
+  if(bonus)return {kind:'settled'};
+  var game=getFieldMiniGameConfig(missionId,from,choice.next);
+  if(game)return {kind:'minigame',game:game};
+  if(choice.riskMode==='fixed'||choice.riskMode==='orders')return {kind:choice.riskMode};
+  var risk=(choice.risk||'').toUpperCase();
+  var target={LOW:85,MEDIUM:70,HIGH:55}[risk];
+  if(!target)return {kind:'none'};
+  if(choice.trustReq){
+    var key=Object.keys(choice.trustReq)[0],value=(trust&&trust[key])||0;
+    target+=value>=65?10:value>=50?5:0;
+  }
+  return {kind:'roll',risk:risk,target:Math.max(40,Math.min(95,target))};
+}
+
+// This is a receipt for an already paid return. Reading it never reapplies the mission.
+function FieldReviewNotice(p){
+  var en=getLocale()==='en',review=p.review,doc=FieldReview.documentFor(review,en);
+  var expanded=useState(false),sent=useRef(false),panel=useRef(null);
+  function confirm(){
+    if(sent.current)return;
+    sent.current=true;
+    p.onConfirm();
+  }
+  useEffect(function(){
+    if(panel.current)panel.current.focus();
+    function back(e){
+      if(e.key!=='Escape'||e.repeat)return;
+      e.preventDefault();
+      if(expanded[0])expanded[1](false);else confirm();
+    }
+    window.addEventListener('keydown',back);
+    return function(){window.removeEventListener('keydown',back)};
+  },[expanded[0]]);
+  return h('div',{className:'fm-review',role:'dialog','aria-modal':true,'aria-labelledby':'fm-review-title',
+      'data-scene':'field-review','data-node':review.node},
+    h('div',{className:'fm-review-card',ref:panel,tabIndex:-1},
+      h('header',null,h('img',{src:'assets/images/logos/logo_oracle_hq_v1.webp',alt:''}),
+        h('span',null,'ORACLE',h('small',null,'DAY '+review.day+'  /  '+review.id))),
+      h('h2',{id:'fm-review-title'},en?'Full containment not yet confirmed':'봉쇄 완료 판정 보류'),
+      h('p',null,doc.reason),
+      h('div',{className:'fm-review-level'},h('span',null,en?'Containment':'봉쇄'),
+        h('strong',null,'100 → 90 ',h('span',null,'(−10)'))),
+      h('p',{className:'fm-review-once'},en?'The next time containment reaches 100, the reading will be final.':'다음에 봉쇄 지수가 100에 도달하면 추가 조정 없이 봉쇄를 확정합니다.'),
+      h('button',{type:'button',className:'fm-review-read','aria-expanded':expanded[0],'aria-controls':'fm-review-text',
+        onClick:function(){expanded[1](!expanded[0])}},h('small',null,expanded[0]?(en?'CLOSE FIELD LOG':'추가 기록 접기'):(en?'READ FIELD LOG':'추가 기록 읽기')),
+        h('span',null,doc.title),h('b',{'aria-hidden':true},expanded[0]?'−':'+')),
+      h('div',{id:'fm-review-text',hidden:!expanded[0]},doc.note),
+      h('button',{type:'button',className:'fm-review-confirm',onClick:confirm},en?'Acknowledge':'확인')));
+}
+
 function FieldMission(p){
   var mission=MISSIONS[p.missionId];
   var tr=p.trust||{};
@@ -39,7 +91,7 @@ function FieldMission(p){
   var briefRef=useRef(null),rootRef=useRef(null),completedRef=useRef(false);
   var node=localizeMissionNode(mission,mission.nodes[nodeId],nodeId);
   var pendingChoice=Number.isInteger(progress.operation)?node.choices[progress.operation]:null;
-  var activeMiniGame=pendingChoice?getFieldMiniGameConfig(p.missionId,nodeId,pendingChoice.next):null;
+  var activeMiniGame=pendingChoice?fieldOperationRule(p.missionId,nodeId,pendingChoice,missionBonus,tr).game:null;
   function checkpoint(next){
     if(progress.order)next.order=progress.order;
     // 같은 진입 지점에 직접 도착한 경우와 원격 분석을 거절당한 뒤 도착한 경우를 구별한다.
@@ -197,7 +249,7 @@ function FieldMission(p){
       }
       // M-007의 같은 철수 지점에서 보고 여부를 결정한다. 번역문 대신 선택 번호만 남긴다.
       if(node.choices.filter(function(c){return c.next==='end'}).length>1)report.returnChoice=node.choices.indexOf(choice);
-      p.onComplete(Object.assign({},report,{returnNode:nodeId,handoff:progress.handoff}));
+      p.onComplete(Object.assign({},report,{returnNode:nodeId,rollTier:roll&&roll.tier,handoff:progress.handoff}));
     }else{
       checkpoint({node:choice.next,bonus:bonus,roll:roll});
     }
@@ -206,14 +258,13 @@ function FieldMission(p){
   function handleChoice(choice){
     if(live.current!==progress||completedRef.current||activeMiniGame||!choiceAvailable(choice))return;
     if(choice.personal&&link){checkpoint(Object.assign({},progress,{handoff:link}));return}
-    var miniConfig=getFieldMiniGameConfig(p.missionId,nodeId,choice.next);
-    if(miniConfig&&!missionBonus){
+    var rule=fieldOperationRule(p.missionId,nodeId,choice,missionBonus,tr);
+    if(rule.kind==='minigame'){
       checkpoint(Object.assign({},progress,{operation:node.choices.indexOf(choice)}));
-      if(typeof markMinigameSeen==='function')markMinigameSeen(miniConfig.type);
+      if(typeof markMinigameSeen==='function')markMinigameSeen(rule.game.type);
       return;
     }
-    var roll=choice.risk&&!missionBonus?rollRiskOutcome(choice):null;
-    finalizeChoice(choice,missionBonus,roll||lastRoll);
+    finalizeChoice(choice,missionBonus,rule.kind==='roll'?rollRiskOutcome(rule):lastRoll);
   }
 
   function getTrustAssist(choice){
@@ -229,23 +280,14 @@ function FieldMission(p){
     if(rank==='success')return 'great';
     return rank;
   }
-  function riskLevel(choice){
-    var risk=(choice&&choice.risk||'').toUpperCase();
-    return ['LOW','MEDIUM','HIGH'].indexOf(risk)>=0?risk:null;
-  }
   function riskBonus(tier){
     return {result:tier==='great'?{r:1,t:1}:tier==='partial'?{r:-1}:tier==='critfail'?{c:-1,r:-1,t:-1}:{}};
   }
   // 비미니게임 위험 선택 d100 판정 — 실제 성공률 및 결과 변동.
-  function rollRiskOutcome(choice){
-    var risk=riskLevel(choice);
-    if(!risk)return null; // 위험도 없는 선택은 결정론적 유지
-    var target=risk==='LOW'?85:risk==='MEDIUM'?70:55;
-    if(choice.trustReq){var ck=Object.keys(choice.trustReq)[0];var tv=(p.trust&&p.trust[ck])||0;target+=tv>=65?10:tv>=50?5:0;}
-    target=Math.max(40,Math.min(95,target));
+  function rollRiskOutcome(rule){
     var roll=Math.floor(Math.random()*100)+1;
-    var tier=roll<=5?'great':(roll<=target?'success':(roll>=96?'critfail':'partial'));
-    return {tier:tier,roll:roll,risk:risk,bonus:riskBonus(tier)};
+    var tier=roll<=5?'great':(roll<=rule.target?'success':(roll>=96?'critfail':'partial'));
+    return {tier:tier,roll:roll,risk:rule.risk,bonus:riskBonus(tier)};
   }
   function rollBanner(rr){
     var isEn=locale==='en';
@@ -441,22 +483,25 @@ function FieldMission(p){
   // have no immediate payment; the terminal choice settles that path's bonus.
   // Preview uses the same clamps, minigame ranks and risk bonuses as settlement.
   function possibleResults(choice,from,bonus,roll,visited){
-    var config=getFieldMiniGameConfig(p.missionId,from,choice.next);
+    var rule=fieldOperationRule(p.missionId,from,choice,bonus,tr);
     var outcomes=[{bonus:bonus,roll:roll}];
-    if(config&&!bonus){
+    if(rule.kind==='minigame'){
       outcomes=['great','success','partial','fail'].map(function(rank){
         var finalRank=boostRank(rank,getTrustAssist(choice));
         return {bonus:Object.assign({},getFieldMiniGameReward(p.missionId,finalRank)||{},{miniGame:{rank:finalRank}}),roll:roll};
       });
-    }else if(!bonus&&riskLevel(choice)){
+    }else if(rule.kind==='roll'){
       outcomes=['great','success','partial','critfail'].map(function(tier){
-        return {bonus:bonus,roll:{bonus:riskBonus(tier)}};
+        return {bonus:bonus,roll:{tier:tier,bonus:riskBonus(tier)}};
       });
     }
     if(choice.next==='end'){
       return outcomes.map(function(out){
         var merged=out.roll?mergeMissionBonus(out.bonus||{},out.roll.bonus):out.bonus;
-        return missionResultStats(p.stats,mergeMissionBonus(choice,merged).result,p.act,p.missionId);
+        var report=mergeMissionBonus(choice,merged);
+        report.returnNode=from;
+        report.rollTier=out.roll&&out.roll.tier;
+        return FieldReview.settle(p.stats,p.act,p.missionId,p.reviewUsed,report,p.fieldReturn);
       });
     }
     var next=mission.nodes[choice.next];
@@ -471,7 +516,11 @@ function FieldMission(p){
   }
   function choiceEffects(c){
     if(!p.stats)return null;
-    var outcomes=possibleResults(c,nodeId,missionBonus,lastRoll,[nodeId]);
+    var results=possibleResults(c,nodeId,missionBonus,lastRoll,[nodeId]);
+    // Show the field result before ORACLE intervenes. Only the return receipt discloses the adjustment.
+    var outcomes=results.map(function(result){
+      return result.review?Object.assign({},result.stats,{c:100}):result.stats;
+    });
     var en=locale==='en',names=en?{c:'Containment',r:'Resources',t:'Trust',o:'Evaluation'}:{c:'봉쇄',r:'자원',t:'신뢰',o:'평가'};
     if(!outcomes.length)return h('span',{className:'fm-choice-effects'},en?'Effects depend on the next order.':'후속 판단에서 효과가 결정됩니다.');
     var parts=[],warnings=[],different=false;
@@ -485,9 +534,17 @@ function FieldMission(p){
       if(lo===0)warnings.push(names[k]+' 0');
       if(k==='c'&&hi===100)warnings.push(names.c+' 100');
     });
-    var terminal=outcomes.every(function(s){return !!chkGameOver(s)});
+    var terminal=results.every(function(result){return !!chkGameOver(result.stats)});
+    var caption=c.next==='end'?(different?(en?'Possible changes':'변동 가능 범위'):(en?'On return':'귀환 시')):(en?'Possible mission outcomes':'임무 결과 예상');
+    if(isStart){
+      var rule=fieldOperationRule(p.missionId,nodeId,c,missionBonus,tr);
+      if(rule.kind==='fixed')caption=en?'On return · No extra roll':'귀환 시 적용 · 추가 판정 없음';
+      if(rule.kind==='orders')caption=en?'Changes depend on your next orders':'후속 지시에 따라 변동';
+      if(rule.kind==='minigame')caption=en?'Changes depend on minigame results':'미니게임 결과에 따라 변동';
+      if(rule.kind==='roll')caption=en?'Success chance '+rule.target+'% · Possible changes':'성공 확률 '+rule.target+'% · 변동 가능 범위';
+    }
     return h('span',{className:'fm-choice-effects'},
-      h('span',{className:'fm-effect-caption'},c.next==='end'?(different?(en?'Possible changes':'변동 가능 범위'):(en?'On return':'귀환 시')):(en?'Possible mission outcomes':'임무 결과 예상')),
+      h('span',{className:'fm-effect-caption'},caption),
       h('span',{className:'fm-effect-values'},parts.length?parts:(en?'No stat change':'지표 변동 없음')),
       warnings.length>0&&h('span',{className:'fm-effect-danger',role:'note'},'⚠ '+warnings.join(' / ')+' · '+(terminal?(en?'Session ends':'세션 종료'):(en?'May end the session':'세션 종료 위험'))));
   }
@@ -503,7 +560,7 @@ function FieldMission(p){
         ),
         sub&&h('div',{className:'fm-op-sub'},sub),
         c.risk&&h('div',{className:'fm-op-meta'},
-          h('span',{className:'fm-op-riskwrap'},(locale==='en'?'RISK ':'위험도 '),h('b',{className:riskCls(c.risk)},c.risk),h('span',{className:'fm-rk '+riskCls(c.risk)},bars(riskFill(c.risk),10)))
+          h('span',{className:'fm-op-riskwrap'},(locale==='en'?'FIELD RISK ':'현장 위험 '),h('b',{className:riskCls(c.risk)},c.risk),h('span',{className:'fm-rk '+riskCls(c.risk)},bars(riskFill(c.risk),10)))
         ),
         choiceEffects(c)
       )
