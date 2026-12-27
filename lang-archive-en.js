@@ -62,7 +62,7 @@
       },
       "ARC-CHAR-JUNGCHEOL": {
         title: "Lee Jung-cheol - PILEHEAD / Commander",
-        content: "Position: KR-INIT-001 commander\nCodename: PILEHEAD\n\nOfficial commander assigned to Korea Branch by government order.\n\nAvailable record is limited to appointment information and command authority scope.\n\nORACLE record: new commander authentication complete."
+        content: "Commander of KR-INIT-001  /  PILEHEAD\n\nFormer captain in the Republic of Korea Army Special Warfare Command. Accepted a government offer to take command of the Korea Branch after leaving the service.\n\nThe commander may request operational records. Original military files require separate clearance."
       },
       "ARC-CHAR-DOYUN": {
         title: "Kang Do-yun - ANCHOR / Tactical Commander",
@@ -82,15 +82,15 @@
       },
       "ARC-CHAR-NICK": {
         title: "Nick Foster - Prometheus Operative",
-        content: "Affiliation: Prometheus\n\nIdentified on branch surveillance cameras. Database comparison confirmed Prometheus affiliation.\n\nObserved wearing tactical equipment near the branch perimeter. Objective unknown.\n\nWarning: contact requires caution."
+        content: "Field operative on the Prometheus Korea team, reporting to Marcus Weber.\n\nFoster served with the multinational team during the Gangwon search. Lee’s personal notes describe the confrontation between them."
       },
       "ARC-CHAR-WEBER": {
-        title: "Marcus Weber - Prometheus Commander",
-        content: "Affiliation: Prometheus\n\nExternal contact connected to Korea Branch events.\n\nPresented separate claims regarding ORACLE and Korean containment data.\n\nThe authenticity and background of the supplied material require further verification."
+        title: "Marcus Weber - Prometheus Korea Team Commander",
+        content: "Commander of the Prometheus Korea operations team. Responsible for liaison in Korea and for operations in the field.\n\nMet Lee outside the base and presented records on the coastal barrier. Weber chose which records to release and when."
       },
       "ARC-CHAR-SOYOUNG": {
         title: "Park So-young - Analyst",
-        content: "Position: Data analyst\n\nBranch data-analysis support personnel.\n\nAssists with ORACLE data-stream review and reporting.\n\nDetailed assignment background and analysis results remain restricted until related records are unlocked."
+        content: "A civilian data analyst recommended by Seo Hae-eun, a former colleague from graduate school.\n\nLee selected Park to fill the vacancy after Seo’s transfer. She checks branch observations against reports submitted to ORACLE."
       },
       "ARC-CHAR-KANG": {
         title: "Unidentified Observer",
@@ -102,7 +102,7 @@
       },
       "ARC-ORG-PROM": {
         title: "Prometheus",
-        content: "Unidentified organization with confirmed traces of activity inside Korea.\n\nAdvanced technical capability is suspected, but equipment origin and purpose are unconfirmed.\n\nORACLE classifies Prometheus as a hostile actor.\n\nDetailed research activity and its relationship to the Korean containment system remain restricted until related logs are confirmed."
+        content: "[Initial Korea Branch assessment] Activity in Korea confirmed. ORACLE classified the organization as hostile.\n\nThe first records did not identify its equipment suppliers or its purpose in Korea."
       },
       "ARC-ORG-BRANCH": {
         title: "Korean Branch · KR-INIT-001",
@@ -162,7 +162,7 @@
       },
       "ARC-SYS-COASTAL": {
         title: "COASTAL MIRROR Operation",
-        content: "Prometheus-related operation codename.\n\nA relationship with the Korean coastal barrier system is suspected, but available records do not confirm the details.\n\nQuantitative contribution values and ORACLE disclosure status remain restricted until related logs are confirmed."
+        content: "Prometheus-related operation codename.\n\nThe first intercepted messages refer to the Korean coastal barrier. The messages alone do not establish whether the parties cooperated or how."
       },
       "ARC-SYS-GENESIS": {
         title: "GENESIS BREAK (First Outbreak)",

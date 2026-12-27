@@ -85,14 +85,14 @@ var CARDS_CHAINS = [
 
   // C-189: 비상터널 있음 (LOG-073) → 강도윤 생존
   { id: "C-189", act: [3], priority: "상", bg: "forest",
-    cond: function(s,g,logs){ return logs.includes("LOG-074") && logs.includes("LOG-073") && !logs.includes("LOG-074-DONE") },
+    cond: function(s,g,logs){ return logs.includes("LOG-074") && logs.includes("LOG-073") && !logs.includes("LOG-074-DONE") && !logs.includes("LOG-075") },
     msg: "습격이 계속됩니다. 기지 동쪽 벽이 무너졌습니다.\n\n강도윤: \"동쪽 무너졌다! 전원 대피 —\"\n\n비상 터널을 통해 요원들이 대피합니다.\n\n강도윤이 후미를 맡아 마지막으로 터널에 진입. 왼쪽 어깨와 옆구리에 파편상을 입었지만 살았습니다.\n\n윤세진: \"출혈은 잡았습니다. 현장 복귀는 불가능합니다. 하지만 살았습니다.\"",
     left: { label: "장비 확인 및 대응", fx: { c: -1, r: -2, t: 2, o: 0 }, g: 0 },
     right: { label: "부상자 치료 우선", fx: { c: -2, r: -1, t: 2, o: 0 }, g: 0 } },
 
   // C-190: 비상터널 없음 (!LOG-073) → 강도윤 행방불명/사망
   { id: "C-190", act: [3], priority: "상", bg: "forest",
-    cond: function(s,g,logs){ return logs.includes("LOG-074") && !logs.includes("LOG-073") && !logs.includes("LOG-075") },
+    cond: function(s,g,logs){ return logs.includes("LOG-074") && !logs.includes("LOG-073") && !logs.includes("LOG-075") && !logs.includes("LOG-074-DONE") },
     msg: "습격으로 기지 동쪽 벽이 무너졌습니다. 남은 대피로는 하나뿐입니다.\n\n강도윤의 무전이 들립니다. “전원 대피시켜! 입구는 제가 막겠습니다!”\n\n마지막 대원이 빠져나온 뒤에도 강도윤은 돌아오지 않습니다. 무전은 끊겼고, 첫 수색조도 빈손으로 복귀했습니다.",
     left: { label: "대원들과 함께 경례한다", fx: { c: -2, r: -1, t: -3, o: 0 }, g: -2 },
     right: { label: "입구부터 다시 수색한다", fx: { c: -2, r: -2, t: -1, o: 0 }, g: -1 } },

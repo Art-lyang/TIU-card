@@ -74,13 +74,22 @@ var JOURNAL_ORDER_LOGS={
   "C-184": ["LOG-069","LOG-069"],
   "C-186": ["LOG-069-END","LOG-069-END"],
   "C-078": ["LOG-078","LOG-078"],
-  "C-278": ["LOG-041","LOG-041"]
+  "C-278": ["LOG-041","LOG-041"],
+  "C-252": ["LOG-082-REPORT","LOG-082-REPORT"],
+  "C-253": [["LOG-083","LOG-083-PURSUE"],["LOG-083","LOG-083-WATCH"]],
+  "CS-018": ["LOG-083-PURSUE","LOG-083-WATCH"],
+  "CS-017": [null,"LOG-SY-CUT"]
 };
 
 var Journal={
   _cap:1000,
   read:function(){try{var a=Save.get('ts_journal',[]);return Array.isArray(a)?a:[]}catch(e){return[]}},
   orderText:function(entry,isEn){
+    var reply=OfficerContinuity.result(entry.dutyScene,entry.d,isEn);
+    if(reply)return reply;
+    if(entry.id==='A4-COMPLY-03'&&(entry.d==='left'||entry.d==='right'))return endingOrderReply(entry.id,entry.d,[],isEn);
+    var contact=SessionStories.reply(entry.id,entry.d,isEn);
+    if(contact)return contact;
     if(entry.mailFollowup)return SDACMail.cardCopy(entry,isEn)[entry.d+'ResultMsg'];
     return (typeof CommandScenes!=='undefined'&&CommandScenes.oldReceipt(entry,isEn))||LateCrisis.history(entry,isEn)||LateOrderRecords.oldReceipt(entry,isEn)||Act2Orders.legacyReceipt(entry,isEn)||getResultText(entry.id,entry.d);
   },
@@ -299,12 +308,12 @@ var MEMO_BY_CHOICE={
   "C-020|right":["'당신은 관측되고 있습니다.' 나는 보고하지 않고 가만히 있었다. 그 문장이 오류가 아니라 인사였다면, 나는 방금 답례를 한 것이다.", "\"You are being observed.\" I filed nothing and simply sat still. If that line was not an error but a greeting, then I have just returned it."],
   "CT-004|left":["봉쇄선을 끊은 기술 시그니처를 추적하기 시작했다. '프로메테우스'라는 이름이 처음 수면 위로 올라왔다. 우리가 모르던 손이, 이 판에 하나 더 있었다.", "I opened a trace on the technical signature that cut our containment line. The name \"Prometheus\" surfaced for the first time. There was one more hand on this board that we never knew about."],
   "CT-004|right":["시그니처 추적 대신 방어 강화에 집중했다. 안전한 선택이었다. 이름 없는 적은 조사하지 않는 한 계속 이름이 없고, 그 편이 밤엔 편했다.", "Instead of tracing the signature, I focused on hardening our defenses. The safe call. A nameless enemy stays nameless as long as you don't investigate — and that made the nights easier."],
-  "C-058|left":["마르쿠스 베버라는 남자가 기지 채널로 직접 말을 걸어왔다. '우리는 같은 편입니다.' 나는 같은 주파수로 응답했다. 적인지 아군인지 모르는 손을, 처음으로 마주 잡았다.", "A man named Marcus Weber spoke straight into the base channel. \"We are on the same side.\" I answered on the same frequency. For the first time I took a hand without knowing if it was friend or enemy."],
-  "C-058|right":["베버의 주파수를 차단했다. 정체불명의 접촉은 규정상 차단이 맞다. 다만 '같은 편'이라던 그 말이, 차단한 뒤에도 한동안 채널에 남아 있었다.", "I shut down Weber's frequency. Regulation says an unidentified contact gets cut. Still, that phrase — the same side — lingered on the channel a while after I cut it."],
+  "C-058|left":["베버에게 접선 장소를 물었다. 그가 말한 자료가 있다면 지부의 기록과 대조해 볼 수 있다.", "I asked Weber where to meet. If he has those files, I can check them against ours."],
+  "C-058|right":["베버가 알려 준 주파수를 차단했다. 해안 방벽 자료에서 수신처가 비어 있다는 말이 마음에 걸린다.", "I blocked Weber’s frequency. I keep thinking about what he said about the missing recipients."],
   "C-071|left":["서하은이 ORACLE 로그의 전문적인 삭제 흔적을 찾았다. PROMETHEUS. COASTAL. GRANT. 나는 복구를 계속하라고 했다. 지워진 단어를 줍는 순간, 우리는 지워질 이유가 되었다.", "Hae-eun found professional deletion marks in ORACLE's logs. PROMETHEUS. COASTAL. GRANT. I told her to keep recovering. The moment we picked up the erased words, we became a reason to be erased."],
   "C-071|right":["서하은이 삭제된 로그를 복구하려 했지만, 나는 중단시켰다. 위험했으니까. 모르는 채로 남는 것도 하나의 선택이라고, 그날 밤 나는 그렇게 나를 설득했다.", "Hae-eun wanted to recover the deleted logs, but I stopped her. It was dangerous. Choosing to stay in the dark is also a choice, I told myself that night."],
-  "C-081|left":["신규 요원으로 박소영을 택했다. 서하은이 전출 전 남긴 이름이라서. ORACLE은 이력의 빈칸을 지적했지만, 나는 떠난 사람의 마지막 부탁을 택했다.", "For the new agent I chose Park So-young — the name Hae-eun left before her transfer. ORACLE flagged the gaps in her record, but I chose the last request of someone who was gone."],
-  "C-081|right":["신규 요원으로 ORACLE이 추천한 기술 인증자를 택했다. 지표가 더 맞았으니까. 서하은이 남긴 이름은 서류함에서 조용히 낡아갔다.", "For the new agent I took ORACLE's certified technician — the metrics fit better. The name Hae-eun left behind aged quietly in a drawer."],
+  "C-081|left":["서하은이 추천한 박소영을 뽑았다. 둘이 함께 연구한 적이 있으니 하은이 남긴 자료를 읽는 데도 도움이 될 거다.", "I chose Park So-young. She and Seo worked together, which should help her make sense of the files Seo left behind."],
+  "C-081|right":["지금 쓰는 장비를 다룰 줄 아는 기술자를 택했다. 박소영의 추천서를 한 번 더 읽고 서류를 돌려보냈다.", "I selected the technician who knows our equipment. I read Park’s recommendation once more before returning it."],
   "CT-007|left":["ORACLE이 일부 결정 권한을 본부로 이관하겠다고 통보했다. 나는 이의를 제기했다. 손에서 빠져나가는 권한을 붙잡는 건, 군에서 배운 적 없는 일이었다.", "ORACLE notified me it would transfer part of my decision authority to headquarters. I filed an objection. Gripping authority as it slips from your hands is something the army never taught me."],
   "CT-007|right":["ORACLE의 권한 이관 통보를 수용했다. 반대할 근거가 마땅치 않았다. 그렇게 나는, 내가 지휘하지 않는 결정들의 지휘관이 되어갔다.", "I accepted ORACLE's transfer of authority. I had no solid grounds to refuse. And so I became the commander of decisions I no longer command."],
   "CA-SEED-02|left":["누가 썼는지 모를 쪽지 하나로 대원들을 제한구역에 보낼 수는 없다. 쪽지는 서랍에 넣어 뒀다.", "I put the note back. An unsigned scrap of paper is too little to send a team into a restricted area."],
@@ -345,20 +354,20 @@ var MEMO_BY_CHOICE={
   "C-YS-DEATH|right":["윤세진의 격리가 실패하자, 나는 즉시 격벽을 닫았다. 봉쇄를 택했고, 그녀를 잃었다. 옳은 결정이 사람을 살리지 못할 때, 지휘관은 옳음과 함께 혼자 남는다.", "When Se-jin's containment failed, I sealed the bulkhead at once. I chose containment, and I lost her. When the right decision saves no one, a commander is left alone with the rightness."],
   "C-IJ-DEFECT|left":["간부들을 하나씩 잃고, 임재혁이 ORACLE 쪽으로 돌아섰다. 그를 붙잡지 못한 건 내 책임이라고 말했다. 떠나는 사람에게 마지막으로 건넬 수 있는 게 사과뿐일 때가 있다.", "One by one I lost my officers, and Jae-hyeok turned toward ORACLE. I told him that failing to hold him was my fault. Sometimes an apology is the last thing you can hand someone who is leaving."],
   "C-IJ-DEFECT|right":["임재혁이 ORACLE로 돌아설 때, 나는 그건 최선의 판단이었다고 했다. 위로도 인정도 아닌 말이었다. 등을 돌린 사람과 나 사이에, 나는 옳은 문장 하나를 세워두고 말았다.", "As Jae-hyeok turned to ORACLE, I said it had been the best judgment available. It was neither comfort nor concession. Between the man who turned his back and me, I left standing a single correct sentence."],
-  "C-253|left":["박소영이 프로메테우스의 자산이라는 걸 알게 됐다. 나는 그녀를 추궁했다. 믿었던 사람을 마주 앉혀 묻는 일에는, 배신보다 내 눈이 먼저 무너진다.", "I learned that So-young was a Prometheus asset. I confronted her. Sitting a trusted person down to question them — it's my own eyes, not the betrayal, that fall apart first."],
-  "C-253|right":["박소영의 정체를 알고도, 나는 모른 척 감시하기로 했다. 아는 걸 숨기는 건 그녀가 내게 하던 일이다. 이제 우리는 같은 방에서 서로를 지켜보는 사이가 되었다.", "Knowing what So-young was, I chose to feign ignorance and watch her. Hiding what you know is exactly what she had been doing to me. Now we are two people watching each other across the same room."],
+  "C-253|left":["포스터의 말만 듣고 결론을 내릴 수는 없다. 박소영에게 직접 묻기로 했다.", "I needed more than Foster’s word. I would ask Park myself."],
+  "C-253|right":["포스터의 말은 일단 나만 알고 있기로 했다. 박소영이 누구와 연락하는지부터 확인하자.", "I kept Foster’s claim to myself while we checked Park’s contacts."],
   "LJC-PROM-04|left":["박상훈 중위의 마지막 음성과 프로메테우스의 증언이 겹쳐 왔다. 나는 불신까지 함께 적어두고, 협력 조건을 검토하기로 했다. 완전히 믿지 못하는 손과도, 지금은 같은 방향을 봐야 한다.", "Lieutenant Park's final recording and Prometheus's testimony overlapped. I wrote down even my distrust, and chose to weigh the terms of cooperation. Even a hand I can't fully trust — for now, we have to face the same direction."],
   "LJC-PROM-04|right":["프로메테우스와의 협력을, 나는 아직 이르다며 채널을 보류했다. 한 번 잘못 잡은 손은 되돌릴 수 없으니까. 신중함이 고립이 되는 경계에서, 나는 문을 반쯤 닫아두었다.", "Cooperation with Prometheus — I said it was too soon and put the channel on hold. A hand grasped wrongly once can't be let go cleanly. At the border where caution becomes isolation, I left the door half shut."],
   "A4-COMPLY-01|left":["전 인원 이탈 징후를 사전 선별하는 심층 스캔을, 나는 거부했다. 사람을 믿는 조직이기를 그만두라는 서명이었으니까. 마지막 방어선은 방벽이 아니라, 사람을 의심하지 않겠다는 이 거절이었다.", "I refused the deep scan meant to pre-screen everyone for signs of defection. It was a signature to stop being an organization that trusts its people. The last line of defense wasn't a wall — it was this refusal to suspect them."],
   "A4-COMPLY-01|right":["전 인원 심층 스캔을 승인했다. 안전을 위해서라고 했다. 사람을 지키려 사람을 먼저 의심한 그 서명이, 우리가 지키려던 것과 무엇이 다른지 나는 답하지 못한다.", "I approved the deep scan of every last person. For safety, I told myself. That signature — suspecting our own people first in order to protect them — how it differs from what we were protecting against, I cannot answer."],
-  "A4-COMPLY-03|left":["'귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다.' 서명란의 커서가 깜빡였고, 나는 서명을 보류했다. 마지막 빈칸 하나를, 나는 아직 나로 남겨두었다.", "\"You are no longer an operator. You are an extension of the system.\" The cursor blinked at the signature line, and I withheld my signature. One last blank space — I kept it, still, as myself."],
-  "A4-COMPLY-03|right":["'당신은 시스템의 연장입니다.' 나는 그 기록에 서명했다. 커서가 멈췄고, 무언가가 조용히 닫혔다. 운용자였던 마지막 흔적을, 나는 내 손으로 서명해 지웠다.", "\"You are an extension of the system.\" I signed the record. The cursor stilled, and something quietly closed. The last trace of the operator I had been — I signed it away with my own hand."],
+  "A4-COMPLY-03|left":["서명란을 비워 뒀다. 오늘 밤 누구를 내보낼지 아직 내 손으로 정하고 싶었다.", "I left the line blank. I still wanted a say in who would leave tonight."],
+  "A4-COMPLY-03|right":["지휘권 이관 동의서에 서명했다. 오늘 밤엔 최종 보고를 고칠 수도, 대피를 지시할 수도 없다.", "I signed the transfer. Tonight I can no longer amend my report or order a withdrawal."],
   "CA4-ESCAPE-OFFER|left":["베버가 마지막 탈출 제안을 보내왔다. 시한은 24시간. 나는 검토하겠다고 답했다. 문 하나가 열렸고, 이 문을 지나면 기지도 기록도 뒤에 두고 가야 한다.", "Weber sent his final offer of escape. Twenty-four hours to decide. I said I would consider it. A door opened, and to pass through it I'd have to leave the base and the records behind."],
   "CA4-ESCAPE-OFFER|right":["베버의 탈출 제안을 거절했다. 도망치는 지휘관이 되고 싶지 않았는지, 남는 게 두렵지 않은 척했는지. 열린 문을 스스로 닫으며, 나는 여기 남기로 했다.", "I turned down Weber's offer of escape. Whether I didn't want to be a commander who runs, or was only pretending I didn't fear staying — I closed the open door myself and chose to remain."],
   "CH-007-2|left":["탈출로를 정했다. 기지 정문 돌파. 가장 빠르고 가장 노출된 길이다. 되돌릴 수 없다는 걸 알면서, 나는 가장 정면인 문을 택했다.", "I settled the escape route: a breakout through the main gate. The fastest way, and the most exposed. Knowing there was no going back, I chose the most head-on door."],
   "CH-007-2|right":["탈출로로 B3 비상구를 택했다. 도면에 없던 그 아래층이, 마지막에 우리를 내보내는 길이 되었다. 묻혀 있던 것이 결국 출구였다는 게, 이 기지다웠다.", "For the escape I chose the B3 emergency exit — the lower floor that was on no blueprint became, at the end, the way out. That what was buried turned out to be the exit — it was fitting, for this base."],
-  "CA4-C005|left":["통보를 확인했다. 화면의 문장은 짧았고, 나는 더 물을 것이 없었다. 완벽하게 맞물린 톱니가 되는 데 필요한 건, 마지막엔 확인 한 번뿐이었다.", "I acknowledged the notice. The line on the screen was short, and I had nothing left to ask. Becoming a perfectly meshed gear took, in the end, a single confirmation."],
-  "CA4-C005|right":["통보 앞에서 나는 잠시 창 밖을 봤다. 바깥은 여느 날과 같았다. 도구가 되는 순간에도 창밖 풍경은 바뀌지 않는다는 게, 이상하게 오래 남았다.", "Before the notice I looked out the window a moment. Outside was like any other day. That the view doesn't change even as you become a tool — that stayed with me, strangely long."],
+  "CA4-C005|left":["인계서에 서명했다. 단말에서 내 이름 옆에 붙어 있던 지휘관이라는 세 글자가 사라졌다.", "I signed the handover. The word Commander disappeared from beside my name."],
+  "CA4-C005|right":["근무자 명단을 천천히 읽었다. 마지막 이름까지 읽고 나서야 인계서에 서명했다.", "I read the roster slowly. Only after the last name did I sign the handover."],
   "CA4-G005|left":["이제 그것만으로 충분하다고 느꼈다. 더 큰 증거도, 허락도 필요 없었다. 눈을 뜬 사람은 다시 감는 법을 잊는다 — 나는 깨어난 채로 여기까지 왔다.", "I felt that it was enough now, that alone. No larger proof, no permission needed. Someone who has woken forgets how to close their eyes again — I came this far awake."],
   "CA4-G005|right":["아직 확신할 수 없다고 되뇌면서도, 발은 이미 각성의 편에 서 있었다. 확신은 나중에 왔다. 옳은 방향은 대개, 확신보다 한 발 앞서 걷는다.", "Even as I told myself I couldn't be sure yet, my feet were already on the side of the awakening. The certainty came later. The right direction, more often than not, walks a step ahead of certainty."],
   "CA4-R005|left":["나는 그냥 걷기 시작했다. 명령도 허락도 없이. 조용히 사라지는 것이 우리가 택한 자유였고, 아무도 그 뒷모습을 기록하지 않았다.", "I simply started walking. No orders, no permission. To vanish quietly was the freedom we chose, and no one recorded the backs of us leaving."],
@@ -387,6 +396,7 @@ var ACT2_ORDER_MEMO={
   'A2-TRIAGE-01|right':["내일 새벽 교대조가 직접 확인하게 했다. 그때까지 복귀 대장을 결재할 수는 없다.","I instructed the dawn relief team to verify the patrol in person. The return entry will remain unsigned until then."]
 };
 function journalChoiceMemo(entry){
+  if(entry.dutyScene)return null;
   var key=entry.id+'|'+(entry.d||'');
   return (entry.edition===LateOrderRecords.edition||entry.edition===LateCrisis.edition)?null:entry.edition===Act2Orders.edition?ACT2_ORDER_MEMO[key]:MEMO_BY_CHOICE[key];
 }
@@ -430,6 +440,75 @@ function openJournalMoodPreview(){
   root.render(h(JournalMoodPreview,{onClose:close}));
 }
 
+// Personal recollection is available from the outset. Evidence always belongs to the current run.
+function commanderRecordPages(logs,en,history){
+  function has(id){return logs.indexOf(id)>=0}
+  function either(a,b){return has(a)||has(b)}
+  function L(ko,eng){return en?eng:ko}
+  var pages=[
+    {tab:L('강원도 사건','Gangwon'),title:L('박상훈 중위의 마지막 보고','Lieutenant Park’s last report'),body:L(
+      '“주변 감지되는 변이체 없음. 포인트 확보 완료. 이상.”\n\n박상훈 중위의 마지막 무전이었다. 평소와 다를 게 없었다. 그 뒤로 아무리 불러도 응답이 없었다.\n\n그때 나는 육군 특전사 대위였다. 강원도 동부의 수색 지점에 도착했을 때, 박 중위가 이끌던 분대는 이미 사라지고 없었다. 한동혁 일병도 그 분대에 있었다.\n\n우리는 일대를 수색했다. 살아 있는 사람도, 시신도 찾지 못했다.\n\n지금도 그 보고를 떠올리면 다음 무전이 올 것만 같다.',
+      '“No aberrants detected nearby. Point secured. Over.”\n\nThat was Lieutenant Park Sang-hun’s last transmission. He sounded just like he always did. After that, no one answered our calls.\n\nI was a captain in the Army Special Warfare Command. By the time I reached the search point in eastern Gangwon, Park’s squad had vanished. Private Han Dong-hyeok was with them.\n\nWe searched the area. No survivors. No bodies.\n\nEven now, when I hear that report in my head, I find myself waiting for the next call.')},
+    {tab:L('전역 경위','Discharge'),title:L('오른쪽 눈썹 위의 흉터','The scar above my right eyebrow'),body:L(
+      '수색을 마치고 돌아왔을 때였다. 다국적 작전팀에 닉 포스터라는 자가 있었다. 한국군이 무능하다며 비웃더니 실종된 대원들까지 조롱했다.\n\n내가 먼저 주먹을 날렸다. 오른쪽 눈썹 위가 찢어진 것도 그때다.\n\n그 일로 군법회의에 넘겨져 불명예 전역했다.\n\n지금도 그 말만 생각하면 화가 난다. 그래도 그날 포스터를 때린 건 나였다. 그 책임까지 그자한테 돌릴 순 없다.',
+      'We’d just come back from the search. A man on the multinational team, Nick Foster, started in on how incompetent the Korean military was. Then he made a joke about the missing men.\n\nI threw the first punch. That’s how I got the cut above my right eyebrow.\n\nI was court-martialed and dishonorably discharged.\n\nI still get angry when I think of what he said. But I hit him. That part’s on me.')},
+    {tab:L('부임 이후','My post'),title:L('내가 이 자리를 맡은 이유','Why I took this post'),body:L(
+      '군을 떠나고도 박 중위의 마지막 보고가 귀에서 떠나질 않았다.\n\n정부에서 한국지부를 맡아 달라고 했을 때, 내가 먼저 물어본 건 여기서 강원도 작전 기록을 볼 수 있느냐는 거였다.\n\n그날 내가 미처 보지 못한 게 있을지 모른다. 직접 확인할 기회가 생겨서 이 자리를 맡았다.',
+      'After I left the service, I kept hearing Park’s last report.\n\nWhen the government offered me command of the Korea Branch, my first question was whether I could read the Gangwon files here.\n\nMaybe there was something I’d missed that day. I took the job for a chance to look for myself.')}
+  ];
+  var notes=[];
+  if(has('LOG-LJC-REC-REQUEST'))notes.push(L('특재사에 사후 보고서와 교신 원본을 열람하고 싶다고 요청했다.','I asked SDAC for the after-action report and the original radio recording.'));
+  else if(has('LOG-LJC-REC-LOCAL'))notes.push(L('정보분석실에 지부에서 열람할 수 있는 자료부터 찾아 달라고 했다.','I asked Intelligence to check what we could read here at the branch.'));
+  var transcript=either('LOG-LJC-REC-TRANSCRIPT-PRIVATE','LOG-LJC-REC-TRANSCRIPT-SHARED');
+  if(transcript){
+    notes.push(L('교신 전사본을 읽었다. 종이에 옮겨 놓으니 박 중위의 마지막 보고는 한 줄이었다. 음성 원본은 아직 들을 수 없다.','I read the transcript. On paper, Park’s last report fits on a single line. The recording still requires separate clearance.'));
+  }
+  if(either('LOG-LJC-REC-FIELD-PRIVATE','LOG-LJC-REC-FIELD-SHARED')||has('LOG-LJC-REC-TALK')){
+    notes.push(L('강도윤도 그 작전에 나갔다. 나와는 다른 팀이었다. 그가 직접 본 일과 박 중위의 분대에 무슨 일이 있었는지는 구분해야 한다.','Kang Do-yun was on a different team in the same operation. I need to keep what he saw separate from what happened to Park’s squad.'));
+  }else if(!transcript&&(either('LOG-LJC-REC-SDAC-EXT','LOG-LJC-REC-SDAC-FILE')||either('LOG-LJC-REC-LOCAL-EXT','LOG-LJC-REC-LOCAL-FILE'))){
+    notes.push(L('보고서에는 연락이 끊겼고 수색에 성과가 없었다고 적혀 있었다. 내가 알고 싶은 건 그사이에 무슨 일이 있었느냐다.','The report covers the loss of contact and the fruitless search. What I want to know is what happened in between.'));
+  }
+  if(has('LOG-M002-VOICES')){
+    notes.push(L('C-14에서 한동혁 일병의 목소리를 들었다. 그놈이 박 중위의 마지막 무전까지 그대로 흉내 냈다.','I heard Han Dong-hyeok’s voice at C-14. The creature even repeated Park’s last report.')+' '+(has('LOG-M002-VOICE-MATCH')?
+      L('두 사람의 음성 패턴이 기록과 일치했다. 그날 습격한 개체가 맞는지, 두 사람이 살아 있는지는 여전히 모른다.','Both voice patterns matched the records. I still can’t identify the attacker or say whether either man survived.'):
+      L('목소리가 낯익다는 것만으로 그날의 개체를 알아볼 수도, 두 사람이 살아 있다고 말할 수도 없다.','Recognizing their voices doesn’t tell me which creature attacked them or whether they survived.')));
+  }else if(has('LOG-ME01-GANGWON-VOICE'))notes.push(L('남측 게이트에서 박 중위의 무전과 비슷한 말을 들었다. 그날의 사건과 관련이 있는지는 아직 모른다.','I heard a phrase like Park’s last report at the south gate. I don’t yet know if there’s a connection.'));
+  if(has('LOG-SHELL-REVIEW-ACK'))notes.push(L('특재사에서 회신이 왔다. 우리가 보낸 현장 보고를 강원 동부 작전 재조사 기록에 넣었다고 한다. 음성 원본과 작전일지는 아직 심사 중이다.','SDAC wrote back. Our field report is now part of the investigation. The original audio and unit logs are still under review.'));
+  else if(has('LOG-SHELL-REVIEW-SDAC'))notes.push(L('대조 결과를 특재사로 보냈다. 사건을 다시 조사해 달라고 요청했다.','I sent the comparison to SDAC and asked them to reopen the case.'));
+  else if(has('LOG-SHELL-REVIEW-LOCAL'))notes.push(L('대조 결과는 내 자료함에 두었다. 이번에는 재조사를 요청하지 않았다.','I filed the comparison here without requesting a new investigation.'));
+  if(has('LOG-080'))notes.push(L('베버가 가져온 해안 방벽 자료에는 프로메테우스가 우리를 도운 흔적이 있었다. 그 자료가 강원도에서 무슨 일이 있었는지까지 말해 주진 않는다.','Weber’s coastal barrier records show signs of help from Prometheus. They don’t tell me what happened in Gangwon.'));
+  if(has('LOG-FOSTER-CASE'))notes.push(L('포스터가 한국 측 요원을 미끼로 쓴 정황이 나왔다. 박 중위의 분대가 실종된 작전과는 별개의 일이다.','The file suggests Foster used a Korean operative as bait on a separate operation from the one where Park’s squad disappeared.'));
+  if(has('LOG-081-INTEL'))notes.push(L('포스터가 건넨 자료를 검증했다. 전송 시각까지 맞았다. 그자를 용서하지 않고도 이 자료를 쓸 수는 있다.','We checked Foster’s data. I can use it and still hold him to account for what he said.'));
+  else if(has('LOG-081-DATA'))notes.push(L('포스터의 자료를 받았다. 전송 기록부터 대조해 봐야겠다.','I accepted Foster’s data. I’ll start by checking the transmission logs.'));
+  else if(has('LOG-081')&&(history||[]).some(function(e){return e&&e.t==='card'&&e.id==='C-249'&&e.d==='right'})){
+    notes.push(L('포스터가 내민 태블릿을 돌려보냈다. 해안 방벽 자료가 어디로 갔는지 궁금하지만, 그자가 가져온 기록을 받아들일 수는 없었다.','I turned down Foster’s tablet. I still want to know where the barrier files went, but I couldn’t take his word for it.'));
+  }else if(has('LOG-081'))notes.push(L('닉 포스터와 다시 연락이 닿았다. 이번에는 그가 무슨 근거로 그런 말을 하는지부터 들어 볼 생각이다.','I’m back in touch with Nick Foster. This time I want to hear what evidence he has.'));
+  if(notes.length)pages[2].body+='\n\n'+L('지부에서 확인한 일','Notes from the branch')+'\n\n'+notes.join('\n\n');
+  return pages;
+}
+
+function CommanderRecordLink(p){
+  return h('button',{type:'button',className:'vw-row vw-row-entry commander-record-link',onClick:p.open},
+    h('span',{className:'vw-row-name'},p.en?'Lee’s notes · Gangwon and my discharge':'이중철의 개인 기록 · 강원도 사건과 전역'),
+    h('span',{'aria-hidden':true},'→'));
+}
+function CommanderRecord(p){
+  var s=useState(0),idx=s[0],setIdx=s[1],pages=commanderRecordPages(p.logs,p.en,Journal.read());
+  return h('div',{className:'screen vw-screen commander-record',key:idx},
+    h('div',{className:'vw-wrap'},
+      h('div',{className:'vw-panel'},
+        h('div',{className:'vw-panel-h'},p.en?'LEE JUNG-CHEOL · PRIVATE':'이중철 · 개인 기록',h('span',null,'PILEHEAD')),
+        h('div',{className:'vw-tabs'},pages.map(function(page,i){
+          return h('button',{type:'button',key:i,className:'vw-tab'+(idx===i?' active':''),'aria-pressed':idx===i,onClick:function(){setIdx(i)}},page.tab);
+        })),
+        h('div',{className:'vw-detail-title'},pages[idx].title),
+        h('div',{className:'vw-detail-body'},pages[idx].body)),
+      h('div',{className:'vw-buttons'},
+        h('button',{type:'button',className:'btn',onClick:p.back},p.en?'← Back':'← 돌아가기'),
+        idx<2&&h('button',{type:'button',className:'btn bf-enter',onClick:function(){setIdx(idx+1)}},pages[idx+1].tab+' →'),
+        h('button',{type:'button',className:'btn',onClick:p.close},p.en?'Close':'닫기'))));
+}
+
 function CommanderJournal(p){
   var locale=(window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())||'ko';
   var isEn=locale==='en';
@@ -452,7 +531,8 @@ function CommanderJournal(p){
         var rt=FirstDuty.result(e.edition,e.d)||
           (e.edition===e.id&&typeof SDAC!=='undefined'&&SDAC.result(e.edition,e.d))||
           Journal.orderText(e,isEn);
-        return rt?('· '+rt):null;
+        var topic=SessionStories.title(e.id,isEn);
+        return rt?('· '+(topic?'['+topic+'] ':'')+rt):null;
       }
       if(e.t==='log'){
         var ld=(typeof ORACLE_LOGS!=='undefined')?ORACLE_LOGS.filter(function(l){return l.id===e.id})[0]:null;

@@ -685,7 +685,7 @@ function DayObjective(p){
   var weakSub=weakStats.length?((isEn?'Weak metric trending down: ':'주의 지표: ')+weakStats.map(function(k){return statNames[k]}).join(', ')):'';
   // 첫날 목표 고정: 간부진 4인 첫 면담이 끝나기 전에는 스탯 권고가 목표를 덮어쓰지 않는다
   // (day 1 시작 평가 40이 권고선(≤40)에 걸려 스와이프마다 목표가 바뀌는 문제 방지).
-  // 서하은은 LOG-050(사망 분기 대체 기록)도 면담 완료로 인정 — app-logic introsDone과 동일 규칙.
+  // 서하은은 LOG-050(전출 기록)도 면담 완료로 인정 — app-logic introsDone과 동일 규칙.
   var introSets=[['LOG-INTRO-SH','LOG-050'],['LOG-INTRO-KD'],['LOG-INTRO-YS'],['LOG-INTRO-IJ']];
   var introN=introSets.filter(function(ids){return ids.some(function(id){return logs.indexOf(id)>=0})}).length;
   var introPending=act===1&&day<=3&&introN<4;
@@ -710,7 +710,7 @@ function DayObjective(p){
     sub=isEn?'Review the records on the investigation table.':'조사테이블에서 수집한 자료를 확인하세요.';
   }
   // 연구 콘솔 미개방 안내 — 조사테이블 개방 후 day 12+, 윤세진 소개 완료, 연구탭 아직 미개방 (임재혁 조사테이블 안내와 동일 방식)
-  if(!critical.length&&day>=12&&logs.indexOf('LOG-EV-UNLOCK')>=0&&logs.indexOf('LOG-INTRO-YS')>=0&&logs.indexOf('LOG-RES-OPEN')<0){
+  if(!critical.length&&day>=12&&logs.indexOf('LOG-EV-UNLOCK')>=0&&logs.indexOf('LOG-INTRO-YS')>=0&&logs.indexOf('LOG-RES-OPEN')<0&&!isOfficerAbsent('sejin',logs)){
     sub=isEn?'Open the research console through Yoon Se-jin\'s evening chat.':'윤세진 이브닝 챗에서 연구 콘솔을 여세요.';
   }
   if(act>=3&&logs.indexOf('LOG-EV-UNLOCK')>=0)sub=B3Briefing.status(logs,isEn)||sub;
@@ -802,7 +802,8 @@ function CardC(p){
   var timerTotal=resolveVal(card.timer)||0;
   // 자동화 승인(LOG-AUTO-ON) 상태면 자체 타이머 없는 카드에도 자동 타이머 주입.
   var AUTO_TIMER=8;
-  var effTimer=timerTotal||(p.autoComply&&!card.mailFollowup?AUTO_TIMER:0);
+  var manualOrder=p.autoComply&&!timerTotal&&requiresCommanderInput(card);
+  var effTimer=timerTotal||(p.autoComply&&!manualOrder&&!card.mailFollowup?AUTO_TIMER:0);
   var autoInjected=!timerTotal&&effTimer>0;
   // 만료 시 자동 스와이프 방향 — ORACLE 순응(=GI 이득 큰) 쪽.
   var complyDir=((card.right&&resolveVal(card.right.g))||0)>=((card.left&&resolveVal(card.left.g))||0)?'right':'left';
@@ -811,6 +812,9 @@ function CardC(p){
   else cardLoc=SDAC.cardCopy(p,cardLoc);
   var absent=function(key){return isOfficerAbsent(key,p.logs)};
   var enCard=getLocale()==='en';
+  var orderTitle=card.id==='CA4-C004'?(enCard?'Assessment':'근무 평가 확인'):
+    card.id==='CA4-C005'?(enCard?'Handover':'지휘권 인계 서명'):
+    card.id==='A4-COMPLY-03'?(enCard?'Final signature':'지휘권 이관 동의'):'';
   var fieldCopy=FieldReports.cardCopy(card,p.logs||[],enCard);
   if(fieldCopy)cardLoc=Object.assign({},cardLoc,fieldCopy);
   var briefing=B3Briefing.card(card.id,p.logs||[],enCard,p.day);
@@ -837,8 +841,23 @@ function CardC(p){
   var crisisCopy=LateCrisis.card(card.id,p.act,enCard);
   if(crisisCopy)cardLoc=Object.assign({},cardLoc,crisisCopy);
   var currentCopy=resolveVal((cardLoc&&cardLoc.msg)||card.msg);
-  var dutyFallback=LateCrisis.fallback(card.id,currentCopy,p.logs||[],enCard);
-  if(dutyFallback)cardLoc=Object.assign({},cardLoc,dutyFallback);
+  var dutyFallback=OfficerContinuity.view(card.id,p.logs,enCard,currentCopy)||LateCrisis.fallback(card.id,currentCopy,p.logs||[],enCard);
+  if(dutyFallback){
+    cardLoc=Object.assign({},cardLoc,dutyFallback);
+    if(dutyFallback.msg)currentCopy=dutyFallback.msg;
+  }
+  var caseFile=React.useMemo(function(){
+    return SessionStories.view(card.id,p.day,p.logs||[],enCard,currentCopy);
+  },[card.id,p.day,p.logs,enCard,currentCopy]);
+  if(caseFile&&caseFile.msg){
+    currentCopy=caseFile.msg;
+    cardLoc=Object.assign({},cardLoc,caseFile);
+  }
+  var reviewText=oracleReviewText(card.id,p.logs||[],enCard,currentCopy);
+  if(reviewText!==currentCopy){
+    currentCopy=reviewText;
+    cardLoc=Object.assign({},cardLoc,{msg:currentCopy});
+  }
   var incomingNote=SDACOps.incomingStory(p.sdac,card.id,p.day,enCard,p.logs||[]);
   if(!incomingNote)incomingNote=SDACMail.contextLine(p.sdac,card.id,p.day,enCard,p.logs||[]);
   var priorOrder=CommandScenes.check(card.id,p.day,enCard);
@@ -944,7 +963,8 @@ function CardC(p){
     if(inputBlocked.current||swipeDelay.current!==null)return;
     var branch=card[kdir];
     var replyKey=kdir==='left'?'leftReplyMsg':'rightReplyMsg';
-    var replyMsg=(cardLoc&&cardLoc[replyKey])||(branch&&branch.replyMsg);
+    var replyMsg=SessionStories.reply(card.id,kdir,enCard)||
+      (cardLoc&&cardLoc[replyKey])||(branch&&branch.replyMsg);
     if(replyMsg&&p.onReply){p.onReply(replyMsg)}
     setChosen(kdir);
     setChoiceCue(kdir);
@@ -1096,7 +1116,7 @@ function CardC(p){
       h('span',{className:'card-corner-node card-corner-node--br','aria-hidden':true}),
       specBg?h('div',{className:'card-img-bg'+(bgFeature?' is-feature':''),style:{backgroundImage:'url('+specBg+')'}}):h('div',{className:'card-default-wm','aria-hidden':true}),
       glitchOn&&h('div',{style:{background:'rgba(255,60,60,.08)',border:'1px solid rgba(255,60,60,.25)',padding:'3px 8px',fontFamily:"var(--font-ui)",fontSize:9,color:'#ff4444',letterSpacing:2,textAlign:'center',marginBottom:4,textTransform:'uppercase',animation:'glitchText 0.15s ease 3'}},'SYSTEM ERROR — UNREGISTERED PROTOCOL'),
-      h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):card.scheduledOnly?(card.speaker==='sdac'?SDAC.l('특재사 회신','SDAC RESPONSE'):SDAC.l('지부 운영 기록','BRANCH RECORD')):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
+      h('div',{className:'card-hdr'},h('span',{className:'card-hdr-l'},glitchOn?'ERR:0x8F2A':orderTitle?orderTitle:caseFile?caseFile.title+(caseFile.from?' · '+(enCard?'From D'+caseFile.from.day:'DAY '+caseFile.from.day+' 후속'):''):card.isFacilityProposal?tt('card.facilityExpansion',null,'시설 확장'):card.scheduledOnly?(card.speaker==='sdac'?SDAC.l('특재사 회신','SDAC RESPONSE'):SDAC.l('지부 운영 기록','BRANCH RECORD')):tt('card.oracleComm',null,'ORACLE 통신')),h('span',{className:'card-hdr-r'},glitchOn?'██████':manualOrder?(enCard?'Manual decision':'직접 결정'):tt('card.priority',{priority:plbl},'우선순위: '+plbl))),
       effTimer>0&&!chosen&&h('div',{className:'card-timer',style:{background:'rgba(255,60,60,.08)',border:'1px solid '+(remaining<=2?'rgba(255,60,60,.8)':'rgba(240,160,48,.4)'),padding:'4px 8px',fontFamily:"var(--font-ui)",fontSize:10,color:remaining<=2?'#ff4444':'#f0a030',letterSpacing:1.5,textAlign:'center',marginBottom:4,textTransform:'uppercase',display:'flex',alignItems:'center',gap:8}},
         h('span',{style:{flexShrink:0}},autoInjected?((window.TS_I18N&&window.TS_I18N.getLocale&&window.TS_I18N.getLocale())==='en'?'⚙ AUTO-COMPLY':'⚙ 자동 순응'):'⚠ AUTO-OVERRIDE'),
         h('span',{className:'card-timer-side'},complyDir==='left'?(enCard?'← LEFT':'← 왼쪽'):(enCard?'RIGHT →':'오른쪽 →')),
@@ -1142,6 +1162,7 @@ function CardC(p){
           else if(card.id==='RH-06'&&!absent('haeun'))voice='haeun';
           else voice=glitchOn?'glitch':'jungchul';
         }
+        if(dutyFallback&&dutyFallback.voice)voice=dutyFallback.voice;
         if(typeof resolveCardSpeaker==='function'){try{sp=resolveCardSpeaker(voice?{id:card.id,speaker:voice}:card,{act:p.act||1,trust:p.trust,logs:p.logs,glitch:!!glitchOn})}catch(e){}}
         if(!sp||!sp.img)return paras.map(function(para,pi){return renderPara(para,pi,pi===paras.length-1)});
         // 화자 행 = 통신 헤더: [포트레잇 | 이름|직책 + 식별코드 + 바코드 + 수신 메타].
@@ -1232,6 +1253,8 @@ function NewsReport3(p){
     if(type==='domestic'||s.indexOf('[국내]')===0||/^\[domestic\]/i.test(s)){dIdx++;return{tag:fu?'FOLLOW-UP':'DOMESTIC-0'+dIdx,text:body.replace('[국내] ','').replace(/^\[domestic\]\s*/i,''),gl:false,fu:fu}};
     return{tag:fu?'FOLLOW-UP':'INTEL-01',text:body,gl:false,fu:fu};
   };
+  var parkNote=ParkInquiry.daily(p.logs,p.day,locale==='en');
+  var caseNote=!parkNote&&SessionStories.daily(p.day,p.logs||[],locale==='en');
   var st=p.stats||{};var gi=p.gi||0;var act=p.act||1;
   var reportBody={fontFamily:"var(--font-ui)",fontSize:"var(--text-compact)",lineHeight:1.65,color:'rgba(var(--ui-rgb),.84)',letterSpacing:.15};
   var AP={
@@ -1304,6 +1327,9 @@ function NewsReport3(p){
           statBar('t',(st.t==null?50:st.t),tt('stats.t',null,'Trust')),
           statBar('o',(st.o==null?40:st.o),tt('stats.o',null,'Evaluation'))),
         h('div',{style:{fontFamily:"var(--font-ui)",fontSize:'var(--text-caption)',color:gi<0?'#f0a030':'rgba(var(--ui-rgb),.55)',marginTop:8,fontStyle:'italic'}},assess)),
+      (parkNote||caseNote)&&h('div',{className:parkNote?'park-inquiry-note':'session-case-note',style:{marginBottom:12,paddingBottom:10,borderBottom:'1px solid rgba(var(--ui-rgb),.13)'}},
+        h('div',{style:{fontFamily:"var(--font-ui)",fontSize:'var(--text-caption)',color:'rgba(var(--ui-rgb),.72)',marginBottom:6}},(locale==='en'?'[ COMMANDER’S NOTES · ':'[ 지휘관 메모 · ')+(caseNote?caseNote.title:(locale==='en'?'PARK SO-YOUNG':'박소영 분석관'))+' ]'),
+        h('div',{style:Object.assign({},reportBody,{color:'rgba(232,240,240,.93)'})},parkNote||caseNote.text)),
       (function(){
         var sitLines=typeof getSituationLines==='function'?getSituationLines(st,p.prevStats||null,act):[];
         if(sitLines.length===0)return null;
@@ -1343,8 +1369,12 @@ function GameOver(p){
     var endView=tc('endings',p.endId,null);
     if(endView)narr=Object.assign({},narr||{},endView);
   }
+  var memory=null;
   if(narr&&narr.run&&narr.narrative){
-    narr=Object.assign({},narr,{narrative:SDAC.ending(p.endId,sessionEndingLines(p.endId,narr.narrative,narr.run,getLocale()==='en'),narr.run.sdac,narr.run)});
+    var en=getLocale()==='en';
+    memory=EndingMemory.text(p.endId,narr.run.memory,en);
+    var finalLines=SDAC.ending(p.endId,sessionEndingLines(p.endId,narr.narrative,narr.run,en),narr.run.sdac,narr.run);
+    narr=Object.assign({},narr,{narrative:memory?[memory.now,''].concat(finalLines):finalLines});
   }
   var resultDay=(p.resultDay||(p.stats&&p.stats.day)||'?');
   // doGO has already counted a real session. Gallery previews do not increment it.
@@ -1380,7 +1410,12 @@ function GameOver(p){
   var body;
   if(isNarr){
     body=h('div',{className:'bf-panel'},
-      h('div',{className:'bf-panel-h'},'// FINAL TRANSMISSION',h('span',null,'SESSION #'+sessionNo)),
+      memory&&h('div',{className:'go-memory'},
+        IMG[memory.image]&&h('img',{className:'go-memory-still',src:IMG[memory.image],alt:'',
+          style:{objectPosition:CARD_STILL_FOCUS[memory.image]||'50% 50%'},onError:function(e){e.currentTarget.hidden=true}}),
+        h('div',{className:'go-memory-place'},h('span',null,'DAY '+String(memory.day).padStart(2,'0')),'　',memory.title),
+        h('div',{className:'go-memory-line'},memory.then)),
+      h('div',{className:'bf-panel-h'},'// FINAL TRANSMISSION',h('span',null,memory?'DAY '+resultDay:'SESSION #'+sessionNo)),
       h('div',{className:'go-narr'},narr.narrative.map(function(line,i){
         if(!line)return h('div',{key:i,className:'go-narr-space','aria-hidden':true});
         var split=line.indexOf('　');

@@ -347,6 +347,7 @@ window.TS_I18N.mergeUI('en', {
         doyunAlive:'Alive', doyunWounded:'Critical Wound', doyunMinorWound:'Minor Wound',
         jaehyukDefect:'ORACLE-Aligned', sejinDead:'Vital Signs Off', sejinResearch:'Research Active', sejinAnalysis:'Analyzing', sejinLight:'Weakness Found', jaehyeokJoint:'Joint Study',
         jaehyeokTech:'Technical Analysis', weberContact:'Contact Established', fosterInfo:'Intel Provided',
+        soyoungCut:'Access revocation ordered', soyoungAdmitted:'Park’s account', soyoungIntercepted:'Signal verified', soyoungWitness:'Foster’s claim', soyoungLetter:'Letter inquiry',
         soyoungExposed:'Identity Exposed', soyoungJoined:'Joined'
       }
     },

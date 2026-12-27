@@ -68,7 +68,8 @@ function getResultText(cardId, dir, applied) {
   var reply = (loc && loc[dir+'ReplyMsg']) || card[dir].replyMsg;
   if (reply && (!en || !_rtBadEnglishText(reply))) return applied ? null : reply;
 
-  var label = (loc && loc[dir+'Label']) || card[dir].label;
+  var label = (typeof SessionStories!=='undefined' && SessionStories.receipt(cardId,dir,en)) ||
+    (loc && loc[dir+'Label']) || card[dir].label;
   if (typeof label === 'function') label = label();
   if (!label || (en && _rtBadEnglishText(label))) return null;
   // A journal replay has no before/after pair. Never reconstruct it from nominal fx or disclose GI.

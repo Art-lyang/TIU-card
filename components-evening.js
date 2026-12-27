@@ -94,6 +94,11 @@ function localizeEveningResponse(ec,resp){
   }
   return {a:side(resp.a,loc.a),b:side(resp.b,loc.b)};
 }
+function eveningDayCap(key,tier){
+  // These contacts have no early chats. Keep the trust-specific lines, but use the full date window.
+  if(key==='soyoung'||key==='weber'||key==='foster')return 99;
+  return ({low:10,mid:24,high:99,bond:99})[tier]||99;
+}
 function isEveningContactUnavailableByLogs(c,logs){
   return !c||isOfficerAbsent(c.key,logs);
 }
@@ -128,8 +133,7 @@ function EveningChat(p){
   if(selChar){
     var ck=charKeyMap2[selChar.name]||'';
     var tier=(typeof getTrustTier==='function'&&ck)?getTrustTier(p.trust,ck):'mid';
-    var tierDayCap={low:10,mid:24,high:99,bond:99};
-    var dayCap=tierDayCap[tier]||99;
+    var dayCap=eveningDayCap(ck,tier);
     var sortByDay=function(a,b){return a.dayMin-b.dayMin};
     var introLog=INTRO_LOG_MAP[selChar.name];
     var introDone=introLog&&p.logs.indexOf(introLog)>=0;
@@ -186,7 +190,7 @@ function EveningChat(p){
     if(isEveningContactDisabled(c))return;
     setSelChar(c);if(p.onChat)p.onChat(c.name);
     var ck2=charKeyMap2[c.name]||'';var tier2=(typeof getTrustTier==='function'&&ck2)?getTrustTier(p.trust,ck2):'mid';
-    var dayCap2=({low:10,mid:24,high:99,bond:99})[tier2]||99;
+    var dayCap2=eveningDayCap(ck2,tier2);
     var sortD=function(a,b){return a.dayMin-b.dayMin};
     var il2=INTRO_LOG_MAP[c.name];var id2=il2&&p.logs.indexOf(il2)>=0;var si2=function(ec){return!(id2&&ec.dayMin===1&&ec.act.indexOf(1)>=0)};
     var ec2=function(ec){if(!ec.condFn)return true;try{return ec.condFn({logs:p.logs,trust:p.trust,facility:p.facility,day:p.day,act:p.act,gi:p.gi})}catch(e){return true}};
@@ -282,7 +286,10 @@ var EveningStory=(function(){
     if((intro&&!has(intro)&&p.act<2)||isOfficerAbsent(c.key,logs))return false;
     if(c.key==='weber')return has('LOG-080')&&p.act>=4&&p.day>=29;
     if(c.key==='foster')return p.day>=27&&p.act>=3&&(has('LOG-081')||has('LOG-080'));
-    if(c.key==='soyoung')return has('LOG-082')&&has('LOG-INTRO-SY')&&p.act>=4&&p.day>=29;
+    // Legacy saves can have a completed inquiry but no introductory scene.
+    // Do not award an unseen interview or replay one after a confrontation.
+    if(c.key==='soyoung')return has('LOG-082')&&p.act>=4&&p.day>=29&&
+      (has('LOG-INTRO-SY')||has('LOG-083-WATCH')||has('LOG-083-PURSUE'));
     return true;
   }
   function baseKey(ec){return ec.char+'_'+ec.act[0]+'_'+ec.dayMin+'-'+ec.dayMax}
@@ -356,7 +363,7 @@ function EveningChat2(p){
     [LH('신뢰','TRUST'),LH('응답 선택에 따라 그 간부의 신뢰가 오르내립니다. 신뢰는 인물 사건과 엔딩 분기에 영향을 줍니다.','Your replies raise or lower that officer\'s trust. Trust shapes personal arcs and ending branches.')],
     [LH('단서','LEADS'),LH('특정 대화에서 조사테이블·연구 콘솔이 해금되고, 새 기록과 증거가 열립니다.','Certain conversations unlock the evidence table and research console, plus new records.')],
     [LH('조합','COMBINE'),LH('증거 조합은 야간 통신에서만 가능합니다. 아래 [조사 테이블 — 증거 조합] 버튼을 눌러 [증거 조합] 탭에서 증거 여러 개를 선택해 교차 분석하세요. 보드/목록 보기 전환도 가능합니다.','Evidence can only be combined during night comms. Tap the EVIDENCE TABLE button below, then pick multiple records in the COMBINE tab for cross-analysis. Board/list views are toggleable.')],
-    [LH('건너뛰기','SKIP'),LH('대화를 건너뛰면 다음 날로 넘어갑니다. 그날의 신뢰 기회는 사라집니다.','Skipping moves to the next day — that night\'s trust opportunity is lost.')]
+    [LH('건너뛰기','SKIP'),LH('대화를 건너뛰면 오늘 밤 간부와 신뢰를 쌓을 기회를 놓칩니다.','Skipping the conversation costs you tonight’s chance to build trust with an officer.')]
   ];
   var chars=EveningStory.contacts,INTRO_LOG_BY_CONTACT_KEY=EveningStory.intros;
   var available=chars.filter(function(c){return EveningStory.available(c,p)});
@@ -420,6 +427,14 @@ function EveningChat2(p){
     var response=typeof getEveningResponse==='function'?getEveningResponse(chat,atContact):null;
     var body=localizeChatLines(chat,adjusted);
     var update=eveningWoundUpdate(chat,atContact,p.logs);
+    if(chat.responseKey==='foster_early_27-30'&&ecUsed(chat)){
+      // Same contact key, same consequences. A call back is initiated by Lee.
+      var en=locale==='en',again=localizeEveningResponse(chat,response);
+      return {lines:en?['Commander Lee? I thought you said we were done.','I still have the transfer record. If you want to see it, I’ll bring it myself.']:
+        ['지휘관님? 지난번엔 다시 볼 일 없다고 하시더니, 마음이 바뀌셨습니까?','전송 기록은 아직 제가 갖고 있습니다. 직접 보시겠다면 가져가죠.'],
+        resp:{a:Object.assign({},again.a,{label:en?'Bring the record. Just the facts.':'그 기록을 보겠네. 어디서 만날까?',reply:en?'I’ll send the location over this channel.':'이 회선으로 접선 장소를 보내겠습니다.'}),
+          b:Object.assign({},again.b,{label:en?'Keep it. We’re done for now.':'아직은 아니야. 기록은 갖고 있게.',reply:en?'Understood. You know how to reach me.':'알겠습니다. 필요하면 이쪽으로 연락하십시오.'})}};
+    }
     var follow=B3Briefing.evening(chat.responseKey,p.cooldowns,locale==='en',response);
     return {lines:update.concat(follow?follow.lines:body),resp:follow?follow.resp:localizeEveningResponse(chat,response)};
   },[chat,locale,p.cooldowns]);
@@ -461,7 +476,7 @@ function EveningChat2(p){
     var pending=storyCalls(c);
     if(pending.length)return pending[0];
     var ck2=charKeyMap2[c.name]||'';var tier2=(typeof getTrustTier==='function'&&ck2)?getTrustTier(p.trust,ck2):'mid';
-    var dayCap2=({low:10,mid:24,high:99,bond:99})[tier2]||99;
+    var dayCap2=eveningDayCap(ck2,tier2);
     var sortD=function(a,b){return a.dayMin-b.dayMin};
     var il2=INTRO_LOG_MAP[c.name];var id2=il2&&p.logs.indexOf(il2)>=0;var si2=function(ec){return!(id2&&ec.dayMin===1&&ec.act.indexOf(1)>=0)};
     var ec2=function(ec){if(!ec.condFn)return true;try{return ec.condFn(eveningContext())}catch(e){return true}};
@@ -548,7 +563,7 @@ function EveningChat2(p){
     setShowSkipConfirm(false);
   };
   var closing=showSkipConfirm&&p.resolveEvening?p.resolveEvening():null;
-  var chooseOrder=!!(closing&&closing.routes&&closing.routes.length>1&&!selChar&&!inputCovered);
+  var chooseOrder=!!(closing&&(closing.handover||(closing.routes&&closing.routes.length>1))&&!selChar&&!inputCovered);
   useEffect(function(){
     if(chooseOrder)return;
     var onKey=function(e){
@@ -589,8 +604,9 @@ function EveningChat2(p){
   var signedOff=visit.finished&&contact&&visit.chatKey&&INTRO_LOG_MAP[contact.name]&&
     EVENING_CHATS.some(function(ec){return ec.char===contact.name&&ecKey(ec)===visit.chatKey});
   var note=orders&&!selChar?FinalOrders.evening(orders,p.act,reportDay,signedOff?contact.key:null,locale==='en'):'';
+  if(orders&&!note&&!selChar&&!signedOff)note=FinalOrders.followUp(orders.command,p.act,reportDay,locale==='en');
   if(chooseOrder)return h(LastOrderPanel,{
-    day:reportDay,routes:closing.routes,context:finalOrderContext(closing.routes,closing.logs,reportDay),
+    day:reportDay,routes:closing.routes,handover:closing.handover,context:finalOrderContext(closing.routes,closing.logs,reportDay),
     unread:hasPendingDebrief||hasPendingStory||hasUnreadIncoming,progress:visit.lastOrder,
     save:function(next){
       var state=Object.assign({},visitRef.current,{lastOrder:next});
@@ -603,23 +619,32 @@ function EveningChat2(p){
     },
     commit:p.onDone
   });
+  var callFinished=Object.keys(doneToday).length>0;
   var nightWarning='',nightCue=endingNightCue(closing,locale==='en');
+  var transfer=closing&&closing.ending==='A',expiry=closing&&closing.ending==='TIME_UP';
+  var closingLabel=transfer?(orders&&orders.command.signed?
+    LH('지휘권을 넘긴다','Complete handover'):LH('종료 통보 확인','Acknowledge notice')):
+    expiry?LH('마지막 보고 마감','Close final report'):'';
   if(orders&&closing&&closing.ending)nightCue=FinalOrders.closing(closing.ending,orders,locale==='en')||nightCue;
   if(closing&&(closing.ending||closing.go)){
     nightWarning=closing.ending==='TIME_UP'
-      ?(locale==='en'?'Your assignment expires when you close this final report.':'파견 마지막 날입니다. 이 보고를 마감하면 임기가 끝납니다.')
+      ?(locale==='en'?'This is the last day of your assignment.':'오늘이 파견 마지막 날입니다.')
       :(locale==='en'?'Closing this report will end your command.':'이 보고를 마감하면 지휘가 종료됩니다.');
   }
+  if(transfer)nightWarning=orders&&orders.command.signed?
+    LH('야간 통신을 마치면 서명한 대로 지휘권을 넘깁니다.','Closing night comms completes the transfer you signed.'):
+    LH('근무 평가에 따라 지휘 권한이 종료됩니다. 별도의 서명은 필요하지 않습니다.','Your final assessment ends your command. No signature is required.');
   if(!selChar)return h(React.Fragment,null,
     h('div',{className:'screen',inert:p.modalActive?'':undefined},
       h('div',{className:'title-frame'},h('span',null,'ORACLE // EVENING')),
       h('span',{style:{position:'absolute',right:14,top:'max(10px, env(safe-area-inset-top))',zIndex:5}},h(RlabHelpButton,{onClick:help.show,title:LH('야간 통신 안내','Night comms guide')})),
       h(RlabHelpOverlay,{open:help.open,onClose:help.close,title:LH('야간 통신 안내','NIGHT COMMS'),ok:LH('확인','GOT IT'),rows:helpRows}),
       h('div',{style:{fontFamily:"var(--font-ui)",fontSize:16,color:'rgba(var(--ui-rgb),.9)',textAlign:'center',margin:'12px 0 4px',letterSpacing:1}},'DAY '+Math.max(1,(p.day||1)-1)+' '+tt('evening.dayEnd',null,'END')),
-      h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.6)',textAlign:'center',marginBottom:note?8:20}},tt('evening.selectChar',null,'You can speak with one senior officer.')),
+      h('div',{style:{fontSize:13,color:'rgba(var(--ui-rgb),.6)',textAlign:'center',marginBottom:note?8:20}},callFinished?
+        LH('오늘 밤 대화를 마쳤습니다.','You’ve finished tonight’s conversation.'):tt('evening.selectChar',null,'You can speak with one senior officer.')),
       note&&h('div',{className:'evening-command-note','aria-live':'polite'},
         h('span',null,note.indexOf('　')>=0?LH('교신 끝에','SIGN-OFF'):LH('이중철','LEE')),note),
-      !showSkipConfirm&&h('button',{className:'btn',style:{display:'block',order:20,margin:'18px auto 0',fontSize:11,padding:'8px 20px',opacity:Object.keys(doneToday).length>0?0.85:0.5},onClick:function(){setShowSkipConfirm(true)}},'[ '+(Object.keys(doneToday).length>0?tt('evening.proceedNextDay',null,'다음 DAY 진행'):tt('evening.skip',null,'SKIP'))+' ]'),
+      !showSkipConfirm&&h('button',{className:'btn',style:{display:'block',order:20,margin:'18px auto 0',fontSize:11,padding:'8px 20px',opacity:callFinished?0.85:0.5},onClick:function(){setShowSkipConfirm(true)}},'[ '+(callFinished?(p.act===4?LH('야간 통신 종료','End night comms'):tt('evening.proceedNextDay',null,'다음 DAY 진행')):tt('evening.skip',null,'SKIP'))+' ]'),
       h(FactionRelationPanel,{logs:p.logs,gi:p.gi}),
       p.onOpenTerminal&&h(SDACCommandButton,{day:reportDay,sdac:p.sdac,logs:p.logs,
         disabled:!!(inputCovered||showSkipConfirm),onOpen:p.onOpenTerminal}),
@@ -639,16 +664,23 @@ function EveningChat2(p){
             h('div',{className:'evening-contact-name',style:{color:'rgba(255,255,255,.5)'}},localizeCharName(c)),
             h('div',{className:'evening-contact-role',style:{color:'rgba(255,90,90,.62)',fontFamily:"var(--font-ui)"}},tt('evening.channelLost',null,'// 채널 응답 없음')))})),
       evidenceUnlocked&&h('button',{className:'btn evening-evidence-open',onClick:function(){if(p.onOpenEvidence)p.onOpenEvidence()},style:{display:'block',margin:'16px auto 0',fontSize:12,padding:'10px 24px',letterSpacing:1.5}},tt('evening.openEvidence',null,'▸ 조사 테이블 — 증거 조합')),
-      Object.keys(doneToday).length>0&&h('div',{className:'evening-complete-note'},evidenceUnlocked?tt('evening.completeNote',null,'오늘 대화를 완료했습니다. 조사테이블을 확인한 뒤 다음 DAY로 진행할 수 있습니다.'):tt('evening.completeNoteNoEvidence',null,'오늘 대화를 완료했습니다. 다음 DAY로 진행할 수 있습니다.'))),
+      callFinished&&evidenceUnlocked&&p.onOpenEvidence&&h('div',{className:'evening-complete-note'},
+        LH('통신을 마치기 전까지 조사 테이블을 이용할 수 있습니다.','The evidence table is available until you close night comms.'))),
     showSkipConfirm&&h('div',{style:{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,.5)',zIndex:9998},onClick:function(){setShowSkipConfirm(false)}}),
     showSkipConfirm&&h('div',{style:{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',zIndex:9999,maxWidth:320,maxHeight:'92dvh',overflowY:'auto',width:'90%',boxSizing:'border-box',border:'1px solid rgba(var(--ui-rgb),.25)',background:'rgba(3,7,8,.98)',borderRadius:4,padding:'18px 20px',textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,.6)'}},
       nightCue&&h('div',{className:'evening-final-cue'},nightCue),
       nightWarning&&h('div',{role:'alert',className:'evening-final-notice',style:{fontSize:14,color:'#ffc36b',lineHeight:1.6,marginBottom:10}},nightWarning),
       h('div',{style:{fontSize:13,color:'var(--ui-text)',lineHeight:1.6,marginBottom:14}},
+        closingLabel?((hasPendingDebrief||hasPendingStory||hasUnreadIncoming)?
+          LH('아직 확인하지 않은 보고나 연락이 있습니다. 계속하면 이번 회차가 끝납니다.','You have unread reports or messages. Continuing ends the session.'):
+          LH('계속하면 이번 회차가 끝납니다.','Continuing ends the session.')):
         (hasUnreadIncoming||Object.keys(doneToday).length)?LH('오늘 야간 통신을 종료할까요?','End tonight’s communications?'):tt('evening.skipConfirm',null,'Skip tonight\'s conversation?')),
       hasUnreadIncoming&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('미처리 보고·전문 및 협의는 다음 근무일에도 직통 단말에 남습니다. 회신 기한은 계속 경과합니다.','Pending reports, dispatches and briefings remain in the command terminal. Reply deadlines continue to advance.')),
       hasPendingDebrief&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('미확인 임무 보고는 다음 야간 통신에도 남습니다.','Unread mission debriefs remain available on later nights.')),
       hasPendingStory&&!nightWarning&&h('div',{className:'sd-unread-note'},LH('남은 연계 대화는 이후 조건이 유지되는 동안 확인할 수 있습니다.','Pending story calls stay available while their prerequisites still hold.')),
+      closingLabel?h('div',{className:'last-order-actions'},
+        h('button',{className:'btn btn-amber last-order-commit',type:'button',onClick:p.onDone},closingLabel),
+        h('button',{className:'btn last-order-back',type:'button',onClick:function(){setShowSkipConfirm(false)}},LH('야간 통신으로 돌아간다','Return to night comms'))):
       h('div',{style:{display:'flex',gap:10,justifyContent:'center'}},
         h('button',{className:'btn',style:{fontSize:11,padding:'8px 20px',opacity:0.7},onClick:function(){setShowSkipConfirm(false)}},tt('common.cancel',null,'Cancel')),
         h('button',{className:'btn btn-amber',style:{fontSize:11,padding:'8px 20px'},onClick:p.onDone},tt('common.confirm',null,'Confirm')))));

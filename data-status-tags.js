@@ -58,7 +58,11 @@ var CHAR_STATUS_TAGS={
     {char:'임재혁',log:'LOG-RES-001',key:'statusTags.character.special.jaehyeokTech',label:'기술 분석',cls:'ctag-special'},
     {char:'마르쿠스 베버',log:'LOG-080',key:'statusTags.character.special.weberContact',label:'접촉 성공',cls:'ctag-special'},
     {char:'닉 포스터',log:'LOG-081',key:'statusTags.character.special.fosterInfo',label:'정보 제공',cls:'ctag-special'},
-    {char:'박소영',log:'LOG-083',key:'statusTags.character.special.soyoungExposed',label:'정체 발각',cls:'ctag-danger'},
+    {char:'박소영',log:'LOG-SY-CUT',key:'statusTags.character.special.soyoungCut',label:'권한 회수 지시',cls:'ctag-danger'},
+    {char:'박소영',log:'ONCE-CS-016',key:'statusTags.character.special.soyoungAdmitted',label:'본인 진술',cls:'ctag-danger'},
+    {char:'박소영',log:'ONCE-CS-017',key:'statusTags.character.special.soyoungIntercepted',label:'교신 확인',cls:'ctag-danger'},
+    {char:'박소영',log:'LOG-083',key:'statusTags.character.special.soyoungWitness',label:'포스터 증언',cls:'ctag-special'},
+    {char:'박소영',log:'ONCE-CS-018',key:'statusTags.character.special.soyoungLetter',label:'추천 경위 조사',cls:'ctag-special'},
     {char:'박소영',log:'LOG-082',key:'statusTags.character.special.soyoungJoined',label:'합류',cls:'ctag-special'}
   ]
 };

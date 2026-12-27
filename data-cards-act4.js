@@ -27,16 +27,16 @@ var CARDS_ACT4 = [
 
   { id:"CA4-C004", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C003')>=0 },
-    msg:"[ORACLE 최종 평가 초안]\n\n보고 이행률: 최고 등급. 자동 권고 반영률: 최고 등급.\n\n[ORACLE] 임시 운용 권한의 만료 절차를 준비합니다.\n\n지휘관 확인란 옆에는 아직 미결로 남은 현장 인계 항목이 표시돼 있다.",
-    left:{ label:"평가 확인란에 서명하고 인계 절차를 준비해.", fx:{c:0,r:0,t:0,o:2}, g:3 , resultMsg:"평가 확인란에 서명하고 인계 준비를 지시했다." },
-    right:{ label:"미결 현장 항목을 확인란에 추가하도록 해.", fx:{c:0,r:0,t:1,o:-1}, g:-1 , resultMsg:"평가서에 미결 현장 책임과 인계 항목을 함께 남기도록 했다." } },
+    msg:"[ORACLE] 근무 평가서입니다. 지휘권 인계서에는 따로 서명해 주십시오.\n\n보고 이행률과 권고 반영률 모두 최고 등급이었다. 정작 현장에서 끝내지 못한 일은 어디에도 적혀 있지 않았다.",
+    left:{ label:"평가서는 확인했다. 인계서를 준비해.", fx:{c:0,r:0,t:0,o:2}, g:3 , resultMsg:"인계서를 준비하라고 지시했다. 지휘권을 넘기려면 인계서에 따로 서명해야 한다." },
+    right:{ label:"현장에서 아직 끝내지 못한 일도 적어 둬.", fx:{c:0,r:0,t:1,o:-1}, g:-1 , resultMsg:"다음 지휘관이 이어서 처리할 일도 평가서에 남기라고 했다." } },
 
   { id:"CA4-C005", choiceEdition:"late-orders-537", flow:"conspiracy", act:[4], once:true, transReq:"A4_COMPLY", priority:"상",
     req:function(s,g,logs){ return logs.indexOf('ONCE-CA4-C004')>=0 },
     endTrigger:"A",
-    msg:"교대 인수인계를 앞두고 지휘관실에 봉쇄 현황과 장비 목록, 근무자 명단이 정리돼 있다.\n\n[ORACLE] 인계 보고서를 접수했습니다. 지휘 단말의 권한 전환을 대기합니다.\n\n마지막으로 확인할 수 있는 것은 지금 눈앞의 명단이다.",
-    left:{ label:"인계 통보를 확인하고 절차를 마무리한다.", fx:{c:0,r:0,t:0,o:1}, g:2 , resultMsg:"인계 접수를 확인하고 권한 전환을 기다렸다." },
-    right:{ label:"근무자 명단을 마지막으로 확인한다.", fx:{c:0,r:0,t:0,o:0}, g:0 , resultMsg:"근무자 명단을 한 번 더 확인한 뒤 권한 전환을 기다렸다." } },
+    msg:"[ORACLE] 인계서에 서명하시면 지휘 권한이 종료됩니다.\n\n인계서 마지막 장에 오늘 밤 초소를 지킬 대원들의 이름이 적혀 있었다.\n\n서명하고 나면 저 대원들에게 내릴 수 있는 명령은 더 없다.",
+    left:{ label:"지금 인계서에 서명한다.", fx:{c:0,r:0,t:0,o:1}, g:2 , resultMsg:"인계서에 서명하고 지휘권을 넘겼다." },
+    right:{ label:"명단을 한 번 더 보고 서명한다.", fx:{c:0,r:0,t:0,o:0}, g:0 , resultMsg:"근무자 명단을 끝까지 읽고 인계서에 서명했다." } },
 
   // ══════════════════════════════════════════════════════
   //  GREY 루트 (A4_GREY, -15 ≤ GI < 10) → 엔딩 B: 각성

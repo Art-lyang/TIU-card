@@ -77,9 +77,10 @@
       content:"기지 외곽 카메라에 포착된 외부 인원은 ORACLE 데이터베이스와 민간 기록이 서로 다른 이름을 반환했다.\n\nORACLE은 적대 세력으로 분류했지만, 일부 영상 프레임은 기지 구조를 이미 알고 있는 움직임을 보인다.\n\n판단 보류: 침투인지 접촉 요청인지 확정할 수 없다.",
       en:{title:"Prometheus Surveillance-Camera Contact",cat:"Incident Records",content:"An external subject captured near the branch returned different names from ORACLE and civilian databases.\n\nORACLE classifies the subject as hostile, but several frames show movement consistent with prior knowledge of branch layout.\n\nJudgment deferred: infiltration and contact attempt both remain possible."}},
     { id:"ARC-INC-COASTAL-MIRROR", cat:"사건기록", title:"COASTAL MIRROR 부분 기록",
-      any:["LOG-016","LOG-018"],
-      content:"COASTAL MIRROR는 해안 방벽, 군 통신, 민간 연구 물자가 같은 시간대에 교차한 작전명으로 남아 있다.\n\n현재 권한으로는 작전 주체와 목표를 분리할 수 없다. 다만 White Shield 기록과 ORACLE 비공개 지표가 같은 구간을 가리킨다.\n\n추가 기록 필요.",
-      en:{title:"COASTAL MIRROR Partial Record",cat:"Incident Records",content:"COASTAL MIRROR remains a codename where coastal barriers, military communications, and civilian research supplies intersected in the same window.\n\nCurrent clearance cannot separate operator from objective, but White Shield records and ORACLE private metrics point to the same segment.\n\nAdditional records required."}},
+      any:["LOG-016","LOG-018","LOG-080"],
+      followup:coastalMirrorFollowup,
+      content:"COASTAL MIRROR는 해안 방벽, 군 통신, 민간 연구 물자가 같은 시간대에 교차한 작전명으로 남아 있다.\n\n처음 복원한 부분에는 지시서와 참여 명단이 빠져 있다. White Shield 기록과 ORACLE 비공개 지표가 같은 구간을 가리킨다.",
+      en:{title:"COASTAL MIRROR Partial Record",cat:"Incident Records",content:"COASTAL MIRROR remains a codename where coastal barriers, military communications, and civilian research supplies intersected in the same window.\n\nThe first recovered fragment lacks orders and a personnel list. White Shield records and ORACLE’s private metrics point to the same segment."}},
     { id:"ARC-INC-MUTANT-BARRIER", cat:"사건기록", title:"북측 능선 집단 이동",
       any:["LOG-MS-GROUP-BARRIER","LOG-MS-GROUP-SAMPLE"],
       content:"기지 북측 능선에서 이변체 집단 이동이 반복 관측되었다.\n\n개체 수보다 중요한 것은 방향성이다. 여러 군집이 같은 시간대에 방벽 약점을 향해 움직였고, 일부는 감시망 사각을 피했다.\n\n자연 발생 이동으로 보기 어렵다.",
@@ -121,10 +122,10 @@
       any:["META-SESSION-RESET"],
       content:"지난 지휘에서 확인한 결말은 인장으로 남는다. 새로 부임하면 사건 기록과 인물 관계는 처음부터 쌓아야 한다.\n\n지금 열 수 있는 문서는 이번 회차의 기록에 따라 달라진다.",
       en:{title:"New Command Record",cat:"Incident Records",content:"Ending seals mark the outcomes of earlier assignments. Incident records and relationships start afresh with each posting.\n\nThe records you hold this run determine which documents you can open."}},
-    { id:"ARC-INC-PROMETHEUS-FACE", cat:"사건기록", title:"프로메테우스 접촉면",
+    { id:"ARC-INC-PROMETHEUS-FACE", cat:"사건기록", title:"프로메테우스와의 접촉",
       any:["LOG-080","LOG-081"],
-      content:"프로메테우스 접촉은 하나의 창구로 정리되지 않는다.\n\n베버의 정치적 주장, 포스터의 현장 판단, 한국지부 내부자의 후속 반응은 서로 다른 층위의 접촉면이다.\n\nORACLE의 적대 분류는 전체 그림이 아니라 첫 도장에 가깝다.",
-      en:{title:"Prometheus Contact Surfaces",cat:"Incident Records",content:"Prometheus contact does not resolve into one channel.\n\nWeber's political claim, Foster's field judgment, and later Korea Branch reactions are separate contact surfaces.\n\nORACLE's hostile classification is closer to a first stamp than a complete description."}},
+      content:"한국지부의 교전 지침에는 프로메테우스가 적대 세력으로 분류돼 있다. 해안 방벽 기록에는 같은 조직이 한국을 지원했다고 적혀 있다.\n\n“누가 어느 시점에 교전 지침을 내렸는지부터 확인해 보자.”",
+      en:{title:"Contact with Prometheus",cat:"Incident Records",content:"Korea Branch rules of engagement list Prometheus as hostile. Coastal barrier records credit the same organization with providing assistance.\n\n“Let’s find out who issued those orders and when.”"}},
     { id:"ARC-INC-OBSERVER-PROTO", cat:"사건기록", title:"미등록 화면 요소",
       any:["LOG-OBSERVER-APPROVED","LOG-012"],
       content:"단말 하단에 표시된 항목을 등록 목록에서 찾을 수 없었다. 같은 순서로 다시 열었을 때는 나타나지 않았다.\n\n화면에 무언가 떴다는 것과 누군가 보고 있었다는 것은 서로 다른 판단이다.",
@@ -142,10 +143,10 @@
       content:"박소영이 자리에 앉자마자 분석 대장을 펼쳤다. 빈칸을 하나씩 짚어 가며 물었다.\n\n“여긴 아직 확인을 못 한 건가요, 아니면 적지 않기로 한 건가요?”",
       en:{title:"Park So-young · Assignment Record",cat:"Incident Records",content:"Park So-young opened the analysis register as soon as she sat down. She pointed to the gaps one by one.\n\n“Are these still unverified, or did someone decide to leave them out?”"}},
 
-    { id:"ARC-PER-PILEHEAD-PROFILE", cat:"인물심화", title:"PILEHEAD 지휘 권한",
+    { id:"ARC-PER-PILEHEAD-PROFILE", cat:"인물심화", title:"지휘관의 작전 기록 열람 권한",
       any:["LOG-001"],
-      content:"인사 파일에는 이중철의 이름이 한 번 나온다. 권한 대장을 열면 같은 이름이 여러 줄에 걸쳐 있다.\n\n어느 단말에서 무슨 결정을 내렸는지, ORACLE은 줄마다 따로 기록한다.",
-      en:{title:"PILEHEAD · Command Access",cat:"Personnel Dossiers",content:"Lee Jung-cheol appears once in the personnel file. His name runs down the page in the access register.\n\nFor every decision, ORACLE records the terminal he used and the authority he exercised."}},
+      content:"지휘관 임명과 함께 강원 동부 작전의 모든 기록이 공개되지는 않았다. 사후 보고서와 교신 원본은 보관 부서가 다르다.\n\n이중철은 부임을 수락하기 전에 이곳에서 당시 기록을 열람할 수 있는지부터 물었다.",
+      en:{title:"The question Lee asked",cat:"Personnel Dossiers",content:"Taking command did not give Lee blanket access to the eastern Gangwon files. The after-action report and original radio recording are held by different offices.\n\nBefore accepting the post he asked whether he could read the records here."}},
     { id:"ARC-PER-DOYUN-ANCHOR", cat:"인물심화", title:"강도윤 · 현장 인계 기록",
       any:["LOG-DOYUN-MINOR-WOUND","LOG-074-DONE"],
       content:"야간 순찰 대장에서 강도윤의 이름 아래 대리 서명란을 찾았다. 그가 현장을 비웠을 때 순찰을 맡은 사람이 서명하는 자리다.\n\n누가 언제 자리를 메웠는지 알려면 근무표와 나란히 놓고 봐야 한다.",
@@ -162,18 +163,26 @@
       any:["LOG-UPRISING-PHASE1"],
       content:"임재혁의 기술 선택은 해킹보다 우회에 가깝다.\n\n그는 ORACLE을 정면으로 이기는 사람이 아니라, 중앙 권한이 끊겼을 때도 내부자가 서로를 확인할 수 있는 낮은 층의 회로를 만든다.",
       en:{title:"VOIDWALK Auxiliary Network Design",cat:"Personnel Dossiers",content:"Lim Jae-hyeok's technical choices are closer to bypass than hacking.\n\nHe does not defeat ORACLE head-on. He builds low-layer circuits that let insiders verify one another even when central authority cuts out."}},
-    { id:"ARC-PER-WEBER-RESOLVE", cat:"인물심화", title:"베버 결의 기록",
+    { id:"ARC-PER-WEBER-RESOLVE", cat:"인물심화", title:"베버가 건넨 자료",
       any:["LOG-080"],
-      content:"마르쿠스 베버의 주장은 계산보다 상실에서 시작된다.\n\n그가 ORACLE을 반대하는 이유는 추상적 자유론이 아니라 라인 강변 사건과 가족의 죽음에 묶여 있다.\n\n정치적 언어 뒤의 개인적 동기를 보관한다.",
-      en:{title:"Weber Resolve Record",cat:"Personnel Dossiers",content:"Marcus Weber's claim begins with loss more than calculation.\n\nHis opposition to ORACLE is tied to the Rhine incident and a family death, not only abstract freedom.\n\nThe personal motive behind the political language is preserved here."}},
-    { id:"ARC-PER-FOSTER-FIELD", cat:"인물심화", title:"포스터 현장 판단선",
-      any:["LOG-081","LOG-016"],
-      content:"닉 포스터는 프로메테우스의 현장 접촉면이다.\n\n그의 발언은 조직의 구호보다 상황 판단에 가깝다. 신뢰할 근거 없이 접촉하면 선전으로만 기록되지만, 충분한 증거 뒤에는 ORACLE 체계의 균열로 남는다.",
-      en:{title:"Foster Field-Judgment Line",cat:"Personnel Dossiers",content:"Nick Foster is Prometheus' field-facing contact.\n\nHis statements are closer to situational judgment than organizational slogans. Without grounds for trust, the contact reads as propaganda; after sufficient evidence, it remains as a crack in the ORACLE structure."}},
-    { id:"ARC-PER-SOYOUNG-AUDIT", cat:"인물심화", title:"박소영 분석 보조선",
-      any:["LOG-082"],
-      content:"박소영은 서하은의 대체자로 등록되었지만, 첫 분석 보고서에는 다른 표현을 남겼다.\n\n'남은 데이터층을 읽는 사람.'\n\n그녀는 선임자의 결론을 이어 쓰지 않았다. 대신 끊긴 문장, 저장되지 않은 수정본, ORACLE이 지나치게 깨끗하게 정리한 요약부터 다시 읽었다.",
-      en:{title:"Park So-young Auxiliary Analysis Line",cat:"Personnel Dossiers",content:"Park So-young was registered as Seo Hae-eun's replacement, but her first analysis report used a different phrase:\n\n\"The person reading the remaining data layer.\"\n\nShe did not continue her predecessor's conclusions. She began again with broken sentences, unsaved revisions, and summaries ORACLE had made too clean."}},
+      content:"베버가 먼저 보여 준 건 해안 방벽 자료의 전송 기록이었다. 화면을 넘기자 서하은의 전출 명령 초안이 나왔다.\n\n정식 발령이 나기 전에 작성된 문서였다. 베버는 초안이 작성되기 직전에 서하은이 어떤 자료를 봤는지 확인해 보라고 했다.",
+      en:{title:"What Weber showed me",cat:"Personnel Dossiers",content:"Weber showed me the coastal barrier transmission log first. On the next screen was a draft order for Seo’s transfer.\n\nNo order had been issued when the draft was written. Weber wanted me to check which records Seo had seen."}},
+    { id:"ARC-PER-FOSTER-FIELD", cat:"인물심화", title:"닉 포스터와의 악연",
+      any:["LOG-081","LOG-FOSTER-CASE"],
+      followup:function(logs,en){
+        if(!hasAny(logs,["LOG-FOSTER-CASE"]))return "";
+        return en?"Another file describes a separate operation. Foster used a Korean operative as bait. The report called it a tactical error.":"또 다른 작전에서 포스터는 한국 측 요원을 미끼로 썼다. 보고서에는 전술적 오판이라고만 적혀 있었다. 강원도 실종 사건과는 다른 작전이다.";
+      },
+      content:"수색을 마치고 돌아온 내 앞에서 실종된 대원들을 비웃던 사람이 포스터다. 나는 그를 때렸고 군법회의 끝에 불명예 전역했다.\n\n그런데 그자가 베버의 부하라니. 포스터 생각만 하면 아직도 화가 난다. 그 때문에 내가 뭘 놓치고 있는 건 아닌지 모르겠다.",
+      en:{title:"My history with Foster",cat:"Personnel Dossiers",content:"Foster mocked the missing men when I came back from the search. I hit him. A court-martial and a dishonorable discharge followed.\n\nNow I know he works under Weber. I worry that what I felt back then will get in the way of decisions I make today."}},
+    { id:"ARC-PER-SOYOUNG-AUDIT", cat:"인물심화", title:"박소영의 첫 보고",
+      any:["LOG-082-REPORT"],
+      followup:function(logs,en){
+        var lead=ParkInquiry.trace(logs);
+        return lead?ParkInquiry.finding(lead.source,en):'';
+      },
+      content:"박소영은 서하은의 기록에서 도착 시각이 비어 있는 보고들을 골라냈다. 같은 시각에 보낸 보고도 도착한 순서가 다르다는 설명이었다.\n\n“처음엔 시계가 서로 안 맞는 줄 알았어요. 확인해 보니 두 곳 모두 시각은 정확했습니다. 이젠 어느 구간에서 늦어지는지 보려고요.”",
+      en:{title:"Park’s first report",cat:"Personnel Dossiers",content:"Park picked out reports missing arrival times in Seo’s notes. Even reports sent at the same time arrived out of sequence.\n\n“I checked the clocks at the sending stations first. They all agreed. Now I want to find out where the delay starts.”"}},
     { id:"ARC-PER-MISSING-OPERATIVE", cat:"인물심화", title:"C-14 실종 요원 음성",
       any:["LOG-004","LOG-MG-011-AUDIO"],
       content:"SPEC-011 기록에서 반복되는 실종 요원 음성은 단순 괴담이 아니다.\n\n지휘관의 과거와 현재 임무가 겹치는 지점이며, 강도윤의 침묵 반응은 지휘관의 판단을 되돌려 비춘다.",
@@ -332,22 +341,22 @@
       en:{title:"ORACLE Prediction-Model Bias",cat:"Science",content:"A joint study merging Yoon Se-jin's specimen data with Lim Jae-hyeok's reverse-analysis of ORACLE queries.\n\nThe prediction model's error was not random; it accumulated in one direction. In identical situations, ORACLE consistently adjusted containment success rates downward and external threats upward.\n\nConclusion deferred: current clearance cannot separate whether the bias originates in the training data or in deliberate weighting."}},
     { id:"ARC-PER-SOYOUNG-TRUTH", cat:"인물심화", title:"박소영 — 추천서",
       any:["LOG-083-PURSUE","LOG-083-WATCH","LOG-SY-CUT"],
-      content:"서하은은 전출 전에 박소영을 추천하는 글을 남겼다. 추천을 요청한 날짜는 서하은의 전출이 결정되기 전이다.",
+      content:"서하은이 박소영을 추천했다. 그런데 박소영이 추천을 부탁한 날은 서하은의 전출이 결정되기도 전이었다.",
       en:{title:"Park So-young — The Recommendation",cat:"Personnel Dossiers",content:"Seo Hae-eun left a letter recommending Park So-young. The request for the letter predates the decision to transfer Seo."},
       // Use the evidence actually obtained on this run. A later Foster contact alone proves nothing.
       followup:function(logs,en){
         var notes=[];
         if(hasAny(logs,["LOG-083"])){
-          notes.push(en?"Foster called Park “one of ours.” He said Park had asked Seo for the letter herself.":"포스터는 박소영을 두고 “우리 쪽 사람”이라고 했다. 서하은에게 추천을 부탁한 건 박소영 본인이었다고 한다.");
+          notes.push(en?"Foster called Park “one of ours.” That was his account, not hers.":"포스터는 박소영을 두고 “우리 쪽 사람”이라고 했다. 박소영에게 직접 들은 얘기는 아니다.");
         }else if(hasAny(logs,["ONCE-CS-018"])){
-          notes.push(en?"Lim Jae-hyeok found no record of the letter being sent over the base network. How it reached its destination is still unclear.":"임재혁은 기지 통신망에서 추천서를 보낸 기록을 찾지 못했다. 어떤 경로로 전달됐는지는 아직 알 수 없다.");
+          notes.push(en?"I found Park’s request to Seo. There was no record of the letter itself going out over the base network.":"박소영이 서하은에게 보낸 추천 의뢰를 확인했다. 정작 추천서가 기지 통신망을 통해 나간 기록은 없었다.");
         }
         if(hasAny(logs,["LOG-SY-CUT"])){
           notes.push(en?"After the transmission to Prometheus, I ordered preparations to cut ties with Park without alerting her.":"프로메테우스에 보낸 교신을 확인했다. 박소영이 눈치채지 못하게 관계를 끊을 준비를 지시했다.");
         }else if(hasAny(logs,["ONCE-CS-016"])){
           notes.push(en?"Park admitted that Prometheus had sent her to observe ORACLE. “There’s far more I left out of my reports.”":"박소영은 프로메테우스가 ORACLE을 감시하라고 자신을 보냈다고 인정했다. “보고서에 안 적은 게 더 많습니다.”");
         }else if(hasAny(logs,["ONCE-CS-017"])){
-          notes.push(en?"On the third day of surveillance, Lim intercepted Park’s 03:20 shortwave transmission to Prometheus.":"감시 사흘째 03:20, 임재혁이 박소영의 단파 송신을 포착했다. 수신처는 프로메테우스였다.");
+          notes.push(en?"Monitoring intercepted Park’s 03:20 shortwave transmission to Prometheus.":"새벽 3시 20분에 박소영이 프로메테우스로 보낸 단파 통신을 포착했다.");
         }else if(hasAny(logs,["LOG-083-PURSUE"])){
           notes.push(en?"I will ask Park directly who knew the post was about to open up.":"그 자리가 빌 걸 누가 미리 알았는지 박소영에게 직접 묻기로 했다.");
         }else if(hasAny(logs,["LOG-083-WATCH"])){

@@ -193,13 +193,41 @@ var cardFlowWeight=function(c,stats,gi,logs,currentAct,recent,tRoute){
   w*=rescueFlowWeight(c,stats);
   return Math.max(0.2,w);
 };
-var pickWeightedFlow=function(a,stats,gi,logs,currentAct,recent,tRoute){
+// Moving the vacancy out of the normal deck must not shift every subsequent
+// draw. Keep the old intervals. Only a roll inside the removed interval is
+// rescaled across the remaining pool, in proportion to the original weights.
+function skipDrawInterval(unit,total,start,width){
+  var roll=unit*(total+width);
+  if(roll<=start)return roll;
+  if(roll>start+width)return roll-width;
+  return (roll-start)/width*total;
+}
+var pickWeightedFlow=function(a,stats,gi,logs,currentAct,recent,tRoute,defer){
   if(!a||a.length===0)return null;
-  var total=0;
-  for(var i=0;i<a.length;i++){total+=cardFlowWeight(a[i],stats,gi,logs,currentAct,recent,tRoute)}
-  var roll=Math.random()*total;
-  for(var j=0;j<a.length;j++){roll-=cardFlowWeight(a[j],stats,gi,logs,currentAct,recent,tRoute);if(roll<=0)return a[j]}
-  return a[a.length-1];
+  var total=0,heldWidth=0,heldAt=0;
+  for(var i=0;i<a.length;i++){
+    var weight=cardFlowWeight(a[i],stats,gi,logs,currentAct,recent,tRoute);
+    if(defer===a[i]&&a.length>1){heldAt=total;heldWidth=weight}
+    else total+=weight;
+  }
+  var unit=Math.random(),roll=heldWidth?skipDrawInterval(unit,total,heldAt,heldWidth):unit*total;
+  // After appointing the technician, the original vacancy still passes
+  // its log gates. It is never returned as a playable random card.
+  if(currentAct>=3&&logs&&logs.indexOf('LOG-050')>=0&&logs.indexOf('LOG-082')<0){
+    var vacancy=getDefinedCard('C-081'),index=CARDS.indexOf(vacancy);
+    if(index>=0&&!personnelClosed('C-081',logs)&&cardFlowOk(vacancy,stats,gi,logs,currentAct,recent)){
+      var width=cardFlowWeight(vacancy,stats,gi,logs,currentAct,recent,tRoute),start=0;
+      for(var k=0;k<a.length&&CARDS.indexOf(a[k])<index;k++)start+=cardFlowWeight(a[k],stats,gi,logs,currentAct,recent,tRoute);
+      roll=skipDrawInterval(unit,total,start,width);
+    }
+  }
+  var last=a[0];
+  for(var j=0;j<a.length;j++){
+    if(heldWidth&&a[j]===defer)continue;
+    last=a[j];roll-=cardFlowWeight(last,stats,gi,logs,currentAct,recent,tRoute);
+    if(roll<=0)return last;
+  }
+  return last;
 };
 var oracleSafeguardEligible=function(stats,gi,logs,tRoute){
   var s=stats||{},lg=logs||[];
@@ -239,8 +267,31 @@ var getRouteSafeguardCard=function(stats,gi,logs,tRoute){
   if(rs)return rs;
   return getOracleSafeguardCard(stats,gi,logs,tRoute);
 };
+// Personnel replies use the existing card, journal and save format. Only the
+// initiating orders (C-073, C-253 and CS-018) take a regular decision slot.
+var PERSONNEL_FOLLOWUPS=['C-081','CS-001','CS-002','CS-003','C-252','CS-016','CS-017'];
+function isPersonnelFollowUp(id){return PERSONNEL_FOLLOWUPS.indexOf(id)>=0}
+// A personnel-only tail is still playable, but cannot hold an unrelated chain
+// open or suppress a final order (including a saved choice between two routes).
+function hasNonPersonnelCard(queue){
+  return queue.some(function(c){return !isPersonnelFollowUp(c.id)});
+}
+function personnelClosed(id,logs){
+  function has(flag){return logs.indexOf(flag)>=0}
+  if(id==='CS-001'||id==='CS-002'||id==='CS-003'){
+    return has('LOG-050')||has('LOG-052')||
+      (id==='CS-001'&&(has('LOG-053')||has('LOG-054')))||(id==='CS-002'&&has('LOG-054'));
+  }
+  if(has('LOG-SY-CUT')||has('ONCE-CS-016')||has('ONCE-CS-017'))return true;
+  if(id==='C-081'||id==='C-252'){
+    // Older saves can already be investigating Park without her first report.
+    return has('LOG-082-REPORT')||has('LOG-083')||has('LOG-083-PURSUE')||has('LOG-083-WATCH')||
+      (id==='C-081'&&(has('LOG-082')||has('LOG-052')));
+  }
+  return false;
+}
 // Reports that were directly unlocked by a prior story decision.
-var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192','C-249','C-250','LJC-REC-01','LJC-REC-04'];
+var DIRECT_STORY_CARDS=['C-179','C-180','C-181','C-182','C-183','C-185','C-186','C-189','C-190','C-191','C-192','C-249','C-250','LJC-REC-01','LJC-REC-04'].concat(PERSONNEL_FOLLOWUPS);
 // Card-specific continuations. A delayed report becomes due on the indicated day.
 var CHOICE_STORY_LINKS=[
   {source:'CA-005',card:'CA-012',days:1,act:1,maxAct:1,maxDay:4},
@@ -264,6 +315,30 @@ function recordedCardDirection(id,day,edition){
   });
   return choices.length===1?choices[0].d:null;
 }
+// Automation can answer routine business, but cannot approve a handover
+// or make an irreversible ending choice. Authored countdowns still apply.
+function requiresCommanderInput(card){
+  return !!(card&&(card.id==='A4-COMPLY-03'||card.id==='CA4-C004'||
+    card.endTrigger||(card.left&&card.left.endTrigger)||(card.right&&card.right.endTrigger)));
+}
+// Both assessment choices write ONCE. Require the matching order from
+// this run before promoting the handover. Old or ambiguous saves draw normally.
+function handoverReady(stats,act,logs,route,cd){
+  if(act!==4||route!=='A4_COMPLY'||!cd||cd['CA4-C005']||
+     logs.indexOf('ONCE-CA4-C004')<0||logs.indexOf('ONCE-CA4-C005')>=0||
+     logs.indexOf('LOG-A4-COMPLY-03')>=0)return false;
+  var day=cd['CA4-C004'];
+  return day>0&&day<=Math.min(stats.day,35)&&
+    recordedCardDirection('CA4-C004',day,'late-orders-537')==='left';
+}
+// Rewards advance the counter before the DAY 35 debrief. Only an order
+// made during this run can survive expiry. Never re-test general stat wins.
+function deadlineOrder(stats,act,logs,route,cd){
+  if(act!==4||stats.day!==36)return null;
+  if(logs.indexOf('LOG-A4-COMPLY-03')>=0)return 'signed';
+  if(handoverReady(stats,act,logs,route,cd))return 'handover';
+  return null;
+}
 function pendingDirectStory(stats,gi,logs,cooldowns,act,chosen){
   if(!stats)return [];
   logs=logs||[];
@@ -271,6 +346,19 @@ function pendingDirectStory(stats,gi,logs,cooldowns,act,chosen){
   var pending=DIRECT_STORY_CARDS.map(getDefinedCard).filter(function(card){
     if(!card||(card.act&&act<Math.min.apply(null,card.act)))return false;
     if(cd[card.id]||logs.indexOf('ONCE-'+card.id)>=0)return false;
+    if(isPersonnelFollowUp(card.id)){
+      if(personnelClosed(card.id,logs))return false;
+      // Only a live decision can bring a report forward. Loading a completed
+      // shift (including a 549 save) must not summon a new reply retroactively.
+      if(card.id==='C-252'&&cd['C-081']>=stats.day){
+        if(cd['C-081']!==stats.day||!chosen||!chosen.standalone||isPersonnelFollowUp(chosen.id)||
+            recordedCardDirection('C-081',stats.day)!=='left')return false;
+      }
+      if((card.id==='CS-016'||card.id==='CS-017')&&stats.day<31){
+        // The regular fallback remains Day 31 for old or incomplete saves.
+        return ParkInquiry.answerDue(card.id,stats.day,logs,chosen);
+      }
+    }
     // A prerequisite flag proves the chain started, including in an older save.
     return (!card.cond||card.cond(stats,gi,logs))&&(!card.req||card.req(stats,gi,logs));
   });
@@ -301,10 +389,66 @@ function mergeCardTail(tail,additional){
   });
   return out;
 }
+// Only an ordinary, self-contained draw can yield its place to the inquiry.
+// Never put a new order in the queue at night or redraw a protected choice.
+function canYieldToPark(card,stats,allowEndgameDaily){
+  var daily=allowEndgameDaily&&card&&card.tag==='endgame-daily'&&card.priority==='하'&&/^CA4-FL-0[1-6]$/.test(card.id);
+  if(!card||card.endTrigger||card.transReq||card.req||card.cond||card.once||card.scheduledOnly||
+      card.oracleBlock||card.isFacilityProposal||card.feReq||cardHasMission(card)||
+      cardFeProposeIds(card).length||(card.tag&&!daily)||card.chain||isDirectStoryCard(card.id))return false;
+  if([card.left,card.right].some(function(c){return c&&(c.endTrigger||c.chain||c.log||c.automation)}))return false;
+  // These IDs grant records in checkLogs or deliver the final assessment.
+  if(['C-001','C-023','C-041','C-084','C-086','C-111','C-145','CE-041'].indexOf(card.id)>=0)return false;
+  return (daily||/^(C|CE)-[0-9]+$/.test(card.id))&&rescueFlowWeight(card,stats)===1;
+}
+// Only routine draws can yield to a continuing story. Keep crisis relief,
+// deadlines, other cases and the first card of every chain in their slots.
+function canYieldToStory(drawn,stats,gi,logs,allowEndgameDaily){
+  return !!drawn&&drawn.priority!=='상'&&!drawn.timer&&!drawn.choiceEdition&&
+    !getCardSessionDeckPack(drawn)&&canYieldToPark(drawn,stats,allowEndgameDaily)&&
+    !Object.keys(CHAINS).some(function(k){return String(CHAINS[k].trigger||'').indexOf(drawn.id+'-')===0})&&
+    cardFlowType(drawn,stats,gi,logs)!=='climax'&&stats.c<90&&Math.min(stats.c,stats.r,stats.t,stats.o)>25;
+}
+// Review windows leave the early part of each act to the normal lottery.
+// Missing paperwork must never become a free approval or a new card slot.
+function preferOracleReview(drawn,valid,stats,gi,logs,cd,act,route,recent){
+  var day=stats.day,firstDay={2:10,3:18,4:33}[act];
+  if(!firstDay||day<firstDay||!(gi>=15)||!valid.length||
+     (act===4&&(route!=='A4_COMPLY'||logs.indexOf('ONCE-CA4-C004')>=0))||
+     !canYieldToStory(drawn,stats,gi,logs,act===4))return drawn;
+
+  var prefix='A'+act+'-COMPLY-0',approved=0,lastYes=0,lastNo=0;
+  for(var i=1;i<=(act===4?2:4);i++){
+    var id=prefix+i,when=cd[id],seen=logs.indexOf('ONCE-'+id)>=0,yes=logs.indexOf('LOG-'+id)>=0;
+    if(!seen&&!when&&!yes)continue;
+    if(!seen||!(when>0&&when<=day))return drawn;
+    // In ACT IV an intervening regular decision can separate an approval
+    // from the final signature. Otherwise leave at least one night between.
+    if(when===day){
+      var at=recent?recent.lastIndexOf(id):-1;
+      if(act!==4||!yes||at<0||at===recent.length-1)return drawn;
+    }
+    if(yes){approved++;lastYes=Math.max(lastYes,when)}
+    else lastNo=Math.max(lastNo,when);
+  }
+  // A refusal pauses extra offers. The ordinary lottery is still available.
+  if(lastNo&&lastNo>=lastYes)return drawn;
+  if(act===4){
+    return approved&&valid.find(function(c){return c.id==='A4-COMPLY-03'})||drawn;
+  }
+  if(approved>=2||(approved&&day<(act===2?12:23)))return drawn;
+  var options=valid.filter(function(c){return c.id.indexOf(prefix)===0});
+  if(!options.length)return drawn;
+  var linked=options.find(function(c){return oracleReviewSource(c.id,logs)});
+  if(linked)return linked;
+  // If no subject is open yet, begin with the branch's immediate concern.
+  var first=act===2?(stats.r<=50?3:stats.t<=50?2:1):1;
+  return options.find(function(c){return c.id===prefix+first})||options[0];
+}
 var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,welcomeCard){
   var day=stats.day||1;var cd=cooldowns||{};var rec=recent||[];var ca=currentAct||1;var tr=tRoute||'';
   var livePool=CARDS.filter(function(c){
-    if(c.scheduledOnly||queuedCardConsumed(c,cd,logs))return false;
+    if(c.scheduledOnly||isPersonnelFollowUp(c.id)||queuedCardConsumed(c,cd,logs))return false;
     // The earlier footprints should not be drawn again after the observation post is found.
     return c.id!=='C-254'||(!cd['C-254']&&!cd['C-257']);
   });
@@ -350,6 +494,7 @@ var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,
     if(!cardFlowOk(c,stats,gi,logs,ca,rec))return false;
     return true;
   });
+  var reviewPool=valid;
   // First-day introductions can prioritize an eligible card only. Forced events still win.
   if(day===1&&ca===1&&welcomeCard){
     var guided=valid.find(function(c){return c.id===welcomeCard});
@@ -372,8 +517,26 @@ var drawCard=function(stats,gi,logs,cooldowns,recent,currentAct,tRoute,facility,
     var lru=emergency.slice().sort(function(a,b){var ia=rec.indexOf(a.id),ib=rec.indexOf(b.id);return (ia<0?-1:ia)-(ib<0?-1:ib)});
     return lru[0];
   }
+  // On Day 29 preserve the original draw, including protected events. The
+  // earlier investigation can use a routine slot but has no extra lottery entry.
+  var lead=ca===4&&day>=29&&valid.length&&logs.indexOf('LOG-082-REPORT')>=0&&
+    valid.find(function(c){return c.id==='C-253'||c.id==='CS-018'});
+  if(day===29&&lead&&chosenPool.length>1)chosenPool=chosenPool.filter(function(c){return c!==lead});
   var inquiry=typeof SDACOps!=='undefined'&&SDACOps.priorityCard(chosenPool,stats,cd,ca,tr,logs);
-  return inquiry||pickWeightedFlow(chosenPool,stats,gi,logs,ca,rec,tr);
+  if(inquiry)return inquiry;
+  // C-253 / CS-018 remain ordinary decisions. Use only a fully eligible candidate.
+  // One other order (or a night) gives the analyst time to carry out the request.
+  var report=lead&&ParkInquiry.trace(logs);
+  var wait=report&&report.day===day&&!report.later;
+  var drawn=pickWeightedFlow(chosenPool,stats,gi,logs,ca,rec,tr,wait?lead:null);
+  if(report&&!wait&&report.day<=day&&canYieldToPark(drawn,stats))return lead;
+  if(handoverReady(stats,ca,logs,tr,cd)&&canYieldToStory(drawn,stats,gi,logs)){
+    var handover=valid.find(function(c){return c.id==='CA4-C005'});
+    if(handover)return handover;
+  }
+  var story=SessionStories.prefer(drawn,valid,stats,logs,cd,ca,gi);
+  if(story!==drawn)return story;
+  return preferOracleReview(drawn,reviewPool,stats,gi,logs,cd,ca,tr,rec);
 };
 
 function getMaxActForDay(day){
@@ -608,6 +771,7 @@ function holdSceneQueue(game,phase,mission){
 }
 function queuedCardConsumed(card,cooldowns,logs){
   if(!card||(!card.scheduledOnly&&!isDirectStoryCard(card.id)))return false;
+  if(isPersonnelFollowUp(card.id)&&personnelClosed(card.id,logs||[]))return true;
   return !!((cooldowns||{})[card.id]||(card.once&&(logs||[]).indexOf('ONCE-'+card.id)>=0));
 }
 function recoverInterruptedCardDay(game,phase,mission,logs){

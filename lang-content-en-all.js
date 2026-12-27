@@ -45,9 +45,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Delete it"
       },
       "C-058": {
-        msg: "A direct voice transmission comes through the branch communications channel.\n\nEnglish with a German accent. Calm voice.\n\n\"Commander Lee Jung-cheol. My name is Marcus Weber. We are on the same side.\"\n\n\"If you are prepared to meet, respond on this frequency.\"",
-        leftLabel: "Respond",
-        rightLabel: "Block the frequency"
+        msg: "Marcus Weber called on an outside line.\n\n“Commander Lee, I lead the Prometheus operations team in Korea. Some entries in the coastal barrier files have no recipient listed. Meet me and I’ll show you the records we kept.”",
+        leftLabel: "Ask for a meeting point",
+        rightLabel: "Block this frequency"
       },
       "C-059": {
         msg: "Satellite data analysis — an abnormal thermal signature has been detected near the North Hamgyeong border region.\n\nSeo Hae-eun: \"This pattern doesn't match EV-Σ spread. The heat source is concentrated underground.\"\n\n[ORACLE: Access to observation data for that sector is restricted.]",
@@ -160,9 +160,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "The current facility is sufficient"
       },
       "C-081": {
-        msg: "ORACLE proposes a new personnel selection.\n\nCandidate A: Park So-young. Civilian data scientist. The name appears in a recommendation letter Seo Hae-eun left behind before her transfer.\n\"We did research together in graduate school. I can vouch for her ability.\"\n[ORACLE: Parts of Candidate A's record from the last three years do not match public records. The request for this recommendation predates Seo Hae-eun's transfer decision.]\n\nCandidate B: Technician with ORACLE technical certification. ORACLE recommendation.\n[ORACLE: Candidate B's capability index is more suitable for branch requirements.]\n\nOnly one candidate can be selected.",
-        leftLabel: "Candidate A — Park So-young (recommended by Seo Hae-eun)",
-        rightLabel: "Candidate B — ORACLE-recommended technician"
+        msg: "Personnel sent two files for Seo’s replacement.\n\nPark So-young is a civilian data analyst. Seo worked with her in graduate school and wrote the recommendation herself.\n\nORACLE’s candidate is a technician certified on our equipment. No additional training would be needed.",
+        leftLabel: "Select Park So-young",
+        rightLabel: "Select the certified technician"
       },
       "C-082": {
         msg: "The head of a nearby Gangwon village is starting to suspect the branch is here.\n\n\"There are too many vehicle movements at night. The residents are getting uneasy.\"\n\nA balance is needed between branch security and local relations.",
@@ -1045,49 +1045,67 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
   window.TS_I18N.mergeContent('en', {
     cards: {
       "C-248": {
-        msg: "Outer surveillance camera. Nick Foster has been picked up again.\n\nThis time, no cigarette. He's holding his hands up where they can be seen.\n\nLim Jae-hyeok: \"He's signaling that he wants to approach. Unarmed.\"\n\n...Looking at his face brings the old memories back.",
-        leftLabel: "Meet him — leave the past alone",
-        rightLabel: "Ignore him"
+        msg: "Nick Foster raised both hands on the perimeter feed. The patrol waited for my orders.\n\n“Sir, he wants to talk.”\n\nI caught myself touching the scar above my right eyebrow. The man I hit that day was standing in front of my troops.",
+        leftLabel: "I’ll go out. Stay alert.",
+        rightLabel: "Turn him back.",
+        leftResultMsg: "I left the patrol on watch and went out to meet Foster.",
+        rightResultMsg: "The patrol turned Foster away."
       },
       "C-249": {
-        "msg": "Foster sets down a tablet.\n\n\"I remember what I said about your people. My operational decisions will be in the record too.\"\n\nHe falls quiet. You wait.\n\n\"What I can give you does not erase any of that. Judge it separately.\"\n\nThe screen shows how ORACLE extracts data from each branch.\n\n\"You can check where Korea's containment data is going.\"",
-        "leftLabel": "Take the data",
-        "rightLabel": "I can't trust you"
+        "msg": "At the rendezvous, Foster held out a tablet.\n\n“I remember what I said in Gangwon.”\n\n“Then remember their names. Lieutenant Park Sang-hun. Private Han Dong-hyeok. The men you mocked were under my command.”\n\nFoster was quiet for a while.\n\n“This won’t settle that. But you can see for yourself where the barrier data went.”",
+        "leftLabel": "We’ll verify it ourselves.",
+        "rightLabel": "Take it back. I don’t trust it.",
+        leftResultMsg: "I took the transmission log to compare it with our own.",
+        rightResultMsg: "Foster took the tablet back without a word. I left without the data."
       },
       "C-277": {
-        msg: "Lim Jae-hyeok restores part of a Prometheus personnel file.\n\nName: Nick Foster.\n\nDuring a past operation near the Korea Branch, he used one operative inside the containment line as bait. The official report reduced it to a \"tactical misjudgment.\"\n\nKang Do-yun: \"I remember that name. We lost someone because of him.\"\n\nThe information Foster carries may be useful. Meeting him will not be a simple exchange.",
-        leftLabel: "Share the case file with the team",
-        rightLabel: "Keep it at command level"
+        msg: "I recognized a name in the Prometheus Korea team files. Nick Foster, reporting directly to Weber.\n\nThe man who mocked my missing men in Gangwon. I’d been court-martialed for hitting him.\n\nThis file covered a different operation. He used a Korean operative as bait. The operative never came home. The report called it a tactical error.",
+        leftLabel: "Show the officers this file",
+        rightLabel: "Keep the file private",
+        leftResultMsg: "The officers and I reviewed the casualty omitted from the report.",
+        rightResultMsg: "I filed the operation record privately."
       },
       "C-250": {
-        msg: "Lim Jae-hyeok has verified Foster's data.\n\n\"It's real. This is the internal ORACLE routing structure.\"\n\nKorean coastal-barrier specifications. Containment tactical data. Variant response patterns.\nAll of it routed to a central ORACLE node.\n\n\"Korea is a test bed.\" Foster's words come back.\n\"The more you succeed, the better the data ORACLE gets.\"",
-        leftLabel: "Share with the whole team",
-        rightLabel: "Keep it to yourself, Commander"
+        msg: "The times in Foster’s file matched the branch transmission log to the second.\n\nBarrier specifications, containment tactics, records of aberrant responses. All sent to the ORACLE central node.\n\nI still couldn’t forgive what Foster had said. I couldn’t ignore the records either.",
+        leftLabel: "Brief the officers",
+        rightLabel: "File it privately",
+        leftResultMsg: "I showed the officers where the timestamps matched.",
+        rightResultMsg: "I kept the comparison and Foster’s files in my private records."
       },
       "C-252": {
-        msg: "Park So-young has been here for two days.\n\nThe first report comes in.\n\n\"I've mapped the ORACLE data-stream structure. Senior Seo's analysis logs were a great help.\"\n\nLim Jae-hyeok: \"Honestly, I'm impressed. I've never seen an outsider adapt this fast.\"\n\n...She's competent. There's no reason to suspect her.",
-        leftLabel: "Authorize core data access",
-        rightLabel: "Keep her access restricted"
+        msg: "Park brought me her first report. She had added a column for receipt times to Seo’s table.\n\n“These went out together, Commander, but one arrived late. I checked both clocks.”\n\n“Can you tell where the delay was?”\n\n“I can narrow it down if I can see the original relay logs.”",
+        leftLabel: "Check the original relay logs.",
+        rightLabel: "Check the order in the public register.",
+        leftResultMsg: "I opened the relay logs so Park could trace both reports.",
+        rightResultMsg: "I kept the logs sealed and asked Park to check for gaps in the public register."
       },
       "C-253": {
-        msg: "In conversation with Foster.\n\n\"Ah, I hear you got a new analyst.\"\n\nHe says it casually.\n\n\"So-young... settling in all right?\"\n\nHe knows the name.\n\n\"...Oh. You didn't know? She's one of ours.\"\n\nHe smiles.\n\n\"Seo Hae-eun recommended her? That's right. Because So-young asked her to.\"",
-        leftLabel: "Confront Park So-young",
-        rightLabel: "Play dumb — keep her under watch"
+        msg: "Foster caught me off guard.\n\n“How’s Park So-young working out?”\n\n“Did I ever tell you my new analyst’s name?”\n\n“No. I know her because she’s one of ours.”\n\n“Seo recommended her.”\n\n“She did. Park asked her for the letter. Before the job even opened up.”",
+        leftLabel: "Ask Park directly",
+        rightLabel: "Monitor her contacts quietly",
+        leftResultMsg: "Foster’s word alone wasn’t enough. I decided to speak to Park privately.",
+        rightResultMsg: "I ordered a quiet check of Park’s external contacts."
       },
       "CS-016": {
-        msg: "The day after the confrontation. Park So-young doesn't deny it.\n\n\"...You're right. Prometheus sent me. To see what ORACLE is doing inside the containment line.\"\n\n\"But what I found here was... you. There's far more I left out of my reports.\"\n\nShe sets down her terminal. \"So what will you do now.\"",
-        leftLabel: "Bring her back into trust — use her as an asset",
-        rightLabel: "Restrict her work under surveillance"
+        msg: "“Park, did you know Seo’s job would open up when you asked her for the letter?”\n\nShe put her terminal down.\n\n“Yes. Prometheus sent me to find out what ORACLE was doing inside the perimeter.”\n\n“Did you report everything you saw?”\n\n“No. I left the personnel out. There’s far more I left out of my reports.”",
+        leftLabel: "Keep working. Report to me first.",
+        rightLabel: "I’m restricting your access.",
+        leftResultMsg: "Park will bring the next report to me first.",
+        rightResultMsg: "I limited the files Park can access."
       },
       "CS-017": {
-        msg: "Third day watching Park So-young.\n\nLim Jae-hyeok: \"03:20. Park So-young transmitted to an external receiver by shortwave. Destination — Prometheus.\"\n\nRecovered content: the location of ORACLE's COASTAL MIRROR data, and one line.\n\n\"Base personnel are not to be recovered at operation's end.\"\n\nShe has no idea she's been made.",
-        leftLabel: "Feed her false intel",
-        rightLabel: "Quietly prepare to cut her loose"
+        msg: "The comms team found a shortwave message Park had sent to Prometheus at 03:20.\n\nBelow the location of the COASTAL MIRROR files, one more line came through.\n\n“Exclude base personnel from extraction at the end of the operation.”\n\nPark doesn’t know we’ve read it.",
+        leftLabel: "Pass false intelligence through Park",
+        rightLabel: "Revoke access and leave her off the roster",
+        leftResultMsg: "I ordered false information added to the files Park would see.",
+        rightResultMsg: "I took Park off the evacuation roster and ordered a quiet handover."
       },
       "CS-018": {
-        msg: "During a routine communications audit, Lim Jae-hyeok pulls up a letter.\n\n\"Commander, this is the recommendation Seo Hae-eun left for Park So-young. I checked every channel on the base network. There's no record of it being sent.\"\n\nKang Do-yun: \"Someone asked for that letter before Deputy Commander Seo's transfer was even approved. Who knew the post would be vacant?\"\n\n[ORACLE: Unable to verify how the letter was delivered.]",
-        leftLabel: "Confront Park So-young",
-        rightLabel: "Play dumb — keep her under watch"
+        msg: "Seo’s recommendation came up in a routine audit. The request predates her transfer decision.\n\nThe branch network has no record of the letter being sent. Who knew the position would open up?\n\n[ORACLE] Delivery route unverified.",
+        leftLabel: "Ask Park about the letter",
+        rightLabel: "Check external calls quietly",
+        leftResultMsg: "I decided to ask Park how she got the letter.",
+        rightResultMsg: "I ordered a check of external traffic for a trace of the letter."
       },
       "C-254": {
         msg: "A report comes in from the outer patrol.\n\n“We found footprints 500 metres east of the containment line. The tread does not match military or hiking boots. Someone appears to have deliberately scuffed out part of the trail.”",
@@ -1151,9 +1169,9 @@ window.TS_I18N.mergeContent('en',{oracleLogs:{
         rightLabel: "Attempt covert contact"
       },
       "C-263": {
-        msg: "Marcus Weber has quietly passed a note.\n\n\"ORACLE is selectively deleting Korea-branch data. Specific time windows are missing from the KR-INIT-001 variant-observation records.\n\nTo verify it, you'll have to dig into the branch server logs directly. But if ORACLE catches you, it will be dangerous.\"",
-        leftLabel: "Take the risk — investigate the server logs",
-        rightLabel: "Hold for now — wait for the right timing"
+        msg: "Weber sent two sets of observations. One was missing a whole block of readings.\n\n“This is as far as I can go. The branch server log will tell you who opened those files. It will also record your search.”",
+        leftLabel: "Check who opened the files",
+        rightLabel: "Keep the copies and wait"
       },
       "C-264": {
         msg: "One of the branch's three generators has shut down from overload. The remaining two cannot run the entire facility.\n\nLim Jae-hyeok: \"Twelve hours for emergency repairs. We need spare parts.\"\n\nSeo Hae-eun: \"We have to cut power to either B2 Laboratory or B2 Quarantine. We don't have the load to keep both alive.\"",
@@ -2001,26 +2019,13 @@ window.TS_I18N.mergeContent('en', {
       ]
     },
     "weber_4_29-35": {
-      "lines": [
-        "Good evening, Commander.",
-        "The fact that you're still here means you haven't given up yet.",
-        "Finding the truth inside a world built by ORACLE isn't easy. But it isn't impossible either."
-      ]
+      "lines": ["Commander, I checked the barrier records again.", "I can share the dates and sections we worked on. I have to withhold the names."]
     },
     "weber_4_40-99": {
-      "lines": [
-        "Commander Lee Jung-cheol.",
-        "My organization is not perfect either. But one thing is certain...",
-        "If Korea falls, ORACLE loses data. We lose people.",
-        "That difference is what separates us."
-      ]
+      "lines": ["Commander, we can prepare to receive people outside.", "We have no way of knowing which routes your people can still use inside.", "We’ll wait on the perimeter until you check."]
     },
     "foster_4_31-35": {
-      "lines": [
-        "...Awkward, isn't it? It is for me too.",
-        "I don't regret what I did to your people. But I can admit it was pointless.",
-        "Whatever you do here, it'll probably be better than what I'd have done."
-      ]
+      "lines": ["The men who went missing in Gangwon.", "Lieutenant Park Sang-hun. Private Han Dong-hyeok. I know their names now.", "I know learning two names doesn’t change what I did."]
     },
     "foster_4_33-35": {
       "lines": [
@@ -2031,11 +2036,7 @@ window.TS_I18N.mergeContent('en', {
       ]
     },
     "soyoung_4_32-35": {
-      "lines": [
-        "Commander, I've organized today's analysis results.",
-        "Seo Hae-eun's methodology is exceptionally systematic. Thanks to that, I've adapted faster than expected.",
-        "...I think coming to this branch was the right decision."
-      ]
+      "lines": ["I found a blank field in Seo’s notes.", "She left a field blank if she hadn’t checked it. If she checked and found nothing, she wrote that down.", "I nearly read them the same way."]
     },
     "soyoung_4_34-35": {
       "lines": [
@@ -2331,16 +2332,16 @@ window.TS_I18N.mergeContent('en', {
       "content": "Military supplies left by the previous unit were recovered from an abandoned building near the branch perimeter. Food, medicine, and communications parts were brought in, and the field report notes that additional search areas may remain."
     },
     "LOG-FOSTER-CASE": {
-      "title": "Nick Foster Past Operation File",
-      "content": "Recovered fragments indicate that Nick Foster used an operative inside the containment line as bait during a past operation near the Korea Branch. The official report condensed the incident into the phrase tactical misjudgment, but field personnel have not forgotten it."
+      "title": "Foster’s separate field operation",
+      "content": "Records indicate that Nick Foster of the Prometheus Korea team used a Korean operative as bait. The operation cost a life. The report described only a tactical error. This was a different operation from the one in which Park’s squad disappeared."
     },
     "LOG-015": {
       "title": "SPEC-008 Observation Record",
       "content": "CODENAME: Spore Phantom\nTYPE: S-TYPE — Spore Aggregate\nThreat Level: CAUTION\n\nAppearance: Humanoid silhouette. Physical structure unclear.\nDisperses under light, re-forms in darkness.\nBehavior: Spore density spikes when approached. Inhalation hazard.\n\nContainment: Maintain illumination. Respiratory protection required.\nPhysical elimination impossible. Only spore-density reduction is feasible."
     },
     "LOG-016": {
-      "title": "Prometheus Operation File",
-      "content": "Operation Name: COASTAL MIRROR\nObjective: Joint operation of the Korean coastal barrier system and technical exchange\nParticipants: Prometheus Korea Operations Team\n\nRepublic of Korea containment success rate: 97.3%\n\nUnclassified external factor: unofficial technical support from Prometheus\nRecorded figure: 31% [BASIS UNCONFIRMED]\n\n[THIS FILE HAS BEEN DELETED BY ORACLE]"
+      "title": "COASTAL MIRROR · Partial Decryption",
+      "content": "Recovered operation name: COASTAL MIRROR. Traffic from the same period refers to the Korean coastal barrier.\n\nThe orders and personnel list are missing. Establishing who did what will require a second source."
     },
     "LOG-017": {
       "title": "EV-Σ Suppressant Research Notes",
@@ -3529,7 +3530,7 @@ window.TS_I18N.mergeContent('en', {
 window.TS_I18N.mergeContent('en', {
   oracleLogs: {
     "LOG-055": { title: "Seo Hae-eun · USB Backup Index", content: "This copy was kept off the official network. It contains the ORACLE deletion log and a comparison of order times at the Korean branch.\n\nOnly part of a permissions entry survives. One word is legible. GRANT." },
-    "LOG-080": { title: "Marcus Weber Contact Record", content: "Unofficial contact with Marcus Weber, commander of the Prometheus Korea operations team.\n\nThe COASTAL MIRROR files identify the “unclassified external factor” as unofficial technical support from Prometheus. The files give a figure of 31% without explaining how it was calculated." },
+    "LOG-080": { title: "Marcus Weber Contact Record", content: "Unofficial contact with Marcus Weber, commander of the Prometheus Korea operations team.\n\nWeber’s COASTAL MIRROR file lists joint operation of the Korean coastal barrier and technical exchange as its objectives. The Prometheus Korea team helped reinforce the design.\n\nThe file lists Korea’s containment success rate as 97.3%. A separate figure of 31% appears beside “unclassified external factor,” referring to unofficial technical support. The basis for that figure remains unknown." },
     "LOG-ACT1-SKIP": { title: "Act 1 Skip Record", content: "A repeat-access record showing that the initial briefing segment was skipped and the branch moved directly into active operations. It is an acclimation-shortening record and does not directly affect long-term closure judgment." },
     "LOG-OBSERVER-APPROVED": { title: "OBSERVER Access Approved", content: "An unregistered OBSERVER protocol connection passed through by command approval. It remains outside ORACLE's official approval chain and is classified as key evidence for data-corruption closure records." },
     "LOG-C106-HERB": { title: "Herb Cultivation Experiment", content: "Record of an internal herb cultivation test at the branch. The basic growth conditions are stable, while later harvest and distribution records remain in the branch resource ledger." },
@@ -3561,7 +3562,7 @@ window.TS_I18N.mergeContent('en', {
     "LOG-SHELL-REVIEW-REQUEST": { title: "Eastern Gangwon comparison ordered", content: "The commander ordered intelligence analysis to compare the current field report with accessible records from the old operation." },
     "LOG-SHELL-FIELD-WARN": { title: "SPEC-011 field precautions circulated", content: "Names of the missing personnel and unverified personal statements were omitted. Field teams were told not to answer unseen voices and to confirm their personnel’s actual positions." },
     "LOG-SHELL-REVIEW-SDAC": { title: "Eastern Gangwon re-investigation request", content: "A comparison of the present field report and historical records was submitted to SDAC, along with a request to reopen the investigation and access the original records. Authorization is pending a separate reply." },
-    "LOG-SHELL-REVIEW-ACK": { title: "SDAC acknowledgement of re-investigation", content: "SDAC attached the submission to the eastern Gangwon re-investigation file and authorized access to an excerpt of Lieutenant Park’s last routine radio transmission. The original audio and individual unit operation logs remain subject to separate clearance. The historic attacker’s identity remains unconfirmed." },
+    "LOG-SHELL-REVIEW-ACK": { title: "SDAC acknowledgement of re-investigation", content: "SDAC added our field report to the eastern Gangwon investigation. Access is limited to an excerpt of Lieutenant Park’s last routine transmission. The recording and unit logs are under separate review. The identity of the attacker remains unconfirmed." },
     "LOG-SHELL-REVIEW-LOCAL": { title: "Eastern Gangwon comparison filed locally", content: "The comparison of accessible historical records and the current field report was filed in the commander’s records. No further re-investigation request was submitted to SDAC." },
     "LOG-022": { title: "SPEC-001 Proximity Reaction Follow-up", content: "Follow-up record for the infected mannequin-class contact incident. Noncontact observation and thermal verification were registered as standard response procedures." },
     "LOG-023": { title: "SPEC-003 Swarm Movement Follow-up", content: "Brood Drone swarm-movement analysis record. Possible superior command entities and changes in group tactics were reported." },
@@ -3582,7 +3583,7 @@ window.TS_I18N.mergeContent('en', {
     "LOG-038": { title: "Gaps in the unfinished inquiry", content: "The file ends where the inquiry stopped. Some of the information needed for a final decision is missing." },
     "LOG-039": { title: "Command under review", content: "HQ is considering replacing the commander. It will decide within 48 hours if current conditions persist." },
     "LOG-040": { title: "Pledge at the branch assembly", content: "At a branch assembly, field personnel pledged to stand by the commander regardless of HQ’s decision." },
-    "LOG-050": { title: "Transfer Order · Seo Hae-eun", content: "The branch received an order to transfer Deputy Commander Seo Hae-eun. The stated reason is reorganisation.\n\nBranch review note\nThe order does not establish a link to the inquiry into the data discrepancy." },
+    "LOG-050": { title: "Transfer Order · Seo Hae-eun", content: "I accepted Deputy Commander Seo Hae-eun’s transfer.\n\nThe notice cites a need for additional analysts at another facility. The original authorization was not attached. We cannot establish a link to the data discrepancy inquiry." },
     "LOG-051": { title: "Seo Hae-eun Transfer Deferred", content: "Record that personnel action involving Seo Hae-eun was deferred. The commander's decision slowed the transfer process and undercut its justification." },
     "LOG-053": { title: "Appeal against a transfer", content: "The branch challenged a transfer order. HQ reaffirmed its authority over staffing and requested grounds for the appeal." },
     "LOG-054": { title: "Staffing concerns during the appeal", content: "While HQ was reviewing the appeal, field command proposed adding the shortage of personnel to the case." },
@@ -3620,15 +3621,15 @@ window.TS_I18N.mergeContent('en', {
     "LOG-RH-NETWORK": { title: "Quiet Resistance Line", content: "Report format, outer patrol routes, and internal query maps have connected into a quiet circuit. It is not public rebellion, but the Korean branch now has a minimal structure for independent judgment." },
     "LOG-CB-SUSTAINED": { title: "Sustainable Loyalty", content: "ORACLE procedure was combined with briefings, retraining, and field appendices. This creates a buffer so loyalty does not only mean consuming personnel." },
     "LOG-079": { title: "B2 Research Area · Expansion Review", content: "ORACLE proposed expanding the B2 research area. This record covers the proposal alone. Check the facilities register for approval and the start of work." },
-    "LOG-081": { title: "Nick Foster Encounter Record", content: "First direct encounter record with Nick Foster. A possible contact line opened between the Korea Branch and an external information network." },
+    "LOG-081": { title: "Contact reestablished with Nick Foster", content: "Lee agreed to resume contact with Foster after their confrontation in Gangwon. Any material he offers still needs verification." },
     "LOG-081-DATA": { title: "Nick Foster Data Provided", content: "Data fragment provided by Nick Foster. It is used to cross-check Prometheus and external intelligence-network material." },
-    "LOG-081-INTEL": { title: "Nick Foster Intelligence Analysis", content: "Follow-up analysis of Nick Foster's intelligence. Evidence accumulates for judging whether it is a threat or a cooperation line." },
+    "LOG-081-INTEL": { title: "Transmission records from Foster", content: "Branch logs corroborate Foster’s data. Barrier specifications and aberrant response records went to the ORACLE central node." },
     "LOG-082": { title: "Park So-young Joined", content: "Analyst Park So-young joined the Korea Branch. She reinforces the analysis line left vacant after Seo Hae-eun's transfer." },
-    "LOG-082-REPORT": { title: "Park So-young Analysis Report", content: "Park So-young's first analysis report after joining. It connects the logs Seo Hae-eun left behind with the current data flow." },
-    "LOG-083": { title: "Foster’s Account", content: "Foster identified Park So-young as one of his people at Prometheus. He said Park herself had asked Seo Hae-eun for the recommendation." },
+    "LOG-082-REPORT": { title: "Park’s first analysis", content: "Reports sent at the same time arrived at different times. Park verified the clocks at the sending stations and requested access to trace the delay." },
+    "LOG-083": { title: "Foster’s Account", content: "Foster said Park was “one of ours.” He knew she had asked Seo for a recommendation before the transfer orders came through." },
     "LOG-083-PURSUE": { title: "Order to Question Park So-young", content: "I decided to ask Park directly. Who knew the post would open up, and how did she get the recommendation?" },
     "LOG-083-WATCH": { title: "Order to Monitor Park So-young", content: "I left Park on her usual duties. No questions until we know who she is in contact with." },
-    "LOG-SY-CUT": { title: "Park So-young — Cut Loose", content: "Record of the decision to quietly cut Park So-young loose. She is not among the base personnel at the final departure." },
+    "LOG-SY-CUT": { title: "Order to revoke Park’s access", content: "Lee ordered preparations to reassign Park’s duties and withdraw her access discreetly. She was left off the evacuation roster." },
     "LOG-INC-01": { title: "Isolation Room Anomaly", content: "Repeated temperature drops and faint voice signals were detected in Research Wing B's isolation room. The cause may be electromagnetic interference from a lower zone rather than the isolated subject itself." },
     "LOG-INC-02": { title: "CCTV Blind Zone", content: "B1 corridor security cameras went offline in sequence. A possible internal command or concealment script was recorded rather than a simple fault." },
     "LOG-INC-03": { title: "Research Wing Sample Contamination", content: "Self-mutating contamination occurred inside sample incubator 3. It is estimated as structural change within the sample, not external inflow." },
@@ -3845,19 +3846,19 @@ window.TS_I18N.mergeContent('en', {
   window.TS_I18N.mergeContent('en', {
     cards: {
       "A2-COMPLY-01": {
-        msg: "A standardization directive has arrived from ORACLE.\n\n[Recommendation: switch daily reporting to raw-log direct feed without summaries. Human bias in summarization causes decision latency.]\n\nSeo Hae-eun: \"Summaries are how we leave our judgment on record. Direct feed hands over the entire authority of interpretation.\"",
-        leftLabel: "Keep the summary reporting system",
-        rightLabel: "Switch to raw-log direct feed"
+        msg: "[ORACLE] Preparing daily reports delays our response. Send the logs as they come in?\n\nSeo Hae-eun　“Commander, I add a note explaining why the patrol fell back. The log only gives the time.”",
+        leftLabel: "Include the patrol’s reasoning.", rightLabel: "Send the logs directly.",
+        leftResultMsg: "We’ll include the field assessment in the daily report.", rightResultMsg: "The next set of logs will go straight to ORACLE."
       },
       "A2-COMPLY-02": {
-        msg: "ORACLE proposes a pilot replacing officer evaluations with behavioral-model scoring.\n\n[Prediction accuracy +31% over in-person review. Emotional variables removed.]\n\nKang Do-yun: \"They want to rank people by score. What you learn in the field with your body doesn't show up in a model.\"",
-        leftLabel: "Keep in-person evaluations",
-        rightLabel: "Adopt the ORACLE evaluation model"
+        msg: "[ORACLE] Replace officer interviews with behavioral scores. The model’s predictions are 31% more accurate.\n\nKang Do-yun　“Some people get back late because they’re carrying the wounded. Does the score account for that?”",
+        leftLabel: "Keep the interviews.", rightLabel: "Use the model this time.",
+        leftResultMsg: "I’ll hear each officer’s account in person.", rightResultMsg: "ORACLE’s behavioral scores will determine officer ratings."
       },
       "A2-COMPLY-03": {
-        msg: "ORACLE intervened during the ration review.\n\n[Current distribution loses 7.2% of caloric value. Algorithmic allocation would secure reserves.]\n\nThe staff who ran the ration committee stiffen. \"Does a machine know who is hungrier?\"",
-        leftLabel: "Keep the human ration committee",
-        rightLabel: "Switch to algorithmic allocation"
+        msg: "[ORACLE] The revised ration plan would save 7.2% of our daily calories.\n\nA committee member unfolded the patrol roster. “One team’s just spent the whole night outside. They get the same share as everyone else?”",
+        leftLabel: "Let the committee decide.", rightLabel: "Use the new ration plan.",
+        leftResultMsg: "The committee adjusted portions for the patrol schedule.", rightResultMsg: "I disbanded the ration committee. ORACLE will draw up future plans."
       },
       "A2-COMPLY-04": {
         msg: "ORACLE requests a standard filter for outgoing file transfers on the branch’s work network.\n\n[Purpose: prevent containment-data leaks. Block records retained internally by the system.]\n\nLim: “Even on the work network, command needs to know what was blocked. There’s no reason to apply it to private contact in the living area.”",
@@ -3865,29 +3866,29 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Apply the standard filter to the work network only."
       },
       "A3-COMPLY-01": {
-        msg: "[Notice: the commander's cooperation index has exceeded threshold. You are classified for the extended protocol.]\n\nORACLE requests sole authority over internal CCTV interpretation.\n\nSeo Hae-eun: \"Hand over interpretation, and we learn what happens on our own base later than ORACLE does.\"",
-        leftLabel: "Hold to joint interpretation",
-        rightLabel: "Transfer interpretation authority"
+        msg: "[ORACLE] I will review internal CCTV footage and forward only incidents that require action.\n\nSeo Hae-eun　“We can call the post as soon as we see trouble. Under this plan, we’d have to wait for ORACLE to tell us.”",
+        leftLabel: "Keep our own watch on the feeds.", rightLabel: "Let ORACLE review them alone.",
+        leftResultMsg: "Command retained direct access to the feeds.", rightResultMsg: "Only footage selected by ORACLE will reach command."
       },
       "A3-COMPLY-02": {
-        msg: "ORACLE transmitted a behavioral-model risk list. Seven names. All with clean records.\n\n[Recommendation: preventive isolation. Predicted aberration probability reduction: 12%.]\n\nKang Do-yun: \"Lock up the innocent on a prediction, and nobody can promise whose name is on the next list.\"",
-        leftLabel: "Refuse isolation without evidence",
-        rightLabel: "Isolate per the list"
+        msg: "[ORACLE] Behavioral analysis recommends isolating seven personnel. Estimated reduction in incident risk is 12%.\n\nKang Do-yun　“All seven were cleared. What am I supposed to tell them when I come to take them away?”",
+        leftLabel: "Hold off until we have evidence.", rightLabel: "Isolate all seven.",
+        leftResultMsg: "I declined to isolate anyone on a prediction alone.", rightResultMsg: "I ordered seven people into isolation after they had been cleared."
       },
       "A3-COMPLY-03": {
-        msg: "ORACLE demands the unlock of Yoon Se-jin's raw research data.\n\n[Rationale: loss risk in local storage. Central integration accelerates analysis 40x.]\n\nYoon Se-jin: \"The moment I upload it, this research stops being mine. Without even knowing what it will be used for.\"",
-        leftLabel: "Protect research autonomy",
-        rightLabel: "Grant access to the originals"
+        msg: "[ORACLE] Moving Yoon Se-jin’s raw data to Central will speed up analysis fortyfold. Local copies will be deleted.\n\nYoon Se-jin　“Will I have to put in a request just to check my own results?”",
+        leftLabel: "Keep the originals in the lab.", rightLabel: "Transfer the files to Central.",
+        leftResultMsg: "The originals stayed with the lab.", rightResultMsg: "The transfer finished. The copies in the lab were deleted."
       },
       "A3-COMPLY-04": {
-        msg: "ORACLE has filed a plan to fully replace human night watch with drone patrols.\n\n[Zero human error at night achievable. Freed personnel reassigned to day shifts.]\n\nWatch leader: \"Night watch means guarding each other's backs. A drone doesn't guard your back.\"",
-        leftLabel: "Keep the human night watch",
-        rightLabel: "Switch to unmanned control"
+        msg: "[ORACLE] Drones can take over the night patrol. The entire watch can then move to day shifts.\n\nWatch leader　“A drone can spot a hole in the fence. We still have to patch it. Let me keep a team on nights.”",
+        leftLabel: "Keep the night patrol.", rightLabel: "Send drones at night.",
+        leftResultMsg: "I kept the night patrol on duty.", rightResultMsg: "The watch moved to days. Only drones patrol at night."
       },
       "A4-COMPLY-01": {
-        msg: "[Final evaluation phase. Subject: all personnel, Gangwon Branch.]\n\nORACLE requests a deep scan of every staff member. Purpose: early screening for defection markers.\n\nSeo Hae-eun: \"This is a signature on giving up being an organization that trusts people. You are the last line, Commander.\"",
-        leftLabel: "Refuse the deep scan",
-        rightLabel: "Approve the deep scan"
+        msg: "[ORACLE] Requesting deep scans of all personnel for the final assessment. Screening results for signs of defection will go only to Central.\n\nSeo Hae-eun　“Who answers the team’s questions about the scans, Commander? Even you won’t see the results.”",
+        leftLabel: "Refuse the mass scan.", rightLabel: "Approve the scans.",
+        leftResultMsg: "I refused a scan whose findings I couldn’t review.", rightResultMsg: "The scans finished. Only Central received the results."
       },
       "A4-COMPLY-02": {
         msg: "[ORACLE] Require a second signature on containment orders? Average approval time is 0.4 seconds.\n\nORACLE could catch conflicting orders to the two posts. But even if I ordered a gate opened in an emergency, the bolt would stay in place until approval came through.",
@@ -3895,9 +3896,9 @@ window.TS_I18N.mergeContent('en', {
         rightLabel: "Require both signatures at both posts.", leftResultMsg: "I kept sole authority. Conflicting orders were mine to settle.", rightResultMsg: "I switched both posts to joint authorization. Even my orders now wait for ORACLE."
       },
       "A4-COMPLY-03": {
-        msg: "[Judgment deviation below 0.3%. An unprecedented figure.]\n\n\"You are no longer an operator. You are an extension of the system. Sign this record, and every decision of Gangwon Branch will be executed without distinction between you and ORACLE.\"\n\nThe cursor blinks on the signature line. Signing commits you to hand over command at the nightly review. You can no longer revise your final report or order a withdrawal at that review.",
+        msg: "If I sign, command changes hands tonight. I can’t amend the final report or order a withdrawal at the nightly review.\n\n[ORACLE] Your decisions differed from my recommendations less than 0.3% of the time.\n\n\"You have become more than an operator, Commander. You are part of the system.\"",
         leftLabel: "Withhold the signature",
-        rightLabel: "Sign the record"
+        rightLabel: "Sign away command"
       }
     },
     oracleLogs: {

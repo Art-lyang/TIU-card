@@ -6,6 +6,7 @@ var getLocale=function(){return (window.TS_I18N&&window.TS_I18N.getLocale&&windo
 function ArchiveViewer(p) {
   var s1 = useState(null), selCat = s1[0], setSelCat = s1[1];
   var s2 = useState(null), selEntry = s2[0], setSelEntry = s2[1];
+  var memory = useState(false);
   var locale = getLocale();
   var isKo = locale === 'ko';
   var _help = useRlabHelp('ts_archiveHelpSeen', false);
@@ -55,6 +56,9 @@ function ArchiveViewer(p) {
   }
   var bgOverlay = IMG.bg_corridor ? h('div', { className: 'bg-overlay', style: { backgroundImage: 'url(' + IMG.bg_corridor + ')', opacity: 0.06 } }) : null;
 
+  // Personal notes never mark official archive entries as read.
+  if(memory[0]) return h(CommanderRecord,{logs:p.logs,en:!isKo,back:function(){memory[1](false)},close:p.onClose});
+  var notesLink = h(CommanderRecordLink,{en:!isKo,open:function(){memory[1](true)}});
   // ── 항목 상세 ──
   var entry = selEntry && unlocked.find(function(e) { return e.id === selEntry });
   if (entry) {
@@ -65,6 +69,7 @@ function ArchiveViewer(p) {
         h('div', { className: 'vw-panel' },
           h('div', { className: 'vw-panel-h' }, '// ORACLE ARCHIVE', h('span', null, isKo ? '항목 열람' : 'ENTRY VIEW')),
           h('div', { style: { marginBottom: 10 } }, h('span', { className: 'vw-cat-badge' }, catLabel(entry.cat))),
+          ['ARC-CHAR-JUNGCHEOL','ARC-PER-PILEHEAD-PROFILE','ARC-PER-FOSTER-FIELD'].indexOf(entry.id)>=0 && notesLink,
           h('div', { className: 'vw-detail-title' }, eView.title),
           h('div', { className: 'vw-detail-body' }, eView.content, note ? '\n\n' + note : null)
         ),
@@ -112,6 +117,7 @@ function ArchiveViewer(p) {
       h('div', { className: 'vw-panel' },
         h('div', { className: 'vw-panel-h' }, '// ORACLE ARCHIVE', h(RlabHelpButton, { onClick: _help.show, title: _AJ('아카이브 안내','Archive guide') }), h('span', null, unlocked.length + '/' + vEntries.length + (isKo ? ' 해금' : ' UNLOCKED'))),
         h('div', { className: 'vw-prog', 'aria-hidden': true }, h('div', { className: 'vw-prog-fill', style: { width: pct + '%' } })),
+        notesLink,
         h('div', { className: 'vw-cat-grid' },
           ARCHIVE_CATEGORIES.map(function(cat) {
             var catUnlocked = unlocked.filter(function(e) { return e.cat === cat }).length;

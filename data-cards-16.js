@@ -26,11 +26,11 @@ var CARDS_MIDGAME = [
     left: { label: "ORACLE 지시에 따라 무시", fx: { c: 0, r: 0, t: 0, o: 1 }, g: 3 },
     right: { label: "비밀리에 접선 시도", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -3 } },
 
-  { id: "C-263", act: [3,4], priority: "중", bg: "forest2", tag: "midgame-prom",
+  { id: "C-263", speaker:"weber", act: [3,4], priority: "중", bg: "forest2", tag: "midgame-prom",
     cond: function(s,g,logs) { return s.day >= 16 && logs.indexOf('LOG-080') >= 0 },
-    msg: "마르쿠스 베버가 은밀히 메모를 전달했습니다.\n\n\"ORACLE이 한국 지부 데이터를 선별적으로 삭제하고 있다. KR-INIT-001의 이변체 관측 데이터 중 특정 시간대가 빠져 있다.\n\n확인하려면 기지 서버 로그를 직접 조사해야 한다. 하지만 ORACLE에 들키면 위험하다.\"",
-    left: { label: "위험 감수 — 서버 로그 조사", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -2 },
-    right: { label: "당분간 보류 — 타이밍을 기다린다", fx: { c: 0, r: 0, t: 0, o: 0 }, g: 0 } },
+    msg: "베버가 이변체 관측표 두 장을 보내왔다. 한쪽에는 같은 시간대의 관측값이 통째로 빠져 있었다.\n\n“제 쪽에서 확인할 수 있는 건 여기까지입니다. 지부 서버의 접속 기록을 보면 누가 그 시간대의 자료를 열어 봤는지 알 수 있습니다. 다만 지휘관님이 조회하신 기록도 남겠죠.”",
+    left: { label: "접속 기록에서 열람자를 확인한다", fx: { c: 0, r: 0, t: 0, o: -1 }, g: -2 },
+    right: { label: "조회는 미루고 관측표만 보관한다", fx: { c: 0, r: 0, t: 0, o: 0 }, g: 0 } },
 
   // ═══ 기지 위기 이벤트 ═══
 

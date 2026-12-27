@@ -391,7 +391,10 @@ var CommandScenes=(function(){
     var order=run&&run.commandOrder,at=order&&order.command,logs=run&&run.logs||[];
     var preferred=path==='H'?relay:path==='B'?records:path==='E'||path==='D'?movement:authority;
     var ids=(at&&at.mail?[at.mail]:[]).concat(preferred,records,movement);
-    var s=scope(sd,ids,run&&run.commandDay||35,logs),opening=echo(order,en);
+    var s=scope(sd,ids,run&&run.commandDay||35,logs);
+    // A selected memory already sets up the ending. Keep the order when it
+    // explains a specific disclosure, not as a second, unrelated flashback.
+    var opening=run&&run.memory&&!(s&&at&&at.mail===s.row.id)?'':echo(order,en);
     var lines=opening?[opening]:[];
     if(!s)return lines;
     var title=SDACOps.incomingView(s.row,en).title;

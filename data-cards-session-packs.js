@@ -5,7 +5,7 @@ var CARDS_SESSION_PACKS = [
   {
     id: "MS-01", act: [2, 3], priority: "상", once: true, img: "card_feed_gap", cctv: "card_feed_gap_cctv", tag: "mutant-surge", sessionPack: "MUTANT_SURGE", bg: "forest",
     req: function(s){ return s.day >= 11 },
-    msg: "봉쇄선 외곽 감시 영상에 8초짜리 공백이 생겼습니다.\n\n임재혁: 공백 직전, 카메라 가장자리에서 사람처럼 보이는 형체가 지나가는게 찍혔습니다.\n\n열감지에도 걸리지 않고, 생체반응도 없음.\n\n임재혁: \"분명 움직였는데, 센서는 빈 공간으로 읽고있습니다.\"\n\n윤세진: \"SPEC-001 마네킹으로 추정됩니다. ... 확실하지는 않아요.\"\n\n화면 끝에 남은 것은 이상없음 문구만 조용히 깜빡입니다.",
+    msg: "봉쇄선 외곽의 감시 영상이 8초 동안 끊겼다. 임재혁이 화면을 멈췄다.\n\n임재혁: “여기, 화면 끝을 보십시오. 사람이 지나가는 것 같은데 열 감지기도 생체 센서도 반응이 없습니다.”\n\n윤세진: “SPEC-001일 수도 있어요. 이 장면만으로는 확신할 수 없고요.”\n\n영상이 다시 이어졌을 때 화면엔 ‘이상 없음’만 깜빡이고 있었다.",
     left: { label: "해당 경로를 즉시 폐쇄", fx: { c: 1, r: -1, t: 0, o: 0 }, g: 0, log: "LOG-MS-ZERO-SEAL" },
     right: { label: "형체의 이동 흔적을 추적", fx: { c: 0, r: -1, t: 1, o: -1 }, g: -2, log: "LOG-MS-ZERO-TRACE" }
   },

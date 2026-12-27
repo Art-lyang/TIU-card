@@ -28,6 +28,7 @@ function cardTrustEffect(id,dir,logs,cooldowns){
 
 function isOfficerAbsent(key,logs){
   logs=logs||[];
+  if(key==='soyoung')return logs.indexOf('LOG-SY-CUT')>=0;
   if(key==='haeun')return logs.indexOf('LOG-050')>=0;
   if(key==='doyun')return logs.indexOf('LOG-075')>=0||logs.indexOf('LOG-074-DONE')>=0;
   if(key==='sejin')return logs.indexOf('LOG-SEJIN-DEAD')>=0;

@@ -218,6 +218,11 @@ button,input,textarea,select{font-family:inherit;font-variant-numeric:inherit}
 .btn-amber{color:#f0a030;background-color:rgba(240,160,48,.055);text-shadow:0 0 8px rgba(240,160,48,0.3);box-shadow:0 0 14px rgba(240,160,48,.08)}
 .btn-amber:active{color:#050808}
 button,.btn,.card-msg,.oracle-card__title,.oracle-card__desc,.oracle-card__effect,.dialogue-line,.dialogue-reply,.dialogue-choice-btn,.main-terminal-button-copy strong,.main-terminal-button-copy small,.comm-panel__name,.comm-panel__role,.comm-panel__code{overflow-wrap:anywhere;line-break:strict}
+/* Keep scrolling contacts above the fixed receiver, even midway through a row. */
+.oracle-link-active .screen:has(> .evening-select-grid) {
+  height:calc(100% - var(--oracle-link-h) - max(8px,env(safe-area-inset-bottom)) - 8px);
+  padding-bottom:12px;
+}
 .evening-select-grid,.evening-relations,.sd-open{width:100%;max-width:420px}
 .evening-select-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px auto 0}
 .evening-contact-card{position:relative;min-width:0;min-height:108px;box-sizing:border-box;cursor:pointer;text-align:center;padding:14px 7px 9px;border:1px solid rgba(var(--ui-rgb),.18);border-radius:var(--r-sm);background:linear-gradient(180deg,rgba(var(--ui-rgb),.055),rgba(3,7,8,.68));box-shadow:inset 0 0 18px rgba(var(--ui-rgb),.025);transition:border-color .16s ease,background .16s ease,transform .16s ease}
@@ -1063,6 +1068,18 @@ b.fm-rk--info{color:#caa14a}
 .go-archived{position:absolute;right:11px;top:10px;display:flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:9px;letter-spacing:1px;color:rgba(var(--ui-rgb),.8)}
 .go-narr{font-size:var(--text-body);line-height:1.9;overflow-wrap:anywhere;word-break:keep-all}
 .go-narr-space{height:13px}
+.go-memory{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:118px;box-sizing:border-box;padding:36px 13px 13px;margin:-10px -12px 14px;background:#081016;word-break:keep-all;overflow-wrap:anywhere}
+.go-memory-still,.go-memory::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.go-memory-still{object-fit:cover;filter:grayscale(.85) sepia(.16)}
+.go-memory::after{content:'';background:linear-gradient(180deg,rgba(3,9,13,.19),rgba(3,9,13,.79) 36px,rgba(3,9,13,.94))}
+.go-memory-place{color:#f1c381;font-size:12px;font-weight:600;line-height:1.5;margin-bottom:5px}
+.go-memory-place span{letter-spacing:.1em}
+.go-memory-line{color:#edf0ed;font-size:var(--text-body);line-height:1.65;text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){
+  .go-memory-still{animation:endingStill 1.2s ease-out both}
+  @keyframes endingStill{from{opacity:.4;transform:scale(1.035)}to{opacity:1;transform:none}}
+  .fx-off .go-memory-still,.fx-reduced .go-memory-still{animation:none}
+}
 .go-exchange{padding:3px 0;line-height:1.8}
 .go-voice{font-size:12px;font-weight:700;color:var(--ui);letter-spacing:.06em;white-space:nowrap}
 .go-narr-space+.go-narr-cmd{border-top:1px solid rgba(var(--ui-rgb),.17);padding-top:11px}
@@ -1134,6 +1151,13 @@ b.fm-rk--info{color:#caa14a}
 .vw-row:hover{border-color:rgba(var(--ui-rgb),.5);background:linear-gradient(180deg,rgba(var(--ui-rgb),.12),rgba(4,9,11,.35));transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .vw-row.is-empty{opacity:.42;cursor:default;border-style:dashed}
 .vw-row-name{font-size:var(--text-compact);font-weight:700;color:var(--ui);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.commander-record-link .vw-row-name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+.commander-record .vw-tabs{flex-wrap:nowrap}
+.commander-record .vw-tab:not(.active){color:var(--ui-text,#cdd6dd)}
+.commander-record .vw-tab{flex:1;padding:7px 3px;min-height:42px;letter-spacing:0;font-size:var(--text-compact)}
+.commander-record .vw-detail-body{overflow-wrap:anywhere;word-break:keep-all}
+.commander-record .vw-buttons{flex-wrap:wrap;gap:6px}
+.commander-record .vw-buttons .btn{padding:9px 12px}
 .vw-row.is-empty .vw-row-name{color:rgba(var(--ui-rgb),.35);font-weight:400}
 .vw-row-entry .vw-row-name{font-weight:400;color:var(--ui-text,#cdd6dd)}
 .vw-row-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;font-family:var(--font-ui);font-size:10px;color:rgba(var(--ui-rgb),.5)}
@@ -1629,12 +1653,12 @@ html[data-ts-locale="en"]{--sigph:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .last-order-actions button {
   width:100%; min-height:48px; min-width:0; height:auto; box-sizing:border-box;
   border:1px solid rgba(var(--ui-rgb),.48); border-radius:4px; padding:12px 14px;
-  font:600 .98rem/1.55 var(--font-ui); white-space:normal; text-align:left; cursor:pointer;
+  font:600 .98rem/1.55 var(--font-ui); white-space:normal; text-align:center; text-wrap:balance; cursor:pointer;
   overflow-wrap:anywhere; word-break:keep-all; color:#e2eff1; background:rgba(var(--ui-rgb),.06);
 }
 .last-order-actions button:focus-visible {outline:2px solid #ffdfad; outline-offset:2px}
-.last-order-actions .last-order-commit {text-align:center; background:#302316; color:#ffda9c; border-color:#cc9951}
-.last-order-actions .last-order-back {text-align:center; font-weight:400; background:transparent; border-color:#3c5058; color:#bfd1da}
+.last-order-actions .last-order-commit {background:#302316; color:#ffda9c; border-color:#cc9951}
+.last-order-actions .last-order-back {font-weight:400; background:transparent; border-color:#3c5058; color:#bfd1da}
 @media(hover:hover){.last-order-actions button:hover{border-color:#f2d9a2}}
 .last-order-actions button:active {background:#22343b;color:white}
 @media(max-height:670px){

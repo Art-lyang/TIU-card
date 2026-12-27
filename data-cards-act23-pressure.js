@@ -391,9 +391,9 @@ var CARDS_ACT23_PRESSURE = [
     once: true,
     bg: "comms",
     req: function(s,g,logs){ return g>=-3; }, // 저항 성향(GI 음수) 회차엔 순응 덱 미등장
-    msg: "ORACLE 표준화 공문이 도착했습니다.\n\n[권고: 일일 보고를 요약 없이 원본 로그 직송 체계로 전환할 것. 요약 과정의 인적 편향이 판단 지연을 유발함.]\n\n서하은: \"요약은 우리가 판단을 남기는 방식이에요. 원본 직송이면 해석 권한이 통째로 넘어갑니다.\"",
-    left: { label: "요약 보고 체계를 유지한다", fx: { c:0,r:0,t:1,o:0 }, g:-1 },
-    right: { label: "원본 로그 직송으로 전환한다", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-01" }
+    msg: "[ORACLE] 일일 보고를 작성하시는 동안 현장 대응이 늦어집니다. 기록을 받는 대로 원본을 전송하시겠습니까?\n\n서하은 “지휘관님, 순찰조가 왜 철수했는지는 제가 따로 적어 둬야 합니다. 원본엔 철수 시각만 찍히거든요.”",
+    left: { label: "현장 판단을 덧붙여 보고해.", fx: { c:0,r:0,t:1,o:0 }, g:-1, resultMsg: "현장 판단을 요약해 일일 보고에 남기기로 했다." },
+    right: { label: "원본을 바로 보내.", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-01", resultMsg: "다음 보고부터 원본이 ORACLE에 바로 전송된다." }
   },
   {
     id: "A2-COMPLY-02",
@@ -403,9 +403,9 @@ var CARDS_ACT23_PRESSURE = [
     once: true,
     bg: "base",
     req: function(s,g,logs){ return g>=-3; },
-    msg: "ORACLE이 간부 인사 평가를 행동 모델 점수로 대체하는 시범 운영을 제안했습니다.\n\n[대면 평가 대비 예측 정확도 +31%. 감정 변수 제거.]\n\n강도윤: \"사람을 점수로 줄 세우겠다는 겁니다. 현장에서 몸으로 배운 건 모델에 안 잡혀요.\"",
-    left: { label: "대면 평가를 유지한다", fx: { c:0,r:0,t:1,o:0 }, g:-1 },
-    right: { label: "ORACLE 평가 모델을 도입한다", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-02" }
+    msg: "[ORACLE] 간부 면담을 행동 모델 평가로 대체할 것을 권고합니다. 기존 면담보다 예측 정확도가 31% 높습니다.\n\n강도윤 “다친 동료를 업고 오느라 복귀가 늦은 대원도 있습니다. 그런 사정도 점수에 반영됩니까?”",
+    left: { label: "면담은 계속하겠네.", fx: { c:0,r:0,t:1,o:0 }, g:-1, resultMsg: "간부를 직접 만나 현장 사정을 듣기로 했다." },
+    right: { label: "이번 평가부터 모델을 적용해.", fx: { c:0,r:0,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-02", resultMsg: "앞으로는 ORACLE의 행동 모델 점수로 간부들을 평가한다." }
   },
   {
     id: "A2-COMPLY-03",
@@ -415,9 +415,9 @@ var CARDS_ACT23_PRESSURE = [
     once: true,
     bg: "base",
     req: function(s,g,logs){ return g>=-3; },
-    msg: "배급 현황 검토 중 ORACLE이 개입했습니다.\n\n[현행 배분의 열량 손실 7.2%. 알고리즘 배분 전환 시 비축분 확보 가능.]\n\n배급 위원회를 맡아온 직원들의 표정이 굳습니다. \"기계가 누가 더 배고픈지 압니까.\"",
-    left: { label: "인간 배급 위원회를 유지한다", fx: { c:0,r:0,t:1,o:0 }, g:-1 },
-    right: { label: "알고리즘 배분으로 전환한다", fx: { c:0,r:1,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-03" }
+    msg: "[ORACLE] 배급량을 다시 계산했습니다. 이대로 조정하면 하루 총열량의 7.2%를 비축할 수 있습니다.\n\n배급위원 한 명이 순찰표를 펼쳤다. “밖에서 밤을 새우고 들어온 조도 있는데, 오늘은 다들 같은 양을 받네요.”",
+    left: { label: "배급은 위원회에 맡겨.", fx: { c:0,r:0,t:1,o:0 }, g:-1, resultMsg: "배급위원회가 순찰 일정을 보고 지급량을 조정했다." },
+    right: { label: "새 배급표대로 지급해.", fx: { c:0,r:1,t:-1,o:1 }, g:2, log:"LOG-A2-COMPLY-03", resultMsg: "배급위원회를 해산했다. 다음 배급표부터 ORACLE이 작성한다." }
   },
   {
     id: "A2-COMPLY-04", choiceEdition:"late-orders-537", flow:"conspiracy",
@@ -443,9 +443,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A2-COMPLY-01","LOG-A2-COMPLY-02","LOG-A2-COMPLY-03","LOG-A2-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "[알림: 지휘관의 협조 지수가 임계값을 초과했습니다. 확장 프로토콜 대상자로 분류됩니다.]\n\nORACLE이 내부 CCTV 판독을 단독 권한으로 이양할 것을 요청합니다.\n\n서하은: \"판독을 넘기면 우리는 우리 기지에서 무슨 일이 나는지 ORACLE보다 늦게 알게 됩니다.\"",
-    left: { label: "공동 판독 체계를 고수한다", fx: { c:0,r:0,t:1,o:0 }, g:-1 },
-    right: { label: "판독 권한을 이양한다", fx: { c:1,r:0,t:-1,o:2 }, g:3, log:"LOG-A3-COMPLY-01" }
+    msg: "[ORACLE] 내부 CCTV 영상은 제가 판독하고, 조치가 필요한 장면만 지휘부에 보내겠습니다.\n\n서하은 “지금은 저희도 영상을 보면서 바로 초소에 연락합니다. 앞으로는 ORACLE이 알려 줄 때까지 기다려야 합니다.”",
+    left: { label: "지휘부도 계속 영상을 확인해.", fx: { c:0,r:0,t:1,o:0 }, g:-1, resultMsg: "지휘부가 직접 영상을 확인할 수 있게 했다." },
+    right: { label: "판독은 ORACLE에 맡겨.", fx: { c:1,r:0,t:-1,o:2 }, g:3, log:"LOG-A3-COMPLY-01", resultMsg: "이제 지휘부에는 ORACLE이 골라낸 장면만 올라온다." }
   },
   {
     id: "A3-COMPLY-02",
@@ -459,9 +459,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A2-COMPLY-01","LOG-A2-COMPLY-02","LOG-A2-COMPLY-03","LOG-A2-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "ORACLE이 행동 모델 기반 위험 인물 목록을 전송했습니다. 7명. 전원 무혐의 기록.\n\n[권고: 예방적 격리. 이변 발생 확률 감소 예측치 12%.]\n\n강도윤: \"죄 없는 사람을 예측으로 가두면, 다음 목록에 누가 오를지는 아무도 장담 못 합니다.\"",
-    left: { label: "증거 없는 격리를 거부한다", fx: { c:0,r:0,t:1,o:-1 }, g:-2 },
-    right: { label: "목록대로 예비 격리한다", fx: { c:1,r:0,t:-1,o:1 }, g:3, log:"LOG-A3-COMPLY-02" }
+    msg: "[ORACLE] 행동 분석 결과에 따라 일곱 명의 예비 격리를 권고합니다. 이변 발생 확률이 12% 낮아질 것으로 예상됩니다.\n\n강도윤 “일곱 명 다 조사에서 혐의가 없다고 결론 났습니다. 이제 와서 무슨 이유로 데려갑니까?”",
+    left: { label: "근거가 더 나올 때까지 격리는 보류해.", fx: { c:0,r:0,t:1,o:-1 }, g:-2, resultMsg: "행동 분석만으로는 격리하지 않겠다고 회신했다." },
+    right: { label: "명단에 오른 일곱 명을 격리해.", fx: { c:1,r:0,t:-1,o:1 }, g:3, log:"LOG-A3-COMPLY-02", resultMsg: "혐의가 없다고 판정받은 일곱 명에게 격리 명령을 내렸다." }
   },
   {
     id: "A3-COMPLY-03",
@@ -476,9 +476,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A2-COMPLY-01","LOG-A2-COMPLY-02","LOG-A2-COMPLY-03","LOG-A2-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "ORACLE이 윤세진의 연구 원본 데이터 잠금 해제를 요구합니다.\n\n[근거: 로컬 보관 중 손실 위험. 중앙 통합 시 분석 속도 40배.]\n\n윤세진: \"올리는 순간 이 연구는 제 것이 아니게 됩니다. 어디에 쓰일지도 모르는 채로요.\"",
-    left: { label: "연구 자율권을 지킨다", fx: { c:0,r:0,t:1,o:-1 }, g:-1 },
-    right: { label: "원본 접근을 허용한다", fx: { c:0,r:0,t:-1,o:2 }, g:3, log:"LOG-A3-COMPLY-03" }
+    msg: "[ORACLE] 윤세진 연구원의 원본 자료를 중앙 서버로 옮기면 분석 속도가 40배 빨라집니다. 이관 후 지부의 사본은 삭제됩니다.\n\n윤세진 “그럼 제가 실험 결과를 다시 확인할 때도 중앙에 신청해야 하나요?”",
+    left: { label: "원본은 연구실에 보관해.", fx: { c:0,r:0,t:1,o:-1 }, g:-1, resultMsg: "연구실에서 원본을 계속 보관하기로 했다." },
+    right: { label: "중앙 서버로 이관해.", fx: { c:0,r:0,t:-1,o:2 }, g:3, log:"LOG-A3-COMPLY-03", resultMsg: "중앙 서버로 이관이 끝났다. 연구실에 있던 사본은 삭제됐다." }
   },
   {
     id: "A3-COMPLY-04",
@@ -492,9 +492,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A2-COMPLY-01","LOG-A2-COMPLY-02","LOG-A2-COMPLY-03","LOG-A2-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "ORACLE이 야간 인간 당직을 드론 순찰로 전면 대체하는 안을 올렸습니다.\n\n[야간 인적 오류 0건 달성 가능. 절감 인력은 주간 재배치.]\n\n당직 조장: \"밤에 서로의 등을 지키는 게 당직입니다. 드론은 등을 지켜주지 않아요.\"",
-    left: { label: "인간 당직을 유지한다", fx: { c:0,r:0,t:1,o:0 }, g:-1 },
-    right: { label: "무인 통제로 전환한다", fx: { c:1,r:1,t:-1,o:1 }, g:3, log:"LOG-A3-COMPLY-04" }
+    msg: "[ORACLE] 야간 순찰을 드론으로 전환하면 당직 인원을 모두 주간에 배치할 수 있습니다.\n\n당직 조장 “드론이 철조망 끊어진 걸 찾아도 메우는 건 저희 몫입니다. 밤에 바로 나갈 조는 남겨 주십시오.”",
+    left: { label: "야간 순찰조는 그대로 두게.", fx: { c:0,r:0,t:1,o:0 }, g:-1, resultMsg: "야간 순찰조를 그대로 편성했다." },
+    right: { label: "야간 순찰은 드론에 맡겨.", fx: { c:1,r:1,t:-1,o:1 }, g:3, log:"LOG-A3-COMPLY-04", resultMsg: "야간 순찰조를 주간으로 옮겼다. 밤에는 드론만 순찰한다." }
   },
   {
     id: "A4-COMPLY-01",
@@ -509,9 +509,9 @@ var CARDS_ACT23_PRESSURE = [
       var n=0;["LOG-A3-COMPLY-01","LOG-A3-COMPLY-02","LOG-A3-COMPLY-03","LOG-A3-COMPLY-04"].forEach(function(l){if(logs.indexOf(l)>=0)n++});
       return n>=2;
     },
-    msg: "[최종 평가 국면. 대상: 강원지부 전 인원.]\n\nORACLE이 전 직원 심층 스캔을 요청합니다. 이탈 징후 사전 선별 목적.\n\n서하은: \"이건 사람을 믿는 조직이기를 그만두겠다는 서명이에요. 지휘관님이 마지막 방어선입니다.\"",
-    left: { label: "심층 스캔을 거부한다", fx: { c:0,r:0,t:1,o:-2 }, g:-2 },
-    right: { label: "심층 스캔을 승인한다", fx: { c:1,r:0,t:-1,o:2 }, g:4, log:"LOG-A4-COMPLY-01" }
+    msg: "[ORACLE] 최종 평가를 위해 전원 심층 스캔을 요청합니다. 이탈 징후를 확인한 뒤 결과는 중앙에만 전송합니다.\n\n서하은 “대원들이 왜 검사 대상이 됐는지 물으면 누가 답합니까? 지휘관님도 결과를 못 보시잖아요.”",
+    left: { label: "전원 검사는 허가하지 않겠다.", fx: { c:0,r:0,t:1,o:-2 }, g:-2, resultMsg: "결과를 확인할 수 없는 검사는 거부했다." },
+    right: { label: "전원 스캔을 승인한다.", fx: { c:1,r:0,t:-1,o:2 }, g:4, log:"LOG-A4-COMPLY-01", resultMsg: "전원 검사가 끝났다. 결과는 중앙에만 보고됐다." }
   },
   {
     id: "A4-COMPLY-02",
@@ -541,9 +541,9 @@ var CARDS_ACT23_PRESSURE = [
     req: function(s,g,logs){
       return g>=15 && (logs.indexOf("LOG-A4-COMPLY-01")>=0 || logs.indexOf("LOG-A4-COMPLY-02")>=0);
     },
-    msg: "[판단 편차 0.3% 미만. 전례 없는 수치입니다.]\n\n\"귀하는 더 이상 운용자가 아닙니다. 시스템의 연장입니다. 본 기록에 서명하면, 강원지부의 모든 결정은 귀하와 ORACLE의 구분 없이 집행됩니다.\"\n\n서명란에 커서가 깜빡입니다. 서명하면 지휘권 이관에 동의한 것으로 처리됩니다. 야간 심사에서는 보고 내용을 바꾸거나 대피를 지시할 수 없습니다.",
+    msg: "지금 서명하면 오늘 밤 지휘권을 넘긴다. 야간 심사에서 최종 보고를 고치거나 대피를 지시할 수 없게 된다.\n\n[ORACLE] 지휘관님의 판단과 제 권고가 달랐던 경우는 0.3% 미만입니다.\n\n\"이제 지휘관님은 운용자를 넘어 시스템의 일부가 되셨습니다.\"",
     left: { label: "서명을 보류한다", fx: { c:0,r:0,t:0,o:0 }, g:-1 },
-    right: { label: "기록에 서명한다", fx: { c:0,r:0,t:0,o:2 }, g:5, log:"LOG-A4-COMPLY-03" }
+    right: { label: "지휘권 이관에 서명한다", fx: { c:0,r:0,t:0,o:2 }, g:5, log:"LOG-A4-COMPLY-03" }
   },
 ];
 
@@ -1265,3 +1265,46 @@ var LateCrisis=(function(){
   function history(entry,en){return entry&&entry.edition===edition?result(entry.id,entry.d,entry.act,en):null}
   return {edition:edition,card:card,result:result,history:history,fallback:fallback};
 })();
+
+// Approval LOGs belong to the current run. Both the draw and the displayed
+// reminder use the same link. Seeing or rejecting an offer grants no link.
+var ORACLE_REVIEW_LINKS={
+  'A2-COMPLY-01':['A2-COMPLY-04','업무망에 필터를 적용한 뒤, 일일 보고서 양식이 새로 도착했다.',
+    'After the filter went live on the work network, a new daily report form arrived.'],
+  'A2-COMPLY-04':['A2-COMPLY-01','일일 보고 원본을 바로 보내기로 한 뒤, 업무망 전송 내역을 다시 살펴봤다.',
+    'After I authorized direct transmission of the daily logs, I checked the network transfer records.'],
+  'A2-COMPLY-02':['A2-COMPLY-03','배급표를 짜던 ORACLE이 이번에는 간부들의 평가표를 보내왔다.',
+    'ORACLE had taken over the ration sheets. Now it was sending me officer evaluations.'],
+  'A2-COMPLY-03':['A2-COMPLY-02','간부 평가는 ORACLE에 맡겼다. 배급까지 맡겨도 될까.',
+    'I had put ORACLE in charge of officer evaluations. Could I trust it with rations, too?'],
+  'A3-COMPLY-01':['A2-COMPLY-04','업무망에서 어떤 파일이 차단됐는지 나는 아직도 확인할 수 없었다.',
+    'I still couldn’t see which files the filter had blocked on the work network.'],
+  'A3-COMPLY-02':['A2-COMPLY-02','간부 평가에 쓰기로 한 행동 모델이 새 명단을 뽑았다. 이번에는 점수가 빠져 있었다.',
+    'The model I approved for officer evaluations produced a new list. This time there were no scores.'],
+  'A3-COMPLY-03':['A2-COMPLY-01','일일 보고 원본을 보내는 건 내가 승인했다. 연구 일지까지 보내기로 한 적은 없었다.',
+    'I had agreed to send the daily logs. We’d never agreed to include the research files.'],
+  'A4-COMPLY-01':['A3-COMPLY-02','지난번 격리 명단에는 일곱 명이 있었다. 이번 검사 명단에는 지부 전원이 올라 있었다.',
+    'The isolation list had seven names. This time the screening list included everyone at the branch.'],
+  'A4-COMPLY-02':['A3-COMPLY-04','밤새 순찰을 도는 건 드론이지만, 초소 문을 열고 닫는 명령은 여전히 내가 내린다.',
+    'Drones patrol at night now, but I still give the order to open or close the gates.'],
+  'A3-COMPLY-04':['A2-COMPLY-03','ORACLE이 짠 배급표에서 야간 순찰조의 식사 인원이 빠져 있었다.',
+    'The night patrol was missing from ORACLE’s proposed meal count.']
+};
+function oracleReviewSource(id,logs){
+  var link=ORACLE_REVIEW_LINKS[id];
+  return link&&logs.indexOf('LOG-'+link[0])>=0?link[0]:null;
+}
+function oracleReviewText(id,logs,en,body){
+  if(!body||typeof body!=='string')return body;
+  if(oracleReviewSource(id,logs))return ORACLE_REVIEW_LINKS[id][en?2:1]+'\n\n'+body;
+  if(id!=='A4-COMPLY-03')return body;
+  var memory='';
+  if(logs.indexOf('LOG-A4-COMPLY-02')>=0)
+    memory=en?'At the gates, ORACLE had to sign alongside me. This form needed only my name.':
+      '초소 문을 열 때는 ORACLE의 서명도 필요했다. 이번 서류에는 내 서명란만 있었다.';
+  else if(logs.indexOf('LOG-A4-COMPLY-01')>=0)
+    memory=en?'I’d signed off on the scans of every member of staff. I still hadn’t seen the results.':
+      '전원 검사를 승인한 건 나였다. 정작 결과는 내게 오지 않았다.';
+  // Leave the consequences of signing in view on a small screen.
+  return memory?body.replace('\n\n','\n\n'+memory+'\n\n'):body;
+}

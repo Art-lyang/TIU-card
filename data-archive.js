@@ -1,6 +1,11 @@
 // data-archive.js — ORACLE ARCHIVE 용어 백과사전 데이터
 // 해금 조건: LOG 플래그, 카드 등장, 일수 기반
 
+function coastalMirrorFollowup(logs,en){
+  if(logs.indexOf('LOG-080')<0)return '';
+  return en?'[LOG-080 · Cross-check] Weber’s file confirms that the Prometheus Korea team helped reinforce the coastal barrier design. The basis of the 31% figure is unknown.':'[LOG-080 대조] 베버가 제시한 문서에서 프로메테우스 한국 작전팀이 해안 방벽 설계를 보강한 사실을 확인했다. 31%의 산정 기준은 밝혀지지 않았다.';
+}
+
 var ARCHIVE_ENTRIES = [
 
   // ═══ 카테고리: 이변체 (SPEC) ═══
@@ -63,7 +68,7 @@ var ARCHIVE_ENTRIES = [
   // ═══ 카테고리: 인물 ═══
   { id: "ARC-CHAR-JUNGCHEOL", cat: "인물", title: "이중철 — PILEHEAD / 지휘관",
     unlock: function(logs){ return logs.indexOf("LOG-001")>=0 },
-    content: "직책: KR-INIT-001 지휘관\n코드명: PILEHEAD\n\n정부 발령으로 한국지부 지휘권을 인계받은 공식 지휘관.\n\n현재 열람 가능한 기록은 임명 정보와 지휘 권한 범위로 제한됩니다.\n\nORACLE 기록: 신임 지휘관 인증 완료." },
+    content: "KR-INIT-001 지휘관  /  PILEHEAD\n\n육군 특수전사령부 대위로 복무했다. 전역 후 정부의 제안을 받아 한국지부에 부임했다.\n\n지휘관은 소관 작전 기록의 열람을 신청할 수 있다. 군이 보관 중인 원본은 별도 승인이 필요하다." },
 
   { id: "ARC-CHAR-DOYUN", cat: "인물", title: "강도윤 — ANCHOR / 전술지휘관",
     unlock: function(logs){ return logs.indexOf("LOG-INTRO-KD")>=0 },
@@ -82,16 +87,16 @@ var ARCHIVE_ENTRIES = [
     content: "직책: KR-INIT-001 정보분석관 / 기술관\n코드명: VOIDWALK\n\nORACLE 연동, 보안 시스템, 통신 장비, 정보 수집·분석을 담당합니다.\n\n분석 모듈과 단말기 유지보수 권한을 보유하고 있습니다.\n\n비공개 분석 내용은 현재 지휘 단말 권한에서 제한됩니다." },
 
   { id: "ARC-CHAR-NICK", cat: "인물", title: "닉 포스터 — 프로메테우스 요원",
-    unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
-    content: "소속: 프로메테우스\n\n기지 감시 카메라에 포착된 인물. 데이터베이스 대조 결과 프로메테우스 소속 확인.\n\n전술 장비 착용. 기지 주변 활동 목적 불명.\n\n경고: 접촉 시 주의 필요." },
+    unlock: function(logs){ return logs.indexOf("LOG-FOSTER-CASE")>=0 || logs.indexOf("LOG-081")>=0 },
+    content: "프로메테우스 한국 작전팀 소속 현장 요원. 마르쿠스 베버의 지휘를 받는다.\n\n이중철이 강원도 수색 작전에 투입됐을 때 다국적 작전팀에 있었다. 당시 두 사람이 충돌한 경위는 이중철의 개인 기록에 남아 있다." },
 
-  { id: "ARC-CHAR-WEBER", cat: "인물", title: "마르쿠스 베버 — 프로메테우스 지휘관",
+  { id: "ARC-CHAR-WEBER", cat: "인물", title: "마르쿠스 베버 — 한국 작전팀 지휘관",
     unlock: function(logs){ return logs.indexOf("LOG-080")>=0 },
-    content: "소속: 프로메테우스\n\n한국지부 외부에서 접촉한 인물.\n\nORACLE과 한국 봉쇄 데이터에 관한 별도 주장을 제시했습니다.\n\n제공 자료의 진위와 세부 배경은 추가 검증이 필요합니다." },
+    content: "프로메테우스 한국 작전팀 지휘관. 한국 측과의 접선 및 현장 작전을 책임진다.\n\n기지 외곽에서 이중철을 만나 해안 방벽에 관한 자료를 제시했다. 어떤 기록을 언제 공개할지 결정한 사람도 베버다." },
 
   { id: "ARC-CHAR-SOYOUNG", cat: "인물", title: "박소영 — 분석관",
     unlock: function(logs){ return logs.indexOf("LOG-082")>=0 },
-    content: "직책: 데이터 분석관\n\n지부 데이터 분석 업무 지원 인원.\n\nORACLE 데이터 스트림 검토와 보고 보조를 담당합니다.\n\n세부 합류 경위와 분석 결과는 현재 인사 색인에서 제한됩니다." },
+    content: "민간에서 일하던 데이터 분석관. 대학원에서 함께 연구했던 서하은이 추천했다.\n\n서하은의 전출로 자리가 비자 이중철이 후임으로 선발했다. 지부의 관측 자료와 ORACLE에 올라간 보고를 대조한다." },
 
   { id: "ARC-CHAR-KANG", cat: "인물", title: "미확인 관찰자", hidden: true,
     unlock: function(logs){ return logs.indexOf("LOG-OBSERVER-APPROVED")>=0 },
@@ -103,8 +108,9 @@ var ARCHIVE_ENTRIES = [
     content: "특재사 예하 KR-INIT-001의 기지 운영관리 AI.\n\n시설 상태와 근무 현황을 취합하고 보급 관리, 위험도 분석, 대응 권고 및 운영 평가를 지원한다.\n\n현장 지휘와 작전 승인에 대한 책임은 지휘부와 공식 지휘계통에 있다." },
 
   { id: "ARC-ORG-PROM", cat: "조직", title: "프로메테우스",
-    unlock: function(logs){ return logs.indexOf("LOG-016")>=0 || logs.indexOf("LOG-018")>=0 },
-    content: "정체불명 조직. 한국 내 활동 흔적 확인.\n\n고도의 기술력 보유 가능성이 있으나, 장비 출처와 목적은 미확인입니다.\n\nORACLE은 적대적 조직으로 분류합니다.\n\n세부 연구 내용과 한국 봉쇄 체계와의 관계는 현재 외부세력 색인에서 제한됩니다." },
+    followup:coastalMirrorFollowup,
+    unlock: function(logs){ return logs.indexOf("LOG-080")>=0 || logs.indexOf("LOG-016")>=0 || logs.indexOf("LOG-018")>=0 },
+    content: "[한국지부 최초 분류] 국내에서 활동 흔적이 확인된 외부 조직. ORACLE은 적대 세력으로 분류했다.\n\n처음 확보한 자료에는 장비의 출처와 국내 활동 목적이 적혀 있지 않다." },
 
   { id: "ARC-ORG-BRANCH", cat: "조직", title: "한국지부 KR-INIT-001",
     unlock: function(logs){ return logs.indexOf("LOG-001")>=0 && logs.indexOf("LOG-INTRO-KD")>=0 },
@@ -166,8 +172,9 @@ var ARCHIVE_ENTRIES = [
     content: "ORACLE이 발동하는 미분류 프로토콜.\n\n72시간 카운트다운 후 실행. 내용 비공개.\n\n임재혁: 관련 문서 없음. ORACLE도 설명 거부.\n\n경고: 실행 시 기지에 미칠 영향 불명." },
 
   { id: "ARC-SYS-COASTAL", cat: "시스템", title: "COASTAL MIRROR 작전",
-    unlock: function(logs){ return logs.indexOf("LOG-016")>=0 },
-    content: "프로메테우스 관련 작전 코드명.\n\n한국 해안방벽시스템과의 관계가 의심되지만, 현재 확인된 자료만으로는 세부 협력 여부를 확정할 수 없습니다.\n\n정량 기여도와 ORACLE 비공개 여부는 추가 작전 기록 승인 전까지 제한됩니다." },
+    followup:coastalMirrorFollowup,
+    unlock: function(logs){ return logs.indexOf("LOG-080")>=0 || logs.indexOf("LOG-016")>=0 },
+    content: "프로메테우스 관련 작전 코드명.\n\n처음 확보한 통신에는 한국 해안 방벽에 관한 언급이 있다. 통신만으로는 협력 여부나 참여 범위를 알 수 없다." },
 
   { id: "ARC-SYS-GENESIS", cat: "시스템", title: "GENESIS BREAK (최초 발생)",
     unlock: function(logs){ return logs.indexOf("LOG-004")>=0 || logs.indexOf("LOG-005")>=0 },

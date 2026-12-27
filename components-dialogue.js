@@ -198,6 +198,7 @@ function LogViewer(p){
           h('button',{className:'btn bf-enter',onClick:p.onClose},tt('logs.close',null,isEn?'Close':'닫기')))
       ));
   }
+  if(vmode==='past')return h(CommanderRecord,{logs:p.unlockedIds,en:isEn,back:function(){setVmode('journal')},close:p.onClose});
   var isJr=vmode==='journal'&&typeof CommanderJournal==='function';
   var modeTabs=h('div',{className:'vw-tabs',style:{marginBottom:6,alignItems:'center'}},
     p.sdac&&h('button',{className:'vw-tab sd-tab'+(vmode==='sdac'?' active':''),onClick:function(){setVmode('sdac')}},isEn?'SDAC COMMS':'특재사 통신'),
@@ -211,6 +212,7 @@ function LogViewer(p){
       h('div',{className:'vw-panel'},
         h('div',{className:'vw-panel-h'},vmode==='sdac'?'// SDAC':isJr?'// PRIVATE MEMO — L4 CLEARANCE':'// ORACLE DATABASE',h('span',null,vmode==='sdac'?(isEn?'THIS SESSION':'이번 회차'):isJr?(isEn?'NOT SYNCED TO ORACLE':'ORACLE 미동기화'):(ulAll.length+'/'+vLogs.length+(isEn?' UNLOCKED':' 해금')))),
         modeTabs,
+        isJr&&h(CommanderRecordLink,{en:isEn,open:function(){setVmode('past')}}),
         vmode==='sdac'?h(SDACRecords,{sdac:p.sdac,onReadIncoming:p.onReadIncoming}):isJr?h(CommanderJournal,{}):h(React.Fragment,null,
           h('div',{className:'vw-tabs'},LOG_TOPICS.filter(function(tp){return tp.k==='all'||topicCount(tp.k)>0;}).map(function(tp){var c=topicCount(tp.k);return h('button',{key:tp.k,className:'vw-tab'+(topic===tp.k?' active':''),onClick:function(){setTopic(tp.k);setPage(0);}},(isEn?tp.en:tp.ko)+(c>0?(' '+c):''))})),
           pager(),

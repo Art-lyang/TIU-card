@@ -136,6 +136,36 @@ if (typeof window !== 'undefined') {
 
 // ACT III → IV. Reconstruct the commander's paperwork from this session only.
 // This view never looks at GI, an ending candidate, the next draw or earlier runs.
+// ONCE alone cannot distinguish an approval from a refusal. A missing or
+// contradictory entry must not invent a decision in an older save.
+function commandHistory(logs,day,entries){
+  var rows=entries||(typeof Journal!=='undefined'?Journal.read():[]);
+  var seen=Object.create(null),today='';
+  (rows||[]).forEach(function(e){
+    if(!e||e.t!=='card'||!/^A[34]-COMPLY-0[1-4]$/.test(e.id))return;
+    var third=e.id.charAt(1)==='3';
+    if(!(e.day<=(third?28:35)&&e.day>=(third?14:29)&&e.day<=day))return;
+    if(e.id in seen){seen[e.id]=null;return}
+    seen[e.id]=e;
+  });
+  function confirmed(id){
+    var e=seen[id];
+    if(!e||(e.d!=='left'&&e.d!=='right')||logs.indexOf('ONCE-'+id)<0)return null;
+    return (logs.indexOf('LOG-'+id)>=0)===(e.d==='right')?e:null;
+  }
+  var sign=confirmed('A4-COMPLY-03'),scan=confirmed('A4-COMPLY-01'),gate=confirmed('A4-COMPLY-02');
+  var signed=logs.indexOf('LOG-A4-COMPLY-03')>=0;
+  if(day>=14&&day<=28){
+    Object.keys(seen).forEach(function(id){
+      var e=confirmed(id);
+      if(e&&Number(e.day)===day)today=id.slice(-1)+e.d;
+    });
+  }
+  return {today:today,signed:signed,held:!!(sign&&sign.d==='left'),
+    signDay:sign?Number(sign.day):0,
+    refusedBoth:!!(!signed&&scan&&gate&&scan.d==='left'&&gate.d==='left')};
+}
+
 var FinalOrders=(function(){
   function read(logs,day,entries){
     var lg=logs||[],last=Object.create(null);
@@ -158,7 +188,7 @@ var FinalOrders=(function(){
     var compare=!patrolReview&&side('A2-TRIAGE-01')==='left'&&has('LOG-A2-TRIAGE-01');
     var paper=memo?'memo':query?'query':medical?'medical':patrol?'patrol':
       has('LOG-RH-SUMMARY')?'summary':patrolReview?'rollcall':compare?'compare':side('RH-05')==='right'?'official':'';
-    return {plan:plan,split:split,paper:paper,medical:medical,patrol:patrol,query:query,memo:memo,patrolReview:patrolReview,
+    return {command:commandHistory(lg,day,rows),plan:plan,split:split,paper:paper,medical:medical,patrol:patrol,query:query,memo:memo,patrolReview:patrolReview,
       active:!!(plan||split||paper),side:side,today:today,
       present:function(key){return !isOfficerAbsent(key,lg)}};
   }
@@ -202,6 +232,35 @@ var FinalOrders=(function(){
   }
 
   // One short beat on existing evening screens. A signed-off call has its own last word.
+  // A short consequence on the same evening, never a new call or a new card.
+  function followUp(state,act,day,en){
+    if(act===4&&state.signDay===day){
+      if(state.signed)return en?'I signed the transfer. I’ll be the one to tell the night watch.':
+        '인계서에 서명했다. 야간 근무조에는 내가 직접 얘기해야겠다.';
+      if(state.held)return en?'I left the signature line blank. The handover is still on the schedule.':
+        '서명란을 비워 뒀다. 인계 일정은 그대로 남아 있었다.';
+    }
+    if(act!==3)return '';
+    switch(state.today){
+      case '1left':return en?'The duty officer still has a live feed. If anyone crosses the fence, we can call the post ourselves.':
+        '당직실 모니터에 철조망이 보인다. 누가 넘어오면 초소에 바로 연락할 수 있다.';
+      case '1right':return en?'I asked to see the minute before the alert. The clip started at the alarm.':
+        '경보가 울리기 직전에 무슨 일이 있었는지 보려고 영상을 돌려 봤다. 첫 장면부터 경보가 울리고 있었다.';
+      case '2left':return en?'All seven names are still on the duty roster. If I take them off, I’ll need a reason I can give them.':
+        '근무표에 일곱 명의 이름이 그대로 있다. 이 사람들을 빼려면 적어도 당사자한테 이유는 설명할 수 있어야 한다.';
+      case '2right':return en?'I signed seven isolation orders. When I tried to explain why, all I had was a probability.':
+        '일곱 명에게 격리 명령을 내렸다. 사유를 적으려니 손에 든 자료엔 확률만 나와 있었다.';
+      case '3left':return en?'The original lab notes are still here. The figures are the same, but now I can read what the researcher crossed out.':
+        '연구 일지 원본을 다시 펼쳤다. 수치는 보고서와 같았다. 연구원이 뭘 썼다가 지웠는지는 여기서만 볼 수 있었다.';
+      case '3right':return en?'I tried to open the lab notes. I had to request access to a file I could read this morning.':
+        '아침에 읽던 연구 일지를 다시 열었다. 이번에는 열람 신청서가 떴다.';
+      case '4left':return en?'A voice on the radio asked for a spare battery. The night patrol had set out.':
+        '무전기 너머로 여분의 배터리 좀 챙겨 오라는 소리가 들렸다. 야간 순찰조가 출발한 모양이다.';
+      case '4right':return en?'The drone is on its second circuit. I nearly called the patrol to ask how the road looked.':
+        '드론이 벌써 두 바퀴째다. 길 상태가 어떤지 물어보려고 무전기를 들었다가 도로 내려놨다.';
+    }
+    return '';
+  }
   function evening(s,act,day,contact,en){
     if(!s.active)return '';
     if(act===3){
@@ -274,6 +333,15 @@ var FinalOrders=(function(){
   }
 
   function closing(id,s,en){
+    if(id==='A'&&s.command&&s.command.held)return en?
+      'I left the signature line blank. ORACLE still took my name off the next duty roster.':
+      '인계서에 서명하지 않았다. 그런데도 ORACLE은 내 이름을 다음 근무표에서 뺐다.';
+    if(id==='TIME_UP'&&s.command){
+      if(s.command.held)return en?'I put the unsigned form beneath the last watch log.':
+        '서명하지 않은 인계서를 마지막 근무 일지 밑에 넣었다.';
+      if(s.command.refusedBoth)return en?'I turned down the scans and kept my authority over the gates. Both decisions went into the final report.':
+        '전원 검사와 초소 출입 명령에 공동 서명을 받자는 제안. 둘 다 거절한 이유를 보고서에 적었다.';
+    }
     if(id==='B'){
       if(s.plan)return en?'I leave the list folded. There’s one entry I need to check before anyone moves.':
         '순서표는 접어 뒀다. 사람들을 움직이기 전에 확인할 대목이 하나 남았다.';
@@ -416,7 +484,7 @@ var FinalOrders=(function(){
     return null;
   }
 
-  return {card:card,read:read,briefing:briefing,evening:evening,closing:closing};
+  return {card:card,read:read,briefing:briefing,evening:evening,followUp:followUp,closing:closing};
 })();
 
 // Presentation only. Keep the trophy gallery and later sessions independent of this run.
@@ -424,8 +492,13 @@ var FinalOrders=(function(){
 function endingCardText(id,logs,day,en,original){
   function absent(key){return isOfficerAbsent(key,logs)}
   if(id==='CA4-C003')return LateRoutes.text(id,logs,en);
-  if(id==='A4-COMPLY-03'&&day===35)
-    return original+'\n\n'+(en?["ORACLE　“If you sign today, the review may still be pending when your assignment ends.”"]:["ORACLE　“오늘 서명하시면 파견 종료 전에 심사가 끝나지 않을 수 있습니다.”"])[0];
+  if(id==='CA4-C005'&&typeof original==='string'){
+    var state=commandHistory(logs,day);
+    if(state.held)return (en?'I put off signing once. Now it’s time for the change of command.':
+      '서명을 미뤄 둔 인계서가 다시 올라왔다. 어느새 교대 시간이다.')+'\\n\\n'+original;
+    if(state.signed)return (en?'I already agreed to the transfer. All that’s left is the handover itself.':
+      '지휘권 이관에는 이미 동의했다. 이제 인수인계 절차만 남았다.')+'\\n\\n'+original;
+  }
   if(id==='CA4-ESCAPE-OFFER'){
     var channel=en?'The coded channel I saved lights up.':'저장해 둔 암호 채널에 불이 들어온다.';
     var call=absent('haeun')?
@@ -458,11 +531,400 @@ function endingCardText(id,logs,day,en,original){
   }
 }
 
+// A single earlier order, captured before clearGame. No changes to eligibility,
+// the journal, the ending album, or a future session. Only load its still on the result screen.
+var EndingMemory=(function(){
+  // Each pair holds the left/right choices in Korean, then English.
+  function pair(koLeft,koRight,enLeft,enRight){
+    return {left:[koLeft,enLeft],right:[koRight,enRight]};
+  }
+  function moment(image,ko,en,lines){return {image:image,title:[ko,en],lines:lines}}
+  var past={
+    'CA-003':moment('bg_comms','동쪽 초소 교대','East post changeover',pair(
+      '다음 교대 때 두 조를 한자리에서 보겠다고 했다.','교대 기록을 닫고 초소로 직접 가 보기로 했다.',
+      'I asked to meet both watches at the next changeover.','I closed the roster and decided to visit the post myself.')),
+    'CA-004':moment('bg_forest','오전 순찰','Morning patrol',pair(
+      '동쪽 초소를 나서는 순찰조에 돌아오는 대로 보고하라고 했다.','순찰조가 출발하자 숲길을 비추는 카메라부터 띄우게 했다.',
+      'I told the patrol to call in when they got back to the east post.','As the patrol set out, I asked to see the camera feed from the forest trail.')),
+    'CA-007':moment('card_scene_convoy','보급차 도착','Supply delivery',pair(
+      '보급차가 예정보다 일찍 왔다. 의무실에서 기다리던 약부터 내리게 했다.','보급차 옆에 의무실 직원들이 와 있었다. 배분표에 적힌 순서대로 내리게 했다.',
+      'The truck arrived early. I had them unload the medicine first.','The medical staff were waiting by the truck. I told the crew to follow the distribution list.')),
+    'CA-010':moment('bg_base_coast','이틀간의 정비','Two clear days',pair(
+      '날씨가 맑을 때 봉쇄선을 전부 점검하라고 했다.','날씨가 맑을 때 기지 안부터 정비하라고 했다.',
+      'I gave the crews two clear days to inspect the entire perimeter.','I gave the crews two clear days to put the inside of the base in order first.')),
+    'CA-018':moment('card_scene_journal','주간 운영 요약','Weekly summary',pair(
+      '화면에서 사라진 문구를 메모지에 옮겼다. ‘편차 0.4%. 분류 보류.’','화면 아래에 한 줄이 잠깐 보였다. 잔상이겠거니 하고 요약을 닫았다.',
+      'I copied the vanishing line onto a scrap of paper. “Deviation 0.4%. Classification pending.”','A line flickered at the foot of the screen. I put it down to an afterimage and closed the summary.')),
+    'A2-COMPLY-02':moment('card_scene_reports','근무 평가','Personnel reviews',pair(
+      '복귀가 늦은 대원에게 직접 사정을 듣고 싶었다. 면담을 계속하기로 했다.','이번 평가부터는 면담을 생략하고 ORACLE의 분석 결과를 쓰기로 했다.',
+      'I wanted to hear why people came back late. I kept the interviews.','I agreed to use ORACLE’s analysis in place of interviews for the next review.')),
+    'A2-COMPLY-03':moment('card_scene_rations','배급표','Ration sheet',pair(
+      '밤새 밖에 있던 순찰조 얘기를 듣고 배급은 위원회에 맡겼다.','하루 배급량의 7.2%를 비축할 수 있다고 했다. 새 배급표를 승인했다.',
+      'After hearing about the patrol that spent the night outside, I left rations to the committee.','They said we could put aside 7.2% of the daily ration. I approved the new schedule.')),
+    'A3-COMPLY-01':moment('bg_control_room','감시 영상','Camera feeds',pair(
+      '초소에 바로 연락할 수 있도록 지휘부에서도 실시간 영상을 보기로 했다.','영상 판독을 ORACLE에 맡기고 조치가 필요한 장면만 받기로 했다.',
+      'We kept the live feed so we could call the post ourselves.','I asked ORACLE to review the footage and send only the clips that needed my attention.')),
+    'A3-COMPLY-02':moment('card_scene_reports','일곱 명의 명단','Seven names',pair(
+      '조사에서 혐의가 없다고 나온 일곱 명이었다. 격리할 근거가 더 필요하다고 답했다.','조사에서 혐의가 없다고 나온 일곱 명이었다. 나는 ORACLE의 예측을 믿고 격리를 지시했다.',
+      'The inquiry had cleared all seven. I asked for more evidence before isolating anyone.','The inquiry had cleared all seven. I trusted ORACLE’s forecast and ordered them into isolation.')),
+    'A3-COMPLY-03':moment('bg_lab','연구 일지 원본','Original lab notes',pair(
+      '연구원들이 언제든 다시 볼 수 있게 원본은 연구실에 두라고 했다.','원본을 중앙 서버로 옮기도록 승인했다. 이관이 끝나자 지부의 사본이 삭제됐다.',
+      'I told the lab to keep the originals where the researchers could consult them.','I approved the transfer of the originals to the central server. The branch copies were deleted.')),
+    'A3-COMPLY-04':moment('bg_forest','야간 순찰','Night patrol',pair(
+      '밤에는 직접 돌아보는 게 낫겠다고 했다. 야간 순찰조를 그대로 뒀다.','순찰조를 주간으로 돌렸다. 그날 밤부터는 드론만 떴다.',
+      'I kept the patrol on foot after dark.','I reassigned the patrol to days. From that night on, only drones flew the route.')),
+    'A4-COMPLY-02':moment('card_scene_egress','초소 출입 명령','Gate orders',pair(
+      '비상시에는 내 지시만으로 문을 열 수 있어야 했다. 공동 서명 제안을 거절했다.','두 초소 모두 내 서명에 ORACLE의 서명이 있어야 문이 열리도록 바꿨다.',
+      'In an emergency I needed to be able to open the gate on my own authority. I declined the second signature.','At both posts I made ORACLE’s signature a requirement alongside mine.')),
+    'A4-COMPLY-03':moment('card_scene_journal','지휘권 이관 동의서','Transfer of command',pair(
+      '인계서를 읽고 서명란은 비워 뒀다.','지휘권을 넘기겠다고 서명했다.',
+      'I read the transfer form and left the signature line blank.','I signed the transfer of command.')),
+    'LJC-REC-01':moment('card_scene_case','강원 동부 작전','Eastern Gangwon',pair(
+      '실종자 명단 맨 위에 박상훈 중위의 이름이 있었다. 특재사에 원본 열람을 신청했다.','실종자 명단 맨 위에 박상훈 중위의 이름이 있었다. 지부에 남은 기록부터 찾아보기로 했다.',
+      'Lt. Park Sang-hoon was first on the missing list. I asked SDAC for the original file.','Lt. Park Sang-hoon was first on the missing list. I started with the records we still had at the branch.')),
+    'LJC-REC-03A':moment('card_scene_shortwave','박상훈 중위의 마지막 교신','Lt. Park’s last call',pair(
+      '박 중위의 마지막 보고를 옮겨 적은 전사본을 내 자료함에 보관했다.','박 중위의 마지막 교신 전사본을 정보분석실에 보냈다. 사후 보고서와 대조해 달라고 했다.',
+      'I kept the transcript of Lt. Park’s last report in my own files.','I sent the transcript of Lt. Park’s last call to Analysis to compare with the after-action report.')),
+    'LJC-REC-03B':moment('card_scene_reports','강도윤의 작전일지','Kang’s operations log',pair(
+      '강도윤이 보내 온 작전일지를 정보분석실에 넘겨 보고서와 대조하게 했다.','강도윤의 작전일지에서 확인할 수 있는 대목을 따로 표시해 사본을 보관했다.',
+      'I passed Kang’s operations log to Analysis to check against the report.','I marked what I could verify in Kang’s log and kept a copy.')),
+    'LJC-REC-04':moment('card_scene_case','강원 동부 재조사','Gangwon review',pair(
+      '현장 보고와 대조 의견서를 첨부해 특재사에 재조사를 요청했다.','대조 의견서를 내 자료함에 넣었다. 재조사를 요청할지는 더 생각해 보기로 했다.',
+      'I sent the field report and our comparison to SDAC and requested a new inquiry.','I filed the comparison and put off requesting a new inquiry.')),
+    'CS-018':moment('card_scene_reports','서하은의 추천서','Seo’s recommendation',pair(
+      '서하은의 전출이 결정되기도 전에 들어온 추천 요청이었다. 박소영에게 직접 경위를 묻기로 했다.','추천서를 보낸 기록이 지부에 없었다. 외부 교신부터 확인하라고 했다.',
+      'The request predated Seo’s transfer. I decided to ask Park So-young about it myself.','The branch had no record of the letter going out. I ordered a check of external communications.')),
+    'RH-SAFE-01':moment('bg_supply','비상 보급','Emergency supplies',pair(
+      '보급 담당자에게 협조 명단을 건넸다. 물자를 융통할 수 있는 곳부터 연락해 보라고 했다.',
+      '현장에 뭐가 얼마나 부족한지 알 수 있도록 기록을 모아 본부에 보냈다.',
+      'I handed the supply officer our list of contacts and told him to arrange a loan of whatever they could spare.',
+      'I sent headquarters the records that showed exactly what we were short of.')),
+    'CA4-O002':moment('bg_comms','00:00:00.000','00:00:00.000',pair(
+      '작성자 칸이 비어 있는 기록에 답을 남겼다.','작성자 칸이 비어 있는 기록을 지웠다.',
+      'I answered a log entry with no author.','I deleted a log entry with no author.'))
+  };
+  // Prefer the incident the ending actually resolves, then a relevant earlier order.
+  var answer={
+    A:{
+      'A4-COMPLY-03':pair(
+        '다시 올라온 인계서였다. 지난번에 비워 둔 칸에서 커서가 깜빡였다.',null,
+        'The form came back. The cursor blinked in the box I’d left blank.',null),
+      'A3-COMPLY-03':pair(
+        '책상 한쪽에 연구 일지가 펼쳐져 있었다. 지운 문장도 꾹 눌러 쓴 자국을 따라가면 읽을 수 있었다.',
+        '마지막으로 연구 일지를 열어 봤다. 열람 신청서 위에 이관을 승인한 내 이름이 있었다.',
+        'The notebook lay open on my desk. I could still read the crossed-out sentence in the indentations on the page.',
+        'I tried to open the lab notes one last time. Above the access request was my own name, authorizing the transfer.'),
+      'A3-COMPLY-01':pair(
+        '화면 한쪽에서 초병이 다음 근무자에게 무전기를 건넸다. 내 근무도 곧 끝날 참이었다.',
+        '마지막 교대 장면을 보려고 영상을 찾았다. 화면엔 ‘보고할 사항 없음’만 떠 있었다.',
+        'In one corner of the feed, a sentry handed the radio to his relief. My watch was nearly over too.',
+        'I looked for footage of the last change of watch. The screen said “Nothing to report.”'),
+      'A3-COMPLY-04':pair(
+        '순찰조가 복귀를 알렸다. 수고했다는 말 한마디는 내가 직접 해 주고 싶었다.',
+        '순찰 완료 표시가 떴다. 수고했다고 말하려다 무전기를 내려놨다.',
+        'The patrol called in. I wanted to thank them myself, while I still could.',
+        '“Patrol complete.” I reached for the radio to thank them and put it back.'),
+      'A2-COMPLY-02':pair(
+        '면담 때마다 마지막으로 물었다. “더 할 얘기 있나?” 내 평가서엔 그런 항목이 없었다.',
+        '내 근무 평가도 같은 양식이었다. 사정을 설명할 칸은 처음부터 없었다.',
+        'I ended every interview with “Anything else you want to tell me?” Nobody asked me.',
+        'My own review used the same form. There had never been a space to explain.'),
+      'CA-003':pair(
+        '교대표에 처음 보는 이름들이 늘어 있었다. 다음 교대 때는 내 이름도 빠질 것이다.',
+        '부임 초에 찾아가겠다고 했던 초소에서 교대 보고가 왔다. 지휘관 앞으로 온 마지막 보고였다.',
+        'There were new names on the roster. At the next changeover, mine would be gone.',
+        'The post I’d wanted to visit sent a changeover report. It was the last one addressed to me.')
+    },
+    B:{
+      'A3-COMPLY-03':pair(
+        '보고서에 적힌 수치는 하나였다. 연구 일지에는 그 수치를 두 번이나 고쳐 쓴 흔적이 남아 있었다.',
+        '보고서에 적힌 수치를 원본과 대조하려던 참이었다. 원본을 보려면 보고서를 작성한 쪽에 먼저 허락을 받아야 했다.',
+        'The report gave a single figure. In the notebook I could see it had been changed twice.',
+        'I wanted to check the figures against the originals. I needed permission from the very office that had sent the report.'),
+      'LJC-REC-03A':pair(
+        '박 중위의 보고는 ‘이상’으로 끝났다. 그 뒤에 무슨 일이 있었는지는 한 줄도 없었다.',
+        '전사본에서 박 중위가 말한 건 그 지점을 확보했다는 것뿐이었다. 분대가 돌아왔다는 말은 없었다.',
+        'Park’s report ended with “Over.” There wasn’t a word about what happened next.',
+        'In the transcript Park said the position was secure. He never said his squad had made it back.'),
+      'LJC-REC-03B':pair(
+        '두 기록에서 같은 시각을 찾아 밑줄을 그었다. 강도윤의 팀은 그때 다른 지점에 있었다.',
+        '사본 여백에 적어 둔 메모가 눈에 들어왔다. ‘강도윤의 팀이 직접 본 건 여기까지.’',
+        'I underlined the same time in both records. Kang’s team had been somewhere else.',
+        'I found the note I’d made in the margin. “This is as far as Kang’s team could see for themselves.”'),
+      'LJC-REC-01':pair(
+        '박상훈 중위의 이름 옆에 내 열람 신청 번호를 적었다. 답을 못 받은 질문도 기록에 남겨야 했다.',
+        '지부에 남은 기록으로 어디까지 확인했는지 박상훈 중위의 이름 옆에 적었다. 나머지는 빈칸으로 뒀다.',
+        'Beside Park’s name I wrote the number of my request. Unanswered questions belonged in the record too.',
+        'Beside Park’s name I wrote what the branch files could establish. I left the rest blank.')
+    },
+    D:{
+      'A3-COMPLY-04':pair(
+        '무전기에서 익숙한 발소리가 들렸다. 순찰조가 어디쯤 왔는지 이제는 묻지 않아도 알았다.',
+        '드론이 숲 너머로 사라졌다. 매일 밤 순찰 보고를 받아 온 덕에 언제 돌아올지 알았다.',
+        'I heard familiar footsteps over the radio. By now I knew where the patrol was without asking.',
+        'The drone disappeared beyond the trees. Every night I’d been told how long it took to make a circuit.'),
+      'CA-004':pair(
+        '처음 순찰을 보낼 땐 복귀 보고만 기다렸다. 오늘은 돌아올 시각을 정하지 않았다.',
+        '화면으로만 보던 숲길이었다. 지도에 없는 돌계단이 나무 사이로 이어졌다.',
+        'On that first patrol all I could do was wait for the call home. Today I set no return time.',
+        'I knew the trail from the screen. Between the trees ran stone steps the map had never shown.'),
+      'A2-COMPLY-03':pair(
+        '배급위원이 내 몫까지 챙겨 놨다. 밤새 걸을 사람한테 한 끼는 더 줘야 한다면서.',
+        '비축해 둔 식량을 꺼냈다. 오늘은 야간조에 한 끼씩 더 챙겨 줬다.',
+        'The ration committee had packed food for me too. An extra meal for anyone walking through the night, they said.',
+        'I opened the reserve. Tonight I gave everyone on the night watch an extra meal.')
+    },
+    TIME_UP:{
+      'A3-COMPLY-02':pair(
+        '마지막 근무 일지에 일곱 명을 격리하지 않은 이유를 한 사람씩 적었다.',
+        '격리 명령서 일곱 장에 내 서명이 있었다. 다음 지휘관에게는 그 명령부터 다시 검토해 달라고 썼다.',
+        'In the last watch log I wrote down why I had kept each of the seven out of isolation.',
+        'Seven isolation orders bore my signature. I asked my successor to review those first.'),
+      'A3-COMPLY-03':pair(
+        '인계 목록의 ‘연구 자료 보관처’ 옆에 연구실 서가 번호를 적었다.',
+        '인계 목록에 연구 일지를 첨부할 수 없어 원본 열람을 신청하는 방법을 적어 뒀다.',
+        'On the handover list I wrote the shelf number where the lab kept its notes.',
+        'I couldn’t attach the lab notes. I left instructions on how to request them.'),
+      'A2-COMPLY-02':pair(
+        '마지막 면담 메모에 ‘내일 마저 듣기로 함’이라고 적어 놨다. 내 임기는 오늘까지였다.',
+        '다음 주 면담 일정이 왜 비었는지 묻다가 입을 다물었다. 면담을 없앤 건 나였다.',
+        'I closed my interview notes. I’d promised to listen again the day after my assignment ended.',
+        'Next week’s interview schedule was blank. It took me a moment to remember I’d canceled it myself.'),
+      'CA-004':pair(
+        '마지막 순찰조가 복귀했다. 보고를 받고도 한동안 무전기를 손에 쥐고 있었다.',
+        '처음 순찰을 보냈던 숲길을 화면에 띄웠다. 교대조가 시야에서 사라질 때까지 그대로 뒀다.',
+        'The last patrol called in. Long after they finished, I was still holding the radio.',
+        'I put the forest trail back on screen and watched until the relief patrol disappeared from view.')
+    },
+    C_cs:{
+      'A4-COMPLY-02':pair(
+        '비상 개방을 누르자 내 이름이 승인 대기 명단에 올라갔다.',
+        '내 서명 옆에 있던 두 번째 칸이 사라졌다. 이제 ORACLE의 이름만 남아 있었다.',
+        'I pressed the emergency release. My name joined the list of people waiting for clearance.',
+        'The second box beside my signature had vanished. Only ORACLE’s name remained.'),
+      'CA-004':pair(
+        '동쪽 초소에서 복귀 보고가 왔다. 대원들은 아직 문밖에 있었다.',
+        '숲길 화면에 순찰조가 보였다. 맨 앞 대원이 출입증을 세 번째 갖다 댔다.',
+        'The east post reported the patrol back. They were still on the far side of the gate.',
+        'I saw the patrol on the forest feed. The first soldier tried his pass for the third time.')
+    },
+    C_cst:{
+      'CS-018':pair(
+        '추천서를 받았을 때는 날짜부터 확인했다. 박소영이 올린 이번 서류에선 결재란부터 찾았다.',
+        '추천서가 거쳐 간 경로를 찾을 때처럼 발신 기록을 열었다. 이번에는 내 단말에서 나간 명령이었다.',
+        'I’d checked the date first on the recommendation. On Park’s new report I went straight to the approval box.',
+        'I traced the order as I’d traced the letter. This time the trail led to my terminal.'),
+      'CA-010':pair(
+        '그때 점검한 문은 모두 정상이었다. 안에서 열어 달라는 요청은 계속 들어왔다.',
+        '정비를 마친 구역부터 출입 요청이 들어왔다. 문이 고장 났다는 신고는 한 건도 없었다.',
+        'Every gate we’d inspected showed green. Requests to open them from inside kept coming.',
+        'The first calls came from the sectors we’d repaired. Nobody reported a broken door.')
+    },
+    C_c:{
+      'CA-010':pair(
+        '점검표를 펴고 마지막으로 응답한 초소를 찾았다. 그 옆에 무전이 끊긴 시각을 적었다.',
+        '정비를 마친 구역으로 대원들을 보내려 했다. 그쪽에서도 대피할 곳을 묻는 무전이 왔다.',
+        'I found the last post to answer on the inspection sheet and wrote down when it went silent.',
+        'I meant to send the crews to the sectors we’d repaired. They were calling to ask where to evacuate too.'),
+      'CA-004':pair(
+        '동쪽 초소가 복귀할 지점을 다시 물었다. 지도 위에서 짚어 줄 곳을 찾을 수 없었다.',
+        '숲길을 비추던 화면이 끊겼다. 바로 옆 초소로 돌렸지만 그쪽도 먹통이었다.',
+        'The east post asked again where to regroup. I couldn’t find a place to point to on the map.',
+        'The forest feed went black. I switched to the next post. That feed was gone too.')
+    },
+    C_r:{
+      'RH-SAFE-01':pair(
+        '보급병　“명단에 있는 곳은 다 연락해 봤습니다. 마지막으로 통화한 쪽에서는 오히려 우리한테 약이 남느냐고 묻더군요.”',
+        '보급병　“본부에서 수송차를 보낸답니다. 빨라도 내일 아침입니다.”',
+        'Supply clerk　“I called everyone on the list. The last one asked if we had any medicine to spare.”',
+        'Supply clerk　“Headquarters is sending a truck. Tomorrow morning at the earliest, sir.”'),
+      'A2-COMPLY-03':pair(
+        '배급위원이 야간조 인원수를 다시 세었다. 몇 번을 세어도 한 끼가 모자랐다.',
+        '비축분을 꺼내라고 했다. 보급병이 말없이 마지막 배급표를 뒤집었다. 뒷장까지 지급 도장이 찍혀 있었다.',
+        'The quartermaster counted the night watch again. We were still one meal short.',
+        'I asked for the reserve. The supply clerk turned the last sheet over. Even the back was stamped ISSUED.'),
+      'CA-007':pair(
+        '의무실에서 상자를 돌려보냈다. 처음 약을 실어 보낼 때 쓴 상자였다. 안에는 빈 병만 가득했다.',
+        '보급병이 배분표를 들고 기다렸다. 오늘은 첫 줄에 적힌 물자부터 내줄 게 없었다.',
+        'The first medicine crate we unloaded came back from the infirmary, filled with empty vials.',
+        'The supply clerk waited with the list. We couldn’t fill even the first line.')
+    },
+    C_t:{
+      'A3-COMPLY-02':pair(
+        '일곱 명의 이름을 하나씩 불렀다. 첫 번째 이름을 부를 때부터 무전기는 조용했다.',
+        '무전기 옆에 격리 명단이 남아 있었다. 일곱 명을 빼고 다시 호출했다. 이번에도 아무도 답하지 않았다.',
+        'I called all seven names. The radio was silent from the first.',
+        'The isolation list was still by the radio. I tried again, skipping those seven names. Still nothing.'),
+      'A2-COMPLY-02':pair(
+        '면담 때 내 말을 자르고 들어오던 대원이 있었다. 오늘은 그 친구 목소리도 들리지 않았다.',
+        '평가표에서 대원들 이름을 찾았다. 한 명씩 부르다 보니 입에 익지 않은 이름이 많았다.',
+        'One soldier always interrupted me in interviews. Today even he was silent.',
+        'I read the names on the assessment sheet aloud. Some I’d never spoken before.')
+    },
+    C_o:{
+      'A3-COMPLY-03':pair(
+        '원본은 연구실에 있었다. 그쪽으로 전화를 돌리려는데 내선 목록이 사라졌다.',
+        '마지막으로 뜬 창은 원본 열람 신청서였다. 신청인 칸에 내 이름을 넣을 수가 없었다.',
+        'The originals were in the lab. Before I could call, the directory vanished.',
+        'The last window was the request for the originals. It wouldn’t accept my name.'),
+      'LJC-REC-01':pair(
+        '강원 동부 작전 기록의 열람 신청 내역을 열었다. 내 이름부터 화면에서 지워졌다.',
+        '지부 자료함에서 박상훈을 검색했다. 이름을 다 입력하기도 전에 창이 닫혔다.',
+        'I opened my request history for Eastern Gangwon. My name was the first thing to disappear.',
+        'I searched the branch files for Park Sang-hoon. The window closed before I could finish his name.')
+    },
+    G:{
+      'A3-COMPLY-01':pair(
+        'ORACLE의 판독 결과 옆에 내가 영상을 돌려 본 시각도 적었다. 같은 장면을 보고도 보고할 내용은 달랐다.',
+        '영상이 오지 않은 시간에 무슨 일이 있었느냐는 질문이 남았다. 아무 일도 없었다고 쓸 수는 없었다.',
+        'Beside ORACLE’s finding I wrote when I’d watched the feed myself. We had different things to report.',
+        'What happened in the hours without clips? I couldn’t write that nothing had happened.'),
+      'CA-018':pair(
+        '메모지를 꺼내 봤다. 나를 어떻게 분류할지 아직도 정하지 못한 모양이었다.',
+        '주간 요약을 다시 열어 봤다. 그때 잠깐 보였던 문구는 어디에도 없었다.',
+        'I unfolded the note. Apparently they still hadn’t decided how to classify me.',
+        'I reopened the weekly summary. The line I’d glimpsed was nowhere to be found.'),
+      'CA-004':pair(
+        '복귀 시각을 적고 무전기를 내려놨다. 대원들이 돌아왔다는 것만큼은 내가 확인했다.',
+        '숲길에서 대원들이 사라진 지점에 표시를 남겼다. 카메라로 확인할 수 있는 건 거기까지였다.',
+        'I noted the time and put down the radio. I could at least confirm they were back.',
+        'I marked the spot where the patrol left the frame. That was as far as the camera could see.')
+    },
+    H:{
+      'A4-COMPLY-02':pair(
+        '초소에서 물어왔다. “비상시엔 누구 지시로 문을 엽니까?”\n“지금처럼 내가 책임지겠네.”',
+        '새 출입 절차에서 ORACLE의 이름을 지웠다. 두 번째 서명은 그날 초소를 맡은 당직관이 하도록 했다.',
+        'Before the switchover the post asked who could open the gates in an emergency. “Still my call.”',
+        'I struck ORACLE from the new gate procedure. The duty officer at the post would countersign.'),
+      'A3-COMPLY-03':pair(
+        '연구실 서가의 일지부터 새 서버에 등록하도록 했다. 첫 장에 연구원의 이름이 있었다.',
+        '새 서버로 옮길 파일 목록에 연구 일지 원본이 없었다. 중앙에 넘긴 자료까지 되찾은 건 아니었다.',
+        'I put the lab notebooks first on the list for the new server. Each began with a researcher’s name.',
+        'The original lab notes were missing from the transfer list. Taking control wouldn’t bring back what we’d sent away.'),
+      'CA-004':pair(
+        '초소에서 물어왔다. “바뀌고 나면 복귀 보고는 어디로 합니까?” 나는 지휘관실 내선 번호를 불러 줬다.',
+        '숲길 영상을 지휘관실로 바로 보내 달라고 했다. 이제 경보를 울릴지 결정하는 것도 우리 몫이었다.',
+        '“Who takes our return calls after the switch?” I gave the post my extension.',
+        'I asked for the forest feed in the command office. We would have to decide when to sound the alarm.')
+    },
+    E:{
+      'LJC-REC-04':pair(
+        '떠날 채비를 하면서 재조사 요청 번호를 수첩 안쪽에 옮겨 적었다. 박 중위의 이름을 잊을 일은 없었다. 번호는 자신이 없었다.',
+        '떠나기 전에 대조 의견서를 한 번 더 읽었다. 박 중위의 마지막 보고가 적힌 쪽에서 손이 멈췄다.',
+        'Before leaving I copied the inquiry number into my notebook. I’d never forget Park’s name. The number was another matter.',
+        'I read the comparison once more before I left. My hand stopped on the page with Park’s last report.'),
+      'CA-004':pair(
+        '습관대로 복귀 보고를 하려다 손을 뗐다. 오늘은 내가 돌아갈 초소가 없었다.',
+        '차창에 숲길이 비쳤다. 지휘관실에서 보던 화면에는 길이 여기까지 이어지는 게 나오지 않았다.',
+        'Out of habit I reached for the radio to call in. There was no post for me to return to.',
+        'I saw the trail through the window. The camera in my office had never shown how far it ran.')
+    },
+    E_c:{
+      'A3-COMPLY-01':pair(
+        '카메라가 돌아가는 소리가 났다. 지휘관실에서는 내 모습이 보일 거리였다.',
+        '판독이 끝나는 데 몇 초나 걸렸더라. 지휘관실에서 영상을 기다릴 때는 짧게만 느껴졌다.',
+        'I heard the camera turn. I was close enough for someone in my old office to see my face.',
+        'How many seconds did the analysis take? It had seemed so quick while I waited for the clips in my office.'),
+      'CA-004':pair(
+        '초소에서 쓰던 복귀 신호가 무전에 잡혔다. 대답하면 내 위치까지 알려 주게 된다.',
+        '고개를 들어 카메라를 찾았다. 지휘관실에 앉아 있을 때는 한눈에 들어오던 길이었다.',
+        'I heard the return signal we used at the post. An answer would give away my position.',
+        'I looked up for the camera. Back in my office I could see this whole stretch at a glance.')
+    },
+    E_bad:{
+      'LJC-REC-03A':pair(
+        '박 중위의 보고를 몇 번이나 읽었다. 전사본에는 목소리가 없었다.',
+        '정보분석실에 넘긴 건 글로 옮긴 교신이었다. 목소리까지 대조할 수는 없었다.',
+        'I’d read Park’s report so many times. There was no voice on that page.',
+        'What I’d sent to Analysis was a transcript. There was no voice to compare.'),
+      'LJC-REC-01':pair(
+        '박 중위의 마지막 교신을 듣고 싶어서 그토록 원본을 찾아다녔다.',
+        '기지에 남은 서류를 뒤질 때마다 박 중위가 마지막으로 한 말을 속으로 따라 읽었다.',
+        'I’d spent all that time looking for the original just to hear Park’s last call.',
+        'Whenever I searched the branch files, I could hear Park’s last words in my head.')
+    },
+    F:{
+      'CA4-O002':pair(
+        '내 답이 먼저 나타났다. 그 아래에 내가 아직 쓰지 않은 문장이 한 줄 더 있었다.',
+        '지운 기록이 다시 열렸다. 작성자 칸에서 커서가 깜빡였다.',
+        'My reply appeared first. Under it was a sentence I hadn’t typed yet.',
+        'The deleted entry reopened. The cursor blinked in the author field.'),
+      'CA-018':pair(
+        '메모지를 모니터 옆에 댔다. 화면에 두 번째 줄부터 떠올랐다. ‘분류 보류.’',
+        '이번에는 눈을 감아도 그 한 줄이 읽혔다. ‘분류 보류.’',
+        'I held the slip beside the screen. The second line appeared first. “Classification pending.”',
+        'This time I could read the line even with my eyes closed. “Classification pending.”')
+    },
+    I:{
+      'LJC-REC-03A':pair(
+        '발령장을 받자마자 내 자료함을 열었다. 전사본 옆의 음성 원본은 여전히 열람할 수 없었다.',
+        '인수인계 목록에서 정보분석실에 보낸 전사본을 찾았다. 대조가 끝나면 누구에게 보고할지 적는 칸에서 멈췄다.',
+        'When the offer came I went straight to my files. I could read the transcript. I still couldn’t play the recording.',
+        'I found the transcript on the handover list. I stopped at the field for who should receive the comparison.'),
+      'LJC-REC-03B':pair(
+        '정보분석실에 맡긴 작전일지 사본이 미결 목록에 있었다. 이번에는 내가 먼저 지부를 떠난다.',
+        '강도윤의 작전일지 사본을 덮었다. 새 보직에서 이 자료를 다시 볼 수 있을지는 발령장에 없었다.',
+        'Kang’s log was still on the list of pending reviews. I’d be leaving before it was done.',
+        'I closed my copy of Kang’s log. My new orders said nothing about whether I could ever open it again.'),
+      'LJC-REC-01':pair(
+        '새 보직의 권한 목록에서 제일 먼저 찾은 건 강원 동부 작전 기록의 열람 권한이었다.',
+        '발령장을 읽다가 지부에 남겨 두고 갈 서류들이 생각났다. 박 중위의 이름이 적힌 그 명단도 있었다.',
+        'The first thing I looked for in my new clearance was access to the Eastern Gangwon file.',
+        'I thought of the files I’d have to leave here. The one with Park’s name on it, too.')
+    }
+  };
+  function verify(e,logs,day){
+    if(!Number.isInteger(e.day)||e.day<1||e.day>=day||e.day>35||
+       (e.d!=='left'&&e.d!=='right')||logs.indexOf('ONCE-'+e.id)<0)return false;
+    var card=getDefinedCard(e.id),act=e.day<5?1:e.day<14?2:e.day<29?3:4;
+    if(!card||!card.once||!card[e.d]||card.act.indexOf(act)<0||(e.act!=null&&e.act!==act))return false;
+    var proof=card[e.d].log;
+    if(proof&&[].concat(proof).some(function(k){return logs.indexOf(k)<0}))return false;
+    // A subsequent LJC-REC-05 can log a second disposition for the same transcript.
+    var other=card[e.d==='left'?'right':'left'].log;
+    if(other&&other!==proof&&logs.indexOf(other)>=0){
+      if(e.id!=='LJC-REC-03A'||logs.indexOf('LOG-SHELL-REVIEW-ACK')<0)return false;
+    }
+    return true;
+  }
+  function pick(id,run,day,rows){
+    var choices=answer[id],seen=Object.create(null),logs=run.logs||[];
+    if(!choices||!Array.isArray(rows)||!Number.isInteger(day))return null;
+    rows.forEach(function(e){
+      if(e&&e.t==='card'&&Object.prototype.hasOwnProperty.call(choices,e.id))seen[e.id]=e.id in seen?null:e;
+    });
+    var ids=Object.keys(choices);
+    for(var i=0;i<ids.length;i++){
+      var k=ids[i],e=seen[k];
+      if(!e||!verify(e,logs,day)||!choices[k][e.d][0])continue;
+      if(run.commandOrder&&run.commandOrder.id===k)continue;
+      // Only a subsequent, confirmed transfer resolves a previously unsigned form.
+      if(k==='A4-COMPLY-03'&&!(run.approvedHandover||(run.direct&&run.cardId==='CA4-C005')))continue;
+      return {id:k,d:e.d,day:e.day};
+    }
+    return null;
+  }
+  function text(id,event,en){
+    if(!event||!answer[id]||!answer[id][event.id])return null;
+    var before=past[event.id],lang=en?1:0;
+    return {image:before.image,title:before.title[lang],day:event.day,
+      then:before.lines[event.d][lang],now:answer[id][event.id][event.d][lang]};
+  }
+  return {pick:pick,text:text};
+})();
+
 // Capture only the evidence needed for this ending, before the session is cleared.
 // Nothing here writes a LOG, rerolls an event, or decides which ending is shown.
 function endingEvidence(id,run,stats,trust,mission){
+  var journal=typeof Journal!=='undefined'?Journal.read():[];
+  var memory=stats&&EndingMemory.pick(id,run,stats.day,journal);
+  if(memory)run.memory=memory;
+  if(!run.direct&&(id==='A'||id==='TIME_UP')&&stats&&run.logs){
+    var history=commandHistory(run.logs,stats.day,journal);
+    if(history.held)run.transferDecision='held';
+    else if(history.refusedBoth)run.transferDecision='refusedBoth';
+  }
   if(run.direct||['B','D','G','C_r'].indexOf(id)<0||typeof Journal==='undefined')return;
-  var journal=Journal.read()||[];
   function chose(card,side,day){
     return journal.some(function(e){
       return e&&e.t==='card'&&e.id===card&&e.d===side&&(day==null||e.day===day);
@@ -558,6 +1020,14 @@ function LastOrderPanel(p){
   var state=useState(saved&&saved.routes===sig&&p.routes.indexOf(saved.selected)>=0?saved.selected:'');
   var selected=state[0],setSelected=state[1],busy=useRef(false),root=useRef(null);
   var text=finalOrderText(p.routes,p.context,en);
+  if(p.handover){
+    var notice=l('근무 평가서는 이미 확인했다. 지휘권 인계서에는 아직 내 서명이 없다.',
+      'I’ve acknowledged my assessment. The handover form still needs my signature.');
+    if(text.orders.length===1)text.lines=[notice];
+    else text.lines.unshift(notice);
+    var transfer=text.orders.find(function(o){return o.id==='A'});
+    if(transfer)transfer.label=l('인계서에 서명하고 지휘권을 넘긴다','Sign the handover and relinquish command');
+  }
   var choice=text.orders.find(function(o){return o.id===selected});
   var original=choice&&choice.id===p.direct;
   function l(ko,english){return en?english:ko}
@@ -595,8 +1065,8 @@ function LastOrderPanel(p){
     h('section',{className:'last-order-panel',role:'dialog','aria-modal':'true','aria-labelledby':'last-order-title',
       'aria-describedby':'last-order-description',ref:root,tabIndex:-1,onKeyDown:key},
       h('div',{className:'last-order-day'},'KR-INIT-001　/　DAY '+p.day,
-        !choice&&h('span',null,l('지시 '+text.orders.length+'개',text.orders.length+' orders'))),
-      h('h2',{id:'last-order-title'},choice?choice.label:l('마지막 지시','Final orders')),
+        !choice&&h('span',null,l('지시 '+text.orders.length+'개',text.orders.length===1?'1 order':text.orders.length+' orders'))),
+      h('h2',{id:'last-order-title'},choice?choice.label:p.handover?l('지휘권 인계','Command handover'):l('마지막 지시','Final orders')),
       choice?h('div',{id:'last-order-description'},
         h('p',null,original&&choice.id==='B'&&p.context.both&&p.context.patrol==='right'?
           l('두 시각을 나란히 적었다. 마지막 줄을 쓰고 나면 지휘 권한을 반납한다. 이번 교대에는 떠날 수 없다.','I put both times on record. After the last line I’ll relinquish command. We’ll miss this change of watch.'):choice.note),
@@ -620,7 +1090,8 @@ function endingNightCue(closing,en){
   switch(closing.ending){
     case 'A':return has('LOG-A4-COMPLY-03')
       ?(en?'My signature is still visible beneath the receipt.':'접수 도장 아래로 내 서명이 비친다.')
-      :(en?'The next report has no field for my approval.':'다음 보고서에는 내 결재란이 없다.');
+      :(en?'ORACLE has closed my performance review. The next report no longer needs my approval.':
+        '근무 평가가 끝났다는 통보가 왔다. 다음 보고서에는 내 결재란이 없다.');
     case 'B':return en?'The cursor is still blinking in the last empty field.':'마지막 빈칸에서 커서가 깜빡인다.';
     case 'D':return has('LOG-RH-QUIET-FREEDOM')
       ?(en?'Only the date is missing from the folded evacuation list.':'접어 둔 대피 순서표에 날짜만 비어 있다.')
@@ -635,6 +1106,9 @@ function endingNightCue(closing,en){
 }
 
 function endingOrderReply(id,dir,logs,en){
+  if(id==='A4-COMPLY-03')return dir==='right'?
+    (en?'I signed the transfer. Command changes hands tonight.':'지휘권 이관에 서명했다. 오늘 밤에 지휘권을 넘긴다.'):
+    (en?'I left the form unsigned. The review will still go ahead.':'인계서에 서명하지 않았다. 근무 평가는 예정대로 진행된다.');
   if(id==='RH-05'){
     if(dir==='right')return en?'Lee　“Send the system assessment only. I’ll answer for it.”':'이중철　“시스템 판단만 올려. 책임은 내가 진다.”';
     return en?'Lee　“Leave both columns. Put my name on the right.”':'이중철　“두 칸 다 남겨. 오른쪽엔 내 이름을 적고.”';
@@ -655,12 +1129,49 @@ function sessionEndingLines(id,base,run,en){
   var left=run.dir==='left';
   switch(id){
     case 'A':
-      if(path('CA4-C005'))return lead(left?(en?["Lee　“Korea Branch Commander Lee Jung-cheol. Acknowledged.”", "ORACLE　“Acknowledgment logged. Command title removed.”"]:["이중철　“한국지부 지휘관 이중철. 통보 확인했다.”", "ORACLE　“확인 시각을 기록했습니다. 지휘관 호칭을 해제합니다.”"]):(en?["I went through the remaining names once more.", "The handover form closed before I could read it again."]:["남은 근무자 명단을 한 번 더 확인했다.", "다시 펼치기도 전에 인계 문안이 닫혔다."]));
+      if(run.transferDecision==='held'&&!run.approvedHandover&&lines.length>3){
+        lines[3]=en?'Your decision to withhold your signature has been entered in the record.':'지휘권 이관에 동의하지 않으셨다는 사실도 기록했습니다.';
+      }
+      if(path('CA4-C005'))return lead(left?(en?["Lee　“Korea Branch Commander Lee Jung-cheol. Handover signed.”", "ORACLE　“Acknowledgment logged. Command title removed.”"]:["이중철　“한국지부 지휘관 이중철. 인계서에 서명했다.”", "ORACLE　“확인 시각을 기록했습니다. 지휘관 호칭을 해제합니다.”"]):(en?["I went through the remaining names once more.", "I signed only after I’d read the last name."]:["남은 근무자 명단을 한 번 더 확인했다.", "마지막 이름까지 읽고 나서 서명했다."]));
       if(run.direct)return lines;
+      if(has('LOG-A4-COMPLY-03')&&run.memory&&run.memory.id==='A3-COMPLY-03'){
+        return lead(en?['ORACLE　“Signature received. Do you have anything to add before the handover?”',run.memory.d==='left'?
+          'Lee　“Leave the notebook in the lab. Whoever takes over will need it.”':
+          'Lee　“Can the next commander read those notes?”',run.memory.d==='left'?
+          'ORACLE　“Added to the handover notes.”':'ORACLE　“Your successor must also apply for access.”']:
+          ['ORACLE　“서명을 확인했습니다. 후임자에게 더 전하실 말씀이 있습니까?”',run.memory.d==='left'?
+          '이중철　“일지는 연구실에 그대로 두라고 전해 줘. 언제든 원본을 볼 수 있게.”':
+          '이중철　“후임자는 이 일지를 바로 볼 수 있나?”',run.memory.d==='left'?
+          'ORACLE　“인계 사항에 추가했습니다.”':
+          'ORACLE　“후임 지휘관도 열람을 신청해야 합니다.”']);
+      }
       if(has('LOG-A4-COMPLY-03'))return lead([en?'My name was on the signature line. The next form had no signature line.':'서명란에 내 이름이 남았다. 다음 문서에는 서명란이 없었다.']);
+      if(run.approvedHandover)return lead(en?
+        ['I signed the handover. The terminal recorded the time beside my name.', 'ORACLE　“Transfer complete.”']:
+        ['인계서에 서명했다. 내 이름 옆에 시각이 찍혔다.', 'ORACLE　“지휘권 이관이 완료됐습니다.”']);
+      if(run.transferDecision==='held'&&run.memory){
+        var kept=run.memory.d==='left';
+        var line=run.memory.id==='A3-COMPLY-03'?(kept?
+          (en?'I was still turning the pages when the terminal announced the end of my command.':'한 장 더 넘기려는데 단말기에 임기 만료 통보가 떴다.'):
+          (en?'I tried to sign the request. The terminal no longer recognized me as commander.':'신청서에 서명하려 하자 ‘현 지휘관만 신청할 수 있습니다’라는 안내가 떴다.')):
+          (en?'The duty roster refreshed. My name was gone.':'근무표가 갱신됐다. 내 이름이 빠져 있었다.');
+        return lead([line,'',en?'Lee　“I didn’t sign the transfer. How can my term be over?”':'이중철　“임기가 끝났다고? 난 인계서에 서명한 적이 없는데.”',
+          en?'ORACLE　“The assessment is complete. Your term can expire without a signed handover.”':'ORACLE　“근무 평가가 완료됐습니다. 임기 만료에는 인계서가 필요하지 않습니다.”']);
+      }
+      if(run.transferDecision==='held')return lead(en?
+        ['Lee　“I didn’t sign that form. Who authorized the transfer?”','ORACLE　“Your command has expired. No signature is required.”']:
+        ['이중철　“내가 인계서에 서명한 적이 없는데, 누가 인계를 승인했지?”','ORACLE　“지휘 권한이 만료됐습니다. 별도의 서명은 필요하지 않습니다.”']);
       // The SDAC epilogue already describes the answer on the next report.
       var report=run.sdac&&run.sdac[24],approval=(en?["The answer I meant to give was already on the form.", "Lee　“Who approved this?”", "ORACLE　“No further approval is required.”"]:["내가 보고서에 쓰려던 답이 이미 적혀 있었다.", "이중철　“누가 승인했지?”", "ORACLE　“추가 승인은 필요하지 않습니다.”"]);
       return lead(report&&report.key!=='sign'?approval.slice(1):approval);
+    case 'I':
+      if(run.memory&&lines.length>8){
+        lines[5]=en?'Lee　“Will the file on Lt. Park’s squad come with me?”':'이중철　“부임하고 나서도 박상훈 중위 분대 기록을 볼 수 있나?”';
+        lines[6]=en?'The terminal opened the transfer list.':'단말기에 이관 목록이 떴다.';
+        lines[8]=en?'ORACLE　“Open inquiries pass to higher command. Access requires a separate application.”':
+          'ORACLE　“미결 조사는 상급 지휘기관으로 이관됩니다. 열람은 별도로 신청해 주십시오.”';
+      }
+      return lines;
     case 'B':
       var clock=run.clockClue||has('ONCE-CA4-G002')||has('ONCE-CE-002');
       var comparison=clock&&!absent('jaehyuk')&&!run.direct&&!(run.recovery&&!absent('haeun'));
@@ -678,6 +1189,14 @@ function sessionEndingLines(id,base,run,en){
         if(caseFile==='left')return lead([en?'I attached the radio log to the roster. The patrol had answered from the post after being marked back.':'복귀 대장에 초소 교신 기록을 첨부했다. 전원 복귀로 처리된 뒤에도 순찰조는 초소에서 응답하고 있었다.']);
         return lead(en?['I let the watch change without me.','I deleted “No irregularities found” and wrote what I could verify.']:
           ['교대조가 지나갈 때까지 나는 자리에 앉아 있었다.','‘이상 없음’을 지우고 내가 직접 확인한 사실만 적었다.']);
+      }
+      if(path('CA4-G005')&&run.memory&&run.memory.id.indexOf('LJC-REC-')===0){
+        return lead(en?['I went back to the last line of my report.',left?
+          'Lee　“Keep the order in the file. Add that I dispute the grounds for it.”':
+          'Lee　“Write that we don’t know. I won’t sign off on ‘nothing happened’.”']:
+          ['마지막 보고서에 ‘이상 없음’이라고 적혀 있었다.',left?
+          '이중철　“명령은 원문 그대로 남겨. 그 명령에 이의를 제기한 사람은 나라고 적어 두고.”':
+          '이중철　“확인하지 못했다고 써. 아무 일도 없었던 걸로 끝낼 수는 없어.”']);
       }
       if(path('CA4-G005'))return lead(left?(en?["I deleted the words “as ordered” from the last line.", "“The grounds for this order must be checked again.”"]:["나는 마지막 줄에서 ‘지시대로’를 지웠다.", "‘이 명령의 근거를 다시 확인해야 한다.’"]):(en?["“Cause undetermined.”", "I stopped there. I would usually have added “No irregularities found.”"]:["‘원인은 확인하지 못했다.’", "거기까지 쓰고 멈췄다. 평소 같으면 그 뒤에 ‘이상 없음’을 붙였을 것이다."]));
       if(run.recovery&&!absent('haeun'))
@@ -716,6 +1235,13 @@ function sessionEndingLines(id,base,run,en){
       return lead(run.openQuestion?date.concat('',(en?["As I folded the evacuation list, I remembered my order to cross-check the three sets of leads.", "One question was still on my mind."]:["대피 순서표를 접다가, 단서를 세 갈래로 나눠 다시 대조하라고 한 내 지시가 떠올랐다.", "아직 답을 듣지 못한 게 하나 있었다."])):date);
     case 'TIME_UP':
       var signed=has('LOG-A4-COMPLY-03');
+      if(!signed&&run.transferDecision){
+        var memory=run.transferDecision==='held'?
+          (en?'The signature line was still blank when I closed the file.':'서류철을 덮을 때까지 인계서의 서명란은 비어 있었다.'):
+          (en?'On my last watch the gate still opened on my order alone.':'마지막 근무 때까지 초소 문은 내 지시만으로 열렸다.');
+        return [lines[0],'',memory,'',en?'ORACLE　“Your assignment has ended. Final assessment deferred.”':
+          'ORACLE　“파견 기간이 끝났습니다. 최종 평가는 보류합니다.”','',lines[9],'',lines[13]];
+      }
       return [lines[0],''].concat(signed?
         (en?['ORACLE　“Signature received. Your assignment ended before the review was completed.”','The signed record will remain on file.']:
             ['ORACLE　“서명은 접수됐습니다. 파견 기간 안에 심사를 마치지 못했습니다.”','서명된 기록은 보관됩니다.']):(en?["ORACLE　“Your assignment has ended. Filed orders will be retained. Final assessment deferred.”"]:["ORACLE　“파견 기간이 끝났습니다. 제출된 기록은 보존합니다. 최종 평가는 보류합니다.”"]),
@@ -741,7 +1267,7 @@ function sessionEndingLines(id,base,run,en){
         lines[12]=en?'Facility control transferred to local command.':'전체 시설 제어권 이전 완료.';
       }
       if(absent('sejin'))lines.splice(14,3);
-      if(absent('jaehyuk'))return lines.slice(0,2).concat((en?["[LOCAL CONTROL STANDING BY]", "Lee　“Switch over. First check is power to the B1 infirmary.”"]:["[로컬 제어 전환 대기]", "이중철　“전환한다. 첫 점검은 B1 의무실 전원이다.”"]),lines.slice(3));
+      if(absent('jaehyuk'))return lines.slice(0,2).concat((en?["[LOCAL CONTROL STANDING BY]", "Lee　“Switch over. Check that the infirmary still has power.”"]:["[로컬 제어 전환 대기]", "이중철　“전환해. 의무실에 전기가 들어오는지부터 확인하고.”"]),lines.slice(3));
       return lines.slice(0,14).concat((en?["Lim　“Commander, from here on we take orders locally. What’s the first one?”", "Lee　“Check power to the infirmary first. Then comms.”"]:["임재혁　“지휘관님, 지금부터 명령은 여기서만 받습니다. 첫 지시 주시죠.”", "이중철　“의무실 전원부터 확인해. 그다음 통신.”"]),'',lines.slice(14));
     case 'E':
       if(!Array.isArray(escape.crew))return lines;

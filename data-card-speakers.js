@@ -11,7 +11,7 @@
     haeun:    { name:'서하은',        nameEn:'Seo Hae-eun',   role:'분석',     roleEn:'ANALYST', charName:'서하은' },
     sejin:    { name:'윤세진',        nameEn:'Yoon Se-jin',  role:'생물연구', roleEn:'BIO',     charName:'윤세진' },
     jaehyuk:  { name:'임재혁',        nameEn:'Lim Jae-hyeok', role:'시스템',   roleEn:'SYS',     charName:'임재혁' },
-    soyoung:  { name:'박소영',        nameEn:'Park So-young',role:'데이터',   roleEn:'DATA',    charName:'박소영' },
+    soyoung:  { name:'박소영',        nameEn:'Park So-young',role:'분석관',   roleEn:'ANALYST',    charName:'박소영' },
     weber:    { name:'마르쿠스 베버', nameEn:'Marcus Weber', role:'프로메테우스', roleEn:'PROMETHEUS', charName:'마르쿠스 베버' },
     foster:   { name:'닉 포스터',     nameEn:'Nick Foster',  role:'프로메테우스', roleEn:'PROMETHEUS', charName:'닉 포스터' },
     jungchul: { name:'이중철',        nameEn:'Lee Jung-cheol',role:'지휘관',   roleEn:'CMD',     charName:'이중철' }
@@ -83,10 +83,10 @@
     if(!key && (ctx.glitch || isConcealedId(card.id))) key = 'glitch';
     if(!key) key = inferKeyFromText(card.msg);
     if(!key) key = 'oracle';
-    if(key==='doyun'&&(card.id==='C-254'||card.id==='C-257')&&
-       typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs))key='oracle';
-    if((card.id==='LJC-REC-02B'||card.id==='LJC-REC-03B')&&
-       typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs))key='jungchul';
+    // An absent person may be mentioned in a file but cannot be its live caller.
+    if(typeof isOfficerAbsent==='function'&&isOfficerAbsent(key,ctx.logs)){
+      key=(card.id==='C-254'||card.id==='C-257')?'oracle':'jungchul';
+    }
 
     if(PERSONS[key]){
       var p = PERSONS[key], img = null;
